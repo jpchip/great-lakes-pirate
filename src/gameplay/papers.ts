@@ -265,6 +265,9 @@ export function attachPapers(opts: PapersOptions): GamePapers {
         return;
       }
       const d = e.details;
+      // A false light's wreck: the papers print the ship ashore (the wrecking's own story),
+      // never the light or the drowned as a crime, since nobody ashore knows it for one.
+      if (d?.asWreck) return;
       const rival = e.heatAdded > 0 ? undefined : (e.blamedOn ?? e.by);
       const who = rival ? opts.rivalWho?.(rival) : undefined;
       const cls = d?.victimClass && SHIP_RECORDS.find((r) => r.id === d.victimClass)?.name;

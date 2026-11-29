@@ -58,6 +58,15 @@ function inMonth(month: number): number {
   return Math.floor(ms / (7 * 86_400_000)) * SECONDS_PER_GAME_DAY;
 }
 
+/** Ambitions done where nobody ashore could know of them: the papers have no line. */
+const UNPRINTED = new Set([
+  'ambition.moon_cusser',
+  'ambition.nest_egg',
+  'ambition.money_in_the_bank',
+  'ambition.a_fortune',
+  'ambition.two_hideouts',
+]);
+
 describe('the ambitions catalog', () => {
   it('has about twelve goals across the five MVP categories, each with a mark', () => {
     const file = ambitionsFileSchema.parse(ambitionsJson);
@@ -70,13 +79,16 @@ describe('the ambitions catalog', () => {
     for (const a of file.ambitions) expect(a.reward.cents + a.reward.fame).toBeGreaterThan(0);
   });
 
-  it('gives every ambition a line in the papers', () => {
+  it('gives every ambition a line in the papers, but the ones nobody ashore could know of', () => {
     const news = newspapersFileSchema.parse(newspapersJson);
     for (const a of AMBITIONS.ambitions) {
-      expect(news.stories.ambition[a.id], a.id).toBeDefined();
+      expect(news.stories.ambition[a.id] === undefined, a.id).toBe(UNPRINTED.has(a.id));
     }
     expect(Object.keys(news.stories.ambition).sort()).toEqual(
-      AMBITIONS.ambitions.map((a) => a.id).sort(),
+      AMBITIONS.ambitions
+        .map((a) => a.id)
+        .filter((id) => !UNPRINTED.has(id))
+        .sort(),
     );
   });
 });
@@ -206,15 +218,15 @@ describe('ambitions in the game', () => {
     expect(snap.marks.map((m) => [m.id, m.markName])).toEqual([
       ['ambition.nest_egg', 'A bank draft'],
     ]);
-    const story = must(papers.state.stories.find((s) => s.kind === 'ambition'));
-    expect(story.ambition).toBe('ambition.nest_egg');
+    // Cash hidden in a hideout is nobody's business: the papers never hear of it.
+    expect(papers.state.stories.some((s) => s.kind === 'ambition')).toBe(false);
 
     amb.clearMark('ambition.nest_egg');
     expect(last().marks).toEqual([]);
     expect(last().doneCount).toBe(1);
   });
 
-  it('prints the story in the papers', () => {
+  it('keeps a hideout fortune out of the papers', () => {
     const { events, state, papers, tickTo } = setup();
     must(Object.values(must(state.hideouts))[0]).storage.cash = 1_000_000;
     events.emit('StorageChanged', { hideout: 'hideout.stockton', direction: 'in', cents: 1 });
@@ -222,7 +234,7 @@ describe('ambitions in the game', () => {
     const heads = Object.values(papers.state.editions)
       .flat()
       .flatMap((e) => [e.lead.headline, ...e.briefs.map((b) => b.headline)]);
-    expect(heads.some((h) => /CAPTAIN WHO SAVES|WHERE DOES THE MONEY GO/.test(h))).toBe(true);
+    expect(heads.some((h) => /CAPTAIN WHO SAVES|WHERE DOES THE MONEY GO/.test(h))).toBe(false);
   });
 
   it('counts the Morrill escapes from the papers and is done at three, with Fame', () => {
@@ -301,7 +313,7 @@ describe("the papers' ambition stories", () => {
       goodName: (g: string) => g,
     } as unknown as PressWorld;
     const paper = must(defs.file.papers[0]);
-    for (const a of AMBITIONS.ambitions) {
+    for (const a of AMBITIONS.ambitions.filter((x) => !UNPRINTED.has(x.id))) {
       const story = {
         id: `story-${a.id}`,
         kind: 'ambition' as const,

@@ -33,6 +33,11 @@ const storySchema = z.object({
   lurid: z.array(templateSchema).optional(),
   /** When the witness only saw "a schooner" or "someone": no name, no Fame. */
   unnamed: z.array(templateSchema).optional(),
+  /**
+   * Done where nobody saw who did it (a hoard dug up alone): the papers can report what was
+   * found, never who found it, so it prints unnamed and brings no Fame.
+   */
+  anonymous: z.boolean().default(false),
 });
 export type StoryDef = z.infer<typeof storySchema>;
 

@@ -70,6 +70,11 @@ export const crimeDetailsSchema = z.object({
   killed: z.number().int().nonnegative().optional(),
   goods: z.array(z.object({ good: z.string(), qty: z.number().positive() })).optional(),
   cashCents: z.number().int().nonnegative().optional(),
+  /**
+   * The papers print it as a wreck, not a crime (a false light): the survivors know only that
+   * they struck, so the law's suspicion stays out of print.
+   */
+  asWreck: z.boolean().optional(),
 });
 export type CrimeDetails = z.infer<typeof crimeDetailsSchema>;
 

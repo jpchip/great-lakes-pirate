@@ -125,7 +125,7 @@ export function storyDef(
 function eventStoryDef(id: string | undefined): StoryDef | undefined {
   const paper = id ? eventDef(id)?.paper : undefined;
   if (!paper) return undefined;
-  return { fame: 0, weight: 0.5, feat: false, plain: [paper] };
+  return { fame: 0, weight: 0.5, feat: false, anonymous: false, plain: [paper] };
 }
 
 /**
@@ -134,7 +134,10 @@ function eventStoryDef(id: string | undefined): StoryDef | undefined {
  * have nothing to say about it.
  */
 export function addStory(defs: NewsDefs, news: NewsState, input: StoryInput): Story | undefined {
-  if (!storyDef(defs, input)) return undefined;
+  const def = storyDef(defs, input);
+  if (!def) return undefined;
+  // Nobody saw who did it: the papers can't name you, however it reached them.
+  if (def.anonymous) input = { ...input, ident: 'unknown' };
   const same = news.stories.find((s) => s.key === input.key);
   if (same) {
     if (IDENT_ORDER.indexOf(input.ident) > IDENT_ORDER.indexOf(same.ident)) {

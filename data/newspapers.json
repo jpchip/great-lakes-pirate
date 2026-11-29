@@ -182,31 +182,6 @@
   ],
   "stories": {
     "crime": {
-      "crime.false_light": {
-        "fame": 14,
-        "weight": 6,
-        "plain": [
-          {
-            "headline": "A FALSE LIGHT IN {REGION}",
-            "deck": "{Victim} Lured Onto a Shoal; {WHO} Named",
-            "body": "{Victim} went onto a shoal in {region} by night, her master steering for what he took to be the lighthouse. Witnesses say the light was a lantern on a pole, and that {who} hung it there. {Dead} drowned."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "THE MOON-CUSSER!",
-            "deck": "{WHO} Hangs a Lantern on the Rocks and Lures {Victim} to Her Doom",
-            "body": "Wreckers' work in {region}, and {epithet} {who} behind it. A false light on the point, a ship steering for it, and {dead} drowned in the dark while the wreckers waited with their boats. The lake has not seen such villainy."
-          }
-        ],
-        "unnamed": [
-          {
-            "headline": "A FALSE LIGHT IN {REGION}?",
-            "deck": "{Victim} Ashore; Her Crew Swear They Steered for a Light",
-            "body": "{Victim} went onto a shoal in {region} by night. Her people say they had a light fair on the bow where the lighthouse should be, and the keeper swears his own was burning true. Old hands say 'moon-cussers', and the revenue men are asking who. {Dead} drowned."
-          }
-        ]
-      },
       "crime.smuggler_deal": {
         "fame": 8,
         "weight": 3,
@@ -553,14 +528,14 @@
       "weight": 2,
       "plain": [
         {
-          "headline": "ASHORE IN THE NIGHT",
+          "headline": "{STRUCK} IN THE NIGHT",
           "deck": "{Victim} on a Shoal in {region}",
-          "body": "{Victim} went onto a shoal in {region} in the night, in thick weather. Her master says he had the light where it should be. {Dead} drowned. The underwriters have sent a man."
+          "body": "{Victim} {fate} in {region}. {Dead} drowned. {After} The underwriters have sent a man."
         },
         {
           "headline": "ANOTHER WRECK IN {REGION}",
-          "deck": "{Victim} Lost; The Lake Takes Its Toll",
-          "body": "{Victim} struck in {region} after dark and lies there now. {Dead} drowned. Masters say the islands are a bad place in a blow, lights or no lights."
+          "deck": "{Victim} {Struck}; The Lake Takes Its Toll",
+          "body": "{Victim} {fate} in {region}. {Dead} drowned. {After} Masters say the islands are a bad place after dark, with more shoals than the charts admit to."
         }
       ]
     },
@@ -629,74 +604,6 @@
       ]
     },
     "ambition": {
-      "ambition.moon_cusser": {
-        "fame": 10,
-        "weight": 4,
-        "plain": [
-          {
-            "headline": "MOON-CUSSERS IN THE ISLANDS",
-            "deck": "Wreckers Said to Be at Work Among the Apostles",
-            "body": "Talk on the {town} waterfront has it that {who} has learned the old wreckers' trade: a lantern on the point on a black night, and a ship steering for it onto the rocks."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "{WHO}, MOON-CUSSER!",
-            "deck": "The Pirate Turns Wrecker; No Light on the Lake Can Be Trusted",
-            "body": "{Epithet} {who}, not content with robbing ships, now lures them to their doom with lights on the rocks. Masters in {region} say they no longer know which lights to trust."
-          }
-        ]
-      },
-      "ambition.nest_egg": {
-        "fame": 3,
-        "weight": 1,
-        "feat": true,
-        "plain": [
-          {
-            "headline": "A CAPTAIN WHO SAVES",
-            "deck": "{WHO} Said to Have Money Put By",
-            "body": "Talk on the {town} waterfront has it that {who} has a tidy sum put by somewhere among the islands. Bankers in {region} have not seen a cent of it."
-          }
-        ]
-      },
-      "ambition.money_in_the_bank": {
-        "fame": 6,
-        "weight": 2,
-        "feat": true,
-        "plain": [
-          {
-            "headline": "WHERE DOES THE MONEY GO?",
-            "deck": "{WHO} Rumored to Be Worth Ten Thousand Dollars",
-            "body": "{who} is said to be worth ten thousand dollars and more, though no bank in {region} holds it. Old hands guess at a strongbox in the islands."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "{WHO}'S HIDDEN HOARD!",
-            "deck": "Ten Thousand in Gold, the Waterfront Swears",
-            "body": "Every loafer on the {town} waterfront has a theory about where {epithet} {who} keeps the money. None of them has found it, and none of them has stopped looking."
-          }
-        ]
-      },
-      "ambition.a_fortune": {
-        "fame": 12,
-        "weight": 4,
-        "feat": true,
-        "plain": [
-          {
-            "headline": "A FORTUNE AMONG THE ISLANDS",
-            "deck": "{WHO} Among the Richest Masters on the Lake",
-            "body": "It is said in {region} that {who} has put by a fortune of fifty thousand dollars, which would make the captain richer than half the shipowners in {town}. Where it is kept, nobody can say."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "PIRATE GOLD!",
-            "deck": "{WHO} Sits on Fifty Thousand, Hidden Who Knows Where",
-            "body": "The fortune of {epithet} {who} is the talk of the lake. Fifty thousand dollars, they say, and some say twice that, buried or banked or sunk in a strongbox among the Apostles."
-          }
-        ]
-      },
       "ambition.infamous": {
         "fame": 4,
         "weight": 3,
@@ -829,32 +736,15 @@
           }
         ]
       },
-      "ambition.two_hideouts": {
-        "fame": 3,
-        "weight": 1,
-        "plain": [
-          {
-            "headline": "TWO LAIRS IN THE ISLANDS?",
-            "deck": "{WHO} Said to Keep More Than One Hideout",
-            "body": "Fishermen in {region} say {who} keeps not one hideout but two, one among the Apostles and one on the mainland shore. The authorities have found neither."
-          }
-        ]
-      },
       "ambition.a_proper_place": {
-        "fame": 4,
+        "fame": 0,
         "weight": 2,
+        "anonymous": true,
         "plain": [
           {
-            "headline": "A PIRATE'S TOWN",
-            "deck": "{WHO} Has Built a Settlement in the Wilds, Fishermen Say",
-            "body": "Fishermen passing the islands report buildings where none stood a year ago: storehouses, a pier, and smoke from a chimney. They say it is the work of {who}."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "A PIRATE CITY!",
-            "deck": "{WHO}'s Stronghold Grows by the Week",
-            "body": "Where there was wilderness, {epithet} {who} has raised a stronghold of storehouses and piers. Steamer captains give the place a wide berth."
+            "headline": "SMOKE IN THE WILDS",
+            "deck": "Fishermen Report Buildings Where None Stood a Year Ago",
+            "body": "Fishermen passing the islands report storehouses, a pier and smoke from a chimney on a stretch of shore where nobody is known to have settled. Who has built there, and why so far from any town, nobody can say."
           }
         ]
       },
@@ -864,9 +754,9 @@
         "feat": true,
         "plain": [
           {
-            "headline": "A SCHOONER BUILT IN THE WOODS",
-            "deck": "{WHO} Launches a Vessel Off a Slipway of the Captain's Own",
-            "body": "{who} has built and launched a schooner off a slipway in the wilds, without a shipyard or a yard bill. Shipwrights in {town} are not pleased."
+            "headline": "A SCHOONER NO YARD BUILT",
+            "deck": "{WHO} Comes Out With a New Vessel, and No Shipwright Will Own Her",
+            "body": "{who} has a new schooner under foot, and not a yard on the lake will say it laid her keel. Shipwrights in {town} are not pleased, and would dearly like to know where she was built."
           }
         ]
       },
@@ -908,82 +798,51 @@
       }
     },
     "legend": {
-      "legend.lucerne": {
-        "fame": 25,
-        "weight": 4,
-        "feat": true,
-        "plain": [
-          {
-            "headline": "THE LUCERNE'S GOLD COMES UP",
-            "deck": "Strongbox Lost With the Schooner in '86 Raised Off Long Island",
-            "body": "The strongbox of the schooner Lucerne, lost with all hands off Long Island fourteen years ago, has been grappled up from her hull by {who}, who would not say what was in it. Old salvagers on the {town} waterfront are said to be sick with envy."
-          }
-        ],
-        "lurid": [
-          {
-            "headline": "{WHO} ROBS THE DROWNED!",
-            "deck": "The Lucerne's Gold Taken From Her Grave",
-            "body": "Not content with the living, {epithet} {who} has gone down to the Lucerne's dead for her captain's strongbox. The fishermen's lantern off Long Island, it seems, was no ghost after all."
-          }
-        ]
-      },
       "legend.quarry_payroll": {
-        "fame": 25,
-        "weight": 4,
-        "feat": true,
+        "fame": 0,
+        "weight": 3,
+        "anonymous": true,
         "plain": [
           {
-            "headline": "THE HERMIT ISLAND PAYROLL FOUND",
-            "deck": "Gold Missing Since the Panic of '93 Dug Up Behind a Clerk's Cabin",
-            "body": "The last payroll of the Hermit Island quarry, which vanished the week the company failed, has been dug up on the island by {who}. Quarrymen in {town} who were never paid are asking where their share is."
+            "headline": "A HOLE BEHIND THE CLERK'S CABIN",
+            "deck": "Has the Hermit Island Payroll Been Found at Last?",
+            "body": "Quarrymen landing on Hermit Island found the ground behind the old clerk's cabin dug up and an empty iron box thrown in the brush. The last payroll of the quarry, missing since the company failed in '93, is thought to have lain there. Who dug it up nobody knows, and the men who were never paid are asking."
           }
         ]
       },
       "legend.dark_light": {
-        "fame": 20,
+        "fame": 0,
         "weight": 3,
-        "feat": true,
+        "anonymous": true,
         "plain": [
           {
-            "headline": "NO GHOST ON MINNESOTA POINT",
-            "deck": "Smugglers' Cache Dug Up Below the Dead Light",
-            "body": "The lantern seen in the old Minnesota Point tower on moonless nights was a smuggling ring's signal, and its takings were buried at the tower's foot. They were dug up this week by {who}, says talk along the {town} waterfront."
-          }
-        ]
-      },
-      "legend.devils_grotto": {
-        "fame": 20,
-        "weight": 3,
-        "feat": true,
-        "plain": [
-          {
-            "headline": "THE DEVIL'S GROTTO GIVES UP ITS SECRET",
-            "deck": "A Drowned Smuggler's Hoard Found in the Sea Caves",
-            "body": "The third cave on Devils Island, where a smuggler went in one calm night and never came out, has given up his hoard to {who}, who went in at the dark of the moon as the old tale said."
+            "headline": "DIGGING AT THE DEAD LIGHT",
+            "deck": "The Foot of the Old Minnesota Point Tower Found Turned Over",
+            "body": "Boys on Minnesota Point report a hole dug at the foot of the old tower, where the lantern is said to burn on moonless nights, and rotted crates in the bottom of it. Old hands on the {town} waterfront say a smuggling ring kept its takings there. Whoever dug them up has not come forward."
           }
         ]
       },
       "legend.ghost_net": {
-        "fame": 20,
+        "fame": 0,
         "weight": 3,
-        "feat": true,
+        "anonymous": true,
         "plain": [
           {
-            "headline": "OUTER ISLAND'S GHOST NET EXPLAINED",
-            "deck": "A Drowned Fisherman's Hoard Under His Fish House Floor",
-            "body": "The nets of Pedersen, the Outer Island fisherman lost at sea, kept coming up with brass and glass. {Who} has found why: he'd been working an old wreck alone and hid what he raised under his fish house floor."
+            "headline": "PEDERSEN'S FISH HOUSE DISTURBED",
+            "deck": "The Floor Up in the Drowned Fisherman's Shack on Outer Island",
+            "body": "Fishermen calling at Outer Island found the floor of the late Pedersen's fish house pried up and a hollow beneath it, empty. His nets, they say, kept coming up with brass and glass. What he hid there, and who has taken it, nobody can say."
           }
         ]
       },
       "legend.copycat_hoard": {
-        "fame": 15,
+        "fame": 0,
         "weight": 3,
-        "feat": true,
+        "anonymous": true,
         "plain": [
           {
-            "headline": "A COPYCAT'S HOARD DUG UP",
-            "deck": "Pirate's Plunder Taken From Under a Spruce Stump",
-            "body": "The hoard of one of the lake's would-be pirates, beaten at sea this season, has been dug up above his camp among the islands by {who}. The papers are not sure whether to call it justice."
+            "headline": "A PIRATE'S HOARD GONE",
+            "deck": "The Beaten Copycat's Crew Talked, and Someone Listened",
+            "body": "The crew of one of the lake's would-be pirates, beaten at sea this season, have been talking of a hoard their captain kept near his camp among the islands. Fishermen who went to look found only a hole under a spruce stump. Someone was there first, and the papers are not sure whether to call it justice."
           }
         ]
       }
