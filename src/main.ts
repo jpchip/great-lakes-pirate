@@ -64,7 +64,7 @@ import {
   squatsNoticed,
 } from './sim/hideouts/stash';
 import { slipwayHead, withSlipway } from './sim/hideouts/slipway';
-import { CELL_M } from './sim/hideouts/structures';
+import { CELL_M, findStructure } from './sim/hideouts/structures';
 import { LIE_REFUSALS, type LieUntil } from './sim/hideouts/lie-at-anchor';
 import { attachShipyard } from './gameplay/shipyard';
 import { BASE_INSTRUMENTS, hasDivingSuit, type Instruments } from './sim/shipyard/fit';
@@ -293,6 +293,19 @@ import { PointerLook } from './core/pointer-look';
 import { calendarDate } from './core/time';
 import { weekLabel, clockLabel } from './ui/hud/model';
 import { freshWrecks, recordWreck } from './sim/wrecks';
+import {
+  lessonDef,
+  lessonParams,
+  tutorialExitParams,
+  TUTORIAL_SITE,
+  type Lesson,
+  type MarkAt,
+  type TutorialProbe,
+} from './sim/tutorial/lessons';
+import { tutorialWorld } from './sim/tutorial/world';
+import { attachTutorial, type GameTutorial } from './gameplay/tutorial';
+import { createTutorialMarks } from './render/tutorial/marks';
+import { storePendingJump } from './debug/jump-panel';
 
 /** Periodic autosave while safe (plan 16 §4.1). */
 const AUTOSAVE_INTERVAL_MS = 2 * 60_000;
@@ -314,7 +327,7 @@ function poseText(p: Pose): string {
   return `${p.x.toFixed(2)},${p.z.toFixed(2)},${p.heading.toFixed(4)}`;
 }
 
-type SaveStatus = 'created' | 'loaded' | 'recovered' | 'unavailable' | 'error';
+type SaveStatus = 'created' | 'loaded' | 'recovered' | 'unavailable' | 'error' | 'tutorial';
 
 interface OpenedRun {
   state: WorldState;
@@ -358,6 +371,10 @@ async function openRun(
   choice: MenuChoice | undefined,
   params: URLSearchParams,
 ): Promise<OpenedRun> {
+  // A tutorial lesson (plan 13 §5.1) plays in a world of its own that's never saved; the
+  // run in the save, if there is one, is left exactly as it was.
+  const lesson = lessonDef(params.get('tutorial'));
+  if (lesson) return { state: tutorialWorld(lesson), saver: undefined, status: 'tutorial' };
   const setup = choice?.kind === 'new' ? choice.setup : undefined;
   const fresh = (seed: string): WorldState =>
     setup ? createNewRun(setup) : createWorldState(seed);
@@ -401,6 +418,7 @@ async function openRun(
  */
 const START_SWITCHES = [
   'play',
+  'tutorial',
   'newrun',
   'zone',
   'entry',
@@ -510,7 +528,11 @@ async function boot(): Promise<void> {
   // `?renderer=null` boots without WebGL. CI has no GPU, so its smoke test uses this
   // (plan 01 §9); rendering is checked locally.
   // The address bar's switches, or a dev jump's (the jump panel leaves the URL alone).
-  const params = launchParams();
+  // `?tutorial=sailing` (or a lesson's Restart and Next) opens a tutorial lesson with its
+  // own place, weather and clock in place of the address bar's (plan 13 §5.1).
+  let params = launchParams();
+  const urlLesson = lessonDef(params.get('tutorial'));
+  if (urlLesson) params = lessonParams(urlLesson, params);
   const rendererKind = params.get('renderer');
   document.body.dataset['renderer'] = rendererKind === 'null' ? 'null' : 'webgl';
   // `?timewarp=60` runs the clock and weather 60× for the playtest (a game day a minute).
@@ -577,6 +599,8 @@ async function boot(): Promise<void> {
             ? "This browser can't keep a save, so this run won't be saved."
             : undefined,
       onCreating: (creating) => machine.transition(creating ? 'characterCreation' : 'mainMenu'),
+      // Back from a lesson, the menu opens on the lesson list.
+      initialScreen: params.get('menu') === 'tutorial' ? 'tutorial' : undefined,
       // Import run (plan 16 §9): only with no run in the save, so nothing is overwritten.
       importRun:
         prepared.db && !prepared.loaded && !prepared.problem
@@ -599,14 +623,45 @@ async function boot(): Promise<void> {
             }
           : undefined,
       loading: (c) =>
-        c.kind === 'new'
-          ? { title: startingPort(c.setup.background).portName, line: 'May 7, 1900, at dawn' }
-          : {
-              title: prepared.loaded ? savedRunSummary(prepared.loaded.state).shipName : 'the lake',
-              line: 'Back aboard',
-            },
+        c.kind === 'tutorial'
+          ? {
+              title: c.lesson === 'combat' ? 'Open water' : 'Hermit Island',
+              line: `Tutorial: ${lessonDef(c.lesson)?.title ?? 'a lesson'}`,
+            }
+          : c.kind === 'new'
+            ? { title: startingPort(c.setup.background).portName, line: 'May 7, 1900, at dawn' }
+            : {
+                title: prepared.loaded
+                  ? savedRunSummary(prepared.loaded.state).shipName
+                  : 'the lake',
+                line: 'Back aboard',
+              },
     });
   }
+  if (choice?.kind === 'tutorial') {
+    const picked = lessonDef(choice.lesson);
+    if (picked) params = lessonParams(picked, params);
+  }
+  /** The tutorial lesson this session plays (plan 13 §5.1), if it's one. */
+  const tutorialLesson: Lesson | undefined = lessonDef(params.get('tutorial'));
+  if (tutorialLesson) {
+    // Nothing in a lesson reaches the save: no run slots, no last run, no Hall of Captains.
+    prepared.db = undefined;
+    document.body.dataset['tutorial'] = tutorialLesson.id;
+  }
+  /** Opens a lesson afresh: a reload with its switches, the address bar left alone. */
+  const goLesson = (id: string): void => {
+    const lesson = lessonDef(id);
+    if (!lesson) return;
+    const query = lessonParams(lesson, params).toString().replace(/%2C/gi, ',');
+    if (storePendingJump(query)) window.location.reload();
+    else window.location.assign(`${window.location.pathname}?${query}`);
+  };
+  /** Back to the main menu's lesson list. */
+  const leaveTutorial = (): void => {
+    const query = tutorialExitParams(params).toString();
+    window.location.assign(`${window.location.pathname}?${query}`);
+  };
   const { state, saver, status } = await openRun(prepared, choice, params);
   /** A new captain opens the run docked at the background's starting pier (plan 12 §3). */
   const startPier =
@@ -1491,6 +1546,14 @@ async function boot(): Promise<void> {
       leaveAlt: () => abandonRef.current?.leaveAlt(),
     },
     onAbandon: () => void endRef.current?.('abandoned'),
+    // A tutorial lesson's card and pause menu (plan 13 §5.1).
+    tutorial: tutorialLesson
+      ? {
+          restart: () => goLesson(tutorialLesson.id),
+          start: (id) => goLesson(id),
+          leave: leaveTutorial,
+        }
+      : undefined,
     onExport: () => exportRef.current?.() ?? Promise.resolve('Nothing to export yet.'),
     onFrontPageClosed: () => frontPageRef.current?.(),
     eventScene: {
@@ -3214,9 +3277,14 @@ async function boot(): Promise<void> {
     (window as unknown as { __glpCraft: typeof craftHook }).__glpCraft = craftHook;
   }
   // The Fisherman's fish prices and the First Week checklist (piece C).
-  captainRef.current = attachCaptain(ctx, economy.defs, (week) => ui.setFirstWeek(week));
+  // In a tutorial lesson its card stands in for the First Week and the Ambitions.
+  captainRef.current = attachCaptain(ctx, economy.defs, (week) =>
+    ui.setFirstWeek(tutorialLesson ? undefined : week),
+  );
   // Ambitions (Phase 8 piece H): pinned on the HUD, marks in the ledger, a line in the papers.
-  ambitionsRef.current = attachAmbitions(ctx, law.defs, (snapshot) => ui.setAmbitions(snapshot));
+  ambitionsRef.current = attachAmbitions(ctx, law.defs, (snapshot) =>
+    ui.setAmbitions(tutorialLesson ? undefined : snapshot),
+  );
   if (import.meta.env.DEV || params.has('debug')) {
     const amb = ambitionsRef.current;
     const hook = {
@@ -3302,6 +3370,12 @@ async function boot(): Promise<void> {
   const endTheRun = async (cause: RunEndCause, detail?: RunEndDetail): Promise<void> => {
     if (run.over) return;
     run.over = true;
+    if (tutorialLesson) {
+      // A lesson has no end screen and no Hall: it starts over.
+      showNotice(cause === 'abandoned' ? 'Starting the lesson over' : 'That went badly. Again.');
+      window.setTimeout(() => goLesson(tutorialLesson.id), 2500);
+      return;
+    }
     const now = state.environment.clock.gameSeconds;
     const last = buildLastRun(law.defs, state, cause, now, new Date(), detail);
     ctx.events.emit('RunEnded', { cause });
@@ -4819,6 +4893,11 @@ async function boot(): Promise<void> {
           },
         },
       });
+      // A lesson hears the kit and the loot too (plan 13 §5.1): they're not on the bus.
+      if (tutorialLesson) {
+        watch.onHeist((e) => tutorial?.hear(e.type, e));
+        watch.onTool((e) => tutorial?.hear(e.type, e));
+      }
       // The watch's voices, the kit and the loot, heard (piece I).
       if (audio) {
         watch.on((e) => audio.foot.stealth(e));
@@ -4833,6 +4912,12 @@ async function boot(): Promise<void> {
     },
     // Taken on foot: to the lockup as the Morrill would take you at sea (Phase 5's jail).
     captured: (by, conduct, charge) => {
+      // Taken in a lesson: no lockup, the lesson starts over (plan 13 §5.1).
+      if (tutorialLesson) {
+        showNotice('The watch has you. Keep to the dark and come at him from behind.');
+        window.setTimeout(() => goLesson(tutorialLesson.id), 3000);
+        return;
+      }
       // Taken again on a jailbreak: back to the cell, or the rope.
       if (capture.breakingOut) {
         capture.recaptured();
@@ -5124,6 +5209,98 @@ async function boot(): Promise<void> {
     };
     (window as unknown as { __glpBuild: typeof hook }).__glpBuild = hook;
   }
+  /**
+   * Anchors in a hideout site's anchorage once its zone is in, and with `land` goes ashore:
+   * into the boat, rowed in toward the site's strongbox (else the middle of its ground) and
+   * out onto the beach. The dev `?site=` jump and the tutorial (plan 13 §5.1) use it.
+   * Resolves true once it's done, false if it timed out.
+   */
+  const anchorAtSite = async (siteId: string, land: boolean): Promise<boolean> => {
+    const def = siteDef(siteId);
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    const letGo = (): void => {
+      const h = hazards.state;
+      const p = shipPose();
+      Object.assign(sailing.state, { speed: 0, sailLevel: 0, sailSetting: 0 });
+      h.anchor = 'down';
+      h.anchorX = p.x + Math.sin(p.heading) * shipRecord.lengthM * 0.45;
+      h.anchorZ = p.z - Math.cos(p.heading) * shipRecord.lengthM * 0.45;
+    };
+    for (let tries = 0; def && tries < 120; tries++) {
+      await wait(500);
+      if (!zone || zoneData.id !== def.zone) continue;
+      const frame = manifestFrame(zone.manifest);
+      const a = siteAnchorage(def, frame);
+      if (!a) return false;
+      placeShip({ x: a.x, z: a.z, heading: 0 });
+      letGo();
+      if (!land) return true;
+      await wait(1000);
+      const why = await ashore.goAshore();
+      if (why) {
+        // Not settled yet (still under way, the zone half loaded): try again.
+        console.warn(`Going ashore: ${why}`);
+        continue;
+      }
+      // Beside this site's strongbox, else the middle of its build ground. Not any
+      // strongbox in the zone: another hideout's (Stockton's, from Devils) sent the boat
+      // off toward it and ashore on whatever island lay between.
+      const box = hideouts.strongbox(hideoutIdOf(def.id));
+      const fp = siteFootprint(def, frame);
+      const f = fp && siteFrame(def, fp);
+      const to = box ?? (f && siteToZone(f, (f.cols * CELL_M) / 2, (f.rows * CELL_M) / 2));
+      await wait(1500);
+      if (to) {
+        // Row in toward it, to the last of the water before the shore.
+        const n = Math.ceil(Math.hypot(to.x - a.x, to.z - a.z));
+        let at = { x: a.x, z: a.z };
+        for (let i = 0; i <= n; i++) {
+          const p = { x: a.x + ((to.x - a.x) * i) / n, z: a.z + ((to.z - a.z) * i) / n };
+          if ((ctx.terrain?.heightAt(p.x, p.z) ?? 0) > -0.4) break;
+          at = p;
+        }
+        ashore.teleport(at.x, at.z);
+        // Bow to the shore, so she grounds on it and you step out over the bow.
+        ashore.face(Math.atan2(to.x - at.x, -(to.z - at.z)));
+      }
+      await wait(1000);
+      await ashore.stepAshore();
+      return true;
+    }
+    console.warn(`Going ashore at ${siteId} timed out`);
+    return false;
+  };
+  /**
+   * Ties up at a pier as F would (a berth key: `bayfield_fish`), a free side first: one the
+   * traffic holds isn't among the sailing berths, so the next frame would cast her off it
+   * again (as `dockAt` does). False if the pier isn't in this zone or not loaded yet.
+   */
+  const dockAtBerth = (key: string): boolean => {
+    const mine = (b: MooringBerth): boolean => b.dockId.includes(key);
+    const berth = freeBerths().find(mine) ?? allBerths.find(mine);
+    if (!berth) return false;
+    placeShip(berth.pose);
+    const h = hazards.state;
+    h.mooring = 'docked';
+    h.berthId = berth.id;
+    h.from = { ...berth.pose };
+    ports.markDocked(berth.id);
+    return true;
+  };
+  /** Tied up at a pier and on foot on it, once the zone's in (a tutorial lesson's place). */
+  const landAtPier = async (key: string): Promise<boolean> => {
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    for (let tries = 0; tries < 120; tries++) {
+      await wait(500);
+      if (!dockAtBerth(key)) continue;
+      await wait(500);
+      const why = await ashore.goAshore();
+      if (!why) return true;
+      console.warn(`Going ashore: ${why}`);
+    }
+    console.warn(`Going ashore at ${key} timed out`);
+    return false;
+  };
   if (import.meta.env.DEV || params.has('debug')) {
     /**
      * `__glpFoot.dock('bayfield_city')` ties up at a pier as F would, `anchor()` lets go
@@ -5144,20 +5321,7 @@ async function boot(): Promise<void> {
         h.anchorX = p.x + Math.sin(p.heading) * shipRecord.lengthM * 0.45;
         h.anchorZ = p.z - Math.cos(p.heading) * shipRecord.lengthM * 0.45;
       },
-      dock(key: string) {
-        // A free side first: one the traffic holds isn't among the sailing berths, so the
-        // next frame would cast her off it again (as `dockAt` does).
-        const mine = (b: MooringBerth): boolean => b.dockId.includes(key);
-        const berth = freeBerths().find(mine) ?? allBerths.find(mine);
-        if (!berth) return false;
-        placeShip(berth.pose);
-        const h = hazards.state;
-        h.mooring = 'docked';
-        h.berthId = berth.id;
-        h.from = { ...berth.pose };
-        ports.markDocked(berth.id);
-        return true;
-      },
+      dock: (key: string) => dockAtBerth(key),
       /** Puts the ship at (x, z) heading `deg`, way off, e.g. off a beach to anchor. */
       place: (x: number, z: number, deg = 0) => placeShip({ x, z, heading: (deg * Math.PI) / 180 }),
       teleport: (x: number, z: number, y?: number) => ashore.teleport(x, z, y),
@@ -6020,53 +6184,7 @@ async function boot(): Promise<void> {
     // `?site=devils` (any hideout site's slug; Phase 9 piece W) anchors at the site's anchorage,
     // lands, and walks onto its ground beside the shack: the e2e for each background's start.
     const siteJump = params.get('site');
-    if (siteJump) {
-      const def = siteDef(`site.${siteJump}`);
-      void (async () => {
-        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-        for (let tries = 0; def && tries < 120; tries++) {
-          await wait(500);
-          if (!zone || zoneData.id !== def.zone) continue;
-          const frame = manifestFrame(zone.manifest);
-          const a = siteAnchorage(def, frame);
-          if (!a) return;
-          hook.place(a.x, a.z, 0);
-          hook.anchor();
-          await wait(1000);
-          const why = await hook.land();
-          if (why) {
-            // Not settled yet (still under way, the zone half loaded): try again.
-            console.warn(`Going ashore: ${why}`);
-            continue;
-          }
-          // Beside this site's strongbox, else the middle of its build ground. Not any
-          // strongbox in the zone: another hideout's (Stockton's, from Devils) sent the boat
-          // off toward it and ashore on whatever island lay between.
-          const box = hideouts.strongbox(hideoutIdOf(def.id));
-          const fp = siteFootprint(def, frame);
-          const f = fp && siteFrame(def, fp);
-          const to = box ?? (f && siteToZone(f, (f.cols * CELL_M) / 2, (f.rows * CELL_M) / 2));
-          await wait(1500);
-          if (to) {
-            // Row in toward it, to the last of the water before the shore.
-            const n = Math.ceil(Math.hypot(to.x - a.x, to.z - a.z));
-            let at = { x: a.x, z: a.z };
-            for (let i = 0; i <= n; i++) {
-              const p = { x: a.x + ((to.x - a.x) * i) / n, z: a.z + ((to.z - a.z) * i) / n };
-              if ((ctx.terrain?.heightAt(p.x, p.z) ?? 0) > -0.4) break;
-              at = p;
-            }
-            hook.teleport(at.x, at.z);
-            // Bow to the shore, so she grounds on it and you step out over the bow.
-            ashore.face(Math.atan2(to.x - at.x, -(to.z - at.z)));
-          }
-          await wait(1000);
-          hook.stepAshore();
-          return;
-        }
-        console.warn(`Going ashore at ${siteJump} timed out`);
-      })();
-    }
+    if (siteJump) void anchorAtSite(`site.${siteJump}`, true);
   }
   /** G at the helm or on the port screen: ashore, or why not. */
   const goAshore = (): void => {
@@ -6775,6 +6893,126 @@ async function boot(): Promise<void> {
     return `Saved as ${name}. Import it from the main menu on another computer or browser.`;
   };
 
+  // The tutorial lesson (plan 13 §5.1): its card, its marks and the probe its steps read.
+  let tutorial: GameTutorial | undefined;
+  let tutorialTick: ((seconds: number) => void) | undefined;
+  let tutorialClock = 0;
+  const tutorialMarks = tutorialLesson && scene ? createTutorialMarks() : undefined;
+  if (tutorialMarks && scene) scene.scene.add(tutorialMarks.group);
+  if (tutorialLesson) {
+    const lesson = tutorialLesson;
+    const siteId = hideoutIdOf(TUTORIAL_SITE);
+    const groundOf = (): { x: number; z: number } | undefined => {
+      const def = siteDef(TUTORIAL_SITE);
+      if (!def || !zone || zoneData.id !== def.zone || arena) return undefined;
+      const fp = siteFootprint(def, manifestFrame(zone.manifest));
+      const f = fp && siteFrame(def, fp);
+      return f && siteToZone(f, (f.cols * CELL_M) / 2, (f.rows * CELL_M) / 2);
+    };
+    /** A mark in the district ashore (a man, a door, the gangway), zone meters. */
+    const townMark = (at: MarkAt): { x: number; z: number } | undefined => {
+      const w = ashore.watch;
+      if (!ashore.active || !ashore.district || !w) return undefined;
+      let local: { x: number; z: number } | undefined;
+      if ('npc' in at) {
+        const g = w.stealth.guard(at.npc);
+        local = g && { x: g.body.position.x, z: g.body.position.z };
+      } else if ('door' in at) local = w.heist?.doors.find((d) => d.id === at.door);
+      else if ('gangway' in at) local = ashore.stowPoints()[0];
+      return local && ashore.toZone(local.x, local.z);
+    };
+    const marksNow = (): Record<string, { x: number; z: number }> => {
+      const out: Record<string, { x: number; z: number }> = {};
+      if (arena || !zone) return out;
+      for (const m of lesson.setup.marks ?? []) {
+        const at = 'site' in m.at ? groundOf() : 'x' in m.at ? m.at : townMark(m.at);
+        if (at) out[m.id] = { x: at.x, z: at.z };
+      }
+      return out;
+    };
+    const probe = (): TutorialProbe => {
+      const p = shipPose();
+      const site = hideouts.site(siteId);
+      const pieces = site ? [...site.grid.planned(), ...site.grid.built()] : [];
+      // Zone meters: a district ashore walks a frame of its own.
+      const you = ashore.active ? ashore.zoneAt() : undefined;
+      return {
+        mode: machine.mode ?? 'boot',
+        overlay: machine.overlayOpen,
+        ship: {
+          x: p.x,
+          z: p.z,
+          heading: p.heading,
+          speedKn: speedKn(sailing.state),
+          sailLevel: sailing.state.sailLevel,
+          anchored: hazards.state.anchor === 'down',
+        },
+        ashore:
+          machine.mode === 'onFoot'
+            ? ashore.inBoat
+              ? 'boat'
+              : 'foot'
+            : machine.mode === 'build'
+              ? 'foot'
+              : 'aboard',
+        boatBeached: !!ashore.boat?.beached,
+        you: you && { x: you.x, z: you.z },
+        aiming: aim.active,
+        build: {
+          open: buildMode.active,
+          planned: site?.grid.planned().length ?? 0,
+          built: site?.grid.built().length ?? 0,
+          storage: pieces.some((x) => !!findStructure(x.piece.id)?.functions?.storageCu),
+        },
+        marks: marksNow(),
+        foot: {
+          gait: ashore.active ? ashore.character.gait : undefined,
+          gem: document.body.dataset['gem'],
+          tool: ashore.watch?.tools?.selected.id,
+          carryingBody: !!ashore.watch?.tools?.carrying,
+          carryingCrate: !!ashore.watch?.heist?.carrying,
+        },
+      };
+    };
+    tutorial = attachTutorial({
+      ctx,
+      lesson: lesson.id,
+      probe,
+      show: (snapshot) => ui.setTutorial(snapshot),
+      notice: (text) => showNotice(text),
+    });
+    const syncMarks = (): void => {
+      if (!tutorialMarks) return;
+      const marks = tutorial?.probe()?.marks ?? {};
+      const current = tutorial ? lesson.steps[tutorial.progress.step]?.mark : undefined;
+      tutorialMarks.sync(
+        (lesson.setup.marks ?? []).flatMap((m) => {
+          const at = marks[m.id];
+          if (!at || m.kind === 'none') return [];
+          const groundM = Math.max(0, ctx.terrain?.heightAt(at.x, at.z) ?? 0);
+          return [{ id: m.id, kind: m.kind, x: at.x, z: at.z, groundM, current: m.id === current }];
+        }),
+      );
+    };
+    tutorialTick = (seconds) => {
+      tutorialClock += seconds;
+      tutorialMarks?.update(performance.now() / 1000);
+      if (tutorialClock < 0.25 || changingZone || !tutorial) return;
+      tutorial.update(tutorialClock);
+      tutorialClock = 0;
+      syncMarks();
+    };
+    if (import.meta.env.DEV || params.has('debug')) {
+      // `__glpTutorial.state()` reads the lesson's progress and the probe; `.probe()` the game.
+      const hook = {
+        state: () => ({ ...tutorial?.progress, start: undefined, snapshot: tutorial?.snapshot() }),
+        probe: () => probe(),
+        heightAt: (x: number, z: number) => ctx.terrain?.heightAt(x, z),
+      };
+      (window as unknown as { __glpTutorial: typeof hook }).__glpTutorial = hook;
+    }
+  }
+
   const loop = createLoop({
     tick(dt) {
       // A key that just changed the mode (M off the chart) mustn't act again in the new one.
@@ -6888,6 +7126,7 @@ async function boot(): Promise<void> {
       input.endTick();
     },
     frame(alpha, frameSeconds) {
+      tutorialTick?.(frameSeconds);
       if (falseLights) {
         const sun = sunAt(state.environment.clock.gameSeconds).elevationRad;
         falseLights.update(performance.now() / 1000, Math.min(1, Math.max(0, -sun / 0.15)));
@@ -7161,6 +7400,17 @@ async function boot(): Promise<void> {
         ),
       );
     }
+  }
+
+  // A tutorial lesson's place (plan 13 §5.1): hove to where its switches put her, or at
+  // anchor off Hermit Island, aboard or landed. The fight's arena is `?encounter=` below.
+  if (tutorialLesson) {
+    const place = tutorialLesson.setup.place;
+    Object.assign(sailing.state, { speed: 0, sailLevel: 0, sailSetting: 0 });
+    if (place.kind === 'anchored' || place.kind === 'ashore') {
+      void anchorAtSite(TUTORIAL_SITE, place.kind === 'ashore');
+    }
+    if (place.kind === 'pier') void landAtPier(place.dock);
   }
 
   // `?encounter=freighter` (or barge, steamer, tug, cutter, derelict, squall, fogbank,

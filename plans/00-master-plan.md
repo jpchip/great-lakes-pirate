@@ -264,7 +264,7 @@ Each of these gets its own plan doc. Summaries capture decisions plus remaining 
 | 7 | **On Foot: Docks & Islands** | The night loop + island exploration | On-foot mode and the rowboat, the captain's body, one docks district (**Bayfield**, with the lockup for jail and jailbreaks), stealth AI, theft, the walkable saloon and back room, the whiskey trick, one fully walkable island (Stockton). **Built as 0.7.0** ([08 §20](08-docks-district-stealth.md)) |
 | 8 | **Hideouts** | Base loop | Grid building and build mode, storage, crafting (four stations, the still's passive production), the slipway (repairs, crafted upgrades, a new T1 when shipless), laying low and pursuit ending at a hideout, two MVP hideouts (Stockton and Siskiwit Bay, the Lumberjack's start; seven sites by Beta), Ambitions. Tracked in [#136](https://github.com/jpchip/great-lakes-pirate/issues/136) ([09 §16](09-hideouts-building-crafting.md)) |
 | 9 | **Seasons & Secrets** | Depth | Full season cycle (winter rules), island secrets, wrecking, the event system and letters, newspapers, permadeath polish. **Built as 0.9.0** ([11 §18](11-exploration-islands-secrets.md)) |
-| 10 | **Polish & Release** | Ship it | Audio, UI polish, performance, First Week hints (no separate tutorial, §7.2), playtests, player save export/import, the full release checklist ([17 §9](17-testing-performance-release.md)). Builds are 0.10.x release candidates, then **1.0**. (Was Phase 11; the old Phase 10, Expand the Lakes, moved after 1.0 on 2026-11-24.) |
+| 10 | **Polish & Release** | Ship it | Audio, UI polish, performance, First Week hints, an optional tutorial on the main menu ([13 §5.1](13-ui-ux.md)), playtests, player save export/import, the full release checklist ([17 §9](17-testing-performance-release.md)). Builds are 0.10.x release candidates, then **1.0**. (Was Phase 11; the old Phase 10, Expand the Lakes, moved after 1.0 on 2026-11-24.) |
 
 ### 7.1 After 1.0: expansion packs (not scheduled)
 
@@ -282,7 +282,7 @@ Until a pack exists, the "lower lakes" stay an off-chart sink and source for tra
 Decided 2026-11-24, from the polish-phase audit against the plans: these were planned but aren't built, and they move after 1.0 rather than hold it up. Each can come in a 1.x update.
 
 - **Harbor launches and bounty hunters** ([06 §5.2–5.3](06-fame-wanted-law-lighthouses.md)). At sea, the *Morrill* stays the law; ashore, constables, watchmen, marshals and the posse cover tiers 3–5.
-- **A tutorial.** 1.0 keeps the First Week hints only, which fits [12](12-sandbox-events-character-failure.md)'s "no forced tutorial". A guided opening can come later if playtests ask for one.
+- ~~**A tutorial.** 1.0 keeps the First Week hints only, which fits [12](12-sandbox-events-character-failure.md)'s "no forced tutorial". A guided opening can come later if playtests ask for one.~~ Back in 1.0 (2026-11-29): an optional tutorial on the main menu, apart from the run ([13 §5.1](13-ui-ux.md)). It's never forced, so 12's rule stands.
 - **The other walkable districts** (Ashland, Washburn, Superior and Two Harbors, [08 §2.2](08-docks-district-stealth.md)). They stay port screens in 1.0; Bayfield and Duluth are the walkable towns.
 - **Walking the lake bed in the diving suit** ([11 §6.2](11-exploration-islands-secrets.md)). Decided 2026-11-25: 1.0 dives from the deck ([11 §19](11-exploration-islands-secrets.md)); the on-foot dive can come later on top of it.
 
@@ -438,11 +438,13 @@ All planned documents are drafted and their open questions answered. Next:
 | 2026-10-25 | Spike S4: art style B (toon with per-object ink outlines) picked; costs nothing measurable on the baseline laptop (14 §3.4). |
 | 2026-11-16 | Ambitions come in Phase 8; the event system and letters wait for Phase 9 (09 §16.6, 12 §11). |
 | 2026-11-24 | **1.0 is western Lake Superior only.** The other lakes leave the 1.0 scope and become possible expansion packs after release (§7.1). Polish & Release is renumbered from Phase 11 to Phase 10 (0.10.x release candidates, then 1.0) (17). |
-| 2026-11-24 | Harbor launches, bounty hunters, a tutorial and the Ashland, Washburn, Superior and Two Harbors districts move after 1.0 (§7.2). The T3 hull, ship paint, name and flag, the diving suit and deep wrecks, the audio odds and ends and squall gusts with the chart barometer stay in 1.0. |
+| 2026-11-24 | Harbor launches, bounty hunters, ~~a tutorial~~ and the Ashland, Washburn, Superior and Two Harbors districts move after 1.0 (§7.2). The T3 hull, ship paint, name and flag, the diving suit and deep wrecks, the audio odds and ends and squall gusts with the chart barometer stay in 1.0. |
+| 2026-11-29 | The tutorial comes back into 1.0 as an optional set of lessons on the main menu, each in a world of its own that's never saved, round Hermit Island ([13 §5.1](13-ui-ux.md)). |
 
 ---
 
 ## Changelog
+- v0.15: The tutorial is back in 1.0 as optional main-menu lessons ([13 §5.1](13-ui-ux.md)); §7.2 and Phase 10's row say so (2026-11-29).
 - v0.14: New §7.2 lists the planned features deferred past 1.0 (harbor launches, bounty hunters, a tutorial, four walkable districts); Phase 10's row drops the tutorial (2026-11-24).
 - v0.13: 1.0 is western Lake Superior only (2026-11-24). Expand the Lakes leaves the roadmap; Polish & Release becomes Phase 10; new §7.1 lists the expansion-pack ideas for after 1.0; §1 and §2 say Lake Superior.
 - v0.12: Phase 9's roadmap row is marked built as 0.9.0 (11 §18.25).

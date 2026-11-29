@@ -36,6 +36,8 @@ import type { SleepActions, SleepView } from '../gameplay/hideout-life';
 import type { StashSnapshot } from './stash/model';
 import type { StashActions } from '../gameplay/stash';
 import { FirstWeekPage, FirstWeekTracker } from './hud/FirstWeek';
+import { TutorialCard, type TutorialActions } from './hud/Tutorial';
+import type { TutorialSnapshot } from '../sim/tutorial/lessons';
 import type { FirstWeekSnapshot } from '../gameplay/captain';
 import { AmbitionsContext, AmbitionsTracker, type AmbitionActions } from './hud/Ambitions';
 import type { AmbitionsSnapshot } from '../gameplay/ambitions';
@@ -98,6 +100,11 @@ export interface GameUiOptions {
   onExport?: (() => Promise<string>) | undefined;
   /** From the end screen to the main menu. */
   onEndMenu?: (() => void) | undefined;
+  /**
+   * In a tutorial lesson (plan 13 §5.1): its card's buttons, and the pause menu's, which
+   * offer these instead of Export and Abandon (there's no run to export or end).
+   */
+  tutorial?: TutorialActions | undefined;
   /** The tier-5 front page was put down (piece F). */
   onFrontPageClosed?: (() => void) | undefined;
   /** A sandbox event's scene (Phase 9 piece A): a choice, or putting it away. */
@@ -151,6 +158,8 @@ export interface GameUi {
   attachSled(actions: SledActions | undefined): void;
   /** The First Week checklist (Phase 4 piece C); undefined for a run without one. */
   setFirstWeek(snapshot: FirstWeekSnapshot | undefined): void;
+  /** The tutorial lesson's card (plan 13 §5.1); undefined hides it. */
+  setTutorial(snapshot: TutorialSnapshot | undefined): void;
   /** Ambitions (Phase 8 piece H): the HUD's pinned list and the ledger's page. */
   setAmbitions(snapshot: AmbitionsSnapshot | undefined): void;
   /** The notices that went by on the HUD, newest first: the journal's Messages page. */
@@ -193,6 +202,7 @@ export function mountGameUi({
   onEndMenu = () => window.location.assign(window.location.pathname),
   onFrontPageClosed = () => undefined,
   eventScene: sceneActions,
+  tutorial: tutorialActions,
   onPortTab,
 }: GameUiOptions): GameUi {
   const frontPage = signal<FrontPageModel | undefined>(undefined);
@@ -214,6 +224,7 @@ export function mountGameUi({
   let sledActions: SledActions | undefined;
   const lieDocked = signal(false);
   const firstWeek = signal<FirstWeekSnapshot | undefined>(undefined);
+  const tutorial = signal<TutorialSnapshot | undefined>(undefined);
   const ambitions = signal<AmbitionsSnapshot | undefined>(undefined);
   const noticeLog = signal<readonly NoticeLogEntry[]>([]);
   const ambitionsContext = computed(() =>
@@ -414,8 +425,11 @@ export function mountGameUi({
               }
             />
           )}
-          {trackersShown && (weekShown || ambitions.value) && (
+          {trackersShown && (weekShown || ambitions.value || tutorial.value) && (
             <div class="hud-trackers">
+              {tutorial.value && tutorialActions && (
+                <TutorialCard tutorial={tutorial.value} actions={tutorialActions} />
+              )}
               {weekShown && firstWeek.value && (
                 <FirstWeekTracker week={firstWeek.value} setHidden={setFirstWeekHidden} />
               )}
@@ -457,13 +471,26 @@ export function mountGameUi({
               close={() => setMenu(false)}
               reloadNote={reloadNote}
               audio={controls.audio}
-              onExport={onExport}
+              onExport={tutorialActions ? undefined : onExport}
+              tutorial={
+                tutorialActions && {
+                  restart: () => {
+                    setMenu(false);
+                    tutorialActions.restart();
+                  },
+                  leave: () => {
+                    setMenu(false);
+                    tutorialActions.leave();
+                  },
+                }
+              }
               onAbandon={
-                onAbandon &&
-                (() => {
-                  setMenu(false);
-                  onAbandon();
-                })
+                tutorialActions || !onAbandon
+                  ? undefined
+                  : () => {
+                      setMenu(false);
+                      onAbandon();
+                    }
               }
             />
           )}
@@ -571,6 +598,9 @@ export function mountGameUi({
     },
     setFirstWeek(snapshot) {
       firstWeek.value = snapshot;
+    },
+    setTutorial(snapshot) {
+      tutorial.value = snapshot;
     },
     setAmbitions(snapshot) {
       ambitions.value = snapshot;
