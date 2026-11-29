@@ -472,6 +472,86 @@ describe('the papers in the game', () => {
     expect(state.fame.value).toBeGreaterThan(5);
   });
 
+  it("prints a false light's wreck as a ship ashore, never as a crime (the survivors only know they struck)", () => {
+    const { tickTo, papers, law: lawCtl, state } = setup();
+    const witnesses = [
+      {
+        id: 'ship.x.survivors',
+        kind: 'crew' as const,
+        name: "the Ida's survivors",
+        identification: 'schooner' as const,
+      },
+    ];
+    const details = { victim: 'Ida', killed: 2, asWreck: true };
+    lawCtl.commit({ crime: 'crime.false_light', region: CHEQ, witnesses, details });
+    lawCtl.commit({ crime: 'crime.killing', region: CHEQ, witnesses, details });
+    papers.story({
+      kind: 'wreck',
+      key: 'wreck:ida',
+      at: state.environment.clock.gameSeconds,
+      region: CHEQ,
+      ident: 'unknown',
+      victim: 'the schooner barge Ida',
+      killed: 2,
+      words: {
+        struck: 'Lost',
+        fate: 'struck a shoal in the dark and broke up before morning',
+        after: 'She has gone to the bottom.',
+      },
+    });
+    tickTo(DAY + 7 * 3600);
+    expect(papers.state.stories.map((s) => s.kind)).toEqual(['wreck']);
+    const printed = Object.values(papers.state.editions)
+      .flat()
+      .flatMap((e) => [e.lead, ...e.briefs]);
+    const text = printed.map((a) => `${a.headline} ${a.deck} ${a.body}`).join(' ');
+    expect(text).toMatch(/Ida/);
+    expect(text).not.toMatch(/false light|moon-cuss|lantern|murder/i);
+    expect(text).not.toMatch(/[{}]/);
+    // The survivors' report lands with the law (heat), but never in print.
+    tickTo(3 * DAY);
+    expect(heatIn(lawWorld(state, 'seed').law, CHEQ)).toBeGreaterThan(0);
+    expect(papers.state.stories.some((s) => s.kind === 'crime')).toBe(false);
+  });
+
+  it('never names you for a deed nobody saw, however the story reaches the papers', () => {
+    const n = freshNews(0);
+    const s = must(
+      addStory(news, n, {
+        kind: 'legend',
+        key: 'legend:payroll',
+        at: 0,
+        region: CHEQ,
+        legend: 'legend.quarry_payroll',
+        ident: 'person',
+      }),
+    );
+    expect(s.ident).toBe('unknown');
+    const art = renderStory(news, world(3), s, BAYFIELD, 3);
+    expect(art.aboutYou).toBe(false);
+    expect(art.body).not.toMatch(/Ada Reid|Lark/);
+    expect(
+      addStory(news, n, {
+        kind: 'legend',
+        key: 'l2',
+        at: 0,
+        region: CHEQ,
+        legend: 'legend.lucerne',
+        ident: 'person',
+      }),
+    ).toBeUndefined();
+    expect(
+      addStory(news, n, {
+        kind: 'ambition',
+        key: 'a',
+        at: 0,
+        region: CHEQ,
+        ambition: 'ambition.moon_cusser',
+        ident: 'person',
+      }),
+    ).toBeUndefined();
+  });
+
   it('sells a paper for two cents, once an edition, and the paper boy cries it once', () => {
     const { state, papers, seen } = setup();
     const purse = state.player.purse;

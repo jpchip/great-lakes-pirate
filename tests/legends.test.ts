@@ -86,12 +86,17 @@ describe('legends.json, clues.json and caches.json', () => {
   });
 
   it('ties every legend to its curio, fence and story', () => {
-    const stories = (newspapersJson as { stories: { legend: Record<string, unknown> } }).stories
-      .legend;
+    const stories = (
+      newspapersJson as { stories: { legend: Record<string, { anonymous?: boolean }> } }
+    ).stories.legend;
+    // Found under water or deep in a cave, nobody could see it taken: no story at all.
+    const unseen = new Set(['legend.lucerne', 'legend.devils_grotto']);
     for (const l of LEGENDS) {
       if (l.curio) expect(curios.has(l.curio), l.id).toBe(true);
       if (l.fence) expect(fences.has(l.fence), l.id).toBe(true);
-      expect(stories[l.id], l.id).toBeDefined();
+      // Dug up alone: the papers may find the hole, never who dug it.
+      if (unseen.has(l.id)) expect(stories[l.id], l.id).toBeUndefined();
+      else expect(stories[l.id]?.anonymous, l.id).toBe(true);
       expect(l.found).toContain('{cash}');
     }
   });

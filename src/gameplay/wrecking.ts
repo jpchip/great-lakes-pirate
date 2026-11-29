@@ -55,8 +55,9 @@ import type { GameLaw } from './law';
  *   zone, struck, to be boarded from the deep side like any struck ship.
  * - **A broken one** is a wreck site (`how: 'wrecked'`), her cargo still in her.
  * - **The law** hears only what was seen: the false light (`crime.false_light`) from the
- *   keeper or her survivors, and the drowned as a killing on top. Unseen, the papers print a
- *   ship ashore in the night and nothing more.
+ *   keeper or her survivors, and the drowned as a killing on top. The papers never print
+ *   either (nobody ashore knows the light was false): they print a ship ashore or lost in
+ *   the night and nothing more, seen or not.
  * - **An investigation** after several near one light: heat in its region (`addHeat`) and
  *   the *Morrill* ordered there (`investigated`, read by the law's ships).
  * - The Moon-Cusser Ambition counts it (`FeatAccomplished` `moonCussing`), and the
@@ -318,6 +319,7 @@ export function attachWrecking(deps: WreckingDeps): GameWrecking {
       victimClass: s.classId,
       ...(s.owner ? { owner: s.owner } : {}),
       ...(s.drowned > 0 ? { killed: s.drowned } : {}),
+      asWreck: true,
     };
     if (witnesses.length > 0) {
       deps.law.commit({
@@ -336,19 +338,30 @@ export function attachWrecking(deps: WreckingDeps): GameWrecking {
           details,
         });
       }
-    } else {
-      // Nobody saw a light: a ship ashore in the night, the lake's doing for all anyone knows.
-      const cls = recordOf(s.classId)?.name.toLowerCase();
-      deps.papers?.story({
-        kind: 'wreck',
-        key: `wreck:${s.id}`,
-        at: s.at,
-        region: o.region,
-        ident: 'unknown',
-        victim: cls ? `the ${cls} ${s.name}` : s.name,
-        ...(s.drowned > 0 ? { killed: s.drowned } : {}),
-      });
     }
+    // The papers print a ship ashore in the night, witnesses or not: her survivors know they
+    // struck, not why, and nobody ashore can say a light was false.
+    const cls = recordOf(s.classId)?.name.toLowerCase();
+    deps.papers?.story({
+      kind: 'wreck',
+      key: `wreck:${s.id}`,
+      at: s.at,
+      region: o.region,
+      ident: 'unknown',
+      victim: cls ? `the ${cls} ${s.name}` : s.name,
+      ...(s.drowned > 0 ? { killed: s.drowned } : {}),
+      words: broken
+        ? {
+            struck: 'Lost',
+            fate: 'struck a shoal in the dark and broke up before morning',
+            after: 'She has gone to the bottom, and her cargo with her.',
+          }
+        : {
+            struck: 'Aground',
+            fate: 'ran hard aground on a shoal in the dark',
+            after: 'She lies there yet, and her owners have sent for a tug to pull her off.',
+          },
+    });
     ctx.events.emit('FeatAccomplished', { kind: 'moonCussing', region: o.region });
     const dead =
       s.drowned > 0 ? ` ${s.drowned} ${s.drowned === 1 ? 'hand' : 'hands'} drowned.` : '';
