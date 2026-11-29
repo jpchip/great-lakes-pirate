@@ -299,6 +299,7 @@ import {
   tutorialExitParams,
   TUTORIAL_SITE,
   type Lesson,
+  type MarkAt,
   type TutorialProbe,
 } from './sim/tutorial/lessons';
 import { tutorialWorld } from './sim/tutorial/world';
@@ -4892,6 +4893,11 @@ async function boot(): Promise<void> {
           },
         },
       });
+      // A lesson hears the kit and the loot too (plan 13 §5.1): they're not on the bus.
+      if (tutorialLesson) {
+        watch.onHeist((e) => tutorial?.hear(e.type, e));
+        watch.onTool((e) => tutorial?.hear(e.type, e));
+      }
       // The watch's voices, the kit and the loot, heard (piece I).
       if (audio) {
         watch.on((e) => audio.foot.stealth(e));
@@ -4906,6 +4912,12 @@ async function boot(): Promise<void> {
     },
     // Taken on foot: to the lockup as the Morrill would take you at sea (Phase 5's jail).
     captured: (by, conduct, charge) => {
+      // Taken in a lesson: no lockup, the lesson starts over (plan 13 §5.1).
+      if (tutorialLesson) {
+        showNotice('The watch has you. Keep to the dark and come at him from behind.');
+        window.setTimeout(() => goLesson(tutorialLesson.id), 3000);
+        return;
+      }
       // Taken again on a jailbreak: back to the cell, or the rope.
       if (capture.breakingOut) {
         capture.recaptured();
@@ -5258,6 +5270,37 @@ async function boot(): Promise<void> {
     console.warn(`Going ashore at ${siteId} timed out`);
     return false;
   };
+  /**
+   * Ties up at a pier as F would (a berth key: `bayfield_fish`), a free side first: one the
+   * traffic holds isn't among the sailing berths, so the next frame would cast her off it
+   * again (as `dockAt` does). False if the pier isn't in this zone or not loaded yet.
+   */
+  const dockAtBerth = (key: string): boolean => {
+    const mine = (b: MooringBerth): boolean => b.dockId.includes(key);
+    const berth = freeBerths().find(mine) ?? allBerths.find(mine);
+    if (!berth) return false;
+    placeShip(berth.pose);
+    const h = hazards.state;
+    h.mooring = 'docked';
+    h.berthId = berth.id;
+    h.from = { ...berth.pose };
+    ports.markDocked(berth.id);
+    return true;
+  };
+  /** Tied up at a pier and on foot on it, once the zone's in (a tutorial lesson's place). */
+  const landAtPier = async (key: string): Promise<boolean> => {
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+    for (let tries = 0; tries < 120; tries++) {
+      await wait(500);
+      if (!dockAtBerth(key)) continue;
+      await wait(500);
+      const why = await ashore.goAshore();
+      if (!why) return true;
+      console.warn(`Going ashore: ${why}`);
+    }
+    console.warn(`Going ashore at ${key} timed out`);
+    return false;
+  };
   if (import.meta.env.DEV || params.has('debug')) {
     /**
      * `__glpFoot.dock('bayfield_city')` ties up at a pier as F would, `anchor()` lets go
@@ -5278,20 +5321,7 @@ async function boot(): Promise<void> {
         h.anchorX = p.x + Math.sin(p.heading) * shipRecord.lengthM * 0.45;
         h.anchorZ = p.z - Math.cos(p.heading) * shipRecord.lengthM * 0.45;
       },
-      dock(key: string) {
-        // A free side first: one the traffic holds isn't among the sailing berths, so the
-        // next frame would cast her off it again (as `dockAt` does).
-        const mine = (b: MooringBerth): boolean => b.dockId.includes(key);
-        const berth = freeBerths().find(mine) ?? allBerths.find(mine);
-        if (!berth) return false;
-        placeShip(berth.pose);
-        const h = hazards.state;
-        h.mooring = 'docked';
-        h.berthId = berth.id;
-        h.from = { ...berth.pose };
-        ports.markDocked(berth.id);
-        return true;
-      },
+      dock: (key: string) => dockAtBerth(key),
       /** Puts the ship at (x, z) heading `deg`, way off, e.g. off a beach to anchor. */
       place: (x: number, z: number, deg = 0) => placeShip({ x, z, heading: (deg * Math.PI) / 180 }),
       teleport: (x: number, z: number, y?: number) => ashore.teleport(x, z, y),
@@ -6879,11 +6909,23 @@ async function boot(): Promise<void> {
       const f = fp && siteFrame(def, fp);
       return f && siteToZone(f, (f.cols * CELL_M) / 2, (f.rows * CELL_M) / 2);
     };
+    /** A mark in the district ashore (a man, a door, the gangway), zone meters. */
+    const townMark = (at: MarkAt): { x: number; z: number } | undefined => {
+      const w = ashore.watch;
+      if (!ashore.active || !ashore.district || !w) return undefined;
+      let local: { x: number; z: number } | undefined;
+      if ('npc' in at) {
+        const g = w.stealth.guard(at.npc);
+        local = g && { x: g.body.position.x, z: g.body.position.z };
+      } else if ('door' in at) local = w.heist?.doors.find((d) => d.id === at.door);
+      else if ('gangway' in at) local = ashore.stowPoints()[0];
+      return local && ashore.toZone(local.x, local.z);
+    };
     const marksNow = (): Record<string, { x: number; z: number }> => {
       const out: Record<string, { x: number; z: number }> = {};
       if (arena || !zone) return out;
       for (const m of lesson.setup.marks ?? []) {
-        const at = 'site' in m.at ? groundOf() : m.at;
+        const at = 'site' in m.at ? groundOf() : 'x' in m.at ? m.at : townMark(m.at);
         if (at) out[m.id] = { x: at.x, z: at.z };
       }
       return out;
@@ -6892,7 +6934,8 @@ async function boot(): Promise<void> {
       const p = shipPose();
       const site = hideouts.site(siteId);
       const pieces = site ? [...site.grid.planned(), ...site.grid.built()] : [];
-      const you = ashore.active ? ashore.character.position : undefined;
+      // Zone meters: a district ashore walks a frame of its own.
+      const you = ashore.active ? ashore.zoneAt() : undefined;
       return {
         mode: machine.mode ?? 'boot',
         overlay: machine.overlayOpen,
@@ -6922,6 +6965,13 @@ async function boot(): Promise<void> {
           storage: pieces.some((x) => !!findStructure(x.piece.id)?.functions?.storageCu),
         },
         marks: marksNow(),
+        foot: {
+          gait: ashore.active ? ashore.character.gait : undefined,
+          gem: document.body.dataset['gem'],
+          tool: ashore.watch?.tools?.selected.id,
+          carryingBody: !!ashore.watch?.tools?.carrying,
+          carryingCrate: !!ashore.watch?.heist?.carrying,
+        },
       };
     };
     tutorial = attachTutorial({
@@ -6938,7 +6988,7 @@ async function boot(): Promise<void> {
       tutorialMarks.sync(
         (lesson.setup.marks ?? []).flatMap((m) => {
           const at = marks[m.id];
-          if (!at) return [];
+          if (!at || m.kind === 'none') return [];
           const groundM = Math.max(0, ctx.terrain?.heightAt(at.x, at.z) ?? 0);
           return [{ id: m.id, kind: m.kind, x: at.x, z: at.z, groundM, current: m.id === current }];
         }),
@@ -7360,6 +7410,7 @@ async function boot(): Promise<void> {
     if (place.kind === 'anchored' || place.kind === 'ashore') {
       void anchorAtSite(TUTORIAL_SITE, place.kind === 'ashore');
     }
+    if (place.kind === 'pier') void landAtPier(place.dock);
   }
 
   // `?encounter=freighter` (or barge, steamer, tug, cutter, derelict, squall, fogbank,

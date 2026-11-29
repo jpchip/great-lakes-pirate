@@ -32,13 +32,26 @@ function probe(over: Partial<TutorialProbe> = {}): TutorialProbe {
     aiming: false,
     build: { open: false, planned: 0, built: 0, storage: false },
     marks: { 'buoy.west': { x: 250, z: -950 }, 'buoy.anchorage': { x: 100, z: -715 } },
+    foot: {
+      gait: undefined,
+      gem: undefined,
+      tool: undefined,
+      carryingBody: false,
+      carryingCrate: false,
+    },
     ...over,
   };
 }
 
 describe('tutorial lessons (plan 13 §5.1)', () => {
-  it('has the four lessons, each with steps, in the menu order', () => {
-    expect(LESSONS.map((l) => l.id)).toEqual(['sailing', 'rowboat', 'combat', 'hideout']);
+  it('has the five lessons, each with steps, in the menu order', () => {
+    expect(LESSONS.map((l) => l.id)).toEqual([
+      'sailing',
+      'rowboat',
+      'combat',
+      'hideout',
+      'stealth',
+    ]);
     for (const l of LESSONS) {
       expect(l.steps.length).toBeGreaterThan(3);
       expect(new Set(l.steps.map((s) => s.id)).size).toBe(l.steps.length);
@@ -49,7 +62,8 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
       for (const s of l.steps) if (s.mark) expect(marks.has(s.mark)).toBe(true);
     }
     expect(nextLesson('sailing')?.id).toBe('rowboat');
-    expect(nextLesson('hideout')).toBeUndefined();
+    expect(nextLesson('hideout')?.id).toBe('stealth');
+    expect(nextLesson('stealth')).toBeUndefined();
   });
 
   it('uses a site that is nobody’s start, so it is unclaimed in every new world', () => {
@@ -135,6 +149,35 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
     expect(lessonComplete(p)).toBe(true);
   });
 
+  it('the burglary: crouched in the dark, the cosh, the watchman, the lock, the crate aboard', () => {
+    const p = startProgress('stealth');
+    const foot = (f: Partial<TutorialProbe['foot']>) =>
+      probe({
+        mode: 'onFoot',
+        ashore: 'foot',
+        you: { x: 0, z: 0 },
+        foot: { ...probe().foot, ...f },
+      });
+    // Crouched under a lamp is not hidden; crouched in the dark is.
+    expect(advance(p, foot({ gait: 'sneak', gem: 'lit' }))).toEqual([]);
+    expect(advance(p, foot({ gait: 'walk', gem: 'hidden' }))).toEqual([]);
+    expect(advance(p, foot({ gait: 'sneak', gem: 'hidden' })).map((s) => s.id)).toEqual(['crouch']);
+    expect(advance(p, foot({ tool: 'tool.cosh' })).map((s) => s.id)).toEqual(['cosh']);
+    // The watch's own events, heard from off the bus.
+    for (const [type, id] of [
+      ['KnockedOut', 'knock'],
+      ['BodyDropped', 'body'],
+      ['LockPicked', 'lock'],
+      ['CrateLifted', 'crate'],
+      ['CrateStowed', 'stow'],
+    ] as const) {
+      expect(advance(p, foot({}))).toEqual([]);
+      hearEvent(p, type, {});
+      expect(advance(p, foot({})).map((s) => s.id)).toEqual([id]);
+    }
+    expect(lessonComplete(p)).toBe(true);
+  });
+
   it('the card names the step, the mark’s distance and compass point, and what is done', () => {
     const p = startProgress('sailing');
     const pr = probe();
@@ -176,7 +219,13 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
     expect([...out.keys()].sort()).toEqual(['debug', 'menu', 'quality']);
   });
 
-  it('builds each lesson’s world with its hold, guns and powder, and never a First Week', () => {
+  it('builds each lesson’s world with its hold, guns, powder and stores, and never a First Week', () => {
+    const stealth = lessonDef('stealth');
+    if (!stealth) throw new Error('no stealth lesson');
+    const s = tutorialWorld(stealth);
+    expect(s.player.stores['store.cosh']).toBe(1);
+    expect(s.player.stores['store.lockpicks']).toBe(4);
+    expect(s.player.purse).toBeGreaterThan(0);
     const combat = lessonDef('combat');
     const hideout = lessonDef('hideout');
     if (!combat || !hideout) throw new Error('missing lessons');

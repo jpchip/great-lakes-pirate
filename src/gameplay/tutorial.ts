@@ -22,6 +22,8 @@ export interface GameTutorial {
   readonly lesson: Lesson;
   readonly progress: TutorialProgress;
   readonly complete: boolean;
+  /** An event from off the bus (the watch's tools and locks ashore), heard as the bus's are. */
+  hear(type: string, payload: unknown): void;
   /** On the HUD's beat: reads the game and moves the lesson on. */
   update(dtS: number): void;
   snapshot(): TutorialSnapshot | undefined;
@@ -65,6 +67,7 @@ export function attachTutorial(deps: TutorialDeps): GameTutorial {
     get complete() {
       return lessonComplete(progress);
     },
+    hear: (type, payload) => hearEvent(progress, type, payload),
     update(dtS) {
       progress.elapsedS += dtS;
       last = deps.probe();

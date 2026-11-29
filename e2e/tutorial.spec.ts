@@ -33,7 +33,7 @@ test('a lesson from the menu leaves the saved run alone, and Lessons goes back t
   await page.getByTestId('menu-tutorial').click();
   const list = page.getByTestId('tutorial-menu');
   await expect(list).toBeVisible();
-  for (const id of ['sailing', 'rowboat', 'combat', 'hideout']) {
+  for (const id of ['sailing', 'rowboat', 'combat', 'hideout', 'stealth']) {
     await expect(page.getByTestId(`tutorial-lesson-${id}`)).toBeVisible();
   }
   await page.getByTestId('tutorial-start-sailing').click();
@@ -98,5 +98,50 @@ test('the rowboat lesson: into the boat with G, and Restart opens it afresh', as
   await page.getByTestId('tutorial-restart').click();
   await expect(body(page)).toHaveAttribute('data-tutorial-step', 'boat', { timeout: 60_000 });
   await expect(body(page)).toHaveAttribute('data-ashore', 'aboard');
+  expect(errors).toEqual([]);
+});
+
+interface FootHooks {
+  __glpFoot: {
+    behindGuard(id: string, distM?: number): boolean;
+    suspect(on: boolean | undefined): void;
+    teleportLocal(x: number, z: number, headingDeg?: number): boolean;
+    watch(): { guards: { id: string; x: number; z: number }[] };
+  };
+}
+
+test('the burglary lesson: crouch, cosh the watchman, and being taken starts it over', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors = collectErrors(page);
+  await page.goto('/?renderer=null&debug&tutorial=stealth');
+  await expect(body(page)).toHaveAttribute('data-ashore', 'foot', { timeout: 90_000 });
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'crouch');
+  // Crouched in the dark of the pier at midnight.
+  await page.keyboard.down('KeyC');
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'cosh', { timeout: 30_000 });
+  await page.keyboard.up('KeyC');
+  await page.keyboard.press('Digit1');
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'knock', { timeout: 30_000 });
+  await expect(page.getByTestId('tutorial-mark')).toContainText(/\d+ m/);
+  await page.evaluate(() =>
+    (window as unknown as FootHooks).__glpFoot.behindGuard('watchman.hollister_warehouse', 1.4),
+  );
+  await expect(page.getByTestId('foot-tools').getByTestId('foot-prompt')).toContainText(
+    'Knock out',
+  );
+  await page.keyboard.press('KeyF');
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'body', { timeout: 30_000 });
+
+  // Caught in front of a constable: no lockup in a lesson, it starts over.
+  await page.evaluate(() => {
+    const f = (window as unknown as FootHooks).__glpFoot;
+    const c = f.watch().guards.find((g) => g.id === 'constable.lockup');
+    f.suspect(true);
+    if (c) f.teleportLocal(c.x, c.z - 4, 180);
+  });
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'crouch', { timeout: 120_000 });
+  await expect(page.getByTestId('jail-screen')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

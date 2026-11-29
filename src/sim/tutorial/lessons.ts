@@ -9,29 +9,39 @@ import type { InputContext } from '../../core/input';
  * buoys laid for it. Its steps tick themselves off from the game's events and a probe of
  * the game read a few times a second, as the First Week's do, so it teaches by doing.
  *
- * The lessons are all set in one place, the tutorial waters round Hermit Island in the
- * Apostles (an abandoned hideout site that's nobody's start), except the fight, which is
- * an open-water arena of its own. A new lesson is one entry in `LESSONS`.
+ * The lessons are set in the tutorial waters round Hermit Island in the Apostles (an
+ * abandoned hideout site that's nobody's start), except the fight, which is an open-water
+ * arena of its own, and the burglary, which is Bayfield's waterfront at night, alongside
+ * its fish pier. A new lesson is one entry in `LESSONS`.
  */
 
 export const TUTORIAL_ZONE = 'zone.apostles';
 /** The site the rowing and building lessons use: unclaimed in every new run. */
 export const TUTORIAL_SITE = 'site.hermit';
 
-export type LessonId = 'sailing' | 'rowboat' | 'combat' | 'hideout';
+export type LessonId = 'sailing' | 'rowboat' | 'combat' | 'hideout' | 'stealth';
 
 /** A point in the tutorial zone's meters, or one worked out from the site when it's laid. */
 export type MarkAt =
   | { x: number; z: number }
   /** The middle of the site's build ground, ashore. */
-  | { site: 'ground' };
+  | { site: 'ground' }
+  /** Where a man of the district's watch is now (his id). */
+  | { npc: string }
+  /** A door of the district's (its heist id). */
+  | { door: string }
+  /** The foot of your ship's gangway, where a crate goes aboard. */
+  | { gangway: true };
 
-/** A buoy (afloat) or a marker flag (ashore) laid for the lesson. */
+/**
+ * A buoy (afloat) or a marker flag (ashore) laid for the lesson; `none` is drawn nowhere,
+ * only given on the card (a man, a door: the town shows them well enough).
+ */
 export interface TutorialMark {
   id: string;
   label: string;
   at: MarkAt;
-  kind: 'buoy' | 'flag';
+  kind: 'buoy' | 'flag' | 'none';
 }
 
 /** Where the lesson opens. */
@@ -43,7 +53,9 @@ export type TutorialPlace =
   /** At anchor in the site's anchorage, landed on its ground beside the boat. */
   | { kind: 'ashore' }
   /** In an open-water arena with a ship to take (a dev encounter's id). */
-  | { kind: 'arena'; encounter: 'tug' };
+  | { kind: 'arena'; encounter: 'tug' }
+  /** Tied up at a town's pier (a berth key, as `__glpFoot.dock` takes) and on foot on it. */
+  | { kind: 'pier'; dock: string };
 
 export interface TutorialSetup {
   /**
@@ -58,6 +70,8 @@ export interface TutorialSetup {
   powderKegs?: number;
   /** The hold's goods, replacing the starting cargo. */
   hold?: readonly { good: string; qty: number }[];
+  /** The ship's stores set (a cosh, lockpicks), as if bought at the chandlery. */
+  stores?: Readonly<Record<string, number>>;
   marks?: readonly TutorialMark[];
 }
 
@@ -96,6 +110,17 @@ export interface TutorialProbe {
   build: { open: boolean; planned: number; built: number; storage: boolean };
   /** The marks laid, resolved to zone meters. */
   marks: Readonly<Record<string, { x: number; z: number }>>;
+  /**
+   * On foot in a town: how you move (`sneak` is crouched), the light gem's level
+   * (`hidden`, `dim`, `lit`, `exposed`), the tool in hand, and what's in your arms.
+   */
+  foot: {
+    gait: string | undefined;
+    gem: string | undefined;
+    tool: string | undefined;
+    carryingBody: boolean;
+    carryingCrate: boolean;
+  };
 }
 
 /** A game event a step waits for, by name, with an optional test of its payload. */
@@ -391,6 +416,89 @@ export const LESSONS: readonly Lesson[] = [
         hint: 'Walk to the shelving, press F to open the stash, and move the fish across from the hold.',
         keys: 'onFoot',
         event: { type: 'StorageChanged', when: (e) => e['direction'] === 'in' },
+      },
+    ],
+  },
+  {
+    id: 'stealth',
+    title: 'Sneaking and stealing',
+    blurb: 'Bayfield at night: keep to the dark, cosh a watchman, pick a lock, steal a crate.',
+    intro:
+      "Bayfield, near midnight. You've tied up at the fish pier. Hollister's warehouse up the wharf has salted fish in it and a watchman walking round it. You've a cosh and lockpicks from the chandlery.",
+    outro:
+      "The crate's aboard, and it's hot: the law knows Hollister's marks, so sell it to a fence, not a merchant. Another way past a constable is the purse (5 on the belt): face him and offer a bribe. He may take it and look away for the night, or refuse and report you.",
+    setup: {
+      params: { weather: 'clear', wind: '270', hour: '23', day: '1' },
+      place: { kind: 'pier', dock: 'bayfield_fish' },
+      stores: { 'store.cosh': 1, 'store.lockpicks': 4 },
+      marks: [
+        {
+          id: 'npc.watchman',
+          label: 'the watchman',
+          at: { npc: 'watchman.hollister_warehouse' },
+          kind: 'none',
+        },
+        {
+          id: 'door.warehouse',
+          label: 'the door',
+          at: { door: 'hollister_warehouse.door0' },
+          kind: 'none',
+        },
+        { id: 'gangway', label: 'your gangway', at: { gangway: true }, kind: 'none' },
+      ],
+    },
+    steps: [
+      {
+        id: 'crouch',
+        text: 'Crouch down in the shadows',
+        hint: 'Hold C to crouch: slower, but quiet and low. The gem at the bottom of the screen shows how lit you are. Find a spot out of the lamplight where it goes dark.',
+        keys: 'onFoot',
+        check: (p) => p.foot.gait === 'sneak' && p.foot.gem === 'hidden',
+      },
+      {
+        id: 'cosh',
+        text: 'Take the cosh in hand',
+        hint: 'Press 1 for the cosh. The belt is at the bottom: anyone who sees you holding it knows you mean trouble, so draw it in the dark.',
+        keys: 'onFoot',
+        check: (p) => p.foot.tool === 'tool.cosh',
+      },
+      {
+        id: 'knock',
+        text: 'Knock out the warehouse watchman',
+        hint: 'Creep up behind him, out of the corner of his eye, and press F when the prompt says Knock out. If he sees you, his eyes on the HUD fill and he raises the alarm.',
+        keys: 'onFoot',
+        mark: 'npc.watchman',
+        event: { type: 'KnockedOut' },
+      },
+      {
+        id: 'body',
+        text: 'Carry him off and hide him in the dark',
+        hint: 'Hold F to pick him up (you are slow and easy to spot with a man on your shoulder); press F again to put him down. A man found out cold raises the alarm.',
+        keys: 'onFoot',
+        event: { type: 'BodyDropped' },
+      },
+      {
+        id: 'lock',
+        text: 'Pick the warehouse lock',
+        hint: 'Hold F at the door. A pick may break; you have four. Locks are only locked at night.',
+        keys: 'onFoot',
+        mark: 'door.warehouse',
+        event: { type: 'LockPicked' },
+      },
+      {
+        id: 'crate',
+        text: 'Lift a crate of fish',
+        hint: 'Inside, hold F at the stacked crates. With your arms full you can’t run, fight or climb.',
+        keys: 'onFoot',
+        event: { type: 'CrateLifted' },
+      },
+      {
+        id: 'stow',
+        text: 'Carry it aboard your schooner',
+        hint: 'Back down the wharf to your gangway and press F. Keep out of the light: a man carrying a crate at midnight is a thief.',
+        keys: 'onFoot',
+        mark: 'gangway',
+        event: { type: 'CrateStowed' },
       },
     ],
   },
