@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * Phase 8 piece H (plan 09 §16.4, plan 12 §4.1): Ambitions. Pin up to three in the
  * journal's Ambitions page and follow them on the HUD; one met pays its reward, leaves a
- * themed mark in the ledger that can be cleared, and the papers hear of it.
+ * themed mark in the ledger that can be cleared, and the papers hear of it if anyone ashore could.
  */
 
 function collectErrors(page: Page): string[] {
@@ -53,7 +53,8 @@ test('pins three ambitions, follows them on the HUD, and earns a mark', async ({
   await page.getByTestId('ambitions-fold').click();
   await expect(tracker.getByTestId('ambition-pinned')).toHaveCount(3);
 
-  // A thousand dollars in the strongbox: done, paid, unpinned, in the papers.
+  // A thousand dollars in the strongbox: done, paid, unpinned, and nobody's business but
+  // yours, so the papers never hear of it.
   const before = await page.evaluate(() => (window as unknown as Hooks).__glpEconomy.purse());
   const done = await page.evaluate(() =>
     (window as unknown as Hooks).__glpAmbitions.stash(100_000),
@@ -66,7 +67,7 @@ test('pins three ambitions, follows them on the HUD, and earns a mark', async ({
   const stories = await page.evaluate(() =>
     (window as unknown as Hooks).__glpPapers.state().stories.filter((s) => s.kind === 'ambition'),
   );
-  expect(stories.map((s) => s.ambition)).toEqual(['ambition.nest_egg']);
+  expect(stories).toEqual([]);
 
   // Its mark in the ledger, cleared.
   await page.keyboard.press('KeyJ');
