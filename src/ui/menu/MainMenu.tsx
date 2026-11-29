@@ -9,6 +9,7 @@ import { Portrait } from './Portrait';
 import { EndScreen } from '../end/EndScreen';
 import type { LastRun } from '../../sim/run/run-end';
 import type { HallRecord } from '../../sim/run/hall';
+import { LESSONS, type LessonId } from '../../sim/tutorial/lessons';
 
 /**
  * The main menu and character creation (plan 13 §5, plan 12 §2; Phase 4 piece C). The
@@ -18,7 +19,11 @@ import type { HallRecord } from '../../sim/run/hall';
  * one asks first, since there is only ever one run.
  */
 
-export type MenuChoice = { kind: 'continue' } | { kind: 'new'; setup: NewRunSetup };
+export type MenuChoice =
+  | { kind: 'continue' }
+  | { kind: 'new'; setup: NewRunSetup }
+  /** A tutorial lesson (plan 13 §5.1): a throwaway run of its own; the saved run is left be. */
+  | { kind: 'tutorial'; lesson: LessonId };
 
 export interface MainMenuProps {
   saved: SavedRunSummary | undefined;
@@ -37,6 +42,8 @@ export interface MainMenuProps {
    * Resolves to why it was refused, or undefined once the run is in (the menu reloads).
    */
   importRun?: ((file: File) => Promise<string | undefined>) | undefined;
+  /** The screen to open on: the lesson list, coming back from a lesson. */
+  initialScreen?: 'title' | 'tutorial' | undefined;
 }
 
 /** Import run: a file picker behind a menu button, and what came of it. */
@@ -79,7 +86,7 @@ function ImportRun({ importRun }: { importRun(file: File): Promise<string | unde
   );
 }
 
-type Screen = 'title' | 'create' | 'settings' | 'replace' | 'lastRun' | 'hall';
+type Screen = 'title' | 'create' | 'settings' | 'replace' | 'lastRun' | 'hall' | 'tutorial';
 
 /** The renderer isn't up yet, so a preset change never waits for a reload here. */
 const NO_RELOAD_NOTE = signal(false);
@@ -152,6 +159,14 @@ function Title({
         <button
           type="button"
           class="menu-button"
+          data-testid="menu-tutorial"
+          onClick={() => go('tutorial')}
+        >
+          Tutorial
+        </button>
+        <button
+          type="button"
+          class="menu-button"
           data-testid="menu-hall"
           onClick={() => go('hall')}
         >
@@ -167,6 +182,48 @@ function Title({
           Settings
         </button>
       </nav>
+    </div>
+  );
+}
+
+/**
+ * The tutorial's lessons (plan 13 §5.1). Each opens on its own in the waters round Hermit
+ * Island, in a run that's never saved: the captain's run, if there is one, is left as it is.
+ */
+function Tutorial({ start, back }: { start(lesson: LessonId): void; back(): void }) {
+  return (
+    <div class="menu" data-testid="tutorial-menu">
+      <header class="menu-header">
+        <h2>Tutorial</h2>
+        <span class="menu-paused">Hermit Island</span>
+      </header>
+      <p class="menu-note">
+        Short lessons, each set up on its own off Hermit Island in the Apostles. Nothing you do here
+        is saved, and your run is left as it is.
+      </p>
+      <ol class="tutorial-lessons">
+        {LESSONS.map((l) => (
+          <li key={l.id} data-testid={`tutorial-lesson-${l.id}`}>
+            <div>
+              <div class="tutorial-lesson-name">{l.title}</div>
+              <div class="tutorial-lesson-blurb">{l.blurb}</div>
+            </div>
+            <button
+              type="button"
+              class="menu-button primary"
+              data-testid={`tutorial-start-${l.id}`}
+              onClick={() => start(l.id)}
+            >
+              Start
+            </button>
+          </li>
+        ))}
+      </ol>
+      <footer class="menu-footer">
+        <button type="button" class="menu-button" onClick={back}>
+          Back (Esc)
+        </button>
+      </footer>
     </div>
   );
 }
@@ -458,11 +515,12 @@ export function MainMenu({
   choose,
   onCreating,
   importRun,
+  initialScreen = 'title',
 }: MainMenuProps) {
-  const [screen, setScreenState] = useState<Screen>('title');
+  const [screen, setScreenState] = useState<Screen>(initialScreen);
   // The screen as of the last change, read by the Esc listener, which is added once: a
   // listener re-added after each render would miss an Esc pressed before the effect ran.
-  const current = useRef<Screen>('title');
+  const current = useRef<Screen>(initialScreen);
   const setScreen = (next: Screen): void => {
     if ((next === 'create') !== (current.current === 'create')) onCreating?.(next === 'create');
     current.current = next;
@@ -495,6 +553,12 @@ export function MainMenu({
           <Hall records={hall} lastRun={lastRun} go={setScreen} back={() => setScreen('title')} />
         )}
         {screen === 'replace' && saved && <Replace saved={saved} go={setScreen} />}
+        {screen === 'tutorial' && (
+          <Tutorial
+            start={(lesson) => choose({ kind: 'tutorial', lesson })}
+            back={() => setScreen('title')}
+          />
+        )}
         {screen === 'lastRun' && lastRun && (
           <EndScreen run={lastRun} onMenu={() => setScreen('hall')} menuLabel="Back (Esc)" />
         )}

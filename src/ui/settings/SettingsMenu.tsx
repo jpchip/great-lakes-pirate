@@ -61,6 +61,8 @@ export interface SettingsMenuProps {
    * player: where it went, or why it can't be done now (never in danger, §4.2).
    */
   onExport?: (() => Promise<string>) | undefined;
+  /** In a tutorial lesson (plan 13 §5.1): start it over, or go back to the lesson list. */
+  tutorial?: { restart(): void; leave(): void } | undefined;
 }
 
 /** Export run: saves and downloads the run, then says how it went. */
@@ -593,6 +595,26 @@ export function SettingsMenu(props: SettingsMenuProps) {
         <footer class="menu-footer">
           {props.onExport && <ExportRun exportRun={props.onExport} />}
           {props.onAbandon && <Abandon abandon={props.onAbandon} />}
+          {props.tutorial && (
+            <>
+              <button
+                type="button"
+                class="menu-button"
+                data-testid="settings-tutorial-restart"
+                onClick={props.tutorial.restart}
+              >
+                Restart lesson
+              </button>
+              <button
+                type="button"
+                class="menu-button"
+                data-testid="settings-tutorial-leave"
+                onClick={props.tutorial.leave}
+              >
+                Leave the tutorial
+              </button>
+            </>
+          )}
           <button
             type="button"
             class="menu-button primary"

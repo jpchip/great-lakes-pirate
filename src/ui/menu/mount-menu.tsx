@@ -27,6 +27,8 @@ export function showMainMenu(opts: {
   onCreating(creating: boolean): void;
   /** Brings in an exported run (plan 16 §9); undefined when a run is already saved. */
   importRun?: ((file: File) => Promise<string | undefined>) | undefined;
+  /** The screen to open on (the lesson list, back from a lesson). */
+  initialScreen?: 'title' | 'tutorial' | undefined;
   /** The fog card's words once a choice is made. */
   loading(choice: MenuChoice): { title: string; line: string };
 }): Promise<MenuChoice> {
@@ -70,6 +72,7 @@ export function showMainMenu(opts: {
         choose={choose}
         onCreating={opts.onCreating}
         importRun={opts.importRun}
+        initialScreen={opts.initialScreen}
       />,
       opts.root,
     );

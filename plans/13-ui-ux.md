@@ -132,7 +132,7 @@ Define the look and behavior of every piece of interface:
 
 | Screen | Source plan | Key elements |
 |---|---|---|
-| **Main menu** | 12, 16 | Continue (single run), New Run, Hall of Captains, Settings, Credits and Licenses |
+| **Main menu** | 12, 16 | Continue (single run), New Run, Tutorial (§5.1), Hall of Captains, Settings, Credits and Licenses |
 | **Character creation** | 12 §2 | Name, appearance (live 3D preview), background cards (perks, starting hideout and port, "harder start" tag), ship name, seed, permadeath confirmation |
 | **Pause** | — | Resume, Settings, Journal, Save & Quit (autosave), Abandon run (confirm) |
 | **Settings** | 01, 02, 03, 08 | Graphics preset and resolution scale, UI scale, HUD density, audio buses, **control rebinding**, gameplay (manual trim, tips, lookout default), accessibility (§9) |
@@ -157,6 +157,17 @@ Define the look and behavior of every piece of interface:
 | **Hall of Captains** | 12 §9 | Past runs: name, nickname, epitaph, summary |
 | **Loading** | 03 §7 | Period transitions (a chart unrolling, a newspaper page, a fade to fog) plus tips |
 | **First Week checklist** | 12 §3 | A journal page plus a small HUD tracker |
+| **Tutorial** | §5.1 | The lesson list on the main menu; in a lesson, a card on the HUD with the step, how to do it and how far off its buoy or flag lies |
+
+### 5.1 Tutorial (decided 2026-11-29)
+
+An optional tutorial on the main menu, apart from the run: it never replaces the First Week (12's "no forced tutorial" stands), and nothing in it is saved. Each **lesson** is a scenario of its own, opened in a fresh world on a fixed seed (`sim/tutorial/world.ts`) that is never saved, so the captain's run in the save is left exactly as it was: no run slots, no last run, no Hall of Captains. A lesson's death or abandon starts it over.
+
+- **The area.** The tutorial waters round **Hermit Island** in the Apostles: its quarry site is nobody's start, so it's unclaimed in every new world. The fight is an open-water arena of its own.
+- **Scenarios** (`sim/tutorial/lessons.ts`). A lesson sets the boot's URL switches as a dev jump does (weather, wind, clock, `?encounter=`), where she lies (hove to at a point, at anchor in the site's anchorage, or landed on the site), her hold, guns and powder, and the buoys and flags laid for it. A new lesson is one entry in `LESSONS`; `?tutorial=<id>` opens one straight from the address bar.
+- **Steps** tick themselves off from the game's events (by name, with a test of the payload) or a probe of the game read four times a second (the mode, the ship's speed, sail and anchor, ashore or in the boat, aim mode, the site's pieces, the marks). A step that names a mark gives its distance and compass point on the card, and the mark glows.
+- **Lessons:** Sailing (make sail, steer for a buoy, tack, run down to an anchorage, take in sail, anchor), The rowboat (into the boat, row to the beach, step ashore, walk to a flag, shove off, back aboard), Taking a ship (aim mode, a warning shot, keep firing until a fish tug strikes, board, loot, the aftermath) and Building a hideout (build mode, a foundation, shelving, Build, leave build mode, stash goods).
+- **The card** sits first among the trackers on the left, with Restart and Lessons, and **Next** once the lesson's done. The pause menu offers Restart lesson and Leave the tutorial in place of Export run and Abandon run. Lessons go back to the main menu on its lesson list.
 
 ---
 
@@ -283,10 +294,12 @@ All resolved.
 | 2026-10-21 | **No minimap.** |
 | 2026-10-21 | **Auto-written period-voice logbook**, exported at the end of a run. |
 | 2026-10-21 | **Damage numbers off by default**, with a setting to enable them. |
+| 2026-11-29 | **An optional tutorial on the main menu** (§5.1): short lessons, each a scenario in a world of its own that's never saved, round Hermit Island. The First Week stays the in-run guide. |
 
 ---
 
 ## Changelog
+- v0.12: §5.1 the tutorial: a lesson list on the main menu, lessons as scenarios in a throwaway run round Hermit Island, and the lesson card on the HUD (2026-11-29).
 - v0.11: Phase 10: the accessibility pass (§9): interface size, plain font, colour-blind palettes, reduce motion, gentle lightning, brightness, hold or toggle, and rebinding on foot and on the chart.
 - v0.10: Phase 7: the stealth HUD (gem, ring, conduct, eyes, dawn countdown), prompts with hold rings, the tool belt, shop counters, the jailbreak banner and the look-only chart (§12).
 - v0.9: Phase 6: aim mode and the aim HUD, the target card, the white flag, the boarding panel, looting and the aftermath, the back room, abandon ship, wrecks and grudges in the ledger (§12).
