@@ -43,13 +43,13 @@ test('a lesson from the menu leaves the saved run alone, and Lessons goes back t
   const card = page.getByTestId('tutorial-card');
   await expect(card).toBeVisible();
   await expect(page.getByTestId('tutorial-step')).toContainText('Make sail');
-  await expect(page.getByTestId('tutorial-count')).toHaveText('1/6');
+  await expect(page.getByTestId('tutorial-count')).toHaveText('1/8');
   // The lesson's card stands in for the First Week.
   await expect(page.getByTestId('first-week-tracker')).toHaveCount(0);
 
   // W sets sail; she gathers way and the step ticks off, with the buoy's bearing next.
   for (let i = 0; i < 3; i++) await page.keyboard.press('KeyW');
-  await expect(page.getByTestId('tutorial-count')).toHaveText('2/6', { timeout: 30_000 });
+  await expect(page.getByTestId('tutorial-count')).toHaveText('2/8', { timeout: 30_000 });
   await expect(page.getByTestId('tutorial-mark')).toContainText(/\d+ m, (W|NW|SW)/);
   await expect(page.getByTestId('tutorial-done')).toContainText('Make sail');
 

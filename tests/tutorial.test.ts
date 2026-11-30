@@ -25,7 +25,15 @@ function probe(over: Partial<TutorialProbe> = {}): TutorialProbe {
   return {
     mode: 'sailing',
     overlay: false,
-    ship: { x: 650, z: -930, heading: -Math.PI / 2, speedKn: 0, sailLevel: 0, anchored: false },
+    ship: {
+      x: 650,
+      z: -930,
+      heading: -Math.PI / 2,
+      speedKn: 0,
+      sailLevel: 0,
+      sweepsOut: false,
+      anchored: false,
+    },
     ashore: 'aboard',
     boatBeached: false,
     you: undefined,
@@ -93,9 +101,15 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
     ]);
     const stopped = { ...sailing, x: 90, z: -680, sailLevel: 0, speedKn: 0.4 };
     expect(advance(p, probe({ ship: stopped })).map((s) => s.id)).toEqual(['furl']);
+    // The sweeps out, but not yet up to the buoy; then rowed up to it.
+    const sweeping = { ...stopped, sweepsOut: true, speedKn: 1.5 };
+    expect(advance(p, probe({ ship: sweeping })).map((s) => s.id)).toEqual(['sweeps']);
+    expect(advance(p, probe({ ship: { ...stopped, x: 100, z: -705 } }))).toEqual([]);
+    const there = { ...sweeping, x: 100, z: -705 };
+    expect(advance(p, probe({ ship: there })).map((s) => s.id)).toEqual(['row']);
     expect(lessonComplete(p)).toBe(false);
     hearEvent(p, 'AnchorDropped', { shipId: undefined });
-    expect(advance(p, probe({ ship: stopped })).map((s) => s.id)).toEqual(['anchor']);
+    expect(advance(p, probe({ ship: there })).map((s) => s.id)).toEqual(['anchor']);
     expect(lessonComplete(p)).toBe(true);
   });
 
@@ -184,14 +198,14 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
     advance(p, probe({ ship: { ...pr.ship, sailLevel: 3, speedKn: 4 } }));
     const snap = tutorialSnapshot(p, pr);
     expect(snap?.number).toBe(2);
-    expect(snap?.total).toBe(6);
+    expect(snap?.total).toBe(8);
     expect(snap?.done).toEqual(['Make sail and get her moving']);
     expect(snap?.step?.mark).toBe('400 m, W');
     expect(markLine(pr, 'nowhere')).toBeUndefined();
     expect(compassWord(0)).toBe('N');
     expect(compassWord(Math.PI / 2)).toBe('E');
     expect(compassWord(-Math.PI / 4)).toBe('NW');
-    p.step = 6;
+    p.step = 8;
     const done = tutorialSnapshot(p, pr);
     expect(done?.complete).toBe(true);
     expect(done?.step).toBeUndefined();

@@ -6945,6 +6945,7 @@ async function boot(): Promise<void> {
           heading: p.heading,
           speedKn: speedKn(sailing.state),
           sailLevel: sailing.state.sailLevel,
+          sweepsOut: sailing.state.sweepsOut,
           anchored: hazards.state.anchor === 'down',
         },
         ashore:

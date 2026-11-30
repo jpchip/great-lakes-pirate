@@ -93,6 +93,8 @@ export interface TutorialProbe {
     speedKn: number;
     /** The ordered sail, 0 (furled) … 3 (full). */
     sailLevel: number;
+    /** The sweeps are out (R): the long oars that row her when the wind won't serve. */
+    sweepsOut: boolean;
     anchored: boolean;
   };
   /** Where the captain is. */
@@ -176,11 +178,11 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'sailing',
     title: 'Sailing',
-    blurb: 'Make sail, steer by the wind, tack, and bring her to anchor.',
+    blurb: 'Make sail, steer by the wind, tack, row her in on the sweeps, and anchor.',
     intro:
       'Your schooner lies hove to north of Hermit Island with a fresh breeze out of the north. The wind is on the compass at the top of the screen.',
     outro:
-      "She's anchored. That's the whole of it: sail across the wind or off it, tack to get to windward, and anchor where it's shallow enough for the rode.",
+      "She's anchored. That's the whole of it: sail across the wind or off it, tack to get to windward, row on the sweeps where the wind won't serve (a calm, a narrow harbor, a berth, out of irons), and anchor where it's shallow enough for the rode.",
     setup: {
       params: { weather: 'moderate', wind: '0', knots: '13', hour: '10', day: '1' },
       place: { kind: 'sea', x: 650, z: -930, headingDeg: 270 },
@@ -205,17 +207,17 @@ export const LESSONS: readonly Lesson[] = [
       {
         id: 'tack',
         text: 'Tack: bring her bow through the wind',
-        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Keep some way on or she stalls in irons.',
+        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Keep some way on or she stalls in irons; if she does, R puts out the sweeps to row her round.',
         keys: 'sailing',
         event: { type: 'ShipTacked' },
       },
       {
         id: 'run',
-        text: 'Run down to the anchorage buoy off Hermit Island',
+        text: 'Run down toward the anchorage buoy off Hermit Island',
         hint: 'Bear away and let her run with the wind behind her. Mind the island: the water shoals close in.',
         keys: 'sailing',
         mark: 'buoy.anchorage',
-        check: (p) => near(p, 'buoy.anchorage', 60),
+        check: (p) => near(p, 'buoy.anchorage', 200),
       },
       {
         id: 'furl',
@@ -225,9 +227,24 @@ export const LESSONS: readonly Lesson[] = [
         check: (p) => p.ship.sailLevel === 0 && p.ship.speedKn < 1,
       },
       {
+        id: 'sweeps',
+        text: 'Put out the sweeps',
+        hint: 'Press R. The sweeps are long oars worked from the deck: slow, but they move her in a calm, straight into the wind or out of irons, and turn her where the rudder can’t.',
+        keys: 'sailing',
+        check: (p) => p.ship.sweepsOut,
+      },
+      {
+        id: 'row',
+        text: 'Row her up to the anchorage buoy',
+        hint: 'With the sails furled, the sweeps pull her along at a knot or two. A and D turn her, even with almost no way on. R again ships them.',
+        keys: 'sailing',
+        mark: 'buoy.anchorage',
+        check: (p) => p.ship.sweepsOut && near(p, 'buoy.anchorage', 30),
+      },
+      {
         id: 'anchor',
         text: 'Drop the anchor',
-        hint: 'Hold X until the anchor goes. The rode reaches 30 m: in deeper water it won’t reach bottom.',
+        hint: 'Hold X until the anchor goes; the sweeps come in with it. The rode reaches 30 m: in deeper water it won’t reach bottom.',
         keys: 'sailing',
         event: { type: 'AnchorDropped' },
       },
