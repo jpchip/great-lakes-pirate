@@ -48,6 +48,26 @@ export interface StyleLightingUniforms {
   uSnowNight: THREE.IUniform<number>;
 }
 
+/**
+ * Night readability floor (plan 04 §9): the least ambient and rim light the style ever
+ * gets, as linear color. A moonless night drives the hemisphere light to almost nothing,
+ * which left the docks black outside the lamp pools: walls, crates and people in shadow
+ * couldn't be made out. This keeps them a dim moonlit blue instead, well under any lamp
+ * pool, so the dark still reads as dark and the pools as the places you're seen. It only
+ * shows at night: by day the scene's own light is far above it. Seeing and being seen are
+ * worked out from the lamps and the moon in the sim (gameplay/onfoot/perception), not from
+ * these colors, so stealth plays the same.
+ */
+export const NIGHT_SKY_FLOOR = new THREE.Color().setRGB(0.05, 0.062, 0.095);
+export const NIGHT_GROUND_FLOOR = new THREE.Color().setRGB(0.022, 0.026, 0.036);
+export const NIGHT_RIM_FLOOR = new THREE.Color().setRGB(0.035, 0.045, 0.07);
+
+function atLeast(c: THREE.Color, floor: THREE.Color): void {
+  c.r = Math.max(c.r, floor.r);
+  c.g = Math.max(c.g, floor.g);
+  c.b = Math.max(c.b, floor.b);
+}
+
 export class StyleLighting {
   readonly uniforms: StyleLightingUniforms = {
     uKeyDirection: { value: new THREE.Vector3(0, 1, 0) },
@@ -92,6 +112,9 @@ export class StyleLighting {
     u.uSkyAmbient.value.copy(hemi.color).multiplyScalar(hemi.intensity * scale);
     u.uGroundAmbient.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity * scale);
     u.uRimColor.value.copy(rim);
+    atLeast(u.uSkyAmbient.value, NIGHT_SKY_FLOOR);
+    atLeast(u.uGroundAmbient.value, NIGHT_GROUND_FLOOR);
+    atLeast(u.uRimColor.value, NIGHT_RIM_FLOOR);
   }
 
   setLamp(position: THREE.Vector3, color: THREE.Color, range: number): void {
