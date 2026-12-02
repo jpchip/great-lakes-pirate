@@ -9,6 +9,7 @@ import { createCharacter, stepCharacter } from '../src/gameplay/onfoot/controlle
 import { layoutHarbors } from '../src/sim/harbors';
 import {
   ISLANDS,
+  axes,
   placeIsland,
   placeZoneIslands,
   rollCache,
@@ -114,7 +115,7 @@ describe('trunks and rocks as colliders', () => {
     expect(pieceColliders({ ...low, minY: -6.2, maxY: 1 })[0]?.spot).toBe('climb');
   });
 
-  it('a steps piece climbs from the ground to the wharf, no tread over 0.3 m', () => {
+  it('a steps piece climbs from the ground to the wharf edge, no tread over 0.3 m', () => {
     // The same hill as above: the wharf sits on the flat shallows (x ≥ 470).
     const hill = (x: number): number => (x < 470 ? (470 - x) * 0.4 : -0.3);
     const placed = placeIsland(STOCKTON, { x0: 0, z0: 0 }, (x) => hill(x));
@@ -122,13 +123,28 @@ describe('trunks and rocks as colliders', () => {
     if (!wharf) throw new Error('no wharf');
     const steps = placed.pieces.filter((p) => p.kind === 'steps').sort((a, b) => a.maxY - b.maxY);
     expect(steps.length).toBeGreaterThan(1);
-    let prevY = hill(486); // the ground at the stairs' foot (off the wharf, on the flat).
+    // The flight starts at the lake's face and each tread is a stair's going deep.
+    let prevY = -0.3;
     for (const t of steps) {
       expect(t.maxY - prevY).toBeLessThanOrEqual(0.3 + 1e-6);
       expect(t.maxY - prevY).toBeGreaterThan(0);
+      expect(t.depthM).toBeGreaterThanOrEqual(0.35 - 1e-6);
       prevY = t.maxY;
     }
-    expect(prevY).toBeCloseTo(wharf.maxY, 5);
+    // The last tread is at most one riser under the wharf's top, and runs only a key's
+    // depth into the wharf's face: the flight stops at the edge, it isn't buried in it.
+    expect(wharf.maxY - prevY).toBeLessThanOrEqual(0.3 + 1e-6);
+    expect(wharf.maxY - prevY).toBeGreaterThan(0);
+    const top = steps[steps.length - 1];
+    if (!top) throw new Error('no top tread');
+    // In the wharf's own frame, `out` runs toward the water (its face is at depthM / 2).
+    const w = axes(wharf.bearing);
+    const outOf = (x: number, z: number): number => (x - wharf.x) * w.fx + (z - wharf.z) * w.fz;
+    const t = axes(top.bearing);
+    const reach = outOf(top.x + t.fx * (top.depthM / 2), top.z + t.fz * (top.depthM / 2));
+    const keyed = wharf.depthM / 2 - reach;
+    expect(keyed).toBeGreaterThan(0);
+    expect(keyed).toBeLessThanOrEqual(0.35);
   });
 });
 
