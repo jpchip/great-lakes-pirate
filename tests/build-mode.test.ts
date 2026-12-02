@@ -272,6 +272,62 @@ for (const [siteId, background] of [
       }
     });
 
+    it('walks in through the shack door from the ground, no hop needed', () => {
+      const state = createWorldState('build');
+      state.hideouts = startingHideouts(background, 0);
+      const hideouts = attachHideouts({
+        state,
+        zone: () => ({ id: zoneId, frame: manifestFrame(zone.manifest) }),
+        heightAt: (x, z) => zone.terrain.heightAt(x, z),
+        openStash: () => true,
+        notice: () => undefined,
+        curiosShown: () => [],
+      });
+      const s = hideouts.sites()[0]!;
+      // The shack's plank door piece: the opening is on the -z side of its cell.
+      const door = s.grid.all().find((p) => p.piece.id === 'build.door_plank')!.piece;
+      const dx = (door.col + 0.5) * 2;
+      const dz = door.row * 2;
+      // From the pier's deck by the landing, down its steps and on to the door.
+      const a = siteToZone(s.frame, dx, dz - 5);
+      const b = siteToZone(s.frame, dx, dz + 2);
+      const mid = siteToZone(s.frame, dx, dz);
+      const box = { minX: mid.x - 60, minZ: mid.z - 60, maxX: mid.x + 60, maxZ: mid.z + 60 };
+      const scene = buildAshoreScene({
+        ground: {
+          heightAt: (x, z) => zone.terrain.heightAt(x, z),
+          x0: zone.terrain.height.x0,
+          z0: zone.terrain.height.z0,
+          step: zone.terrain.height.step,
+        },
+        center: mid,
+        box,
+        extra: hideouts.colliders(),
+      });
+      const c = createCharacter({ x: a.x, y: s.frame.baseM, z: a.z });
+      const heading = Math.atan2(b.x - a.x, -(b.z - a.z));
+      for (let t = 0; t < 30; t++)
+        stepCharacter(
+          c,
+          { forward: 0, right: 0, run: false, crouch: false, jump: false },
+          heading,
+          scene,
+          1 / 60,
+        );
+      // Straight at the door, walking, never pressing jump.
+      for (let t = 0; t < 360; t++)
+        stepCharacter(
+          c,
+          { forward: 1, right: 0, run: false, crouch: false, jump: false },
+          heading,
+          scene,
+          1 / 60,
+        );
+      const l = zoneToSite(s.frame, c.position.x, c.position.z);
+      expect(l.z, 'got through the door into the shack').toBeGreaterThan(dz + 0.8);
+      expect(c.position.y).toBeCloseTo(s.frame.baseM, 1);
+    });
+
     it('builds a roofed storehouse from materials, and walks on what was built', () => {
       const state = createWorldState('build');
       state.hideouts = startingHideouts(background, 0);

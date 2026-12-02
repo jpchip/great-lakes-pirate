@@ -16,6 +16,7 @@ import {
 } from '../src/sim/hideouts/edit';
 import {
   BuildGrid,
+  offsetLayout,
   packGrid,
   unpackGrid,
   type BuildSite,
@@ -492,7 +493,7 @@ describe('packing (plan 09 §10) and the save (plan 16; save v10)', () => {
     // The short pier (piece C) needs a real shore: tests/build-mode.test.ts lays it.
     for (const s of STARTERS.filter((x) => x.id !== 'starter.pier')) {
       const g = new BuildGrid();
-      const pieces = unpackGrid(s.layout)
+      const pieces = unpackGrid(offsetLayout(s.layout, 1, 1))
         .all()
         .map((p) => p.piece);
       build(flat, pieces, g);
