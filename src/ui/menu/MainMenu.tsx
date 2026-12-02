@@ -120,7 +120,6 @@ function Title({
 }) {
   return (
     <div class="title-card" data-testid="main-menu">
-      <div class="title-kicker">Lake Superior, 1900</div>
       <h1 class="title-name">Great Lakes Pirate</h1>
       <div class="loading-rule" />
       {saved && (
