@@ -102,7 +102,9 @@ test('charts places, opens a lead, fills the journal and sets out a curio', asyn
   await shot(page, '2-journal-leads');
   await page.getByTestId('ledger-tab-legends').click();
   await expect(page.getByTestId('journal-legend')).toHaveCount(2);
-  await expect(page.getByTestId('journal-legend-blank')).toHaveCount(3);
+  await expect(page.getByTestId('journal-legends-unheard')).toHaveText(
+    'Three more tales not yet heard. Ask in the saloons.',
+  );
   await shot(page, '3-journal-legends');
   await page.getByTestId('ledger-tab-discoveries').click();
   await expect(page.locator('[data-discovery="wonder.devils_caves"]')).toContainText(

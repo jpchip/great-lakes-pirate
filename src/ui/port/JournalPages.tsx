@@ -48,39 +48,73 @@ export function LeadsPage({ journal }: { journal: JournalDiscovery }) {
   );
 }
 
+const COUNT_WORDS = [
+  'no',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+];
+function countWord(n: number): string {
+  return COUNT_WORDS[n] ?? String(n);
+}
+
+/** One line for the tales not yet heard, in place of a blank row for each. */
+function unheardText(unheard: number, heard: number): string {
+  const tales = unheard === 1 ? 'tale' : 'tales';
+  if (!heard) {
+    return `No legends heard yet. ${capitalize(countWord(unheard))} ${tales} ${unheard === 1 ? 'goes' : 'go'} round the lakes: ask in the saloons.`;
+  }
+  return `${capitalize(countWord(unheard))} more ${tales} not yet heard. Ask in the saloons.`;
+}
+
 export function LegendsPage({ journal }: { journal: JournalDiscovery }) {
+  const heard = journal.legends.filter((l) => l.status);
+  const unheard = journal.legends.length - heard.length;
   return (
-    <ul class="journal-entries" data-testid="journal-legends">
-      {journal.legends.map((l) =>
-        l.status ? (
-          <li key={l.id} class="journal-entry" data-testid="journal-legend" data-legend={l.id}>
-            <div class="journal-entry-head">
-              <strong>{l.name}</strong>{' '}
-              <span class={`journal-status${l.status === 'Found' ? ' found' : ''}`}>
-                {l.status}
-              </span>
-            </div>
-            <small class="port-dim">
-              {l.where} · {l.heardText}
-            </small>
-            {l.line && <p class="journal-quote">“{l.line}”</p>}
-            <ul class="journal-steps">
-              {l.steps.map((s, i) => (
-                <li key={i} class={s.done ? 'done' : ''}>
-                  <span aria-hidden="true">{s.done ? '✓' : '○'}</span> {s.text}
-                </li>
-              ))}
-            </ul>
-            {l.told && <p class="journal-told">{l.told}</p>}
-          </li>
-        ) : (
-          <li key={l.id} class="journal-entry blank" data-testid="journal-legend-blank">
-            <span class="port-dim">{l.name}. </span>
-            <small class="port-dim">{l.heardText}</small>
-          </li>
-        ),
+    <div data-testid="journal-legends-page">
+      {heard.length > 0 && (
+        <ul class="journal-entries" data-testid="journal-legends">
+          {heard.map((l) => (
+            <li key={l.id} class="journal-entry" data-testid="journal-legend" data-legend={l.id}>
+              <div class="journal-entry-head">
+                <strong>{l.name}</strong>{' '}
+                <span class={`journal-status${l.status === 'Found' ? ' found' : ''}`}>
+                  {l.status}
+                </span>
+              </div>
+              <small class="port-dim">
+                {l.where} · {l.heardText}
+              </small>
+              {l.line && <p class="journal-quote">“{l.line}”</p>}
+              <ul class="journal-steps">
+                {l.steps.map((s, i) => (
+                  <li key={i} class={s.done ? 'done' : ''}>
+                    <span aria-hidden="true">{s.done ? '✓' : '○'}</span> {s.text}
+                  </li>
+                ))}
+              </ul>
+              {l.told && <p class="journal-told">{l.told}</p>}
+            </li>
+          ))}
+        </ul>
       )}
-    </ul>
+      {unheard > 0 && (
+        <p
+          class={heard.length ? 'port-dim' : 'ledger-empty'}
+          data-testid="journal-legends-unheard"
+          data-unheard={unheard}
+        >
+          {unheardText(unheard, heard.length)}
+        </p>
+      )}
+    </div>
   );
 }
 
