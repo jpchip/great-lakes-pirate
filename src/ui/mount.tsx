@@ -325,7 +325,9 @@ export function mountGameUi({
       smugglerActions?.close();
     } else if (stash.value && is('Interact')) {
       e.preventDefault();
-      stashActions?.castOff();
+      // On foot F opened the stores, so it shuts them again; aboard it casts off.
+      if (stash.value.onFoot) stashActions?.close();
+      else stashActions?.castOff();
     } else if (stash.value?.canGoAshore && is('GoAshore')) {
       e.preventDefault();
       stashActions?.goAshore();

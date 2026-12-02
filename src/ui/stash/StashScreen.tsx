@@ -763,6 +763,9 @@ export function StashScreen({ stash, actions }: { stash: StashSnapshot; actions:
     if (stash.tab) setView(stash.tab);
   }, [stash.tab]);
   const shipless = stash.slipway.shipless;
+  // Opened on foot at the shelves: nothing to cast off or go ashore from, and resting is the
+  // bunk's (lying at anchor is the ship's), so only the way back to walking.
+  const aboard = !shipless && !stash.onFoot;
   const [sel, setSel] = useState<{ good: string; index: number; side: Side } | undefined>();
   const list = sel?.side === 'in' ? stash.hold : stash.stash;
   const row = sel && (list.find((r) => r.index === sel.index && r.good === sel.good) ?? undefined);
@@ -856,10 +859,10 @@ export function StashScreen({ stash, actions }: { stash: StashSnapshot; actions:
         )}
         {view === 'storage' && <Cash stash={stash} actions={actions} setMessage={setMessage} />}
         <footer class="menu-footer port-footer">
-          {!shipless && (
+          {aboard && (
             <LieButtons refusal={stash.lieRefusal} lie={actions.lie} setMessage={setMessage} />
           )}
-          {!shipless && stash.canGoAshore && (
+          {aboard && stash.canGoAshore && (
             <button
               type="button"
               class="menu-button"
@@ -869,7 +872,7 @@ export function StashScreen({ stash, actions }: { stash: StashSnapshot; actions:
               Go ashore ({keyName('GoAshore')})
             </button>
           )}
-          {!shipless && (
+          {aboard && (
             <button
               type="button"
               class="menu-button"
@@ -885,7 +888,7 @@ export function StashScreen({ stash, actions }: { stash: StashSnapshot; actions:
             data-testid="stash-close"
             onClick={actions.close}
           >
-            {shipless ? 'Close (Esc)' : 'Back aboard (Esc)'}
+            {stash.onFoot ? 'Back on foot (Esc)' : shipless ? 'Close (Esc)' : 'Back aboard (Esc)'}
           </button>
         </footer>
       </div>

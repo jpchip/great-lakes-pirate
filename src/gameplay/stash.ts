@@ -152,6 +152,8 @@ export interface StashControlOptions {
   toYard?(hideoutId: string): void;
   /** Going ashore from the pier the ship lies at: whether it's offered, and doing it. */
   ashore?: { offered(): boolean; go(): void };
+  /** The captain is on foot (opened at the hideout's shelves, not from the ship). */
+  onFoot?(): boolean;
   /** Curios set out at a hideout (Phase 9 piece O); without it no Curios tab. */
   curios?: {
     view(hideout: string): HideoutCurios;
@@ -289,6 +291,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         shipHere: shipHere(openHideout),
         tab: openTab,
         canGoAshore: canGoAshore(),
+        onFoot: !!opts.onFoot?.(),
         curios: opts.curios?.view(openHideout),
         maps: opts.maps?.rows(),
       }),

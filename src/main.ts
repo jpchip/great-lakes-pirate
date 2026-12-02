@@ -3211,6 +3211,7 @@ async function boot(): Promise<void> {
     launched: (id) => launchedAt(id),
     toYard: (id) => abandon.toYardFrom(id),
     ashore: { offered: () => ashoreOfferedRef.current(), go: () => goAshoreRef.current?.() },
+    onFoot: () => machine.mode === 'onFoot',
   });
   stashRef.current = stash;
   if (import.meta.env.DEV || params.has('debug')) {
@@ -4272,6 +4273,7 @@ async function boot(): Promise<void> {
       load: () => life.load,
       hold: () => state.player.cargo.map((c) => ({ good: c.good, qty: c.qty })),
       bunk: () => hideouts.bunk(),
+      strongbox: (id?: string) => hideouts.strongbox(id),
       /** The salvage piles in the zone: where to stand to lift a load. */
       piles: () =>
         zoneIslands()
