@@ -13,6 +13,7 @@ import {
   poisFileSchema,
   type PoiDef,
   type PoiMarkKind,
+  type PoiPiece,
   type PoiPieceKind,
 } from '../../../data/schemas/pois';
 import { Rng } from '../../core/rng';
@@ -238,6 +239,14 @@ const LADDER_DEPTH_M = 1.2;
 const CAIRN = { widthM: 1.4, heightM: 0.8 };
 /** No `steps` tread rises more than this: well under the controller's step height. */
 const STEP_RISE_M = 0.3;
+/** A `steps` tread's going (front to back): a stone stair's, whatever the piece's depth. */
+const TREAD_M = { min: 0.35, max: 0.6 };
+/** How far the top tread runs on into the face it climbs, so no gap or shared face shows. */
+const TREAD_KEY_M = 0.3;
+/** The lowest a flight's foot goes: wading depth, so it never starts in deep water. */
+const STEPS_FOOT_MIN_M = -0.6;
+/** How far a tread's block goes on down under its foot, into the ground or the lakebed. */
+const TREAD_FOOTING_M = 0.6;
 
 /**
  * Pieces you stand on, placed before the rest so those stand on them: the quarry's cut
@@ -316,6 +325,113 @@ function floorAt(
 }
 
 /**
+ * A flight of `steps` (Phase 7's quarry wharf stair): from the floor at its foot (`at`) up
+ * to the floor `depthM` ahead along `bearing`, the top of the ledge standing there once
+ * ledges are placed, or just the rise of the ground if there's none. The flight's last
+ * riser is the ledge's own face: it climbs to that face's edge, never into the ledge, and
+ * the top tread is keyed a little way into the face so neither a gap nor a shared face
+ * shows. Treads are a stone stair's going (`TREAD_M`), so a tall rise runs the flight
+ * further out from the edge rather than steeper, and none rises more than `STEP_RISE_M`.
+ * It starts no lower than `STEPS_FOOT_MIN_M`, a block standing down to the bed under it.
+ */
+function stepsFlight(
+  piece: PoiPiece,
+  poi: string,
+  at: { x: number; z: number },
+  bearing: number,
+  floor: (x: number, z: number) => number,
+): PlacedPoiPiece[] {
+  const a = axes(bearing);
+  const along = (d: number): { x: number; z: number } => ({
+    x: at.x + a.fx * d,
+    z: at.z + a.fz * d,
+  });
+  const end = along(piece.depthM);
+  const top = floor(end.x, end.z);
+  // The edge: the first point on the way up already at the top.
+  let edge = piece.depthM;
+  for (let d = 0; d <= piece.depthM; d += 0.05) {
+    const p = along(d);
+    if (floor(p.x, p.z) >= top - 0.02) {
+      edge = d;
+      break;
+    }
+  }
+  // Run the flight out from the edge as far as its treads need, its foot where that lands
+  // (a deeper foot wants more treads, so settle it in a few passes).
+  let start = Math.min(0, edge - piece.depthM);
+  let base = 0;
+  let ground = 0;
+  let n = 0;
+  let going = 0;
+  for (let pass = 0; pass < 4; pass++) {
+    const f = along(start);
+    ground = floor(f.x, f.z);
+    base = Math.max(ground, STEPS_FOOT_MIN_M);
+    const rise = top - base;
+    if (rise <= 0.05) return [];
+    n = Math.max(2, Math.ceil(rise / STEP_RISE_M));
+    going = Math.min(TREAD_M.max, Math.max(TREAD_M.min, piece.depthM / (n - 1)));
+    const next = edge - going * (n - 1);
+    if (Math.abs(next - start) < 1e-3) break;
+    start = next;
+  }
+  const footing = Math.min(ground, base) - TREAD_FOOTING_M;
+  const riser = (top - base) / n;
+  const out: PlacedPoiPiece[] = [];
+  for (let k = 1; k < n; k++) {
+    const d0 = start + going * (k - 1);
+    const d1 = k === n - 1 ? edge + TREAD_KEY_M : start + going * k;
+    const mid = along((d0 + d1) / 2);
+    out.push({
+      kind: 'steps',
+      poi,
+      x: mid.x,
+      z: mid.z,
+      bearing,
+      widthM: piece.widthM,
+      depthM: d1 - d0,
+      minY: footing,
+      maxY: base + riser * k,
+    });
+  }
+  return out;
+}
+
+/** How far a wharf ladder stands clear of the side of a flight of steps. */
+const LADDER_CLEAR_M = 1.5;
+
+/**
+ * Slides a ladder along the face it hangs on until it's clear of a flight's treads, the
+ * way that keeps it over the water; left where it is if it isn't in their way.
+ */
+function clearOfFlight(
+  l: PlacedPoiLadder,
+  flight: readonly PlacedPoiPiece[],
+  heightAt: (x: number, z: number) => number,
+): void {
+  const blocked = (x: number, z: number): boolean =>
+    flight.some((t) => insideBox(t, x, z, LADDER_CLEAR_M));
+  if (!blocked(l.x, l.z)) return;
+  const { rx, rz } = axes(l.facing);
+  for (let d = 0.5; d <= 20; d += 0.5) {
+    for (const s of [1, -1]) {
+      const dx = rx * d * s;
+      const dz = rz * d * s;
+      if (blocked(l.x + dx, l.z + dz)) continue;
+      // Still over the lake a little way out from the face.
+      const a = axes(l.facing + Math.PI);
+      if (heightAt(l.x + dx + a.fx, l.z + dz + a.fz) >= 0) continue;
+      l.x += dx;
+      l.z += dz;
+      l.topX += dx;
+      l.topZ += dz;
+      return;
+    }
+  }
+}
+
+/**
  * One prefab set down on the ground drawn (Phase 9 piece P, from Phase 7's quarry): the
  * one way a point of interest is put anywhere. `at` is where its origin goes, in the
  * island's 1 m tile meters (`origin` is their corner in zone meters, as the manifest has
@@ -387,33 +503,11 @@ export function placePoi(
       continue;
     }
     if (piece.kind === 'steps') {
-      // A flight from the ground at its foot to wherever `depthM` ahead lands: the top
-      // of the ledge standing there, once ledges are placed (they go first, above), or
-      // just the rise of the ground itself if there's no ledge to climb onto.
-      const a = axes(pb);
-      const foot = floor(c.x, c.z);
-      const topX = c.x + a.fx * piece.depthM;
-      const topZ = c.z + a.fz * piece.depthM;
-      const top = floor(topX, topZ);
-      const rise = top - foot;
-      if (rise > 0.05) {
-        const n = Math.max(1, Math.ceil(rise / STEP_RISE_M));
-        const treadDepth = piece.depthM / n;
-        const treadRise = rise / n;
-        for (let k = 1; k <= n; k++) {
-          pieces.push({
-            kind: 'steps',
-            poi: at.id,
-            x: c.x + a.fx * treadDepth * (k - 0.5),
-            z: c.z + a.fz * treadDepth * (k - 0.5),
-            bearing: pb,
-            widthM: piece.widthM,
-            depthM: treadDepth,
-            minY: foot - 0.3,
-            maxY: foot + treadRise * k,
-          });
-        }
-      }
+      const flight = stepsFlight(piece, at.id, c, pb, floor);
+      pieces.push(...flight);
+      // A wharf's ladder goes down its far end where the stair already does: move it
+      // along the face, clear of the flight, so you don't climb it up through the treads.
+      for (const l of ladders) clearOfFlight(l, flight, heightAt);
       continue;
     }
     if (piece.kind === 'field') {
