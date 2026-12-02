@@ -29,6 +29,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Open-water ships and wrecks say what to do next:** once you've looked a ship over in an arena, her papers come up at once instead of only when you sail off, and a ship you're close to but not yet alongside says "Come alongside to board her". A wreck says she's abandoned with nothing aboard.
 - **The ending air and a new run (a correction, not a code change):** 0.9.0's known limitations said the ending's tune plays on into a new run. It can't: the end screen goes to the main menu by reloading the page, which stops it.
 
 - **Grappling a wreck from the shoal:** a ship your false light broke up lies on the shoal, so following her in puts you aground beside her. F there now casts the grapple instead of only saying "Aground". Hard aground holds the ship as still as the anchor does, so the grapple works from there too, with or without the anchor down. `__glpSalvage.wreckAt(x, z)` and `.overAt(x, z)` lay a wreck and put the ship at a point for the checks.

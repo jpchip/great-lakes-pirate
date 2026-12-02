@@ -420,6 +420,14 @@ describe('arena rules', () => {
     expect(r.result).toBe('left');
   });
 
+  it('a wreck, once looked over, says there is nothing aboard to board', () => {
+    const r = createArenaRun(devEncounter('derelict', devAt, 0));
+    const near = inputs(0, 100, [{ id: 'dev.derelict', x: 0, z: 0, hunting: false }]);
+    for (let t = 0; t < LOOK_HOLD_S + 0.2; t += 0.1)
+      stepArenaRun(r, { ...near, lookHeld: true }, 0.1);
+    expect(arenaStatus(r, near).join(' ')).toContain('nothing aboard to board');
+  });
+
   it('looking a ship over resolves the encounter', () => {
     const r = createArenaRun(devEncounter('steamer', devAt, 0));
     const near = inputs(0, 100, [{ id: 'dev.steamer', x: 0, z: 0, hunting: false }]);
