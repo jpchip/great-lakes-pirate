@@ -78,6 +78,24 @@ export function siteBuild(site: SiteDef): NonNullable<SiteDef['build']> {
 }
 
 /**
+ * The shack's door steps, unless the pier's own landing steps already stand on that cell
+ * (North Shore's pier ends at the door): there they lead straight up to the sill.
+ */
+export function withoutCoveredSteps(shack: PackedLayout, pier: PackedLayout): PackedLayout {
+  const taken = new Set<string>();
+  for (let i = 0; i + 7 <= pier.built.length; i += 7)
+    taken.add(`${pier.built[i + 1]},${pier.built[i + 2]},${pier.built[i + 3]}`);
+  const built: number[] = [];
+  for (let i = 0; i + 7 <= shack.built.length; i += 7) {
+    const at = shack.built.slice(i, i + 7);
+    const steps = shack.palette[at[0] ?? -1] === 'build.foundation_stairs';
+    if (steps && taken.has(`${at[1]},${at[2]},${at[3]}`)) continue;
+    built.push(...at);
+  }
+  return { ...shack, built };
+}
+
+/**
  * The pieces a new claim of a site starts with: its starter laid at its corner cell, and
  * its short pier (piece C) at its own, both built.
  */
@@ -88,7 +106,7 @@ export function starterLayout(siteId: string): PackedLayout {
   const shack = offsetLayout(starter(s.id).layout, s.col, s.row);
   if (!site.pier) return shack;
   const pier = offsetLayout(starter(site.pier.id).layout, site.pier.col, site.pier.row);
-  return mergeLayouts(shack, pier);
+  return mergeLayouts(withoutCoveredSteps(shack, pier), pier);
 }
 
 export type Hideouts = Record<string, HideoutState>;

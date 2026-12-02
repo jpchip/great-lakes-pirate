@@ -200,6 +200,17 @@ function starterFor(siteId: string): PackedJson {
   if (!site?.pier) return shack;
   // The pier's pieces after the shack's, the palette shared (grid.ts `mergeLayouts`).
   const pier = laid(site.pier);
+  // The shack's door steps give way where the pier's landing steps already stand.
+  const taken = new Set<string>();
+  for (let i = 0; i + 7 <= pier.built.length; i += 7)
+    taken.add(`${pier.built[i + 1]},${pier.built[i + 2]},${pier.built[i + 3]}`);
+  shack.built = shack.built.filter(
+    (_, j) =>
+      shack.palette[shack.built[j - (j % 7)] ?? -1] !== 'build.foundation_stairs' ||
+      !taken.has(
+        `${shack.built[j - (j % 7) + 1]},${shack.built[j - (j % 7) + 2]},${shack.built[j - (j % 7) + 3]}`,
+      ),
+  );
   const palette = [...shack.palette];
   const remap = (a: number[]): number[] => {
     const out = [...a];
