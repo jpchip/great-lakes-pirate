@@ -3882,6 +3882,9 @@ async function boot(): Promise<void> {
     if (machine.mode !== 'sailing' || hazards.state.mooring !== 'free') return [];
     const board = boardingRef.current?.chip();
     if (board) return [board];
+    // In an arena a ship that's a target but not yet alongside says how to board her
+    // (the look chip alone left a resolved look with nothing to do next).
+    if (arena && boardingRef.current?.near()) return ['Come alongside to board her · H hail'];
     const rig = rigChip();
     if (rig) return [rig];
     const grapple = salvage.chip();
@@ -6407,12 +6410,19 @@ async function boot(): Promise<void> {
       arena = materializeArena(ctx.world, enc, layout, land);
       const play = arena;
       sailingOptions.arena = {
-        step: (dt) =>
+        step: (dt) => {
+          const was = play.run.resolved;
           play.step(dt, playerShip, {
             lookHeld: input.isDown('Interact'),
             chartPressed: input.pressed('ToggleChart'),
             law: { locked: lawAtSea.locked, captured: lawAtSea.captured },
-          }),
+          });
+          // The look is done: her papers go up now, not only once you sail off.
+          if (!was && play.run.resolved && play.encounter.kind !== 'squall') {
+            const looked = lookedShipId(play);
+            if (looked) showCard(traffic.lookOver(looked), false);
+          }
+        },
         holdBounds: () => play.holdBounds(),
       };
       scene?.setArena({
@@ -6451,6 +6461,10 @@ async function boot(): Promise<void> {
     placeFogBank(sim, zoneToChart(c, frame), { radiusM, kind: 'advection' });
   };
 
+  /** The ship an arena look is about: a living ship first, else the wreck. */
+  const lookedShipId = (play: ArenaPlay): string | undefined =>
+    (play.ships.find((s) => !s.entity.npc?.derelict) ?? play.ships[0])?.entity.id;
+
   const leaveArena = (result: ArenaResult): void => {
     const play = arena;
     if (!play || leavingArena) return;
@@ -6462,8 +6476,14 @@ async function boot(): Promise<void> {
       elapsedS: play.run.elapsedS,
     };
     // Looked her over: her papers, before her entity goes.
-    const looked = play.ships.find((s) => !s.entity.npc?.derelict)?.entity.id;
-    if (result === 'resolved' && looked && play.encounter.kind !== 'squall') {
+    // (The card went up when the look finished, so only show it here if it hasn't.)
+    const looked = lookedShipId(play);
+    if (
+      result === 'resolved' &&
+      looked &&
+      play.encounter.kind !== 'squall' &&
+      card?.shipId !== looked
+    ) {
       showCard(traffic.lookOver(looked), false);
     }
     clearArena(ctx.world, play);

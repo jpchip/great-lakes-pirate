@@ -302,7 +302,15 @@ export function arenaStatus(
       out.push(run.lookS > 0 ? 'Looking her over…' : 'Hold F to look her over');
     }
   }
-  if (run.resolved) out.push(kind === 'squall' ? 'Squall passed' : 'Looked her over');
+  if (run.resolved) {
+    out.push(
+      kind === 'squall'
+        ? 'Squall passed'
+        : kind === 'derelict'
+          ? 'Looked her over: abandoned, nothing aboard to board'
+          : 'Looked her over',
+    );
+  }
   if ((!run.pursued || run.edgeOpen) && edgeDistanceM(inputs.player) < ARENA_EDGE_WARN_M) {
     out.push(run.pursued ? 'Pulling away: sail on for the chart' : 'Sail on for the chart');
   }
