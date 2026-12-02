@@ -25,7 +25,14 @@ interface Hooks {
     dock(key: string): boolean;
     land(): Promise<string | undefined>;
     interact(): void;
-    state(): { active: boolean; prompt: string | undefined; swimming: boolean };
+    state(): {
+      active: boolean;
+      prompt: string | undefined;
+      swimming: boolean;
+      grounded: boolean;
+      surface: string;
+      at: { x: number; y: number; z: number };
+    };
     save(): Promise<void>;
   };
   __glpIce: { skipTo(iso: string): string };
@@ -156,4 +163,56 @@ test('a reload out on the ice wakes you on the ice, not in the water off the doc
   expect(await hooks(page, (w) => w.__glpFoot.state().swimming)).toBe(false);
   expect((await cold(page)).road).toBeDefined();
   expect(errors).toEqual([]);
+});
+
+test("no hand sled offered on Stockton's pier in May, with open water and no ice road", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand');
+  await page.waitForFunction(() => '__glpPort' in window && '__glpCold' in window);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as unknown as { __glpPort: { dock(k: string): boolean } }).__glpPort.dock(
+            'stockton_landing',
+          ),
+        ),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+  await hooks(page, (w) => w.__glpIce.skipTo('1901-05-07'));
+  await page.getByTestId('stash-go-ashore').click();
+  await expect(page.locator('body')).toHaveAttribute('data-ashore', 'foot', { timeout: 30_000 });
+  // On the pier at her gangway, and a few steps along it each way beside her: nowhere to
+  // put the sled down.
+  await expect
+    .poll(async () => (await hooks(page, (w) => w.__glpFoot.state())).grounded)
+    .toBe(true);
+  const at = (await hooks(page, (w) => w.__glpFoot.state())).at;
+  const seen: (string | undefined)[] = [];
+  for (const [dx, dz] of [
+    [0, 0],
+    [2, 0],
+    [-2, 0],
+    [0, 2],
+    [0, -2],
+    [3, 3],
+    [-3, -3],
+    [3, -3],
+    [-3, 3],
+  ]) {
+    await page.evaluate(
+      ([x, y, z]: number[]) =>
+        (
+          window as unknown as { __glpFoot: { teleport(x: number, z: number, y?: number): void } }
+        ).__glpFoot.teleport(x as number, z as number, y),
+      [at.x + (dx ?? 0), at.y + 0.05, at.z + (dz ?? 0)],
+    );
+    await page.waitForTimeout(300);
+    const s = await hooks(page, (w) => w.__glpFoot.state());
+    seen.push(`${s.prompt} ${s.surface} ${s.swimming}`);
+  }
+  expect(seen.filter((p) => p?.startsWith('Put the hand sled'))).toEqual([]);
 });

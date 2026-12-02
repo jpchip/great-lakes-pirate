@@ -1889,7 +1889,9 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       }
     }
     const nearShip = !!scene.ship && toHull(c.x, c.z) < 4 && (bedAt?.(c.x, c.z) ?? 1) < 0;
-    if (nearShip && !sl) {
+    // Only out on the ice road's ice while it's in: never off a summer dock, or beside her
+    // frozen in at a port with no road to haul along.
+    if (nearShip && !sl && road && iced && iceNow !== undefined) {
       return {
         text: 'Put the hand sled down on the ice',
         act: () => {
