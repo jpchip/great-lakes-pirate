@@ -188,6 +188,8 @@ export interface StashSnapshot {
   tab: StashTab | undefined;
   /** Alongside the hideout's landing: G steps down onto the pier, no boat needed. */
   canGoAshore?: boolean | undefined;
+  /** Opened on foot at the hideout: no ship-side buttons, and Esc goes back to walking. */
+  onFoot?: boolean | undefined;
   /** The Curios tab (Phase 9 piece O): what's set out here, what's aboard, the room. */
   curios?: HideoutCurios | undefined;
 }
@@ -398,6 +400,7 @@ export function stashSnapshot(opts: {
   shipHere?: boolean;
   tab?: StashTab | undefined;
   canGoAshore?: boolean;
+  onFoot?: boolean;
   /** Curios set out here and aboard (Phase 9 piece O). */
   curios?: HideoutCurios | undefined;
   /** Leads to draw into maps at the cartography table (Phase 9 piece T). */
@@ -447,6 +450,7 @@ export function stashSnapshot(opts: {
     }),
     tab: opts.tab,
     ...(opts.canGoAshore ? { canGoAshore: true } : {}),
+    ...(opts.onFoot ? { onFoot: true } : {}),
     ...(opts.curios ? { curios: opts.curios } : {}),
   };
 }
