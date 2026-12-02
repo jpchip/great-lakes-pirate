@@ -85,8 +85,53 @@
   border-bottom: 1px dotted #c7b086;
 }
 
-.build-pieces li.on .build-piece-name {
+.build-piece-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 3px 6px;
+  font-size: 15px;
+}
+
+.build-pieces li:not(.on) .build-piece-pick:hover {
+  background: var(--paper-dark);
+}
+
+.build-pieces li.short:not(.on) .build-piece-pick {
+  opacity: 0.55;
+}
+
+.build-pieces li.on .build-piece-pick {
+  color: var(--paper);
+  background: var(--ink);
   font-weight: bold;
+}
+
+.build-piece-now {
+  font-weight: normal;
+  font-size: 11px;
+  text-transform: capitalize;
+  opacity: 0.85;
+}
+
+.build-material {
+  margin: 4px 0 2px 6px;
+  padding-left: 8px;
+  border-left: 2px solid var(--ink);
+}
+
+.build-material-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 2px;
 }
 
 .build-variants {

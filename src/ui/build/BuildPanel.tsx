@@ -42,28 +42,50 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
           ))}
         </nav>
         <ul class="build-pieces">
-          {s.pieces.map((p) => (
-            <li key={p.id} class={s.held?.id === p.id ? 'on' : ''}>
-              <span class="build-piece-name">{p.name}</span>
-              <span class="build-variants">
-                {p.variants.map((v) => (
-                  <button
-                    key={v.index}
-                    class={[
-                      s.held?.id === p.id && s.held.variant === v.index ? 'on' : '',
-                      v.afford > 0 ? '' : 'short',
-                    ].join(' ')}
-                    title={`${v.cost} · enough for ${v.afford}`}
-                    onClick={() => a.piece(p.id, v.index)}
-                    data-testid={`build-piece-${p.id}-${v.index}`}
-                  >
-                    {v.material}
-                    <small>{v.cost}</small>
-                  </button>
-                ))}
-              </span>
-            </li>
-          ))}
+          {s.pieces.map((p) => {
+            const on = s.held?.id === p.id;
+            const current = on ? p.variants[s.held?.variant ?? 0] : undefined;
+            const any = p.variants.some((v) => v.afford > 0);
+            return (
+              <li key={p.id} class={`${on ? 'on' : ''} ${any ? '' : 'short'}`}>
+                <button
+                  class="build-piece-pick"
+                  aria-pressed={on}
+                  onClick={() => a.piece(p.id)}
+                  data-testid={`build-piece-${p.id}`}
+                >
+                  <span class="build-piece-name">{p.name}</span>
+                  {on && current && (
+                    <small class="build-piece-now">
+                      {current.material} · {current.cost}
+                    </small>
+                  )}
+                </button>
+                {on && (
+                  <div class="build-material" role="group" aria-label="Material">
+                    <span class="build-material-label">Material</span>
+                    <span class="build-variants">
+                      {p.variants.map((v) => (
+                        <button
+                          key={v.index}
+                          class={[
+                            s.held?.variant === v.index ? 'on' : '',
+                            v.afford > 0 ? '' : 'short',
+                          ].join(' ')}
+                          title={`${v.cost} · enough for ${v.afford}`}
+                          onClick={() => a.piece(p.id, v.index)}
+                          data-testid={`build-piece-${p.id}-${v.index}`}
+                        >
+                          {v.material}
+                          <small>{v.cost}</small>
+                        </button>
+                      ))}
+                    </span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
         <section class="build-onhand">
           <h3>On hand{s.fromHold ? ' (storage and hold)' : ' (storage)'}</h3>
