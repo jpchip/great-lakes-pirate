@@ -71,7 +71,8 @@ export interface BuildPanelSnapshot {
 
 export interface BuildActions {
   category(id: string): void;
-  piece(id: string, variant: number): void;
+  /** Picks a piece; with no variant it keeps or chooses the material itself. */
+  piece(id: string, variant?: number): void;
   tool(tool: 'place' | 'remove'): void;
   level(delta: number): void;
   grid(): void;

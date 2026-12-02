@@ -5177,7 +5177,7 @@ async function boot(): Promise<void> {
       },
       key: (code: string, mods?: { ctrl?: boolean; shift?: boolean }) =>
         buildMode.dev.key(code, mods),
-      select: (id: string, variant = 0) => buildMode.actions.piece(id, variant),
+      select: (id: string, variant?: number) => buildMode.actions.piece(id, variant),
       tool: (t: 'place' | 'remove') => buildMode.actions.tool(t),
       build: () => buildMode.actions.build(),
       give: (goods: Record<string, number>, hideoutId?: string) => {

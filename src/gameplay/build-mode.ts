@@ -187,6 +187,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
   // The camera: an orbit around a target on the level edited, zone meters.
   const cam = { tx: 0, tz: 0, yaw: 0, pitch: 0.9, dist: 30 };
   const keys = new Set<string>();
+  /** The material last chosen for each piece, so picking the piece again keeps it. */
+  const lastVariant = new Map<string, number>();
   let orbiting: { x: number; y: number } | undefined;
 
   const def = (): StructureDef | undefined => (held ? findStructure(held.id) : undefined);
@@ -864,9 +866,24 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       tool = 'place';
       rev++;
     },
-    piece(id, variant) {
+    piece(id, chosen) {
       const d = findStructure(id);
       if (!d) return;
+      let variant = chosen ?? 0;
+      if (chosen === undefined) {
+        // Picking the piece itself: keep its material when it is already held, else the one
+        // last used on it, else the one the piece in hand was in, else the first affordable.
+        const heldMat = (held && findStructure(held.id)?.variants[held.variant]?.material) || '';
+        const byMat = d.variants.findIndex((v) => v.material === heldMat);
+        const onHand = materialsOnHand(sources());
+        const needs = costOf(grid?.planned().map((p) => p.piece) ?? []);
+        const first = d.variants.findIndex((v) => affordable(v.cost, onHand, needs) > 0);
+        variant =
+          held?.id === id
+            ? held.variant
+            : (lastVariant.get(id) ?? (byMat >= 0 ? byMat : Math.max(first, 0)));
+      }
+      lastVariant.set(id, variant);
       held = { id, variant, rot: held?.rot ?? 0, flip: held?.flip ?? false };
       if (d.placement !== 'prop') held.rot &= 3;
       category = d.category;
