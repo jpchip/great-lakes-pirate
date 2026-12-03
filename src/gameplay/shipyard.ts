@@ -98,6 +98,8 @@ export interface ShipyardOptions {
   fameTier?(): number;
   /** Effects that aren't fitted gear: the curios owned and the sets completed. */
   passive?(): readonly UpgradeEffects[];
+  /** A standing discount at a port's yard and chandlery (a favor owed), 0 to 0.25. */
+  discount?(port: string): number;
 }
 
 const REFUSALS: Record<ShipyardRefusal, string> = {
@@ -210,6 +212,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
         port,
         to,
         ctx.state.environment.clock.gameSeconds,
+        opts.discount?.(port) ?? 0,
       );
       if (!r.ok) return REFUSALS[r.reason];
       // Named before the news goes out, so the law's new profile carries her new name.
@@ -227,7 +230,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
         port,
         upgrade,
         source,
-        0,
+        opts.discount?.(port) ?? 0,
         opts.fameTier?.() ?? 0,
       );
       if (!r.ok) return REFUSALS[r.reason];

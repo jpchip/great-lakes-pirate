@@ -118,6 +118,8 @@ export interface StationWatchOptions {
   /** The save's record for this light (made if absent). */
   record(): LightStationState;
   conditions(): WatchConditions;
+  /** The keeper's key is yours (a find's `rewards.key`): he welcomes you by day whatever you're wanted for. */
+  keyed?(): boolean;
   tier: number;
   seed: string;
   runSeed(): number;
@@ -432,7 +434,8 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
   const onGrounds = (p: CharacterState): boolean =>
     Math.hypot(p.position.x - st.light.x, p.position.z - st.light.z) <= rules.groundsM;
   const night = (): boolean => isNight(skyAt(now(), opts.conditions().cloud01));
-  const welcome = (): boolean => !night() && welcomeAt(opts.conditions().wantedTier, rules);
+  const welcome = (): boolean =>
+    !night() && (opts.keyed?.() === true || welcomeAt(opts.conditions().wantedTier, rules));
 
   const conductNow = (p: CharacterState): Conduct => {
     let reason: ConductReason | undefined;

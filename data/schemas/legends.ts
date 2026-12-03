@@ -70,9 +70,13 @@ export const rewardsSchema = z
       .min(1)
       .optional(),
     part: idOf('upgrade').optional(),
+    /** A keeper's key: its station's grounds are open to you whatever your Wanted. */
+    key: idOf('light').optional(),
+    /** A standing discount at one port's yard and chandlery (a favor owed, up to 25%). */
+    discount: z.object({ port: idOf('port'), share: z.number().gt(0).max(0.25) }).optional(),
     text: z.string().min(1).optional(),
   })
-  .refine((r) => r.chart || r.part, 'empty rewards');
+  .refine((r) => r.chart || r.part || r.key || r.discount, 'empty rewards');
 export type RewardsDef = z.infer<typeof rewardsSchema>;
 
 export const legendDefSchema = z.object({

@@ -68,7 +68,7 @@ import { CELL_M, findStructure } from './sim/hideouts/structures';
 import { LIE_REFUSALS, type LieUntil } from './sim/hideouts/lie-at-anchor';
 import { attachShipyard } from './gameplay/shipyard';
 import { giveRewards } from './gameplay/rewards';
-import { holeAt } from './sim/rewards';
+import { hasKey, holeAt, yardDiscount } from './sim/rewards';
 import { BASE_INSTRUMENTS, hasDivingSuit, type Instruments } from './sim/shipyard/fit';
 import { defaultShipState } from './sim/shipyard/shipyard';
 import { liveryOf } from './sim/shipyard/cosmetics';
@@ -907,6 +907,8 @@ async function boot(): Promise<void> {
     fameTier: () => fameTier(gameLaw(), state.fame.value),
     // The curios you own, and the sets you've completed, are small bonuses on the ship.
     passive: () => curioEffects(state.curios ?? []),
+    // A favor owed at a port's yard (a find's `rewards.discount`).
+    discount: (port) => yardDiscount(state, port),
   });
   // A curio found, or gear found whole, refits the ship.
   ctx.events.on('CurioFound', () => shipyard.refit());
@@ -4618,6 +4620,7 @@ async function boot(): Promise<void> {
         station,
         scene,
         record: () => stationRecord(station.def.light),
+        keyed: () => hasKey(state, station.def.light),
         tier: tierNow(),
         seed: trafficSeed,
         runSeed: () => state.environment.weather.noiseSeed,

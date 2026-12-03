@@ -417,6 +417,8 @@ export interface PortSources {
   trader: Trader & { stores: ShipStores };
   /** The captain's Fame tier: some stores are sold only to a known name (the pistol). */
   fameTier?: number;
+  /** A standing discount at this port's yard and chandlery (a favor owed). */
+  yardDiscount?: number;
   capacity: number;
   load01: number;
   cargoSpeedLoss: number;
@@ -950,6 +952,7 @@ export function portSnapshot(src: PortSources): PortSnapshot {
           port,
           place,
           gameSeconds,
+          discount: src.yardDiscount ?? 0,
         })
       : undefined;
 

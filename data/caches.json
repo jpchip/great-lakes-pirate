@@ -59,7 +59,8 @@
       "always": true,
       "rewards": {
         "part": "upgrade.sounding_machine",
-        "text": "Under the bag, a lead and line in a sailcloth roll, marked in fathoms. You fit the sounding machine to the ship at once."
+        "text": "Under the bag, a lead and line in a sailcloth roll, marked in fathoms: you fit the sounding machine at once. And a brass key with a tag: \"Michigan Island light, side door.\" The keeper there will take you in by day, whatever the law says of you.",
+        "key": "light.michigan"
       }
     },
     {
@@ -218,11 +219,15 @@
         }
       ],
       "cashCents": [3000, 9000],
-      "found": "Behind the woodpile, a sack: {cash} and a set of the camp's good blocks and falls.",
+      "found": "Behind the woodpile, a sack: {cash}, a set of the camp's good blocks and falls, and the lumber company's IOU.",
       "note": "A lumber company clerk's note: \"The cruiser's wages are in the woodpile at his Ironwood camp. He's not coming back for them.\"",
       "rewards": {
         "part": "upgrade.improved_blocks",
-        "text": "Good blocks and falls from a lumber camp. You rig them at once."
+        "text": "Good blocks and falls from a lumber camp: you rig them at once. And the company's IOU, signed by its Bayfield agent: the yard there owes you a tenth off, and honors it.",
+        "discount": {
+          "port": "port.bayfield",
+          "share": 0.1
+        }
       }
     },
     {

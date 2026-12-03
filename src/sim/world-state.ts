@@ -760,7 +760,15 @@ export const worldStateSchema = z.object({
    * completed), by source id, so each pays once. Optional, so no version bump: absent,
    * none have been.
    */
-  rewards: z.object({ granted: z.array(z.string()) }).optional(),
+  rewards: z
+    .object({
+      granted: z.array(z.string()),
+      /** Keepers' keys held, by light id. */
+      keys: z.array(z.string()).optional(),
+      /** Standing yard discounts, by port id: the share off. */
+      discounts: z.record(z.string(), z.number()).optional(),
+    })
+    .optional(),
   /**
    * Salvage (plan 11 §6, §14 `wrecks[].salvaged`; Phase 9 piece U): what the grapple has
    * brought up from each wreck worked, the old ones and the run's, by wreck id. Optional:

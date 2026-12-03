@@ -40,6 +40,12 @@ export function grantRewards(
     ship.upgrades.push(part.id);
     fitted = part.id;
   }
+  const r = state.rewards as NonNullable<typeof state.rewards>;
+  if (rewards.key && !(r.keys ??= []).includes(rewards.key)) r.keys.push(rewards.key);
+  if (rewards.discount) {
+    const d = (r.discounts ??= {});
+    d[rewards.discount.port] = Math.max(d[rewards.discount.port] ?? 0, rewards.discount.share);
+  }
   if (rewards.text) lines.push(rewards.text);
   return { text: lines.length ? lines.join(' ') : undefined, fitted };
 }
@@ -59,3 +65,11 @@ export function holeAt(
   }
   return undefined;
 }
+
+/** Whether you hold the keeper's key to this light. */
+export const hasKey = (state: Pick<WorldState, 'rewards'>, light: string): boolean =>
+  state.rewards?.keys?.includes(light) ?? false;
+
+/** The standing discount you've earned at a port's yard and chandlery (0 to 0.25). */
+export const yardDiscount = (state: Pick<WorldState, 'rewards'>, port: string): number =>
+  state.rewards?.discounts?.[port] ?? 0;

@@ -8,11 +8,13 @@ import {
   placeDef,
   placeTargets,
 } from '../src/sim/discovery/discovery';
-import { grantRewards, holeAt } from '../src/sim/rewards';
+import { grantRewards, hasKey, holeAt, yardDiscount } from '../src/sim/rewards';
 import { fitShip } from '../src/sim/shipyard/fit';
 import { defaultHazardRules } from '../src/sim/sailing/hazard-rules';
 import { sailShipRecord } from '../src/sim/sailing/ships';
 import { defaultShipState } from '../src/sim/shipyard/shipyard';
+import { gameEconomy } from '../src/sim/economy/defs';
+import { yardSnapshot } from '../src/ui/port/shipyard-model';
 import { createWorldState } from '../src/sim/world-state';
 
 const gap = 'anchorage.eagle_gap';
@@ -65,5 +67,48 @@ describe('rewards that change play', () => {
     const all = curios.map((c) => ({ id: c.id }));
     expect(completedSets(all.slice(1))).toHaveLength(0);
     expect(completedSets(all).map((s) => s.id)).toEqual(curioSets().map((s) => s.id));
+  });
+
+  it("holds a keeper's key and a yard discount, the larger discount standing", () => {
+    const state = createWorldState('rewards3');
+    expect(hasKey(state, 'light.michigan')).toBe(false);
+    expect(yardDiscount(state, 'port.bayfield')).toBe(0);
+    grantRewards(
+      state,
+      'a',
+      { key: 'light.michigan', discount: { port: 'port.bayfield', share: 0.1 } },
+      () => true,
+    );
+    grantRewards(state, 'b', { discount: { port: 'port.bayfield', share: 0.05 } }, () => true);
+    expect(hasKey(state, 'light.michigan')).toBe(true);
+    expect(hasKey(state, 'light.sand')).toBe(false);
+    expect(yardDiscount(state, 'port.bayfield')).toBe(0.1);
+    expect(yardDiscount(state, 'port.ashland')).toBe(0);
+  });
+
+  it('prices gear and hulls less where a discount is owed', () => {
+    const world = createWorldState('rewards4');
+    const owner = world.player;
+    const markets = world.markets;
+    const base = {
+      defs: gameEconomy(),
+      markets,
+      owner,
+      ship: defaultShipState(),
+      shipName: 'T',
+      port: 'port.bayfield',
+      place: 'shipyard' as const,
+      gameSeconds: 0,
+    };
+    const full = yardSnapshot(base);
+    const owed = yardSnapshot({ ...base, discount: 0.1 });
+    expect(owed.upgrades[0]?.priceCents).toBeLessThan(full.upgrades[0]?.priceCents ?? 0);
+  });
+
+  it('names real lights and ports in every reward', () => {
+    for (const c of caches.caches) {
+      if (c.rewards?.key) expect(c.rewards.key).toMatch(/^light\./);
+      if (c.rewards?.discount) expect(c.rewards.discount.port).toMatch(/^port\./);
+    }
   });
 });
