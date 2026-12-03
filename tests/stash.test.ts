@@ -280,8 +280,8 @@ describe('the stash in play (piece E)', () => {
       castOff: () => undefined,
       afterLie: (t) => notices.push(t),
       onFoot: () => onFoot,
-      ashore: { offered: () => true, go: () => undefined },
-    } as unknown as Parameters<typeof attachStash>[0]);
+      ashore: { offered: () => true, go: () => undefined } as never,
+    });
     return { ctx, hazards, stash, shown, opens, notices, economy };
   };
 
