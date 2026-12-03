@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import curiosJson from '../../../data/curios.json';
+import curioSetsJson from '../../../data/curio_sets.json';
 import discoveriesJson from '../../../data/discoveries.json';
 import {
+  curioSetsFileSchema,
   curiosFileSchema,
   discoveriesFileSchema,
   type CurioDef,
+  type CurioEffects,
+  type CurioSetDef,
   type DiscoveriesFile,
   type DiscoveryDef,
   type DiscoveryKind,
@@ -42,6 +46,8 @@ export const FOUND_HOWS = [
   'survey',
   /** Noted in a light station's log. */
   'logbook',
+  /** A find's own papers or markings put it on the chart (a hidden anchorage). */
+  'told',
   /** A wreck of your own making, or a site you hold. */
   'yours',
   /** Known before discovery was kept (an older save), or from the start of the run. */
@@ -107,6 +113,35 @@ export function curioDefs(): readonly CurioDef[] {
 
 export function curioDef(id: string): CurioDef | undefined {
   return curioDefs().find((c) => c.id === id);
+}
+
+let cachedSets: readonly CurioSetDef[] | undefined;
+
+export function curioSets(): readonly CurioSetDef[] {
+  cachedSets ??= curioSetsFileSchema.parse(curioSetsJson);
+  return cachedSets;
+}
+
+/** The curios a set takes. */
+export function setCurios(set: CurioSetDef): readonly string[] {
+  return set.curios === 'all' ? curioDefs().map((c) => c.id) : set.curios;
+}
+
+/** The sets whose every curio you own (owned, aboard or set out: it's the same). */
+export function completedSets(curios: readonly { id: string }[]): CurioSetDef[] {
+  const have = new Set(curios.map((c) => c.id));
+  return curioSets().filter((s) => setCurios(s).every((id) => have.has(id)));
+}
+
+/** What the curios you own, and the sets you've completed, do for the ship. */
+export function curioEffects(curios: readonly { id: string }[]): CurioEffects[] {
+  const out: CurioEffects[] = [];
+  for (const c of curios) {
+    const e = curioDef(c.id)?.effects;
+    if (e) out.push(e);
+  }
+  for (const s of completedSets(curios)) if (s.effects) out.push(s.effects);
+  return out;
 }
 
 export function placeDefs(): readonly DiscoveryDef[] {
@@ -181,13 +216,16 @@ export const WRECK_SIGHT_M = 2500;
 
 /** Every place in `discoveries.json` as a target. */
 export function placeTargets(defs: readonly DiscoveryDef[] = placeDefs()): DiscoveryTarget[] {
-  return defs.map((p) => ({
-    id: p.id,
-    kind: p.kind,
-    at: p.at,
-    sightM: p.sightM,
-    radiusM: p.radiusM,
-  }));
+  // A hidden place isn't found by looking or sailing: a find's rewards chart it.
+  return defs
+    .filter((p) => !p.hidden)
+    .map((p) => ({
+      id: p.id,
+      kind: p.kind,
+      at: p.at,
+      sightM: p.sightM,
+      radiusM: p.radiusM,
+    }));
 }
 
 /** Where the captain is looking from, and how well they can see. */

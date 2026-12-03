@@ -81,13 +81,14 @@ export function legendCash(def: LegendDef, runSeed: number): number {
 /** The seeded caches stocked this run (plan 11 §9: the seed decides which). */
 export function stockedCaches(runSeed: number): Set<string> {
   const rng = Rng.fromSeed(`${runSeed}:caches`);
-  const ids = SEEDED_CACHES.map((c) => c.id);
+  const always = SEEDED_CACHES.filter((c) => c.always).map((c) => c.id);
+  const ids = SEEDED_CACHES.filter((c) => !c.always).map((c) => c.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
     [ids[i], ids[j]] = [ids[j] as string, ids[i] as string];
   }
   const n = Math.max(1, Math.round(ids.length * CACHE_FILE.stockedShare));
-  return new Set(ids.slice(0, n));
+  return new Set([...always, ...ids.slice(0, n)]);
 }
 
 /**

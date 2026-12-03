@@ -6,6 +6,7 @@ import { compileHazardClass } from '../sim/sailing/hazards';
 import { compileSailingClass, type SailingClass } from '../sim/sailing/ship-class';
 import { sailShipRecord } from '../sim/sailing/ships';
 import { fitShip, type Instruments, type ShipFit } from '../sim/shipyard/fit';
+import type { UpgradeEffects } from '../../data/schemas/upgrades';
 import {
   buyHull,
   defaultShipState,
@@ -95,6 +96,10 @@ export interface ShipyardOptions {
   onInstruments?(instruments: Instruments): void;
   /** The captain's Fame tier, for the shady shipwright's gated gear (Phase 6 piece E). */
   fameTier?(): number;
+  /** Effects that aren't fitted gear: the curios owned and the sets completed. */
+  passive?(): readonly UpgradeEffects[];
+  /** A standing discount at a port's yard and chandlery (a favor owed), 0 to 0.25. */
+  discount?(port: string): number;
 }
 
 const REFUSALS: Record<ShipyardRefusal, string> = {
@@ -123,7 +128,12 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
   const player = ctx.state.player;
   player.ship ??= defaultShipState();
   const ship = (): ShipState => player.ship ?? (player.ship = defaultShipState());
-  let fit: ShipFit = fitShip(sailShipRecord(ship().classId), opts.rules, ship().upgrades);
+  let fit: ShipFit = fitShip(
+    sailShipRecord(ship().classId),
+    opts.rules,
+    ship().upgrades,
+    opts.passive?.(),
+  );
   let classId = '';
   let looks = '';
 
@@ -136,7 +146,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
   const refit = (): void => {
     const s = ship();
     const base = sailShipRecord(s.classId);
-    fit = fitShip(base, opts.rules, s.upgrades);
+    fit = fitShip(base, opts.rules, s.upgrades, opts.passive?.());
     const compiled = compileSailingClass(fit.record, opts.handling);
     sailing.cls = opts.adjustClass ? opts.adjustClass(compiled) : compiled;
     hazards.cls = compileHazardClass(fit.record, fit.rules);
@@ -202,6 +212,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
         port,
         to,
         ctx.state.environment.clock.gameSeconds,
+        opts.discount?.(port) ?? 0,
       );
       if (!r.ok) return REFUSALS[r.reason];
       // Named before the news goes out, so the law's new profile carries her new name.
@@ -219,7 +230,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
         port,
         upgrade,
         source,
-        0,
+        opts.discount?.(port) ?? 0,
         opts.fameTier?.() ?? 0,
       );
       if (!r.ok) return REFUSALS[r.reason];

@@ -187,6 +187,8 @@ export interface YardSources {
   fameTier?: number | undefined;
   /** The Fame tiers' names, to say what a gated item needs ("Known"). */
   fameName?: ((tier: number) => string) | undefined;
+  /** A standing discount here, 0 to 0.25 (a favor owed): off hulls and gear. */
+  discount?: number | undefined;
 }
 
 const REFUSAL_TEXT: Partial<Record<string, string>> = {
@@ -228,7 +230,16 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
     place === 'shipyard'
       ? hullsForSale(port).map((r) => {
           const current = r.id === ship.classId;
-          const hq = hullQuote(defs, markets, owner, ship, port, r.id, src.gameSeconds);
+          const hq = hullQuote(
+            defs,
+            markets,
+            owner,
+            ship,
+            port,
+            r.id,
+            src.gameSeconds,
+            src.discount ?? 0,
+          );
           const due = hq.netCents - hq.overflowCents;
           const sold = hq.overflow.map(
             (l) => `${l.qty} CU ${defs.goods.get(l.good)?.name ?? l.good}`,
@@ -260,7 +271,7 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
   const upgrades: UpgradeRow[] = [...upgradeDefs().values()]
     .filter((u) => u.sources.includes(place) && soldAt(u, port))
     .map((u) => {
-      const price = upgradePriceCents(defs, port, u);
+      const price = upgradePriceCents(defs, port, u, src.discount ?? 0);
       const fitted = ship.upgrades.includes(u.id);
       const why = fitted ? undefined : fitRefusal(owner, ship, u, place, price, src.fameTier);
       return {

@@ -123,6 +123,8 @@ export interface LawAtSeaDeps {
    * pursuit ends there (plan 06 §5.4).
    */
   refuge?(): string | undefined;
+  /** A hidden anchorage she's lying up in: the name. Pursuit ends there too. */
+  hole?(): string | undefined;
   /**
    * The combat core (Phase 6 piece F): the Morrill's rounds fly on its ballistics. Without
    * it, her fire is Phase 5's dice roll.
@@ -485,7 +487,11 @@ export function attachLawAtSea(deps: LawAtSeaDeps): LawAtSea {
         break;
       case 'gaveUp':
         deps.forecast?.(undefined);
-        if (a.why === 'hideout') {
+        if (a.why === 'hideout' && !deps.refuge?.() && deps.hole?.()) {
+          // No hideout built: a hole in the rocks that only you know, and she loses you.
+          deps.notice(`${name} loses you among the rocks of ${deps.hole()}.`);
+          break;
+        } else if (a.why === 'hideout') {
           const hideout = deps.refuge?.() ?? '';
           deps.notice(`${name} breaks off: you're home.`);
           ctx.events.emit('PursuitEndedAtHideout', { hideout, by });
@@ -591,7 +597,7 @@ export function attachLawAtSea(deps: LawAtSeaDeps): LawAtSea {
             playerShoal: playerShoal(p.x, p.z),
             rigging01,
             ...(e.id === TUG_ID ? { boardsUnderKn: TUG_BOARDS_UNDER_KN } : {}),
-            ...(!arena && deps.refuge?.() ? { refuge: true } : {}),
+            ...(!arena && (deps.refuge?.() || deps.hole?.()) ? { refuge: true } : {}),
           },
           dt,
           () => ctx.rng.next(),

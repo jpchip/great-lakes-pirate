@@ -807,5 +807,304 @@
         "out": 8
       }
     ]
+  },
+  {
+    "id": "poi.york_wreck",
+    "name": "Wrecked revenue launch",
+    "site": "beach",
+    "clear": {
+      "rightM": [-12, 12],
+      "outM": [-8, 10]
+    },
+    "pieces": [
+      {
+        "kind": "ribs",
+        "right": 0,
+        "out": 2,
+        "widthM": 5,
+        "depthM": 14,
+        "heightM": 2.6,
+        "yawDeg": 70
+      },
+      {
+        "kind": "spar",
+        "right": -6,
+        "out": -3,
+        "widthM": 2,
+        "depthM": 9,
+        "heightM": 0.6,
+        "yawDeg": -25
+      },
+      {
+        "kind": "planks",
+        "right": 5,
+        "out": -3,
+        "widthM": 6,
+        "depthM": 4,
+        "heightM": 0.1
+      },
+      {
+        "kind": "planks",
+        "right": -3,
+        "out": 6.5,
+        "widthM": 5,
+        "depthM": 3,
+        "heightM": 0.1
+      },
+      {
+        "kind": "barrels",
+        "right": 7.5,
+        "out": 4,
+        "widthM": 1.4,
+        "depthM": 1.4,
+        "heightM": 1.0
+      },
+      {
+        "kind": "boulder",
+        "right": 9.5,
+        "out": 7,
+        "widthM": 1.5,
+        "depthM": 1.2,
+        "heightM": 0.8
+      },
+      {
+        "kind": "blaze",
+        "right": -9,
+        "out": 2,
+        "widthM": 0.25,
+        "depthM": 0.25,
+        "heightM": 1.7
+      }
+    ],
+    "marks": [
+      {
+        "id": "timber",
+        "kind": "search",
+        "right": 5,
+        "out": -3
+      },
+      {
+        "id": "spar",
+        "kind": "search",
+        "right": -6.5,
+        "out": -0.5
+      },
+      {
+        "id": "beach",
+        "kind": "landing",
+        "right": 0,
+        "out": 9
+      },
+      {
+        "id": "nameboard",
+        "kind": "search",
+        "right": -9,
+        "out": 2
+      }
+    ]
+  },
+  {
+    "id": "poi.castaway_camp",
+    "name": "Castaway's camp",
+    "site": "clearing",
+    "clear": {
+      "rightM": [-7, 7],
+      "outM": [-6, 7]
+    },
+    "pieces": [
+      {
+        "kind": "planks",
+        "right": 0,
+        "out": 0,
+        "widthM": 4,
+        "depthM": 3,
+        "heightM": 0.12
+      },
+      {
+        "kind": "ribs",
+        "right": -0.5,
+        "out": -1.2,
+        "widthM": 3.4,
+        "depthM": 2.2,
+        "heightM": 1.8,
+        "yawDeg": 90
+      },
+      {
+        "kind": "barrels",
+        "right": 3.4,
+        "out": 0.5,
+        "widthM": 1.2,
+        "depthM": 1.2,
+        "heightM": 0.9
+      },
+      {
+        "kind": "woodpile",
+        "right": -3.5,
+        "out": 1.5,
+        "widthM": 1.8,
+        "depthM": 0.7,
+        "heightM": 0.9,
+        "yawDeg": 80
+      },
+      {
+        "kind": "blaze",
+        "right": 3,
+        "out": -3.5,
+        "widthM": 0.25,
+        "depthM": 0.25,
+        "heightM": 2.2
+      },
+      {
+        "kind": "boulder",
+        "right": -4.5,
+        "out": -3,
+        "widthM": 1.6,
+        "depthM": 1.3,
+        "heightM": 0.9
+      }
+    ],
+    "marks": [
+      {
+        "id": "fire",
+        "kind": "fire",
+        "right": 1.5,
+        "out": 2.5
+      },
+      {
+        "id": "tally",
+        "kind": "search",
+        "right": 3,
+        "out": -3.5
+      },
+      {
+        "id": "planks",
+        "kind": "cache",
+        "right": 0,
+        "out": 0
+      }
+    ]
+  },
+  {
+    "id": "poi.cruiser_camp",
+    "name": "Timber cruiser's camp",
+    "site": "clearing",
+    "clear": {
+      "rightM": [-9, 9],
+      "outM": [-7, 9]
+    },
+    "pieces": [
+      {
+        "kind": "cabin",
+        "right": 0,
+        "out": 0,
+        "widthM": 3.6,
+        "depthM": 3.2,
+        "heightM": 3.2,
+        "variant": 1
+      },
+      {
+        "kind": "woodpile",
+        "right": -4.2,
+        "out": 0.5,
+        "widthM": 2.4,
+        "depthM": 0.8,
+        "heightM": 1.2,
+        "yawDeg": 90
+      },
+      {
+        "kind": "logs",
+        "right": 4.5,
+        "out": 2.5,
+        "widthM": 0.6,
+        "depthM": 3.2,
+        "heightM": 0.6,
+        "yawDeg": 70
+      },
+      {
+        "kind": "stumps",
+        "right": 0,
+        "out": 6.5,
+        "widthM": 10,
+        "depthM": 4,
+        "heightM": 0.5
+      },
+      {
+        "kind": "blaze",
+        "right": 3.2,
+        "out": -3,
+        "widthM": 0.25,
+        "depthM": 0.25,
+        "heightM": 2.0
+      }
+    ],
+    "marks": [
+      {
+        "id": "stove",
+        "kind": "fire",
+        "right": 1,
+        "out": 0
+      },
+      {
+        "id": "tally",
+        "kind": "search",
+        "right": 3.2,
+        "out": -3
+      },
+      {
+        "id": "woodpile",
+        "kind": "cache",
+        "right": -4.2,
+        "out": -0.4
+      }
+    ]
+  },
+  {
+    "id": "poi.gull_daymark",
+    "name": "Gull Rock daymark",
+    "site": "hilltop",
+    "clear": {
+      "rightM": [-4, 4],
+      "outM": [-4, 4]
+    },
+    "pieces": [
+      {
+        "kind": "cairn",
+        "right": 0,
+        "out": 0,
+        "widthM": 2.2,
+        "depthM": 2.2,
+        "heightM": 1.8
+      },
+      {
+        "kind": "signal",
+        "right": -2.6,
+        "out": -0.5,
+        "widthM": 2.2,
+        "depthM": 2.2,
+        "heightM": 4.5
+      },
+      {
+        "kind": "blaze",
+        "right": 3,
+        "out": 0,
+        "widthM": 0.2,
+        "depthM": 0.2,
+        "heightM": 1.8
+      }
+    ],
+    "marks": [
+      {
+        "id": "cairn",
+        "kind": "cache",
+        "right": 0,
+        "out": 0
+      },
+      {
+        "id": "daymark",
+        "kind": "search",
+        "right": -2.6,
+        "out": -0.5
+      }
+    ]
   }
 ]
