@@ -758,6 +758,10 @@ function CuriosShelf({
 export function StashScreen({ stash, actions }: { stash: StashSnapshot; actions: StashActions }) {
   const [message, setMessage] = useState<string | undefined>(undefined);
   const [view, setView] = useState<StashTab>(stash.tab ?? 'storage');
+  // A craft or work on the ways says what it did: the click cleared the line, so put it back.
+  useEffect(() => {
+    if (stash.done) setMessage(stash.done.text);
+  }, [stash.done?.n]);
   // Opened again on a tab (F at the slipway with the screen up): follow it.
   useEffect(() => {
     if (stash.tab) setView(stash.tab);

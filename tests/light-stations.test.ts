@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SECONDS_PER_GAME_DAY } from '../src/core/time';
+import { keepersBoundText } from '../src/gameplay/onfoot/station-watch';
 import { LIGHTHOUSES, lightsIn, placeLights, type PlacedLight } from '../src/sim/lighthouses';
 import {
   BLUFF_RISE_M,
@@ -276,5 +277,12 @@ describe('the stations on the Apostles zone', () => {
       expect(heightAt(bluff.foot.x, bluff.foot.z) - landing.maxY).toBeGreaterThan(0.5);
       expect(bluff.foot.y - landing.maxY).toBeLessThan(climbReachY);
     }
+  });
+});
+
+describe('tying up the keepers', () => {
+  it('says how many are bound and what the rope came to', () => {
+    expect(keepersBoundText(1)).toBe('The keeper is bound in his bunk (1 length of rope)');
+    expect(keepersBoundText(2)).toBe('The keepers are bound in their bunks (2 lengths of rope)');
   });
 });

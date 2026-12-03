@@ -50,7 +50,8 @@ test('makes kits, re-crates stolen goods and runs the still at Stockton', async 
   await screen.getByTestId('stash-tab-workshop').click();
   await expect(screen.getByTestId('station-tab-station.workbench')).toHaveClass(/active/);
   await screen.getByTestId('make-recipe.patch_kits').click();
-  await expect(page.getByTestId('stash-message')).toHaveCount(0);
+  // The screen says what the work came to, instead of going blank.
+  await expect(page.getByTestId('stash-message')).toContainText('You worked');
   const kits = screen.locator('[data-thing="store.patch_kit"]');
   await expect(kits).toContainText('4');
   // Crates for the re-crating, then the kits go aboard.

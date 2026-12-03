@@ -707,6 +707,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
               f.downUntil = tt + 6 * 3600;
             }
             opts.hooks.sound?.('tie');
+            opts.hooks.notice(keepersBoundText(need));
             stealth.noiseAt('blow', st.doors.house);
             crime(`sleepers:${light.id}`, 'crime.assault', { victim: `the ${short} keepers` });
           },
@@ -803,6 +804,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
           else {
             carrying = undefined;
             opts.hooks.sound?.('stow');
+            opts.hooks.notice('The can of kerosene goes into the hold.');
           }
         },
       };
@@ -965,4 +967,11 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
     douseOffer: () => undefined,
     douseLamp: () => undefined,
   };
+}
+
+/** What the player is told once the sleeping keepers are tied: how many, and the rope it took. */
+export function keepersBoundText(need: number): string {
+  return need > 1
+    ? `The keepers are bound in their bunks (${need} lengths of rope)`
+    : 'The keeper is bound in his bunk (1 length of rope)';
 }

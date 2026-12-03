@@ -351,6 +351,7 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
         act: () => {
           const h2 = states()[id];
           if (h2 && load) returnSalvage(h2, load.qty, now());
+          if (load) deps.notice(`You put the ${load.name} back on the pile.`);
           load = undefined;
         },
       };

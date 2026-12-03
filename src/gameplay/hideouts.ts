@@ -71,7 +71,7 @@ export interface Hideouts {
    * Saves an edited grid as the hideout's layout. A site not yet held is claimed by it,
    * once there's anything on the grid.
    */
-  commit(hideoutId: string, grid: BuildGrid): void;
+  commit(hideoutId: string, grid: BuildGrid): 'built' | 'squatted' | undefined;
   /** Built pieces as the on-foot controller's solids, zone meters. */
   colliders(): Collider[];
   /** F on foot at a storage piece or the strongbox: open that hideout's storage. */
@@ -399,15 +399,17 @@ export function attachHideouts(deps: HideoutsDeps): Hideouts {
       if (!h) {
         // The first thing built on a site nobody holds claims it (plan 09 §2.2).
         const site = SITES.find((x) => hideoutIdOf(x.id) === hideoutId);
-        if (!site || grid.all().length === 0) return;
+        if (!site || grid.all().length === 0) return undefined;
         h = claimSite((state.hideouts ??= {}), site, state.environment.clock.gameSeconds).state;
         h.layout = packGrid(grid);
         changed();
-        deps.claimed?.(site, hideoutId, h.tenure === 'squatted' ? 'squatted' : 'built');
-        return;
+        const how = h.tenure === 'squatted' ? 'squatted' : 'built';
+        deps.claimed?.(site, hideoutId, how);
+        return how;
       }
       h.layout = packGrid(grid);
       changed();
+      return undefined;
     },
     colliders() {
       const out: Collider[] = [];
@@ -522,4 +524,11 @@ export function attachHideouts(deps: HideoutsDeps): Hideouts {
       changed();
     },
   };
+}
+
+/** What the player is told when building claims a site nobody held. */
+export function claimNotice(site: SiteDef, how: 'built' | 'squatted'): string {
+  return how === 'squatted'
+    ? `You've squatted on ${site.shortName}: ${site.lease?.from ?? 'its owners'} may hear of it.`
+    : `${site.shortName} is yours: your hideout's claim is staked.`;
 }
