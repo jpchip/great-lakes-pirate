@@ -98,6 +98,11 @@
   --ink-blue-black: #1f2633;
   --stamp-red: #c8432b;
   --oxblood: #5c1d1a;
+  /* Printed-matter rules: the ink for frames, a stamp ink dark enough for small text (it follows
+     the colour-blind palettes through --stamp-red), and a hard offset shadow with no blur. */
+  --rule: var(--ink-press);
+  --stamp-ink: color-mix(in srgb, var(--stamp-red) 70%, var(--ink-press));
+  --shadow-hard: 3px 3px 0 rgba(29, 26, 22, 0.45);
   --font-old-serif:
     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
   --font-display: 'Abril Fatface', 'Rockwell Extra Bold', Clarendon, var(--font-old-serif);
@@ -544,6 +549,67 @@
 }
 
 /* The settings screen: logbook paper. */
+/*
+ * Printed-matter pieces. A rubber stamp for states (double rule, tilted, uppercase label face;
+ * the border carries the ink wear so the words keep their contrast), and a printer's rule with a
+ * diamond drawn in CSS (the bundled fonts have no ornament glyphs).
+ */
+.stamp {
+  display: inline-block;
+  padding: 0 4px;
+  font: 400 13px/1.1 var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp-ink);
+  white-space: nowrap;
+  border: 1px solid currentColor;
+  border-right-color: color-mix(in srgb, currentColor 55%, transparent);
+  border-bottom-color: color-mix(in srgb, currentColor 55%, transparent);
+  outline: 1px solid color-mix(in srgb, currentColor 70%, transparent);
+  outline-offset: 1px;
+  transform: rotate(-3deg);
+}
+
+.stamp.ink {
+  color: var(--ink-blue-black);
+}
+
+.stamp.small {
+  padding: 0 3px;
+  font-size: 11px;
+  line-height: 12px;
+}
+
+:root[data-reduce-motion] .stamp,
+:root[data-reduce-motion] .port-role.wanted {
+  transform: none;
+}
+
+.loading-rule,
+.rule-ornament {
+  position: relative;
+}
+
+.rule-ornament {
+  width: 60%;
+  height: 0;
+  margin: 10px auto;
+  border-top: 1px solid var(--rule);
+}
+
+.loading-rule::after,
+.rule-ornament::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  transform: translateX(-50%) rotate(45deg);
+}
+
 .menu-backdrop {
   position: absolute;
   inset: 0;
@@ -561,9 +627,12 @@
   padding: 18px 22px;
   color: var(--ink);
   background: var(--paper);
-  border: 1px solid var(--paper-dark);
-  border-radius: 2px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 4px var(--rule),
+    var(--shadow-hard);
 }
 
 .menu-header {
@@ -593,7 +662,10 @@
   display: flex;
   gap: 4px;
   margin-bottom: 10px;
-  border-bottom: 1px solid var(--paper-dark);
+  border-bottom: 1px solid var(--rule);
+  box-shadow:
+    0 2px 0 var(--paper),
+    0 3px 0 var(--rule);
 }
 
 .menu-tab {
@@ -606,9 +678,22 @@
   cursor: pointer;
 }
 
+.menu-tab:hover {
+  color: var(--paper);
+  background: var(--ink-press);
+}
+
 .menu-tab.active {
-  border-bottom-color: var(--brass);
+  border-bottom-color: var(--rule);
+  box-shadow:
+    inset 0 -4px 0 var(--paper),
+    inset 0 -5px 0 var(--rule);
   font-weight: bold;
+}
+
+.menu-tab.active:hover {
+  color: var(--ink);
+  background: none;
 }
 
 .menu-section {
@@ -673,8 +758,8 @@
   font: 14px var(--serif);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.35);
-  border: 1px solid var(--paper-dark);
-  border-radius: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
   cursor: pointer;
 }
 
@@ -694,10 +779,18 @@
   padding: 5px 12px;
   font: 14px var(--serif);
   color: var(--ink);
-  background: var(--paper-dark);
-  border: 1px solid var(--brass);
-  border-radius: 3px;
+  background: var(--paper-ledger);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-ledger),
+    inset 0 0 0 3px rgba(29, 26, 22, 0.35);
   cursor: pointer;
+}
+
+.menu-button:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink-press);
 }
 
 .menu-button.primary {
@@ -706,7 +799,7 @@
   border-color: var(--oxblood);
 }
 
-.menu-button.primary:hover {
+.menu-button.primary:hover:not(:disabled) {
   background: var(--oxblood);
 }
 
@@ -1158,7 +1251,7 @@ body[data-mode='chart'] .chart-layer {
 .port-table td,
 .ledger-table td {
   padding: 3px 6px;
-  border-bottom: 1px solid rgba(43, 33, 24, 0.15);
+  border-bottom: 1px dotted rgba(29, 26, 22, 0.45);
 }
 
 .port-table .num,
@@ -1201,10 +1294,15 @@ body[data-mode='chart'] .chart-layer {
   padding: 1px 8px;
   font: 13px var(--serif);
   color: var(--ink);
-  background: var(--paper-dark);
-  border: 1px solid var(--brass);
-  border-radius: 3px;
+  background: var(--paper-ledger);
+  border: 1px solid var(--rule);
+  border-radius: 0;
   cursor: pointer;
+}
+
+.port-mini:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink-press);
 }
 
 .port-mini:disabled {
@@ -1445,14 +1543,15 @@ body[data-mode='chart'] .chart-layer {
   font: 13px var(--serif);
   color: var(--ink);
   background: none;
-  border: 1px solid var(--paper-dark);
-  border-radius: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
   cursor: pointer;
 }
 
+.ledger-tab:hover,
 .ledger-tab.active {
-  background: var(--paper-dark);
-  border-color: var(--brass);
+  color: var(--paper);
+  background: var(--ink-press);
 }
 
 .ledger {
@@ -1496,40 +1595,21 @@ body[data-mode='chart'] .chart-layer {
   grid-template-columns: 1fr auto;
 }
 
-.contract-outcome {
-  display: inline-block;
-  padding: 1px 6px;
-  font-size: 11px;
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
-  border: 1px solid var(--paper-dark);
-  border-radius: 10px;
-  white-space: nowrap;
-}
-
 .contract-outcome.delivered {
-  color: var(--lake-teal);
-  border-color: var(--lake-teal);
-  background: rgba(42, 111, 122, 0.1);
+  color: var(--ink-blue-black);
 }
 
 .contract-outcome.late {
   color: #7a4a12;
-  border-color: #c49a5c;
-  background: rgba(196, 154, 92, 0.12);
 }
 
 .contract-outcome.failed,
 .contract-outcome.stolen {
-  color: var(--signal-red);
-  border-color: var(--signal-red);
-  background: color-mix(in srgb, var(--signal-red) 10%, transparent);
+  color: var(--stamp-ink);
 }
 
 .contract-outcome.abandoned {
   color: var(--fog-gray);
-  border-color: var(--fog-gray);
-  background: rgba(125, 118, 108, 0.12);
 }
 
 .standing-row {
@@ -1773,8 +1853,11 @@ body[data-mode='chart'] .chart-layer {
   padding: 26px 30px 22px;
   text-align: center;
   background: var(--paper);
-  border: 1px solid var(--paper-dark);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 4px var(--rule),
+    var(--shadow-hard);
 }
 
 .title-card h2 {
@@ -2387,20 +2470,29 @@ body[data-mode='build'] .hud-trackers {
   font-size: 11px;
   line-height: 16px;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: 0;
   cursor: help;
   white-space: nowrap;
 }
 
 .port-role.made {
-  color: var(--lake-teal);
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-blue-black);
 }
 
 .port-role.wanted {
-  color: var(--paper);
-  background: var(--signal-red);
-  border-color: var(--signal-red);
-  border-radius: 8px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp-ink);
+  background: transparent;
+  outline: 1px solid color-mix(in srgb, currentColor 70%, transparent);
+  outline-offset: 1px;
+  transform: rotate(-2deg);
 }
 
 .port-role-glyph {
@@ -2448,7 +2540,7 @@ body[data-mode='build'] .hud-trackers {
   border-color: var(--oxblood);
 }
 
-.port-mini.primary:hover {
+.port-mini.primary:hover:not(:disabled) {
   background: var(--oxblood);
 }
 

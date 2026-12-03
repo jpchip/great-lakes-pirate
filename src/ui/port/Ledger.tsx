@@ -376,7 +376,7 @@ function Contracts({ ledger }: { ledger: LedgerSnapshot }) {
                   </td>
                   <td>{c.company}</td>
                   <td>
-                    <span class={`contract-outcome ${c.status}`}>
+                    <span class={`stamp small contract-outcome ${c.status}`}>
                       {CONTRACT_OUTCOME_WORD[c.status as keyof typeof CONTRACT_OUTCOME_WORD] ??
                         c.status}
                     </span>
