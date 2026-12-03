@@ -188,7 +188,9 @@ export function Papers({
               }}
             >
               <span class="papers-name">{p.name}</span>
-              <span class="port-dim">{p.read ? 'Bought' : p.priceText}</span>
+              <span class={p.read ? 'stamp small ink' : 'port-dim'}>
+                {p.read ? 'Bought' : p.priceText}
+              </span>
             </button>
           </li>
         ))}
