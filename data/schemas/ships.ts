@@ -99,6 +99,8 @@ const shipBase = {
   LODs: z.array(z.string().min(1)),
   /** What a shipyard asks for her new, integer cents (plan 10 §2; player classes). */
   priceCents: z.number().int().positive().optional(),
+  /** Only these ports' yards build her; every yard when absent (plan 10 §2). */
+  yards: z.array(idOf('port')).min(1).optional(),
   /** Upgrade slots by category (plan 10 §4; player classes). */
   slots: z.record(z.enum(UPGRADE_CATEGORIES), z.number().int().nonnegative()).optional(),
   /** Her crew and will under the guns (plan 07 §5, §8; Phase 6 piece C); traffic classes. */

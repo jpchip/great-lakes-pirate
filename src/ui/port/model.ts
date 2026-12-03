@@ -1,7 +1,7 @@
 import type { JournalDiscovery } from '../../gameplay/discovery';
 import type { Good } from '../../../data/schemas/goods';
 import { SECONDS_PER_GAME_DAY } from '../../core/time';
-import type { PortService } from '../../../data/schemas/ports';
+import type { PortService, Remark } from '../../../data/schemas/ports';
 import { portInfo, type EconomyDefs } from '../../sim/economy/defs';
 import { holdFree, holdUsed, isClean, paidPerCu, type CargoStack } from '../../sim/economy/hold';
 import {
@@ -12,6 +12,8 @@ import {
   weeksSince,
   type PriceKnowledge,
 } from '../../sim/economy/knowledge';
+import { formatCents } from '../../sim/economy/knowledge';
+import { roundTrip } from '../../sim/economy/round-trip';
 import { quote, unitPrices, type MarketsState } from '../../sim/economy/market';
 import {
   detectionChance,
@@ -206,6 +208,10 @@ export interface OfferRow {
   blocked: string | undefined;
   /** It needs more Standing: a teaser of what Standing opens. */
   locked: boolean;
+  /** The agent's rule of thumb for the run: what pays out and home. Absent when nothing does. */
+  roundTrip?: string | undefined;
+  /** The shipper pays over the going rate. */
+  premium: boolean;
 }
 
 /** A contract in hand. */
@@ -267,6 +273,8 @@ export interface PortSnapshot {
   papers?: PapersSnapshot | undefined;
   /** The back room after dark (Phase 6 piece E): the fence and the shady shipwright. */
   backRoom?: BackRoomSnapshot | undefined;
+  /** Talk at this port's counters about the wider lake, one line per counter (plan 05 §27). */
+  remarks?: Partial<Record<'chandlery' | 'saloon' | 'freight', string>> | undefined;
   /** A line for the saloon when the back room is shut till dark. */
   backRoomHint?: string | undefined;
   /** The card table after supper (Phase 9 piece C), and the saloon's line about it. */
@@ -772,6 +780,54 @@ export function ledgerSnapshot(
   };
 }
 
+/**
+ * The freight agent's rule of thumb for a run, from the list prices (never a port's live stock):
+ * what pays at the far end and what to bring home. Undefined when nothing pays either way.
+ */
+export function roundTripText(
+  econ: EconomyDefs,
+  from: string,
+  to: string,
+  gameSeconds: number,
+): string | undefined {
+  const rt = roundTrip(econ, from, to, gameSeconds);
+  if (!rt) return undefined;
+  const name = (id: string) => (econ.goods.get(id)?.name ?? id).toLowerCase();
+  const bits: string[] = [];
+  if (rt.out)
+    bits.push(
+      `${portName(to)} pays more for ${name(rt.out.good)}, about ${formatCents(rt.out.marginCents)} a CU over ${portName(from)}.`,
+    );
+  if (rt.back)
+    bits.push(
+      `Home, bring ${name(rt.back.good)}: about ${formatCents(rt.back.marginCents)} a CU better at ${portName(from)}.`,
+    );
+  return bits.join(' ');
+}
+
+/** What the captain already has, so the talk doesn't tease it. */
+export interface RemarkFacts {
+  threeMaster: boolean;
+  divingSuit: boolean;
+  knownFame: boolean;
+}
+
+/** One line per counter from the port's remarks, kept to what's still news and by the day. */
+export function portRemarks(
+  remarks: readonly Remark[] | undefined,
+  facts: RemarkFacts,
+  day: number,
+): PortSnapshot['remarks'] {
+  if (!remarks || remarks.length === 0) return undefined;
+  const out: NonNullable<PortSnapshot['remarks']> = {};
+  for (const at of ['chandlery', 'saloon', 'freight'] as const) {
+    const lines = remarks.filter((r) => r.at === at && !(r.unless && facts[r.unless]));
+    const pick = lines[((day % lines.length) + lines.length) % lines.length];
+    if (pick) out[at] = pick.line;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 function freightSnapshot(
   src: PortSources,
   c: ContractSources,
@@ -804,6 +860,8 @@ function freightSnapshot(
       note: t.note,
       blocked,
       locked: !!locked,
+      roundTrip: roundTripText(econ, port, t.to, gameSeconds),
+      premium: (c.defs.templates.find((x) => x.id === t.template)?.payMult ?? 1) > 1,
     };
   });
   const held: HeldContractRow[] = c.state.active.map((k) => ({

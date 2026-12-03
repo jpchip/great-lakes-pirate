@@ -548,6 +548,46 @@ function seasonalDrafts(defs: RumorsFile, world: RumorWorld, port: string, now: 
   return out;
 }
 
+/**
+ * Talk up the lake (plan 05 §27): what Duluth, Superior and Two Harbors are paying, told at
+ * Bayfield. Told only while it holds at the live price, so it follows the real stock.
+ */
+function westernDrafts(defs: RumorsFile, world: RumorWorld, port: string, now: number): Draft[] {
+  const day = dayAndHour(now).day;
+  const out: Draft[] = [];
+  for (const entry of defs.western) {
+    if (!entry.tellAt.includes(port)) continue;
+    const mg = world.economy.markets.get(entry.port)?.goods.get(entry.good);
+    const p = unitPrices(world.economy, world.markets, entry.port, entry.good, now);
+    if (!mg || !p) continue;
+    const base = mg.good.basePriceCents;
+    const holds = entry.side === 'dear' ? p.sellCents >= base : p.buyCents <= base;
+    if (!holds) continue;
+    out.push({
+      kind: 'western',
+      subject: `${entry.id}@${day}`,
+      render(truth, rand) {
+        const seenAt = Math.max(0, now - rand() * 1.5 * SECONDS_PER_GAME_DAY);
+        const k = truth ? 1 : rand() < 0.5 ? 0.6 + rand() * 0.15 : 1.3 + rand() * 0.25;
+        const buy = Math.max(1, Math.round(p.buyCents * k));
+        const sell = Math.max(1, Math.round(p.sellCents * k));
+        const line = fill(pick(rand, entry.lines), {
+          good: goodName(world.economy, entry.good),
+          port: portName(entry.port),
+          unit: goodUnit(world.economy, entry.good),
+          price: talkPrice(entry.side === 'dear' ? sell : buy),
+        });
+        return {
+          text: fill(pick(rand, defs.kinds.western.templates), { line }),
+          expiresAt: now + 2 * SECONDS_PER_GAME_DAY,
+          price: { port: entry.port, good: entry.good, buyCents: buy, sellCents: sell, seenAt },
+        };
+      },
+    });
+  }
+  return out;
+}
+
 /** True when the captain has heard this kind of talk and it was true (the smuggler's spot). */
 export function knowsRumor(rumors: readonly Rumor[], kind: RumorKind, subject?: string): boolean {
   return rumors.some(
@@ -574,6 +614,7 @@ function heard(rumors: readonly Rumor[], d: Draft, now: number): boolean {
       case 'legend':
         return r.draft === d.subject;
       case 'seasonal':
+      case 'western':
         return r.draft === d.subject;
       case 'spotted':
       case 'event':
@@ -599,6 +640,7 @@ export function rumorDrafts(
     ...smugglerDraft(defs, world, port),
     ...legendDrafts(defs, port),
     ...seasonalDrafts(defs, world, port, now),
+    ...westernDrafts(defs, world, port, now),
     ...spottedDrafts(defs, world, port, now),
     ...eventDrafts(defs, world, port, now),
     ...placeDrafts(defs, world, port),

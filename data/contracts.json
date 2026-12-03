@@ -297,5 +297,54 @@
     "qty": [4, 8],
     "minStanding": 20,
     "note": "Copper fittings for a new hull"
+  },
+  {
+    "id": "contract.hollister_commission",
+    "company": "company.hollister_fish",
+    "kind": "freight",
+    "from": ["port.bayfield"],
+    "to": ["port.duluth"],
+    "goods": ["good.salted_fish"],
+    "qty": [10, 16],
+    "weight": 1,
+    "payMult": 1.2,
+    "note": "Salt fish for the Duluth commission houses, at their price"
+  },
+  {
+    "id": "contract.northern_range_bayfield",
+    "company": "company.northern_range",
+    "kind": "rush",
+    "from": ["port.bayfield"],
+    "to": ["port.two_harbors"],
+    "goods": ["good.provisions", "good.salted_fish"],
+    "qty": [6, 10],
+    "seasons": ["spring", "summer", "fall"],
+    "weight": 1,
+    "payMult": 1.15,
+    "note": "Stores for the ore docks, wanted before the next ore boat"
+  },
+  {
+    "id": "contract.barge_works_bayfield",
+    "company": "company.superior_barge_works",
+    "kind": "freight",
+    "from": ["port.bayfield"],
+    "to": ["port.superior"],
+    "goods": ["good.lumber", "good.salted_fish"],
+    "qty": [8, 14],
+    "seasons": ["spring", "summer", "fall"],
+    "weight": 1,
+    "payMult": 1.15,
+    "note": "Timber and fish for the barge yard and its crews"
+  },
+  {
+    "id": "contract.bellwether_superior_stores",
+    "company": "company.bellwether_transit",
+    "kind": "freight",
+    "from": ["port.superior"],
+    "to": ["port.bayfield"],
+    "goods": ["good.rope_canvas", "good.hardware", "good.coal", "good.grain"],
+    "qty": [8, 14],
+    "weight": 1,
+    "note": "Rope, canvas and gear for the Bayfield tugs and fish boats"
   }
 ]

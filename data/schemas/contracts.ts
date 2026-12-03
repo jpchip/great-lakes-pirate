@@ -44,6 +44,8 @@ export const contractTemplateSchema = z.object({
   minStanding: z.number().int().min(0).max(100).default(0),
   /** How often the board draws it against the port's other templates. */
   weight: z.number().positive().default(1),
+  /** A shipper paying over the going rate: the commission houses, a rush to the ore docks. */
+  payMult: z.number().min(1).max(1.5).optional(),
   /** What the cargo is for, a few words for the board ("Salt for the packing house"). */
   note: z.string().min(1),
 });
