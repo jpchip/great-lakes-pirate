@@ -1336,7 +1336,8 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       }
       const found =
         deps.legends?.prompt(c.position) ??
-        deps.island?.prompt(c.position) ??
+        // Screens that pause the game (stash, slipway, trading post) are no escape from a chase.
+        (watch?.pursued ? undefined : deps.island?.prompt(c.position)) ??
         wild?.prompt(c) ??
         deps.caves?.prompt(c.position, false);
       if (found) return found;
@@ -1355,7 +1356,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     }
     // A shop's counter, the saloon's bar or the back room's table (piece F): only from
     // inside the building it stands in, so a wall between you and it is no way to trade.
-    if (district && deps.shop && c.grounded && !c.swimming && !watch?.pursued) {
+    if (district && deps.shop && c.grounded && !c.swimming && !watch?.pursued && !jailbreak) {
       const m = district.model;
       const inside = m.buildingAt(c.position.x, c.position.y, c.position.z)?.def.id;
       for (const mark of m.marks) {
@@ -1367,7 +1368,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       }
     }
     // A moored ship's crew at its table in the saloon (piece F): stand them whiskey.
-    if (district && watch && c.grounded && !c.swimming && !watch.pursued) {
+    if (district && watch && c.grounded && !c.swimming && !watch.pursued && !jailbreak) {
       const inside = district.model.buildingAt(c.position.x, c.position.y, c.position.z)?.def.id;
       for (const crew of watch.crews()) {
         const { mark, ship } = crew;
@@ -1809,7 +1810,8 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
   const sledCarcassPrompt = (): Prompt | undefined => {
     const sl = sled();
     const load = wild?.carrying;
-    if (!sl || !load || !wild) return undefined;
+    if (!sl || !load || !wild || !winter?.road() || !(winter.roadOpen() || iceNow !== undefined))
+      return undefined;
     const c = character.position;
     if (Math.hypot(sl.x - c.x, sl.z - c.z) > COLD.sled.ropeM + 3) return undefined;
     const w = wild;
@@ -1888,6 +1890,9 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         };
       }
     }
+    // The sled's prompts belong to this zone's ice road, while it is in or you stand on ice.
+    const sledHere = !!road && (iced || iceNow !== undefined);
+    if (!sledHere) return undefined;
     const nearShip = !!scene.ship && toHull(c.x, c.z) < 4 && (bedAt?.(c.x, c.z) ?? 1) < 0;
     // Only out on the ice road's ice while it's in: never off a summer dock, or beside her
     // frozen in at a port with no road to haul along.

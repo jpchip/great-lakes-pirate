@@ -267,7 +267,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
 
   /** Alongside (not at anchor) with a landing to walk: the screen offers going ashore. */
   const canGoAshore = (): boolean =>
-    !shipless() && moored() === 'docked' && !!opts.ashore?.offered();
+    !shipless() && !opts.onFoot?.() && moored() === 'docked' && !!opts.ashore?.offered();
 
   const refresh = (): void => {
     if (!openHideout) return;

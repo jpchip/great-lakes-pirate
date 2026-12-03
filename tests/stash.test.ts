@@ -252,7 +252,7 @@ describe('lying at anchor (piece E)', () => {
 });
 
 describe('the stash in play (piece E)', () => {
-  const setup = (wind = { fromRad: 0, speedKn: 12, shelter01: 0.5 }) => {
+  const setup = (wind = { fromRad: 0, speedKn: 12, shelter01: 0.5 }, onFoot = false) => {
     const state = createWorldState('stash-control');
     const ctx = {
       state,
@@ -279,9 +279,26 @@ describe('the stash in play (piece E)', () => {
       onOpen: (o) => opens.push(o),
       castOff: () => undefined,
       afterLie: (t) => notices.push(t),
+      onFoot: () => onFoot,
+      ashore: { offered: () => true, go: () => undefined } as never,
     });
     return { ctx, hazards, stash, shown, opens, notices, economy };
   };
+
+  it('offers going ashore only when aboard, not when the stash is open on foot', () => {
+    for (const [onFoot, expected] of [
+      [false, true],
+      [true, undefined],
+    ] as const) {
+      const { ctx, hazards, shown } = setup(undefined, onFoot);
+      hazards.state.mooring = 'docked';
+      ctx.events.emit('ShipDocked', {
+        shipId: 'ship.player',
+        berthId: 'pier.stockton_landing.north',
+      });
+      expect(shown.at(-1)?.canGoAshore).toBe(expected);
+    }
+  });
 
   it('opens alongside the landing and moves cargo and cash, raising StorageChanged', () => {
     const { ctx, hazards, stash, shown, opens, economy } = setup();
