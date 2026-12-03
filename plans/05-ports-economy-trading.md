@@ -864,6 +864,24 @@ The plan 05 §4.2 profile says "Small". At small, Red Cliff's three seasonal exp
 
 **Rumors:** a new `seasonal` kind in `data/rumors.json` and `src/sim/rumors/rumors.ts`. While a listed good is in season, saloons in `region.apostles`, `region.chequamegon` and `region.ashland` can tell one tip per good per calendar season (maple sugar, wild rice, furs at Red Cliff). A true tip carries a heard buy price for the ledger; a false tip points at another Red Cliff good that's out of season. R1 §5 pre-release review still applies.
 
+## 27. Bayfield and the west (2026-12-03)
+
+**What was built.** Bayfield was the start of the game and the Twin Ports and Two Harbors felt like a long way to go for nothing in particular. The crossing is short (about 35 real seconds in May), so the work gives a reason to go, not a faster trip.
+
+- Four contract templates in `contracts.json`: `hollister_commission` (Bayfield to Duluth, salt fish), `northern_range_bayfield` (Bayfield to Two Harbors, stores, a rush, in season), `barge_works_bayfield` (Bayfield to Superior, timber and fish, in season) and `bellwether_superior_stores` (Superior to Bayfield, rope, canvas, hardware, coal, grain). An optional `payMult` (1 to 1.5) on a template raises its pay; the first three use 1.2, 1.15 and 1.15.
+- The freight board shows the agent's rule of thumb (`src/sim/economy/round-trip.ts`): the best cargo each way on a run, from list prices.
+- A `western` rumour kind (`data/rumors.json`, told at Bayfield) about prices at Duluth, Superior and Two Harbors, told only while the live price holds.
+- Port `remarks` in `ports.json`, one line per counter (chandlery, saloon, freight), dropped when the captain already has the three-master or the diving suit, or is Known enough for the Duluth fence.
+
+**Decisions.**
+- The hint uses list prices, not live stock, so it never gives away the current price of a port the captain hasn't visited or heard of (§9, `knowledge.ts`).
+- Two Harbors gets no hint: no cargo pays between it and Bayfield, so the contracts are the reason to go.
+- The Superior return leg carries Superior's own exports; the outbound leg is fish and timber, which Superior imports.
+- The three-master is sold at Ashland's yard too, so the text says "the yards at Duluth and Superior build three-masters" and never that she is only there. Players never see "T3".
+- The new templates weigh 1 each. At 2 or 3 the contracts bot with a deep purse went over the profit ceiling in `economy-balance.test.ts`; Bayfield's one offer a day now draws on eleven templates, not seven.
+
+**Checks.** `tests/bayfield-west.test.ts`, plus the existing balance, data and rumour tests.
+
 ## Changelog
 - v0.12: Phase 6's fences, looted goods and company grudges as built (§6.2).
 
@@ -885,3 +903,4 @@ The plan 05 §4.2 profile says "Small". At small, Red Cliff's three seasonal exp
 - v0.3: Gap review: harbor tug tow service added.
 - v0.2: Decisions: separate Standing, cash at risk, contract theft once per company, no bank, companies don't arm up (grudge limited to legit effects).
 - v0.1: Initial economy plan: money, goods, market model, port profiles, price knowledge, contracts and Standing, hot goods and fences, smuggling, services, traffic flows and manifests, company grudge, rumors, fictional names, data/state, Phase 4 acceptance.
+- v0.8: Bayfield and the west built (§27): Bayfield contracts to Duluth, Superior and Two Harbors, `payMult`, the freight agent's rule of thumb, "Up the lake" rumours and counter remarks.

@@ -336,7 +336,10 @@ function priceDraw(
   const perCu = r.payBaseCentsPerCu + r.payCentsPerCuRealMinute * passage.realMinutes;
   const bonus = 1 + (r.standingPayBonus * governingStanding(t, from, standing)) / 100;
   const tier = t.tier === 'company' ? r.companyPay : 1;
-  const payCents = Math.max(100, roundTo50(d.qty * perCu * r.kindPay[t.kind] * tier * bonus));
+  const payCents = Math.max(
+    100,
+    roundTo50(d.qty * perCu * r.kindPay[t.kind] * tier * bonus * (t.payMult ?? 1)),
+  );
   const credit = depositCredit(r, standingOf(standing, from));
   const a = r.allowance[t.kind];
   const allowHours = Math.ceil(

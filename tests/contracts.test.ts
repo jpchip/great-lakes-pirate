@@ -367,12 +367,12 @@ describe('what Standing opens (plan 05 §5.2)', () => {
 });
 
 describe('contracts in the game', () => {
-  const setup = () => {
+  const setup = (runSeed = 'run-test') => {
     const state = createWorldState('contracts-game');
     const ctx = { state, events: new EventBus<GameEvents>() } as unknown as GameContext;
     const { hazards } = createSchooner(0, 0, 0);
     const economy = attachEconomy(ctx, hazards);
-    const contracts = attachContracts(ctx, economy, 'run-test');
+    const contracts = attachContracts(ctx, economy, runSeed);
     const shown: (PortSnapshot | undefined)[] = [];
     const ports = attachPorts({
       ctx,
@@ -438,7 +438,8 @@ describe('contracts in the game', () => {
   });
 
   it('steals from the hold on the market tab, raising ContractStolen and a trade', () => {
-    const { ctx, ports, shown, events } = setup();
+    // A run whose first Bayfield board has freight, not only mail.
+    const { ctx, ports, shown, events } = setup('seed-a');
     ports.open('port.bayfield');
     const offer = must(
       must(shown.at(-1)?.freight).offers.find((o) => !o.blocked && o.cargo !== 'Mail sacks'),

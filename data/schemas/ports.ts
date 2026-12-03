@@ -16,6 +16,17 @@ export const PORT_SERVICES = [
   'jail',
 ] as const;
 
+/** What a remark waits on: it is dropped once the captain already has the thing it teases. */
+export const REMARK_FACTS = ['threeMaster', 'divingSuit', 'knownFame'] as const;
+
+/** A line of local talk at one of the port's counters, teasing what lies up the lake. */
+export const remarkSchema = z.object({
+  at: z.enum(['chandlery', 'saloon', 'freight']),
+  /** Not told once this is already so. */
+  unless: z.enum(REMARK_FACTS).optional(),
+  line: z.string().min(1),
+});
+
 export const portSchema = z.object({
   id: idOf('port'),
   name: z.string().min(1),
@@ -27,8 +38,11 @@ export const portSchema = z.object({
    * nothing else. No hot goods or contraband can be offered there, so no crime is possible.
    */
   tradeOnly: z.boolean().default(false),
+  /** Talk at the port's counters about the wider lake (plan 05 §27). */
+  remarks: z.array(remarkSchema).optional(),
 });
 
 export const portsFileSchema = z.array(portSchema);
+export type Remark = z.infer<typeof remarkSchema>;
 export type Port = z.infer<typeof portSchema>;
 export type PortService = Port['services'][number];
