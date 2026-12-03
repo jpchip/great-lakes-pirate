@@ -43,6 +43,7 @@ export function wreckLines(l: NpcShipLines, seed: string): NpcShipLines {
     masts,
     sailsSet: false,
     boats: [],
+    colors: false,
     lights: [],
     houses: l.houses.map((h) => {
       const hh = { ...h };

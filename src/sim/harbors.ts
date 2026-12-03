@@ -158,7 +158,18 @@ function placePier(def: PierDef, fp: SetPieceFootprint, terrain: HarborTerrain):
   // Walk out to the waterline.
   let s = 0;
   while (s < 600 && terrain.heightAt(start.x + fx * s, start.z + fz * s) >= SHORE_M) s += 2;
-  const back = Math.min(PIER_BITE_M, s);
+  let back = Math.min(PIER_BITE_M, s);
+  // Run the root inland until the bank is within a step of the deck, so you walk onto
+  // the pier instead of vaulting a lip (ore piers are meant to tower; leave them).
+  if (def.kind !== 'ore') {
+    const maxBack = Math.min(24, s);
+    while (
+      back < maxBack &&
+      terrain.heightAt(start.x + fx * (s - back), start.z + fz * (s - back)) < def.deckM - 0.3
+    ) {
+      back += 1;
+    }
+  }
   return {
     id: def.id,
     name: def.name,

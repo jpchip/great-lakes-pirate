@@ -8,7 +8,7 @@ import {
   type StylizedMaterial,
 } from '../style/stylized-material';
 import { buildHull, hullShape, type HullShape } from './schooner-hull';
-import type { NpcMastLines, NpcShipLines } from './npc-lines';
+import type { LightLines, NpcMastLines, NpcShipLines } from './npc-lines';
 import { createRunningLights, type Lamp, type RunningLights } from './running-lights';
 import { TriangleSoup } from './soup';
 
@@ -285,8 +285,34 @@ export function createNpcShip(l: NpcShipLines, displayScale = 1): NpcShipModel {
     );
   }
 
+  // Colors: a red ensign on a staff at the stern, so a working ship is plainly kept up.
+  if (l.colors !== false) {
+    const sz = at(l.length);
+    const sy = shape.deckAt(sz);
+    const red = color(PALETTE.flagRed);
+    body.spar(
+      new THREE.Vector3(0, sy, sz - 0.4),
+      new THREE.Vector3(0, sy + 3.4, sz - 0.4),
+      0.07,
+      spar,
+      0.05,
+      4,
+    );
+    body.box(
+      new THREE.Vector3(-0.03, sy + 2.0, sz - 0.4),
+      new THREE.Vector3(0.03, sy + 3.3, sz + 1.2),
+      red,
+    );
+  }
+
   // Running lights, at their stations; sidelights on their own side.
-  const lamps: Lamp[] = l.lights.map((light) => {
+  // An all-round white light at the foremast head: lit, a ship is plainly alive at night.
+  const foreMast = l.masts[0];
+  const allRound: LightLines[] =
+    l.lights.length > 0 && foreMast
+      ? [{ kind: 'anchor', at: foreMast.at, height: foreMast.height * 0.92 }]
+      : [];
+  const lamps: Lamp[] = [...l.lights, ...allRound].map((light) => {
     const x =
       light.kind === 'port' ? -(light.x ?? 0) : light.kind === 'starboard' ? (light.x ?? 0) : 0;
     return {

@@ -64,7 +64,7 @@ export interface BoatLines {
 }
 
 /** Running lights (1900 rules for the Great Lakes); see running-lights.ts. */
-export type LightKind = 'masthead' | 'range' | 'port' | 'starboard' | 'stern' | 'towing';
+export type LightKind = 'masthead' | 'range' | 'port' | 'starboard' | 'stern' | 'towing' | 'anchor';
 
 export interface LightLines {
   kind: LightKind;
@@ -90,6 +90,8 @@ export interface NpcShipLines extends HullLines {
   jib?: boolean;
   boats: BoatLines[];
   lights: LightLines[];
+  /** Flies a red ensign aft (every working ship; not a wreck). Default true. */
+  colors?: boolean;
   /** Fallen spars (a wreck's broken foremast): foot and head by station, offset and height. */
   wreckage?: {
     from: { at: number; x: number; up: number };
