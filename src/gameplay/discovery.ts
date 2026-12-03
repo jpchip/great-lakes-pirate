@@ -554,7 +554,8 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
         } else {
           for (const p of placeDefs()) {
             if (p.kind !== g.kind) continue;
-            total++;
+            // A hidden place isn't counted (nor given away) until a find charts it.
+            if (!p.hidden || d.found[p.id]) total++;
             const isl = p.island ? islandName.get(p.island) : undefined;
             add(p.id, p.name, isl && !p.name.includes(isl) ? `${p.text} (${isl})` : p.text);
           }
