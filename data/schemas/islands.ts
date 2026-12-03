@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idOf } from './common';
+import { rewardsSchema } from './legends';
 import { geoBoundsSchema, geoSchema } from './zones';
 
 /**
@@ -33,6 +34,8 @@ export const islandCacheSchema = z.object({
   found: z.string().min(1),
   /** A curio found with it (plan 11 §7.1; Phase 9 piece O), kept in `curios[]`. */
   curio: idOf('curio').optional(),
+  /** What else it does for you (gear, a hidden anchorage). */
+  rewards: rewardsSchema.optional(),
 });
 
 /** A beach or a dock where a boat comes in (Phase 9 piece Q): named, for the jump menu. */

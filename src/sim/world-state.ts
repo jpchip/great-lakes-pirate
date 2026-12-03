@@ -756,6 +756,12 @@ export const worldStateSchema = z.object({
   /** Curios owned and where each is set out (plan 11 §14 `curios[]`; piece O). */
   curios: curiosSchema.optional(),
   /**
+   * Rewards given (finds that chart a hidden anchorage or fit gear, and curio sets
+   * completed), by source id, so each pays once. Optional, so no version bump: absent,
+   * none have been.
+   */
+  rewards: z.object({ granted: z.array(z.string()) }).optional(),
+  /**
    * Salvage (plan 11 §6, §14 `wrecks[].salvaged`; Phase 9 piece U): what the grapple has
    * brought up from each wreck worked, the old ones and the run's, by wreck id. Optional:
    * absent, nothing's been worked.

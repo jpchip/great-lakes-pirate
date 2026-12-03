@@ -1,13 +1,21 @@
 {
   "leadMinRadiusM": 400,
   "leadShrink": 0.55,
-  "surveys": [{ "id": "survey.apostles", "name": "Lake Survey chart of the Apostle Islands" }],
+  "surveys": [
+    {
+      "id": "survey.apostles",
+      "name": "Lake Survey chart of the Apostle Islands"
+    }
+  ],
   "places": [
     {
       "id": "poi.stockton_quarry",
       "kind": "poi",
       "name": "The brownstone quarry, Stockton Island",
-      "at": { "lat": 46.91845, "lon": -90.61117 },
+      "at": {
+        "lat": 46.91845,
+        "lon": -90.61117
+      },
       "island": "island.stockton",
       "sightM": 4000,
       "text": "Cut out and left when the market for brownstone failed: a spoil wharf, a derrick, and dressed blocks nobody came back for."
@@ -16,7 +24,10 @@
       "id": "poi.hermit_quarry",
       "kind": "poi",
       "name": "The Hermit Island quarry",
-      "at": { "lat": 46.88845, "lon": -90.69903 },
+      "at": {
+        "lat": 46.88845,
+        "lon": -90.69903
+      },
       "island": "island.hermit",
       "sightM": 4000,
       "text": "The quarry company's cut on Hermit Island, idle since the Panic of '93. The men say they were never paid for the last month.",
@@ -31,7 +42,10 @@
       "id": "poi.basswood_quarry",
       "kind": "poi",
       "name": "The Basswood Island quarry",
-      "at": { "lat": 46.8495, "lon": -90.7575 },
+      "at": {
+        "lat": 46.8495,
+        "lon": -90.7575
+      },
       "island": "island.basswood",
       "sightM": 4000,
       "text": "A brownstone cut on Basswood's west shore that sent stone to Chicago and Milwaukee, now worked only now and then."
@@ -40,7 +54,10 @@
       "id": "poi.outer_fish_camp",
       "kind": "poi",
       "name": "The fish camp, Outer Island",
-      "at": { "lat": 46.99932, "lon": -90.46016 },
+      "at": {
+        "lat": 46.99932,
+        "lon": -90.46016
+      },
       "island": "island.outer",
       "sightM": 4000,
       "text": "Net reels, a shanty and a fish house on the sandspit at Outer Island's south end. Nobody fishes from it anymore."
@@ -49,7 +66,10 @@
       "id": "poi.rocky_fish_camp",
       "kind": "poi",
       "name": "The fish camp, Rocky Island",
-      "at": { "lat": 47.0203, "lon": -90.6789 },
+      "at": {
+        "lat": 47.0203,
+        "lon": -90.6789
+      },
       "island": "island.rocky",
       "sightM": 4000,
       "text": "Herring fishermen's cabins and net sheds on the sandspit at Rocky Island's south end, where the tugs lie in the summer.",
@@ -64,7 +84,10 @@
       "id": "poi.manitou_fish_camp",
       "kind": "poi",
       "name": "The fish camp, Manitou Island",
-      "at": { "lat": 46.9575, "lon": -90.6655 },
+      "at": {
+        "lat": 46.9575,
+        "lon": -90.6655
+      },
       "island": "island.manitou",
       "sightM": 4000,
       "text": "A log cabin and a net shed above a stony beach on Manitou's southwest shore."
@@ -73,7 +96,10 @@
       "id": "poi.sand_farms",
       "kind": "poi",
       "name": "The farms at East Bay, Sand Island",
-      "at": { "lat": 46.9745, "lon": -90.9425 },
+      "at": {
+        "lat": 46.9745,
+        "lon": -90.9425
+      },
       "island": "island.sand",
       "sightM": 4000,
       "text": "A handful of Norwegian families farm and fish above East Bay, with a schoolhouse and a post office of their own."
@@ -82,7 +108,10 @@
       "id": "wonder.devils_caves",
       "kind": "wonder",
       "name": "The sea caves of Devils Island",
-      "at": { "lat": 47.0835, "lon": -90.7275 },
+      "at": {
+        "lat": 47.0835,
+        "lon": -90.7275
+      },
       "island": "island.devils",
       "sightM": 4500,
       "fame": 2,
@@ -98,7 +127,10 @@
       "id": "wonder.sand_caves",
       "kind": "wonder",
       "name": "The sea caves at Swallow Point, Sand Island",
-      "at": { "lat": 47.0035, "lon": -90.9455 },
+      "at": {
+        "lat": 47.0035,
+        "lon": -90.9455
+      },
       "island": "island.sand",
       "sightM": 4500,
       "fame": 2,
@@ -108,7 +140,10 @@
       "id": "wonder.mainland_caves",
       "kind": "wonder",
       "name": "The mainland sea caves",
-      "at": { "lat": 46.8915, "lon": -91.0185 },
+      "at": {
+        "lat": 46.8915,
+        "lon": -91.0185
+      },
       "sightM": 4500,
       "fame": 2,
       "text": "A mile of red cliff on the mainland shore east of Siskiwit Bay, cut into caves and arches the lake runs right through.",
@@ -123,7 +158,10 @@
       "id": "wonder.big_bay",
       "kind": "wonder",
       "name": "Big Bay's sand spit and lagoon, Madeline Island",
-      "at": { "lat": 46.8015, "lon": -90.6625 },
+      "at": {
+        "lat": 46.8015,
+        "lon": -90.6625
+      },
       "island": "island.madeline",
       "sightM": 4500,
       "fame": 2,
@@ -133,7 +171,10 @@
       "id": "anchorage.julian_bay",
       "kind": "anchorage",
       "name": "Julian Bay, Stockton Island",
-      "at": { "lat": 46.9419, "lon": -90.5168 },
+      "at": {
+        "lat": 46.9419,
+        "lon": -90.5168
+      },
       "island": "island.stockton",
       "radiusM": 1400,
       "survey": "survey.apostles",
@@ -149,7 +190,10 @@
       "id": "anchorage.quarry_bay",
       "kind": "anchorage",
       "name": "Quarry Bay, Stockton Island",
-      "at": { "lat": 46.9166, "lon": -90.6057 },
+      "at": {
+        "lat": 46.9166,
+        "lon": -90.6057
+      },
       "island": "island.stockton",
       "radiusM": 1200,
       "survey": "survey.apostles",
@@ -159,7 +203,10 @@
       "id": "anchorage.little_sand_bay",
       "kind": "anchorage",
       "name": "Little Sand Bay",
-      "at": { "lat": 46.9442, "lon": -90.9374 },
+      "at": {
+        "lat": 46.9442,
+        "lon": -90.9374
+      },
       "radiusM": 1200,
       "survey": "survey.apostles",
       "text": "A small bay on the mainland across from Sand Island, shallow at the head, with a fisherman's dock."
@@ -168,7 +215,10 @@
       "id": "anchorage.raspberry_bay",
       "kind": "anchorage",
       "name": "Raspberry Bay",
-      "at": { "lat": 46.9415, "lon": -90.8065 },
+      "at": {
+        "lat": 46.9415,
+        "lon": -90.8065
+      },
       "radiusM": 1300,
       "survey": "survey.apostles",
       "text": "A wide bay on the mainland under Raspberry Island, out of a northwest sea."
@@ -177,7 +227,10 @@
       "id": "anchorage.frog_bay",
       "kind": "anchorage",
       "name": "Frog Bay",
-      "at": { "lat": 46.9205, "lon": -90.7705 },
+      "at": {
+        "lat": 46.9205,
+        "lon": -90.7705
+      },
       "radiusM": 1100,
       "survey": "survey.apostles",
       "text": "A quiet bay on the mainland east of Raspberry Bay, out of the way of the Bayfield traffic."
@@ -186,7 +239,10 @@
       "id": "anchorage.east_bay",
       "kind": "anchorage",
       "name": "East Bay, Sand Island",
-      "at": { "lat": 46.9775, "lon": -90.9295 },
+      "at": {
+        "lat": 46.9775,
+        "lon": -90.9295
+      },
       "island": "island.sand",
       "radiusM": 1200,
       "survey": "survey.apostles",
@@ -196,7 +252,10 @@
       "id": "anchorage.rocky_south_twin",
       "kind": "anchorage",
       "name": "Between Rocky and South Twin",
-      "at": { "lat": 47.0305, "lon": -90.6615 },
+      "at": {
+        "lat": 47.0305,
+        "lon": -90.6615
+      },
       "radiusM": 1200,
       "survey": "survey.apostles",
       "text": "The sound between Rocky and South Twin Islands, where the herring tugs lie in any weather but a southeaster."
@@ -205,7 +264,10 @@
       "id": "anchorage.big_bay",
       "kind": "anchorage",
       "name": "Big Bay, Madeline Island",
-      "at": { "lat": 46.8055, "lon": -90.6505 },
+      "at": {
+        "lat": 46.8055,
+        "lon": -90.6505
+      },
       "island": "island.madeline",
       "radiusM": 1500,
       "survey": "survey.apostles",
@@ -215,7 +277,10 @@
       "id": "shoal.sand_island",
       "kind": "shoal",
       "name": "Sand Island Shoal",
-      "at": { "lat": 46.9905, "lon": -90.902 },
+      "at": {
+        "lat": 46.9905,
+        "lon": -90.902
+      },
       "radiusM": 1500,
       "survey": "survey.apostles",
       "text": "A reef of boulders between Sand and York Islands with two fathoms over it in places. Steamers give it a wide berth."
@@ -224,7 +289,10 @@
       "id": "shoal.eagle_island",
       "kind": "shoal",
       "name": "The shoals off Eagle Island",
-      "at": { "lat": 46.9475, "lon": -91.0245 },
+      "at": {
+        "lat": 46.9475,
+        "lon": -91.0245
+      },
       "island": "island.eagle",
       "radiusM": 1300,
       "survey": "survey.apostles",
@@ -234,7 +302,10 @@
       "id": "shoal.gull_island",
       "kind": "shoal",
       "name": "Gull Island Shoal",
-      "at": { "lat": 46.9195, "lon": -90.4245 },
+      "at": {
+        "lat": 46.9195,
+        "lon": -90.4245
+      },
       "island": "island.gull",
       "radiusM": 1800,
       "survey": "survey.apostles",
@@ -250,7 +321,10 @@
       "id": "shoal.long_island_bar",
       "kind": "shoal",
       "name": "The bar off Chequamegon Point",
-      "at": { "lat": 46.7225, "lon": -90.7775 },
+      "at": {
+        "lat": 46.7225,
+        "lon": -90.7775
+      },
       "island": "island.long",
       "radiusM": 1500,
       "survey": "survey.apostles",
@@ -260,7 +334,10 @@
       "id": "shoal.oak_spit",
       "kind": "shoal",
       "name": "The sandspit off Oak Island",
-      "at": { "lat": 46.9146, "lon": -90.7398 },
+      "at": {
+        "lat": 46.9146,
+        "lon": -90.7398
+      },
       "island": "island.oak",
       "radiusM": 1000,
       "survey": "survey.apostles",
@@ -270,7 +347,10 @@
       "id": "shoal.outer_north",
       "kind": "shoal",
       "name": "The reef off Outer Island's north end",
-      "at": { "lat": 47.0935, "lon": -90.4205 },
+      "at": {
+        "lat": 47.0935,
+        "lon": -90.4205
+      },
       "island": "island.outer",
       "radiusM": 1500,
       "survey": "survey.apostles",
@@ -280,39 +360,160 @@
       "id": "shoal.bark_point",
       "kind": "shoal",
       "name": "The shoal off Bark Point",
-      "at": { "lat": 46.8885, "lon": -91.1905 },
+      "at": {
+        "lat": 46.8885,
+        "lon": -91.1905
+      },
       "radiusM": 1300,
       "text": "Rock off Bark Point at the mouth of Siskiwit Bay, not on any survey sheet: the logging tugs knew it."
+    },
+    {
+      "id": "poi.eagle_castaway",
+      "kind": "poi",
+      "name": "The castaway's camp, Eagle Island",
+      "at": {
+        "lat": 46.9432,
+        "lon": -91.03565
+      },
+      "island": "island.eagle",
+      "sightM": 1500,
+      "text": "A lean-to of wreck planks and a blazed tally post on a bare islet. Someone lived here a while.",
+      "talk": {
+        "ports": ["port.bayfield", "port.red_cliff"],
+        "lines": [
+          "There's a lean-to on Eagle Island, and a post notched with the days. Whoever it was left in a hurry."
+        ]
+      }
+    },
+    {
+      "id": "poi.north_twin_signal",
+      "kind": "poi",
+      "name": "The survey signal, North Twin Island",
+      "at": {
+        "lat": 47.0694,
+        "lon": -90.5871
+      },
+      "island": "island.north_twin",
+      "sightM": 1500,
+      "text": "A Lake Survey triangulation signal on North Twin's highest ground, with a cairn at its foot.",
+      "talk": {
+        "ports": ["port.bayfield", "port.la_pointe"],
+        "lines": [
+          "The survey put a signal on North Twin. The party left in a hurry, and the sheets with them, they say."
+        ]
+      }
+    },
+    {
+      "id": "poi.ironwood_cruiser_camp",
+      "kind": "poi",
+      "name": "The timber cruiser's camp, Ironwood Island",
+      "at": {
+        "lat": 46.99486,
+        "lon": -90.60946
+      },
+      "island": "island.ironwood",
+      "sightM": 1500,
+      "text": "A cabin, a woodpile and blazed stumps where a timber cruiser worked out the island's pine.",
+      "talk": {
+        "ports": ["port.bayfield", "port.washburn"],
+        "lines": [
+          "A timber cruiser had a camp on Ironwood. The company wrote him off. His wages never reached him."
+        ]
+      }
+    },
+    {
+      "id": "poi.york_wreckage",
+      "kind": "poi",
+      "name": "The wrecked launch, York Island",
+      "at": {
+        "lat": 46.98428,
+        "lon": -90.8676
+      },
+      "island": "island.york",
+      "sightM": 1500,
+      "text": "A revenue launch's ribs and timbers on York Island's beach, her nameboard still on its post.",
+      "talk": {
+        "ports": ["port.bayfield", "port.la_pointe", "port.red_cliff"],
+        "lines": [
+          "A revenue launch broke up on York Island. They say she carried the paymaster's box, and nobody ever went looking."
+        ]
+      }
+    },
+    {
+      "id": "poi.gull_cairn",
+      "kind": "poi",
+      "name": "The daymark on Gull Island",
+      "at": {
+        "lat": 46.90644,
+        "lon": -90.44365
+      },
+      "island": "island.gull",
+      "sightM": 1500,
+      "text": "A daymark and a cairn on the bare rock of Gull Island, over the shoal that bears its name.",
+      "talk": {
+        "ports": ["port.bayfield", "port.la_pointe"],
+        "lines": [
+          "Somebody built a daymark on Gull Island's rock. A smuggler, to find his own cache again."
+        ]
+      }
+    },
+    {
+      "id": "anchorage.eagle_gap",
+      "kind": "anchorage",
+      "name": "The gap in Eagle Island's reef",
+      "at": {
+        "lat": 46.93025,
+        "lon": -91.03565
+      },
+      "island": "island.eagle",
+      "radiusM": 400,
+      "hidden": true,
+      "text": "A gap in the reef off Eagle's south shore: nine fathoms inside and hidden from the lake. A cutter that watches you go in will lose you among the rocks."
     }
   ],
   "legends": [
     {
       "id": "legend.lucerne",
-      "at": { "lat": 46.7172, "lon": -90.77 },
+      "at": {
+        "lat": 46.7172,
+        "lon": -90.77
+      },
       "radiusM": 5000,
       "where": "off Long Island"
     },
     {
       "id": "legend.quarry_payroll",
-      "at": { "lat": 46.8877, "lon": -90.685 },
+      "at": {
+        "lat": 46.8877,
+        "lon": -90.685
+      },
       "radiusM": 3500,
       "where": "on Hermit Island"
     },
     {
       "id": "legend.dark_light",
-      "at": { "lat": 46.7115, "lon": -92.0262 },
+      "at": {
+        "lat": 46.7115,
+        "lon": -92.0262
+      },
       "radiusM": 3000,
       "where": "at the old light on Minnesota Point"
     },
     {
       "id": "legend.devils_grotto",
-      "at": { "lat": 47.0715, "lon": -90.7261 },
+      "at": {
+        "lat": 47.0715,
+        "lon": -90.7261
+      },
       "radiusM": 3000,
       "where": "in the caves of Devils Island"
     },
     {
       "id": "legend.ghost_net",
-      "at": { "lat": 47.0335, "lon": -90.4304 },
+      "at": {
+        "lat": 47.0335,
+        "lon": -90.4304
+      },
       "radiusM": 6000,
       "where": "on Outer Island"
     }

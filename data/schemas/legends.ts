@@ -57,6 +57,24 @@ export const legendSpotSchema = z.discriminatedUnion('kind', [
 ]);
 export type LegendSpot = z.infer<typeof legendSpotSchema>;
 
+/**
+ * What a find does besides pay: a reward that changes how you play. `chart` puts places
+ * on the chart (a hidden anchorage, a shoal), `part` is a piece of gear found whole and
+ * fitted to the ship at once, and `text` is the line the notice adds. Each is given once,
+ * the first time its source pays.
+ */
+export const rewardsSchema = z
+  .object({
+    chart: z
+      .array(z.string().regex(/^(poi|wonder|anchorage|shoal)\.[a-z0-9_]+$/))
+      .min(1)
+      .optional(),
+    part: idOf('upgrade').optional(),
+    text: z.string().min(1).optional(),
+  })
+  .refine((r) => r.chart || r.part, 'empty rewards');
+export type RewardsDef = z.infer<typeof rewardsSchema>;
+
 export const legendDefSchema = z.object({
   id: idOf('legend'),
   name: z.string().min(1),
@@ -72,6 +90,8 @@ export const legendDefSchema = z.object({
   site: idOf('site').optional(),
   /** A fence who'll deal with you from now on whatever your Fame. */
   fence: idOf('fence').optional(),
+  /** What else it does for you (gear, a hidden anchorage). */
+  rewards: rewardsSchema.optional(),
 });
 export type LegendDef = z.infer<typeof legendDefSchema>;
 
@@ -175,6 +195,13 @@ export const seededCacheSchema = z.object({
   curio: idOf('curio').optional(),
   /** The papers that put you onto it, when there are any to find this run. */
   note: z.string().min(1),
+  /** What else it does for you (gear, a hidden anchorage). */
+  rewards: rewardsSchema.optional(),
+  /**
+   * Stocked every run, whatever the seed: the one that an island's own feature points
+   * you to, so its clue never leads to an empty hiding place.
+   */
+  always: z.boolean().optional(),
 });
 export type SeededCacheDef = z.infer<typeof seededCacheSchema>;
 

@@ -2,61 +2,109 @@
   {
     "id": "curio.brass_compass",
     "name": "A smuggler's brass compass",
-    "text": "A pocket compass in a dented brass case, a name scratched off the lid. Found with a quarryman's cache."
+    "text": "A pocket compass in a dented brass case, a name scratched off the lid. Found with a quarryman's cache.",
+    "effects": {
+      "chartSpeedMul": 1.03
+    },
+    "bonus": "Chart work goes a little faster."
   },
   {
     "id": "curio.ships_bell",
     "name": "A ship's bell",
-    "text": "A bronze bell with a drowned ship's name cast round it, brought up from a wreck."
+    "text": "A bronze bell with a drowned ship's name cast round it, brought up from a wreck.",
+    "effects": {
+      "anchorHoldMul": 1.1
+    },
+    "bonus": "Your anchor holds a little better."
   },
   {
     "id": "curio.wreck_lantern",
     "name": "A ship's side lantern",
-    "text": "A brass side lantern, its green glass gone milky, grappled up from an old wreck nobody remembers."
+    "text": "A brass side lantern, its green glass gone milky, grappled up from an old wreck nobody remembers.",
+    "effects": {
+      "lookRangeMul": 1.05
+    },
+    "bonus": "You see a little farther."
   },
   {
     "id": "curio.quarry_pick",
     "name": "A quarryman's pick",
-    "text": "A stonecutter's pick with a hickory handle worn smooth, from a quarry that shut in '93."
+    "text": "A stonecutter's pick with a hickory handle worn smooth, from a quarry that shut in '93.",
+    "effects": {
+      "leakMul": 0.95
+    },
+    "bonus": "A small leak costs you a little less."
   },
   {
     "id": "curio.captains_watch",
     "name": "A captain's pocket watch",
-    "text": "A gold hunter-case watch, stopped at ten past four, from the strongbox of a schooner that went down off Long Island in '86."
+    "text": "A gold hunter-case watch, stopped at ten past four, from the strongbox of a schooner that went down off Long Island in '86.",
+    "effects": {
+      "sailChangeMul": 0.95
+    },
+    "bonus": "The crew shortens sail a little faster."
   },
   {
     "id": "curio.lens_prism",
     "name": "A lighthouse lens prism",
-    "text": "A glass prism from a Fresnel lens, heavy as a brick, that throws the light in colors across a table."
+    "text": "A glass prism from a Fresnel lens, heavy as a brick, that throws the light in colors across a table.",
+    "effects": {
+      "spyglassFovMul": 0.95
+    },
+    "bonus": "The glass takes in a little more."
   },
   {
     "id": "curio.glass_float",
     "name": "A glass net float",
-    "text": "A green glass ball in a twine net, the kind a gill net hangs from. This one came up in a net nobody set."
+    "text": "A green glass ball in a twine net, the kind a gill net hangs from. This one came up in a net nobody set.",
+    "effects": {
+      "safeWindKn": [0, 1, 1, 0]
+    },
+    "bonus": "She stands a knot more wind."
   },
   {
     "id": "curio.trade_medal",
     "name": "A fur-trade medal",
-    "text": "A worn silver medal from the old fur-trade days at La Pointe, dug from under a cairn."
+    "text": "A worn silver medal from the old fur-trade days at La Pointe, dug from under a cairn.",
+    "effects": {
+      "searchMul": 0.95
+    },
+    "bonus": "Searches turn up a little less."
   },
   {
     "id": "curio.keepers_spyglass",
     "name": "A keeper's spyglass",
-    "text": "A brass telescope with a light-station's mark on the barrel. Some keeper is short one."
+    "text": "A brass telescope with a light-station's mark on the barrel. Some keeper is short one.",
+    "effects": {
+      "lookRangeMul": 1.08
+    },
+    "bonus": "You see farther from the rail."
   },
   {
     "id": "curio.nameboard",
     "name": "A rival's nameboard",
-    "text": "The carved and gilded nameboard off a copycat's schooner, the last that'll be seen of her."
+    "text": "The carved and gilded nameboard off a copycat's schooner, the last that'll be seen of her.",
+    "effects": {
+      "safeWindKn": [0, 0, 0, 1]
+    },
+    "bonus": "Foul weather bothers her a little less."
   },
   {
     "id": "curio.dark_lantern",
     "name": "A smuggler's dark lantern",
-    "text": "A tin lantern with a sliding shutter, for showing a light to one boat and nobody else. Dug up at the foot of a dead lighthouse."
+    "text": "A tin lantern with a sliding shutter, for showing a light to one boat and nobody else. Dug up at the foot of a dead lighthouse.",
+    "effects": {
+      "searchMul": 0.95
+    },
+    "bonus": "Searches turn up a little less."
   },
   {
     "id": "curio.chronometer",
     "name": "A ship's chronometer",
-    "text": "A marine chronometer in its brass-bound box, brought up by hand from a wreck too deep for any grapple. The box kept the water out; it still ticks when wound."
+    "text": "A marine chronometer in its brass-bound box, brought up by hand from a wreck too deep for any grapple. The box kept the water out; it still ticks when wound.",
+    "effects": {
+      "chartSpeedMul": 1.03
+    },
+    "bonus": "Chart work goes a little faster."
   }
 ]

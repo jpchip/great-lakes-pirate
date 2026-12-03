@@ -9,8 +9,16 @@
       "island": "island.otter",
       "where": "on Otter Island",
       "spots": [
-        { "poi": "otter_cairn", "mark": "cairn", "name": "the cairn on the high ground" },
-        { "poi": "otter_cabin", "mark": "under_the_floor", "name": "under the cabin floor" }
+        {
+          "poi": "otter_cairn",
+          "mark": "cairn",
+          "name": "the cairn on the high ground"
+        },
+        {
+          "poi": "otter_cabin",
+          "mark": "under_the_floor",
+          "name": "under the cabin floor"
+        }
       ],
       "cashCents": [3000, 9000],
       "found": "Wrapped in a beaver pelt, {cash} and an old silver medal from the fur-trade days.",
@@ -22,7 +30,13 @@
       "name": "The cache on Cat Island",
       "island": "island.cat",
       "where": "on Cat Island",
-      "spots": [{ "poi": "cat_cairn", "mark": "cairn", "name": "the cairn" }],
+      "spots": [
+        {
+          "poi": "cat_cairn",
+          "mark": "cairn",
+          "name": "the cairn"
+        }
+      ],
       "cashCents": [2000, 6000],
       "found": "A tobacco tin under the stones: {cash} in banknotes, gone soft with damp.",
       "note": "A fish buyer's tally with a line under it: \"Cat Isl. — under the stones — till spring.\""
@@ -32,10 +46,21 @@
       "name": "The cache on Gull Island",
       "island": "island.gull",
       "where": "on Gull Island's rock",
-      "spots": [{ "poi": "gull_cairn", "mark": "cairn", "name": "the cairn on the rock" }],
+      "spots": [
+        {
+          "poi": "gull_cairn",
+          "mark": "cairn",
+          "name": "the cairn on the rock"
+        }
+      ],
       "cashCents": [1500, 5000],
       "found": "Wedged under the cairn among the gull droppings, a canvas bag: {cash}.",
-      "note": "A smuggler's receipt with \"Gull rock — the cairn\" pencilled on the back."
+      "note": "A smuggler's receipt with \"Gull rock — the cairn\" pencilled on the back.",
+      "always": true,
+      "rewards": {
+        "part": "upgrade.sounding_machine",
+        "text": "Under the bag, a lead and line in a sailcloth roll, marked in fathoms. You fit the sounding machine to the ship at once."
+      }
     },
     {
       "id": "cache.oak_summit",
@@ -43,8 +68,16 @@
       "island": "island.oak",
       "where": "on Oak Island",
       "spots": [
-        { "poi": "oak_lookout", "mark": "cairn", "name": "the summit cairn" },
-        { "poi": "oak_cabin", "mark": "under_the_floor", "name": "under the cabin floor" }
+        {
+          "poi": "oak_lookout",
+          "mark": "cairn",
+          "name": "the summit cairn"
+        },
+        {
+          "poi": "oak_cabin",
+          "mark": "under_the_floor",
+          "name": "under the cabin floor"
+        }
       ],
       "cashCents": [4000, 12000],
       "found": "An oilcloth packet: {cash}, and a note in a hand you don't know: \"For whoever finds it. I won't be back.\"",
@@ -56,8 +89,16 @@
       "island": "island.manitou",
       "where": "on Manitou Island",
       "spots": [
-        { "poi": "manitou_cabin", "mark": "under_the_floor", "name": "under the cabin floor" },
-        { "poi": "manitou_cabin", "mark": "behind", "name": "the ground behind the cabin" }
+        {
+          "poi": "manitou_cabin",
+          "mark": "under_the_floor",
+          "name": "under the cabin floor"
+        },
+        {
+          "poi": "manitou_cabin",
+          "mark": "behind",
+          "name": "the ground behind the cabin"
+        }
       ],
       "cashCents": [2500, 7000],
       "found": "A crock with a wooden lid: {cash}, a fisherman's savings.",
@@ -68,7 +109,13 @@
       "name": "The cache on Michigan Island",
       "island": "island.michigan",
       "where": "on Michigan Island",
-      "spots": [{ "poi": "michigan_lookout", "mark": "cairn", "name": "the lookout cairn" }],
+      "spots": [
+        {
+          "poi": "michigan_lookout",
+          "mark": "cairn",
+          "name": "the lookout cairn"
+        }
+      ],
       "cashCents": [2000, 8000],
       "found": "Under the cairn's top stones, a powder flask stuffed with {cash} in banknotes.",
       "note": "A sailor's letter, never posted: \"Left it on Michigan Island, at the lookout, under the stones.\""
@@ -79,8 +126,16 @@
       "island": "island.basswood",
       "where": "on Basswood Island",
       "spots": [
-        { "poi": "basswood_lookout", "mark": "cairn", "name": "the lookout cairn" },
-        { "poi": "basswood_farm", "mark": "barn", "name": "the barn's back corner" }
+        {
+          "poi": "basswood_lookout",
+          "mark": "cairn",
+          "name": "the lookout cairn"
+        },
+        {
+          "poi": "basswood_farm",
+          "mark": "barn",
+          "name": "the barn's back corner"
+        }
       ],
       "cashCents": [3000, 9000],
       "found": "In a jar sealed with wax: {cash}, a quarryman's last wages kept from the company.",
@@ -92,7 +147,11 @@
       "island": "island.madeline",
       "where": "on the north end of Madeline Island",
       "spots": [
-        { "poi": "madeline_lookout", "mark": "cairn", "name": "the lookout cairn" },
+        {
+          "poi": "madeline_lookout",
+          "mark": "cairn",
+          "name": "the lookout cairn"
+        },
         {
           "poi": "madeline_trapper_cabin",
           "mark": "under_the_floor",
@@ -102,6 +161,90 @@
       "cashCents": [3500, 10000],
       "found": "Under the stones, an old cartridge box: {cash} and a pair of gold cufflinks, sold later for their weight.",
       "note": "A La Pointe trader's ledger with a corner turned down: \"North end. Lookout or Joe's cabin.\""
+    },
+    {
+      "id": "cache.eagle_castaway",
+      "name": "The castaway's cache on Eagle",
+      "island": "island.eagle",
+      "where": "at the castaway's camp on Eagle Island",
+      "always": true,
+      "spots": [
+        {
+          "poi": "eagle_castaway",
+          "mark": "planks",
+          "name": "under the planks of the lean-to"
+        }
+      ],
+      "cashCents": [3000, 8000],
+      "found": "Under the lean-to's planks, wrapped in oilcloth: {cash}, and a sketch of the reef.",
+      "note": "A deckhand's letter: \"He lived forty days on Eagle and left a mark for every one. The money's under his bed of planks.\"",
+      "rewards": {
+        "chart": ["anchorage.eagle_gap"],
+        "text": "The sketch shows a gap in the reef off Eagle's south shore, deep enough for a schooner and hidden from the lake. It's on your chart now: a cutter can lose you there."
+      }
+    },
+    {
+      "id": "cache.twin_survey",
+      "name": "The survey party's cache on North Twin",
+      "island": "island.north_twin",
+      "where": "under the survey signal on North Twin",
+      "always": true,
+      "spots": [
+        {
+          "poi": "north_twin_signal",
+          "mark": "cairn",
+          "name": "the survey cairn by the signal"
+        }
+      ],
+      "cashCents": [2500, 7000],
+      "found": "A tin in the survey cairn: {cash}, and a corrected chart sheet nobody collected.",
+      "note": "A surveyor's note: \"Leave the spare sheets in the cairn under the signal. The party won't come back this way.\"",
+      "rewards": {
+        "part": "upgrade.corrected_charts",
+        "text": "The sheets correct your soundings. You work them into your chart at once."
+      }
+    },
+    {
+      "id": "cache.ironwood_cruiser",
+      "name": "The timber cruiser's cache on Ironwood",
+      "island": "island.ironwood",
+      "where": "at the cruiser's camp on Ironwood Island",
+      "always": true,
+      "spots": [
+        {
+          "poi": "ironwood_cruiser_camp",
+          "mark": "woodpile",
+          "name": "behind the cruiser's woodpile"
+        }
+      ],
+      "cashCents": [3000, 9000],
+      "found": "Behind the woodpile, a sack: {cash} and a set of the camp's good blocks and falls.",
+      "note": "A lumber company clerk's note: \"The cruiser's wages are in the woodpile at his Ironwood camp. He's not coming back for them.\"",
+      "rewards": {
+        "part": "upgrade.improved_blocks",
+        "text": "Good blocks and falls from a lumber camp. You rig them at once."
+      }
+    },
+    {
+      "id": "cache.york_launch",
+      "name": "The revenue launch's cache on York",
+      "island": "island.york",
+      "where": "in the wreck on York Island's beach",
+      "always": true,
+      "spots": [
+        {
+          "poi": "york_wreckage",
+          "mark": "timber",
+          "name": "under the launch's timbers"
+        }
+      ],
+      "cashCents": [2000, 6000],
+      "found": "Under the launch's stern timbers, a locker: {cash}, and the launch's gun sights, still bright.",
+      "note": "A customs clerk's memo: \"The launch broke up on York with the paymaster's box aboard. Look under her stern timbers.\"",
+      "rewards": {
+        "part": "upgrade.gun_sights",
+        "text": "A good set of gun sights. They go on your gun at once."
+      }
     }
   ]
 }

@@ -4,6 +4,7 @@ import {
   upgradesFileSchema,
   type Upgrade,
   type UpgradeCategory,
+  type UpgradeEffects,
 } from '../../../data/schemas/upgrades';
 import type { HazardRules } from '../sailing/hazard-rules';
 
@@ -149,6 +150,8 @@ export function fitShip(
   base: SailShipRecord,
   baseRules: HazardRules,
   upgrades: readonly string[],
+  /** Effects that aren't fitted gear: the curios you own. */
+  extra: readonly UpgradeEffects[] = [],
 ): ShipFit {
   let speedMul = 1;
   let speedKn = 0;
@@ -162,9 +165,13 @@ export function fitShip(
   const safe = [0, 0, 0, 0];
   let shallowWarnDrafts = baseRules.shallowWarnDrafts;
   const instruments: Instruments = { ...BASE_INSTRUMENTS };
+  const effects: UpgradeEffects[] = [];
   for (const id of upgrades) {
     const e = upgradeDef(id)?.effects;
-    if (!e) continue;
+    if (e) effects.push(e);
+  }
+  effects.push(...extra);
+  for (const e of effects) {
     speedMul *= e.speedMul ?? 1;
     speedKn += e.speedKn ?? 0;
     hullHpMul *= e.hullHpMul ?? 1;

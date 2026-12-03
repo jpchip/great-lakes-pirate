@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idOf } from './common';
+import { upgradeEffectsSchema } from './upgrades';
 import { geoSchema } from './zones';
 
 /**
@@ -37,6 +38,11 @@ export const discoveryDefSchema = z.object({
   fame: z.number().nonnegative().optional(),
   /** The journal's line. */
   text: z.string().min(1),
+  /**
+   * An anchorage you can't find by sailing into it: it goes on the chart only when a
+   * find's `rewards.chart` names it, and it hides you from pursuit (`hole`).
+   */
+  hidden: z.boolean().optional(),
   /**
    * Saloon talk of it (a `place` rumor; plan 05 §9): the ports that tell it and the lines.
    * Heard, it goes on the chart as reported until it's seen.
@@ -88,6 +94,12 @@ export const discoveriesFileSchema = z
         ctx.addIssue({ code: 'custom', message: `${p.id} needs radiusM` });
       }
       if (!water && !p.sightM) ctx.addIssue({ code: 'custom', message: `${p.id} needs sightM` });
+      if (p.hidden && (p.kind !== 'anchorage' || p.survey || p.talk)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `${p.id}: hidden is for anchorages with no survey sheet and no talk`,
+        });
+      }
       if (p.survey && !f.surveys.some((s) => s.id === p.survey)) {
         ctx.addIssue({ code: 'custom', message: `${p.id}: unknown ${p.survey}` });
       }
@@ -96,11 +108,58 @@ export const discoveriesFileSchema = z
 export type DiscoveriesFile = z.infer<typeof discoveriesFileSchema>;
 
 /** Curios (plan 11 §7.1, §14 `curios.json`): unique things to keep and show at a hideout. */
-export const curioDefSchema = z.object({
-  id: idOf('curio'),
-  name: z.string().min(1),
-  /** The catalog's line: what it is and where such a thing comes from. */
-  text: z.string().min(1),
-});
+export const curioEffectsSchema = upgradeEffectsSchema
+  .pick({
+    sailChangeMul: true,
+    anchorHoldMul: true,
+    leakMul: true,
+    safeWindKn: true,
+    lookRangeMul: true,
+    spyglassFovMul: true,
+    searchMul: true,
+    chartSpeedMul: true,
+  })
+  .strict()
+  .superRefine((e, ctx) => {
+    // A keepsake, not a refit: each bonus stays within a tenth.
+    for (const [k, v] of Object.entries(e)) {
+      if (typeof v === 'number' && Math.abs(v - 1) > 0.1 + 1e-9) {
+        ctx.addIssue({ code: 'custom', message: `${k}: ${v} is more than a tenth off 1` });
+      }
+    }
+    if (e.safeWindKn?.some((kn) => kn < 0 || kn > 1)) {
+      ctx.addIssue({ code: 'custom', message: 'safeWindKn: at most 1 kn each' });
+    }
+  });
+export type CurioEffects = z.infer<typeof curioEffectsSchema>;
+
+export const curioDefSchema = z
+  .object({
+    id: idOf('curio'),
+    name: z.string().min(1),
+    /** The catalog's line: what it is and where such a thing comes from. */
+    text: z.string().min(1),
+    /** A small passive bonus while you own it, aboard or set out at a hideout. */
+    effects: curioEffectsSchema.optional(),
+    /** The journal's line for that bonus. */
+    bonus: z.string().min(1).optional(),
+  })
+  .refine((c) => !c.effects === !c.bonus, 'a curio with effects needs a bonus line, and back');
 export type CurioDef = z.infer<typeof curioDefSchema>;
 export const curiosFileSchema = z.array(curioDefSchema);
+
+/** A collection of curios: own them all and it pays once, and its effects stay. */
+export const curioSetsFileSchema = z.array(
+  z.object({
+    id: idOf('curioset'),
+    name: z.string().min(1),
+    /** The curios it takes: `all` of `curios.json`, or a list. */
+    curios: z.union([z.literal('all'), z.array(idOf('curio')).min(2)]),
+    effects: curioEffectsSchema.optional(),
+    /** Fame the collector earns, once. */
+    fame: z.number().nonnegative(),
+    /** The notice and the log line. */
+    text: z.string().min(1),
+  }),
+);
+export type CurioSetDef = z.infer<typeof curioSetsFileSchema>[number];

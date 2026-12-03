@@ -6,6 +6,7 @@ import { compileHazardClass } from '../sim/sailing/hazards';
 import { compileSailingClass, type SailingClass } from '../sim/sailing/ship-class';
 import { sailShipRecord } from '../sim/sailing/ships';
 import { fitShip, type Instruments, type ShipFit } from '../sim/shipyard/fit';
+import type { UpgradeEffects } from '../../data/schemas/upgrades';
 import {
   buyHull,
   defaultShipState,
@@ -95,6 +96,8 @@ export interface ShipyardOptions {
   onInstruments?(instruments: Instruments): void;
   /** The captain's Fame tier, for the shady shipwright's gated gear (Phase 6 piece E). */
   fameTier?(): number;
+  /** Effects that aren't fitted gear: the curios owned and the sets completed. */
+  passive?(): readonly UpgradeEffects[];
 }
 
 const REFUSALS: Record<ShipyardRefusal, string> = {
@@ -123,7 +126,12 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
   const player = ctx.state.player;
   player.ship ??= defaultShipState();
   const ship = (): ShipState => player.ship ?? (player.ship = defaultShipState());
-  let fit: ShipFit = fitShip(sailShipRecord(ship().classId), opts.rules, ship().upgrades);
+  let fit: ShipFit = fitShip(
+    sailShipRecord(ship().classId),
+    opts.rules,
+    ship().upgrades,
+    opts.passive?.(),
+  );
   let classId = '';
   let looks = '';
 
@@ -136,7 +144,7 @@ export function attachShipyard(opts: ShipyardOptions): GameShipyard {
   const refit = (): void => {
     const s = ship();
     const base = sailShipRecord(s.classId);
-    fit = fitShip(base, opts.rules, s.upgrades);
+    fit = fitShip(base, opts.rules, s.upgrades, opts.passive?.());
     const compiled = compileSailingClass(fit.record, opts.handling);
     sailing.cls = opts.adjustClass ? opts.adjustClass(compiled) : compiled;
     hazards.cls = compileHazardClass(fit.record, fit.rules);
