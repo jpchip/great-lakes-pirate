@@ -226,7 +226,7 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
 
   const hulls: HullOffer[] =
     place === 'shipyard'
-      ? hullsForSale().map((r) => {
+      ? hullsForSale(port).map((r) => {
           const current = r.id === ship.classId;
           const hq = hullQuote(defs, markets, owner, ship, port, r.id, src.gameSeconds);
           const due = hq.netCents - hq.overflowCents;

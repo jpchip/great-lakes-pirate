@@ -173,6 +173,7 @@
     "modelId": "ship.t3_schooner",
     "LODs": [],
     "priceCents": 420000,
+    "yards": ["port.duluth", "port.superior"],
     "slots": {
       "hull": 2,
       "rigging": 3,

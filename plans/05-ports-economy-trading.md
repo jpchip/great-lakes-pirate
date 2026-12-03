@@ -877,7 +877,7 @@ The plan 05 §4.2 profile says "Small". At small, Red Cliff's three seasonal exp
 - The hint uses list prices, not live stock, so it never gives away the current price of a port the captain hasn't visited or heard of (§9, `knowledge.ts`).
 - Two Harbors gets no hint: no cargo pays between it and Bayfield, so the contracts are the reason to go.
 - The Superior return leg carries Superior's own exports; the outbound leg is fish and timber, which Superior imports.
-- The three-master is sold at Ashland's yard too, so the text says "the yards at Duluth and Superior build three-masters" and never that she is only there. Players never see "T3".
+- The three-master is built only at Duluth's and Superior's yards (`yards` on her record in `ships.json`; Ashland's yard builds the smaller hulls), so the text says "the yards at Duluth and Superior build three-masters". Players never see "T3".
 - The new templates weigh 1 each. At 2 or 3 the contracts bot with a deep purse went over the profit ceiling in `economy-balance.test.ts`; Bayfield's one offer a day now draws on eleven templates, not seven.
 
 **Checks.** `tests/bayfield-west.test.ts`, plus the existing balance, data and rumour tests.
