@@ -25,7 +25,7 @@ import { portRemarks, roundTripText } from '../src/ui/port/model';
 const DAY = SECONDS_PER_GAME_DAY;
 const econ = gameEconomy();
 const defs = gameContracts();
-const passages = passageTable(econ);
+const passages = passageTable();
 const SUMMER = 100 * DAY;
 
 function src(seed: string, gameSeconds: number, d = defs): BoardSources {
@@ -152,10 +152,7 @@ describe('talk up the lake', () => {
 
   it('is not told in the western ports’ own saloons', () => {
     for (const port of ['port.duluth', 'port.superior', 'port.two_harbors']) {
-      expect(
-        tell(port, 40).some((r) => r.kind === 'western'),
-        port,
-      ).toBe(false);
+      expect(western(tell(port, 40)).length, port).toBe(0);
     }
   });
 

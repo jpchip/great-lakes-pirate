@@ -209,7 +209,7 @@ export interface OfferRow {
   /** It needs more Standing: a teaser of what Standing opens. */
   locked: boolean;
   /** The agent's rule of thumb for the run: what pays out and home. Absent when nothing does. */
-  roundTrip?: string;
+  roundTrip?: string | undefined;
   /** The shipper pays over the going rate. */
   premium: boolean;
 }

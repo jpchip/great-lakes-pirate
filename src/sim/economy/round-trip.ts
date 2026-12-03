@@ -8,9 +8,9 @@ export interface Leg {
 
 export interface RoundTrip {
   /** The best cargo from the first port to the second, if any pays. */
-  out?: Leg;
+  out?: Leg | undefined;
   /** The best cargo for the way home. */
-  back?: Leg;
+  back?: Leg | undefined;
 }
 
 /** A leg is worth naming only above this margin: the larger of a floor and a share of the buy. */
