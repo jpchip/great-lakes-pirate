@@ -11,6 +11,9 @@ import {
 } from '../../../data/schemas/legends';
 import { ChartProjection, chartToZone, type Geo, type ZoneFrame } from '../../core/coords';
 import { Rng } from '../../core/rng';
+import { footprintPoint } from '../harbors';
+import { siteFootprint } from '../hideouts/site-frame';
+import { siteDef, SITES } from '../hideouts/stash';
 import type { PlacedCave } from '../caves/caves';
 import {
   placePoi,
@@ -78,16 +81,33 @@ export function legendCash(def: LegendDef, runSeed: number): number {
 
 // --- Seeded caches.
 
-/** The seeded caches stocked this run (plan 11 §9: the seed decides which). */
-export function stockedCaches(runSeed: number): Set<string> {
+/** The hideout sites a background starts at (a cache at one of them is not stocked for it). */
+export function startSites(background: string | undefined): Set<string> {
+  return new Set(
+    background ? SITES.filter((s) => s.startFor.includes(background)).map((s) => s.id) : [],
+  );
+}
+
+/**
+ * The seeded caches stocked this run (plan 11 §9: the seed decides which). The island
+ * caches are shuffled and a share kept, as ever. The caches at the far hideout sites
+ * (`site`) stay out of that shuffle, so existing runs keep their sets, and are stocked in
+ * every run except one that starts at that very site.
+ */
+export function stockedCaches(runSeed: number, background?: string): Set<string> {
   const rng = Rng.fromSeed(`${runSeed}:caches`);
-  const ids = SEEDED_CACHES.map((c) => c.id);
+  const ids = SEEDED_CACHES.filter((c) => !c.site).map((c) => c.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
     [ids[i], ids[j]] = [ids[j] as string, ids[i] as string];
   }
   const n = Math.max(1, Math.round(ids.length * CACHE_FILE.stockedShare));
-  return new Set(ids.slice(0, n));
+  const stocked = new Set(ids.slice(0, n));
+  const own = startSites(background);
+  for (const c of SEEDED_CACHES) {
+    if (c.site && !own.has(c.site)) stocked.add(c.id);
+  }
+  return stocked;
 }
 
 /**
@@ -98,10 +118,11 @@ export function cacheNote(
   runSeed: number,
   box: string,
   notes: readonly string[],
+  background?: string,
 ): SeededCacheDef | undefined {
   const rng = Rng.fromSeed(`${runSeed}:note:${box}`);
   if (!rng.chance(CACHE_FILE.noteChance)) return undefined;
-  const stocked = stockedCaches(runSeed);
+  const stocked = stockedCaches(runSeed, background);
   const open = SEEDED_CACHES.filter((c) => stocked.has(c.id) && !notes.includes(c.id));
   return open.length ? rng.pick(open) : undefined;
 }
@@ -305,6 +326,45 @@ export function placeLegends(
       pads.push({ id: def.id, name: s.place, x: land.x, z: land.z });
       islands.push(padIsland(def.id, s.place, pieces, land.x, land.z));
     }
+  }
+
+  // The caches by the far hideout sites: a cairn on the site's mainland pad, with no island.
+  for (const cache of SEEDED_CACHES) {
+    const pad = cache.pad;
+    const site = cache.site ? siteDef(cache.site) : undefined;
+    if (!pad || !site || site.zone !== zoneId || !frame) continue;
+    const fp = siteFootprint(site, frame);
+    const def = poiDef(pad.poi);
+    if (!fp || !def) continue;
+    const at = footprintPoint(fp, pad.alongM, pad.inlandM);
+    const placed = placePoi(
+      def,
+      { id: pad.id, x: at.x, z: at.z, facingDeg: (fp.bearing * 180) / Math.PI + pad.facingDeg },
+      { x0: 0, z0: 0 },
+      heightAt,
+    );
+    const spots = cache.spots.flatMap((k) => {
+      const m = placed.marks.find((q) => q.poi === k.poi && q.id === k.mark);
+      return m ? [{ name: k.name, x: m.x, y: m.y, z: m.z }] : [];
+    });
+    if (!spots.length) continue;
+    const island = padIsland(cache.id, cache.where, placed.pieces, at.x, at.z);
+    island.marks = placed.marks;
+    island.caches = [
+      {
+        def: {
+          id: cache.id,
+          name: cache.name,
+          spots: spots.map((k) => ({ name: k.name, x: k.x, z: k.z })),
+          cashCents: cache.cashCents,
+          found: cache.found,
+          ...(cache.curio ? { curio: cache.curio } : {}),
+        },
+        spots,
+        seeded: true,
+      },
+    ];
+    islands.push(island);
   }
 
   // The clue marks on the islands and in the caves.

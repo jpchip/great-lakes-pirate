@@ -204,6 +204,20 @@
         "heightM": 0.9,
         "yawDeg": 8
       }
+    ],
+    "marks": [
+      {
+        "id": "under_the_floor",
+        "kind": "cache",
+        "right": -42,
+        "out": -3
+      },
+      {
+        "id": "log_deck",
+        "kind": "cache",
+        "right": 15,
+        "out": 2.5
+      }
     ]
   },
   {
