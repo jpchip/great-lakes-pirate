@@ -103,6 +103,10 @@
   --rule: var(--ink-press);
   --stamp-ink: color-mix(in srgb, var(--stamp-red) 70%, var(--ink-press));
   --shadow-hard: 3px 3px 0 rgba(29, 26, 22, 0.45);
+  /* Ledger paper: faint blue-grey ruling, red cash-column rules, a pencil for ticks. */
+  --ledger-rule: rgba(74, 98, 122, 0.38);
+  --ledger-money-rule: color-mix(in srgb, var(--stamp-red) 45%, transparent);
+  --pencil: #5b5f66;
   --font-old-serif:
     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
   --font-display: 'Abril Fatface', 'Rockwell Extra Bold', Clarendon, var(--font-old-serif);
@@ -1234,6 +1238,8 @@ body[data-mode='chart'] .chart-layer {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  background: var(--paper-ledger);
+  border: 1px solid var(--rule);
 }
 
 .port-table th,
@@ -1245,13 +1251,37 @@ body[data-mode='chart'] .chart-layer {
   text-align: left;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 3px double var(--rule);
 }
 
 .port-table td,
 .ledger-table td {
   padding: 3px 6px;
-  border-bottom: 1px dotted rgba(29, 26, 22, 0.45);
+  border-bottom: 1px solid var(--ledger-rule);
+}
+
+.port-table :is(th, td) + :is(th, td),
+.ledger-table :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--ledger-rule);
+}
+
+.port-table :is(th, td).num,
+.ledger-table :is(th, td).num {
+  border-left-color: var(--ledger-money-rule);
+}
+
+.num .money-cents {
+  margin-left: 1px;
+  font-size: 0.72em;
+  vertical-align: 0.45em;
+  text-decoration: underline;
+  text-underline-offset: 1px;
+}
+
+:root[data-font='plain'] .num .money-cents {
+  font-size: inherit;
+  vertical-align: baseline;
+  text-decoration: none;
 }
 
 .port-table .num,
@@ -1267,15 +1297,40 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .port-category td {
-  padding-top: 8px;
-  font-size: 12px;
-  font-style: italic;
-  color: var(--lake-teal);
-  border-bottom: none;
+  padding: 6px 6px 3px;
+  text-align: center;
+  font: 400 14px var(--font-label);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-blue-black);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 
+.port-table td:first-child {
+  position: relative;
+  padding-left: 16px;
+}
+
+/* The selected row, ticked in pencil: a wash and a check mark, so not colour alone. */
 .port-row.selected {
-  background: rgba(184, 137, 46, 0.22);
+  background: color-mix(in srgb, var(--pencil) 10%, transparent);
+}
+
+.port-row.selected td {
+  border-bottom: 1.5px solid var(--pencil);
+}
+
+.port-row.selected td:first-child::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--pencil);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translate(0, -65%) rotate(40deg);
 }
 
 .port-role {
@@ -1346,9 +1401,10 @@ body[data-mode='chart'] .chart-layer {
   bottom: 0;
   margin-top: 10px;
   padding: 8px 10px;
-  background: var(--paper-dark);
-  border: 1px solid var(--brass);
-  border-radius: 3px;
+  background: var(--paper-ledger);
+  border: 1px solid var(--rule);
+  border-top: 3px double var(--rule);
+  border-radius: 0;
 }
 
 .port-trade-line {
@@ -1370,15 +1426,22 @@ body[data-mode='chart'] .chart-layer {
   width: 250px;
   flex: none;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid var(--paper-dark);
-  border-radius: 3px;
+  background: var(--paper-ledger);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-ledger),
+    inset 0 0 0 3px var(--ledger-rule);
   font-size: 14px;
 }
 
 .port-hold h3 {
   margin: 0 0 6px;
-  font-size: 16px;
+  padding-bottom: 3px;
+  font: 400 17px var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 3px double var(--rule);
 }
 
 .port-hold ul {
@@ -4874,4 +4937,145 @@ button.playing-card.marked {
 
 .mobile-warning .title-buttons .menu-button {
   padding: 10px 12px;
+}
+
+/* Quieter Buy and Sell in the ledger's margin; primary and danger keep their fill. */
+.port-table .port-actions .port-mini:not(.primary):not(.danger) {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+.port-table .port-actions .port-mini:not(.primary):not(.danger):hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink-press);
+}
+
+.port-mini:focus-visible,
+.menu-button:focus-visible {
+  outline: 2px solid var(--ink-blue-black);
+  outline-offset: 1px;
+}
+
+/*
+ * The poster main menu: newsprint stock, a thick-thin frame, a wood-type title and the menu as a
+ * printed bill of fare, each entry led by dots to a small-caps note.
+ */
+.title-card.poster {
+  width: min(480px, calc((100vw - 32px) / var(--ui-scale, 1)));
+  padding: 22px 30px 14px;
+  background: var(--paper-newsprint);
+  border: 3px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 4px var(--paper-newsprint),
+    inset 0 0 0 5px var(--rule),
+    var(--shadow-hard);
+}
+
+.poster .title-kicker {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  letter-spacing: 0.3em;
+  color: var(--ink-press);
+  opacity: 1;
+}
+
+.poster .title-kicker::before,
+.poster .title-kicker::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--rule);
+}
+
+.poster .title-name {
+  margin: 8px 0 0;
+  font-size: 30px;
+  font-variant: normal;
+  line-height: 0.9;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.poster .title-name-big {
+  display: block;
+  font-size: 64px;
+  letter-spacing: 0.02em;
+}
+
+.poster .rule-ornament {
+  width: 70%;
+  margin: 10px auto 12px;
+}
+
+.poster .rule-ornament::after {
+  background: var(--paper-newsprint);
+}
+
+.poster .title-saved {
+  padding: 6px 0;
+  border-block: 1px solid var(--rule);
+}
+
+.poster .title-buttons {
+  gap: 0;
+  width: min(300px, 100%);
+}
+
+.poster .title-buttons .menu-button {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  padding: 4px 6px;
+  font: 17px var(--font-body);
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.poster .title-buttons .menu-button.primary {
+  font-family: var(--font-display);
+  font-size: 19px;
+  color: var(--ink-blue-black);
+  background: transparent;
+}
+
+.poster .title-buttons .menu-button:hover:not(:disabled),
+.poster .title-buttons .menu-button.primary:hover:not(:disabled) {
+  color: var(--paper);
+  background: var(--ink-press);
+}
+
+.poster .menu-hint {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  font: 400 13px var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.poster .menu-hint::before {
+  content: '';
+  flex: 1;
+  margin: 0 8px;
+  border-bottom: 2px dotted currentColor;
+  transform: translateY(-0.25em);
+}
+
+.title-imprint {
+  margin: 12px 0 0;
+  padding-top: 6px;
+  font: italic 11px var(--font-body);
+  letter-spacing: 0.04em;
+  color: #5a4a38;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-height: 820px) {
+  .poster .title-name-big {
+    font-size: 52px;
+  }
 }
