@@ -26,7 +26,8 @@ import { siteDef, siteGeo } from '../sim/hideouts/stash';
 import { createLegends, type LegendsState } from '../sim/legends/state';
 import { rumorDefs } from '../sim/rumors/rumors';
 import { log } from '../sim/run/record';
-import type { ClueDef, LegendDef } from '../../data/schemas/legends';
+import type { ClueDef, LegendDef, RewardsDef } from '../../data/schemas/legends';
+import { giveRewards } from './rewards';
 import type { GameDiscovery } from './discovery';
 
 /**
@@ -191,6 +192,10 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
     };
   };
 
+  /** A find's rewards, once: the notice's extra line. */
+  const grant = (source: string, rewards: RewardsDef | undefined): string | undefined =>
+    giveRewards(ctx, deps.discovery, source, rewards);
+
   /** The spot's lead id: a legend's, or the stash lead of the beaten rival at a camp. */
   const spotLead = (s: PlacedLegendSpot): string | undefined =>
     s.legend === HOARD_LEGEND ? deps.hoard?.(s.lead)?.lead : s.lead;
@@ -220,7 +225,8 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
     deps.discovery.cacheOpened(lead, where, def.curio);
     if (def.fence && !ls.contacts.includes(def.fence)) ls.contacts.push(def.fence);
     if (def.site && !deps.discovery.knows(def.site)) deps.discovery.chart(def.site, 'logbook');
-    deps.notice(def.found.replace('{cash}', money(cents)));
+    const reward = grant(def.id, def.rewards);
+    deps.notice(def.found.replace('{cash}', money(cents)) + (reward ? ` ${reward}` : ''));
     log(state, t, `Found ${lowerFirst(def.name)}: ${money(cents)}. ${def.told}`);
     ctx.events.emit('Dug', { lead, found: true });
     // The legend itself, the first time (a second hoard is only money).
@@ -351,7 +357,8 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
         );
         log(state, t, `Found ${lowerFirst(def.name)}: ${money(cents)}. ${def.told}`);
         ctx.events.emit('LegendCompleted', { id: def.id, lead: def.id, cents });
-        return def.found.replace('{cash}', money(cents));
+        const reward = grant(def.id, def.rewards);
+        return def.found.replace('{cash}', money(cents)) + (reward ? ` ${reward}` : '');
       }
       return undefined;
     },

@@ -2,21 +2,30 @@
   {
     "id": "clue.lucerne_logbook",
     "lead": "legend.lucerne",
-    "source": { "kind": "logbook", "light": "light.lapointe" },
+    "source": {
+      "kind": "logbook",
+      "light": "light.lapointe"
+    },
     "text": "The La Pointe log, November '86: \"Schooner Lucerne's masts showing above water a mile and a half off, all hands lost. A boat seen working over her by night, no light shown.\"",
     "from": "the La Pointe light's log"
   },
   {
     "id": "clue.lucerne_letter",
     "lead": "legend.lucerne",
-    "source": { "kind": "document", "district": "district.bayfield" },
+    "source": {
+      "kind": "document",
+      "district": "district.bayfield"
+    },
     "text": "An underwriter's letter, never answered: the company's strongbox aboard the Lucerne, gold coin for the Ashland ore docks' payroll, was \"not recovered by the salvors, nor any trace of it.\"",
     "from": "papers in a Bayfield desk"
   },
   {
     "id": "clue.payroll_ledger",
     "lead": "legend.quarry_payroll",
-    "source": { "kind": "document", "district": "district.bayfield" },
+    "source": {
+      "kind": "document",
+      "district": "district.bayfield"
+    },
     "text": "A page torn from the Hermit Island Brownstone Co.'s cash book, October '93: \"Last payroll, in gold, carried out by the clerk E. Wilkes. No receipt returned.\"",
     "from": "papers in a Bayfield desk"
   },
@@ -36,7 +45,10 @@
   {
     "id": "clue.dark_light_note",
     "lead": "legend.dark_light",
-    "source": { "kind": "document", "district": "district.duluth" },
+    "source": {
+      "kind": "document",
+      "district": "district.duluth"
+    },
     "text": "A note in a warehouse desk, unsigned: \"Point light. New moon. Two short, one long. Leave it where we left the last, at the foot.\"",
     "from": "papers in a Duluth desk"
   },
@@ -54,7 +66,10 @@
   {
     "id": "clue.grotto_logbook",
     "lead": "legend.devils_grotto",
-    "source": { "kind": "logbook", "light": "light.devils" },
+    "source": {
+      "kind": "logbook",
+      "light": "light.devils"
+    },
     "text": "The Devils Island log, August '97: \"A skiff seen going into the third cave west of the light after dark. None came out by morning. Moon new.\"",
     "from": "the Devils Island light's log"
   },
@@ -73,7 +88,10 @@
   {
     "id": "clue.ghost_net_logbook",
     "lead": "legend.ghost_net",
-    "source": { "kind": "logbook", "light": "light.outer" },
+    "source": {
+      "kind": "logbook",
+      "light": "light.outer"
+    },
     "text": "The Outer Island log: \"Pedersen of the sandspit camp went out the 3rd; his boat came ashore empty. His nets, hauled since, bring up brass and glass from no wreck we know of.\"",
     "from": "the Outer Island light's log"
   },
@@ -90,5 +108,70 @@
     "text": "Tangled in Pedersen's old net on the reel: a green glass float, a brass hinge, and a sliver of lighthouse glass. Whatever he was raising, he kept it close to the fish house.",
     "from": "Pedersen's net on Outer Island",
     "curio": "curio.glass_float"
+  },
+  {
+    "id": "clue.eagle_tally",
+    "lead": "cache.eagle_castaway",
+    "source": {
+      "kind": "mark",
+      "island": "island.eagle",
+      "poi": "eagle_castaway",
+      "mark": "tally",
+      "name": "the tally post"
+    },
+    "text": "Forty-one notches in a blazed post, and under the last one a drawing of a plank bed and an arrow down.",
+    "from": "the castaway's tally"
+  },
+  {
+    "id": "clue.twin_benchmark",
+    "lead": "cache.twin_survey",
+    "source": {
+      "kind": "mark",
+      "island": "island.north_twin",
+      "poi": "north_twin_signal",
+      "mark": "lookout",
+      "name": "the survey benchmark"
+    },
+    "text": "A brass benchmark cut with the party's initials: \"Spare sheets at the cairn, N.E. of signal.\"",
+    "from": "the survey benchmark"
+  },
+  {
+    "id": "clue.ironwood_tally",
+    "lead": "cache.ironwood_cruiser",
+    "source": {
+      "kind": "mark",
+      "island": "island.ironwood",
+      "poi": "ironwood_cruiser_camp",
+      "mark": "tally",
+      "name": "the cruiser's blaze"
+    },
+    "text": "A tally of days on a blazed post, and a pay clerk's mark: \"Wages in the woodpile.\"",
+    "from": "the cruiser's blaze"
+  },
+  {
+    "id": "clue.york_nameboard",
+    "lead": "cache.york_launch",
+    "source": {
+      "kind": "mark",
+      "island": "island.york",
+      "poi": "york_wreckage",
+      "mark": "nameboard",
+      "name": "the launch's nameboard"
+    },
+    "text": "A half-burned nameboard: \"Revenue launch Sentinel.\" Scratched under it, a box and an arrow to her stern.",
+    "from": "the launch's nameboard"
+  },
+  {
+    "id": "clue.gull_daymark",
+    "lead": "cache.gull_rock",
+    "source": {
+      "kind": "mark",
+      "island": "island.gull",
+      "poi": "gull_cairn",
+      "mark": "daymark",
+      "name": "the daymark"
+    },
+    "text": "A pencilled line on the daymark's leg: \"Sounding gear under the cairn. Mind the shoal.\"",
+    "from": "the daymark"
   }
 ]

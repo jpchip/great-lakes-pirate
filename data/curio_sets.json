@@ -1,0 +1,10 @@
+[
+  {
+    "id": "curioset.cabinet",
+    "name": "The Collector's Cabinet",
+    "curios": "all",
+    "effects": { "lookRangeMul": 1.05, "chartSpeedMul": 1.05 },
+    "fame": 15,
+    "text": "Every curio of the lake in one cabinet. Ports you've never seen will know the name of the man who has them all."
+  }
+]

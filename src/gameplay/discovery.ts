@@ -10,6 +10,7 @@ import {
   chartSurvey,
   closeLead,
   createDiscovery,
+  completedSets,
   curioDef,
   curioDefs,
   discoveriesFile,
@@ -216,6 +217,7 @@ const HOW_TEXT: Record<FoundHow, string> = {
   sounding: 'Found by the lead',
   survey: 'From the survey',
   logbook: "From a keeper's log",
+  told: 'Marked in a find',
   yours: 'Your own',
   start: 'Known',
 };
@@ -331,6 +333,20 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
   };
   legendFromRumors();
 
+  /** A collection completed pays once: its Fame, and its bonus stays with the curios. */
+  const completeSets = (): void => {
+    const granted = (state.rewards ??= { granted: [] }).granted;
+    for (const set of completedSets(curios)) {
+      if (granted.includes(set.id)) continue;
+      granted.push(set.id);
+      const t = now();
+      const e = gainFame(opts.law, state, set.fame, t);
+      if (e) emitLaw(ctx, e);
+      log(state, t, `${set.name}: ${set.text}`);
+      opts.notice(`${set.name}. ${set.text}`);
+    }
+  };
+
   const announce = (found: { id: string; how: FoundHow }[]): void => {
     const t = now();
     for (const { id, how } of found) {
@@ -338,15 +354,17 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
       const kind = p?.kind ?? (id.startsWith('site.') ? 'site' : 'wreck');
       const name = nameOf(id);
       const verb =
-        kind === 'anchorage' || kind === 'shoal'
-          ? 'Sounded and charted'
-          : how === 'sounding'
-            ? 'Sounded out'
-            : how === 'spyglass'
-              ? 'Made out through the glass'
-              : how === 'foot'
-                ? 'Came upon'
-                : 'Sighted';
+        how === 'told'
+          ? 'Marked on the chart, from what you found:'
+          : kind === 'anchorage' || kind === 'shoal'
+            ? 'Sounded and charted'
+            : how === 'sounding'
+              ? 'Sounded out'
+              : how === 'spyglass'
+                ? 'Made out through the glass'
+                : how === 'foot'
+                  ? 'Came upon'
+                  : 'Sighted';
       log(state, t, `${verb} ${lowerFirst(name)}.`);
       opts.notice(`Charted: ${name}`);
       ctx.events.emit('PoiDiscovered', { id, kind, how });
@@ -536,7 +554,8 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
         } else {
           for (const p of placeDefs()) {
             if (p.kind !== g.kind) continue;
-            total++;
+            // A hidden place isn't counted (nor given away) until a find charts it.
+            if (!p.hidden || d.found[p.id]) total++;
             const isl = p.island ? islandName.get(p.island) : undefined;
             add(p.id, p.name, isl && !p.name.includes(isl) ? `${p.text} (${isl})` : p.text);
           }
@@ -593,6 +612,7 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
       if (curio && giveCurio(curios, curio, where, t)) {
         ctx.events.emit('CurioFound', { id: curio });
         log(state, t, `Found ${lowerFirst(curioDef(curio)?.name ?? curio)} in ${where}.`);
+        completeSets();
       }
       const lead = findLead(leads, cacheId);
       if (lead && closeLead(lead, 'found', t)) {
@@ -601,7 +621,10 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
     },
     giveCurio(id, from) {
       const ok = giveCurio(curios, id, from, now());
-      if (ok) ctx.events.emit('CurioFound', { id });
+      if (ok) {
+        ctx.events.emit('CurioFound', { id });
+        completeSets();
+      }
       return ok;
     },
     hideoutCurios(hideout) {

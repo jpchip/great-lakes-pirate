@@ -130,7 +130,15 @@
     },
     "tier": "minor",
     "onFoot": {
-      "pois": [],
+      "pois": [
+        {
+          "id": "eagle_castaway",
+          "poi": "poi.castaway_camp",
+          "x": 84,
+          "z": 100,
+          "facingDeg": 200
+        }
+      ],
       "caches": []
     }
   },
@@ -147,7 +155,7 @@
       "pois": [
         {
           "id": "york_wreckage",
-          "poi": "poi.beach_wreck",
+          "poi": "poi.york_wreck",
           "x": 166,
           "z": 165,
           "facingDeg": 15
@@ -399,7 +407,15 @@
     },
     "tier": "minor",
     "onFoot": {
-      "pois": [],
+      "pois": [
+        {
+          "id": "north_twin_signal",
+          "poi": "poi.viewpoint",
+          "x": 100,
+          "z": 150,
+          "facingDeg": 90
+        }
+      ],
       "caches": []
     }
   },
@@ -435,7 +451,15 @@
     },
     "tier": "minor",
     "onFoot": {
-      "pois": [],
+      "pois": [
+        {
+          "id": "ironwood_cruiser_camp",
+          "poi": "poi.cruiser_camp",
+          "x": 230,
+          "z": 250,
+          "facingDeg": 180
+        }
+      ],
       "caches": []
     }
   },
@@ -584,7 +608,7 @@
       "pois": [
         {
           "id": "gull_cairn",
-          "poi": "poi.cairn",
+          "poi": "poi.gull_daymark",
           "x": 79,
           "z": 75,
           "facingDeg": 235

@@ -9,7 +9,7 @@ import { contractsFileSchema } from './contracts';
 import { cosmeticsFileSchema } from './cosmetics';
 import { itemsFileSchema, recipesFileSchema, stationsFileSchema } from './crafting';
 import { districtsFileSchema, kitFileSchema } from './districts';
-import { curiosFileSchema, discoveriesFileSchema } from './discoveries';
+import { curioSetsFileSchema, curiosFileSchema, discoveriesFileSchema } from './discoveries';
 import { endingsFileSchema } from './endings';
 import { eventsFileSchema } from './events';
 import { factionsFileSchema } from './factions';
@@ -74,6 +74,7 @@ export const dataFileSchemas: Readonly<Record<string, z.ZodType>> = {
   'events.json': eventsFileSchema,
   'discoveries.json': discoveriesFileSchema,
   'curios.json': curiosFileSchema,
+  'curio_sets.json': curioSetsFileSchema,
   'factions.json': factionsFileSchema,
   'feuds.json': feudsFileSchema,
   'rival_templates.json': rivalTemplatesSchema,

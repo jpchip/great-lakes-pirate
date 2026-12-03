@@ -96,13 +96,14 @@ export function startSites(background: string | undefined): Set<string> {
  */
 export function stockedCaches(runSeed: number, background?: string): Set<string> {
   const rng = Rng.fromSeed(`${runSeed}:caches`);
-  const ids = SEEDED_CACHES.filter((c) => !c.site).map((c) => c.id);
+  const always = SEEDED_CACHES.filter((c) => c.always).map((c) => c.id);
+  const ids = SEEDED_CACHES.filter((c) => !c.always && !c.site).map((c) => c.id);
   for (let i = ids.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
     [ids[i], ids[j]] = [ids[j] as string, ids[i] as string];
   }
   const n = Math.max(1, Math.round(ids.length * CACHE_FILE.stockedShare));
-  const stocked = new Set(ids.slice(0, n));
+  const stocked = new Set([...always, ...ids.slice(0, n)]);
   const own = startSites(background);
   for (const c of SEEDED_CACHES) {
     if (c.site && !own.has(c.site)) stocked.add(c.id);

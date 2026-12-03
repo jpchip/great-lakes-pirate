@@ -575,6 +575,8 @@ export interface GameEvents {
   WonderSeen: { id: string };
   LeadUpdated: { id: string; opened: boolean };
   CurioFound: { id: string };
+  /** Gear found whole was fitted to the ship (a find's `rewards.part`). */
+  RewardFitted: { upgrade: string };
   /**
    * Clues and legends (plan 11 §7–8, §14; Phase 9 piece T): a clue found for a lead (a
    * legend's or a seeded cache's), a lead made a map at a cartography table, the ground

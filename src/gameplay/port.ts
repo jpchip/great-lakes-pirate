@@ -32,6 +32,7 @@ import type { PortLaw } from './port-law';
 import type { GamePapers } from './papers';
 import type { GameEvents } from './events';
 import type { GameFeuds } from './feuds';
+import { yardDiscount } from '../sim/rewards';
 import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
 import { papersSnapshot } from '../ui/port/papers-model';
@@ -267,6 +268,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
           })
         : player,
       fameTier: fameTier(gameLaw(), ctx.state.fame.value),
+      yardDiscount: yardDiscount(ctx.state, port),
       capacity: away ? (sled?.capacity ?? 0) : economy.capacity,
       load01: hazards.state.cargo01,
       cargoSpeedLoss: hazards.cls.rules.cargoSpeedLoss,

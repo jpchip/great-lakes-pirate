@@ -55,7 +55,13 @@
       ],
       "cashCents": [1500, 5000],
       "found": "Wedged under the cairn among the gull droppings, a canvas bag: {cash}.",
-      "note": "A smuggler's receipt with \"Gull rock — the cairn\" pencilled on the back."
+      "note": "A smuggler's receipt with \"Gull rock — the cairn\" pencilled on the back.",
+      "always": true,
+      "rewards": {
+        "part": "upgrade.sounding_machine",
+        "text": "Under the bag, a lead and line in a sailcloth roll, marked in fathoms: you fit the sounding machine at once. And a brass key with a tag: \"Michigan Island light, side door.\" The keeper there will take you in by day, whatever the law says of you.",
+        "key": "light.michigan"
+      }
     },
     {
       "id": "cache.oak_summit",
@@ -156,6 +162,94 @@
       "cashCents": [3500, 10000],
       "found": "Under the stones, an old cartridge box: {cash} and a pair of gold cufflinks, sold later for their weight.",
       "note": "A La Pointe trader's ledger with a corner turned down: \"North end. Lookout or Joe's cabin.\""
+    },
+    {
+      "id": "cache.eagle_castaway",
+      "name": "The castaway's cache on Eagle",
+      "island": "island.eagle",
+      "where": "at the castaway's camp on Eagle Island",
+      "always": true,
+      "spots": [
+        {
+          "poi": "eagle_castaway",
+          "mark": "planks",
+          "name": "under the planks of the lean-to"
+        }
+      ],
+      "cashCents": [3000, 8000],
+      "found": "Under the lean-to's planks, wrapped in oilcloth: {cash}, and a sketch of the reef.",
+      "note": "A deckhand's letter: \"He lived forty days on Eagle and left a mark for every one. The money's under his bed of planks.\"",
+      "rewards": {
+        "chart": ["anchorage.eagle_gap"],
+        "text": "The sketch shows a gap in the reef off Eagle's south shore, deep enough for a schooner and hidden from the lake. It's on your chart now: a cutter can lose you there."
+      }
+    },
+    {
+      "id": "cache.twin_survey",
+      "name": "The survey party's cache on North Twin",
+      "island": "island.north_twin",
+      "where": "under the survey signal on North Twin",
+      "always": true,
+      "spots": [
+        {
+          "poi": "north_twin_signal",
+          "mark": "cairn",
+          "name": "the survey cairn by the signal"
+        }
+      ],
+      "cashCents": [2500, 7000],
+      "found": "A tin in the survey cairn: {cash}, and a corrected chart sheet nobody collected.",
+      "note": "A surveyor's note: \"Leave the spare sheets in the cairn under the signal. The party won't come back this way.\"",
+      "rewards": {
+        "part": "upgrade.corrected_charts",
+        "text": "The sheets correct your soundings. You work them into your chart at once."
+      }
+    },
+    {
+      "id": "cache.ironwood_cruiser",
+      "name": "The timber cruiser's cache on Ironwood",
+      "island": "island.ironwood",
+      "where": "at the cruiser's camp on Ironwood Island",
+      "always": true,
+      "spots": [
+        {
+          "poi": "ironwood_cruiser_camp",
+          "mark": "woodpile",
+          "name": "behind the cruiser's woodpile"
+        }
+      ],
+      "cashCents": [3000, 9000],
+      "found": "Behind the woodpile, a sack: {cash}, a set of the camp's good blocks and falls, and the lumber company's IOU.",
+      "note": "A lumber company clerk's note: \"The cruiser's wages are in the woodpile at his Ironwood camp. He's not coming back for them.\"",
+      "rewards": {
+        "part": "upgrade.improved_blocks",
+        "text": "Good blocks and falls from a lumber camp: you rig them at once. And the company's IOU, signed by its Bayfield agent: the yard there owes you a tenth off, and honors it.",
+        "discount": {
+          "port": "port.bayfield",
+          "share": 0.1
+        }
+      }
+    },
+    {
+      "id": "cache.york_launch",
+      "name": "The revenue launch's cache on York",
+      "island": "island.york",
+      "where": "in the wreck on York Island's beach",
+      "always": true,
+      "spots": [
+        {
+          "poi": "york_wreckage",
+          "mark": "timber",
+          "name": "under the launch's timbers"
+        }
+      ],
+      "cashCents": [2000, 6000],
+      "found": "Under the launch's stern timbers, a locker: {cash}, and the launch's gun sights, still bright.",
+      "note": "A customs clerk's memo: \"The launch broke up on York with the paymaster's box aboard. Look under her stern timbers.\"",
+      "rewards": {
+        "part": "upgrade.gun_sights",
+        "text": "A good set of gun sights. They go on your gun at once."
+      }
     },
     {
       "id": "cache.siskiwit_camp",

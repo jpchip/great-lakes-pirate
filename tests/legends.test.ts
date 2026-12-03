@@ -170,9 +170,11 @@ describe('legends.json, clues.json and caches.json', () => {
   it('stocks different caches, spots and sums by seed', () => {
     const a = stockedCaches(1);
     const b = [2, 3, 4, 5, 6].map((s) => [...stockedCaches(s)].sort().join());
-    const island = SEEDED_CACHES.filter((c) => !c.site);
+    const rolled = SEEDED_CACHES.filter((c) => !c.always && !c.site);
+    const always = SEEDED_CACHES.filter((c) => c.always);
     const far = SEEDED_CACHES.filter((c) => c.site);
-    expect(a.size).toBe(Math.round(island.length * 0.6) + far.length);
+    expect(a.size).toBe(Math.round(rolled.length * 0.6) + always.length + far.length);
+    for (const c of always) expect(a.has(c.id), c.id).toBe(true);
     expect(b.some((x) => x !== [...a].sort().join())).toBe(true);
     const otter = must(SEEDED_CACHES.find((c) => c.id === 'cache.otter_trapper'));
     const def = {

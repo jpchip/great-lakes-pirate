@@ -67,6 +67,8 @@ import { slipwayHead, withSlipway } from './sim/hideouts/slipway';
 import { CELL_M, findStructure } from './sim/hideouts/structures';
 import { LIE_REFUSALS, type LieUntil } from './sim/hideouts/lie-at-anchor';
 import { attachShipyard } from './gameplay/shipyard';
+import { giveRewards } from './gameplay/rewards';
+import { hasKey, holeAt, yardDiscount } from './sim/rewards';
 import { BASE_INSTRUMENTS, hasDivingSuit, type Instruments } from './sim/shipyard/fit';
 import { defaultShipState } from './sim/shipyard/shipyard';
 import { liveryOf } from './sim/shipyard/cosmetics';
@@ -211,6 +213,7 @@ import { oldWrecks } from './sim/salvage';
 import {
   CHARTED_SHOAL_WARN_DRAFTS,
   curioDef,
+  curioEffects,
   curioSlots,
   discoveriesFile,
   worldChart,
@@ -902,7 +905,14 @@ async function boot(): Promise<void> {
     },
     // The shady shipwright's guns are gated on Fame (Phase 6 piece E).
     fameTier: () => fameTier(gameLaw(), state.fame.value),
+    // The curios you own, and the sets you've completed, are small bonuses on the ship.
+    passive: () => curioEffects(state.curios ?? []),
+    // A favor owed at a port's yard (a find's `rewards.discount`).
+    discount: (port) => yardDiscount(state, port),
   });
+  // A curio found, or gear found whole, refits the ship.
+  ctx.events.on('CurioFound', () => shipyard.refit());
+  ctx.events.on('RewardFitted', () => shipyard.refit());
   if (import.meta.env.DEV || params.has('debug')) {
     const hook = {
       ship: () => {
@@ -2325,6 +2335,15 @@ async function boot(): Promise<void> {
     // her gun from the dock.
     zoneShips: () => [...traffic.shown.values()].filter((s) => !s.berthed).map((s) => s.entity),
     refuge: () => lifeRef.current?.refuge(),
+    // A hidden anchorage you've charted, lain up in at rest.
+    hole: () => {
+      if (arena || inArenaSpace || speedKn(sailing.state) > 1.5) return undefined;
+      const p = shipPose();
+      return holeAt(
+        state.discovery?.found ?? {},
+        worldGeo(zoneToChart({ x: p.x, z: p.z }, zoneFrame(zone, zoneData))),
+      );
+    },
     hold: (id) => traffic.hold(id),
     zoneLand: () => {
       const t = ctx.terrain;
@@ -4174,11 +4193,17 @@ async function boot(): Promise<void> {
       const cache = isl?.onFoot?.caches.find((c) => c.id === cacheId);
       if (isl && cache) {
         discovery.cacheOpened(cacheId, `${cache.name.toLowerCase()} on ${isl.name}`, cache.curio);
+        const more = giveRewards(ctx, discovery, cacheId, cache.rewards);
+        if (more) showNotice(more);
         return;
       }
       // A seeded cache (piece T).
       const seeded = SEEDED_CACHES.find((c) => c.id === cacheId);
-      if (seeded) discovery.cacheOpened(cacheId, lowerFirstWord(seeded.name), seeded.curio);
+      if (seeded) {
+        discovery.cacheOpened(cacheId, lowerFirstWord(seeded.name), seeded.curio);
+        const more = giveRewards(ctx, discovery, cacheId, seeded.rewards);
+        if (more) showNotice(more);
+      }
     },
     // The legends' pads on the mainland and the seeded caches stocked this run (piece T).
     pads: () => (zone && !arena ? zoneIslands().legends.pads : []),
@@ -4595,6 +4620,7 @@ async function boot(): Promise<void> {
         station,
         scene,
         record: () => stationRecord(station.def.light),
+        keyed: () => hasKey(state, station.def.light),
         tier: tierNow(),
         seed: trafficSeed,
         runSeed: () => state.environment.weather.noiseSeed,
