@@ -229,6 +229,26 @@ describe('the logging camp pad on foot (Phase 8 piece D)', () => {
     }
   });
 
+  it.skipIf(!baked)(
+    'hides the camp clerk’s strongbox at two spots on dry, reachable ground',
+    () => {
+      const camp = placed[0];
+      const cache = camp?.caches.find((c) => c.def.id === 'cache.siskiwit_camp');
+      expect(cache?.seeded).toBe(true);
+      expect(cache?.spots).toHaveLength(2);
+      for (const spot of cache?.spots ?? []) {
+        expect(zone.terrain.heightAt(spot.x, spot.z), spot.name).toBeGreaterThan(0.3);
+        // Clear of every piece's footprint, so it can be reached and dug for.
+        for (const p of camp?.pieces ?? []) {
+          const d = Math.hypot(p.x - spot.x, p.z - spot.z);
+          expect(d, `${spot.name} near ${p.kind}`).toBeGreaterThan(
+            Math.max(p.widthM, p.depthM) / 2,
+          );
+        }
+      }
+    },
+  );
+
   it.skipIf(!baked)('lands from the anchorage, and opens the stash for the Lumberjack only', () => {
     const site = siteDef('site.siskiwit');
     if (!site || !field) throw new Error('no site or ground');

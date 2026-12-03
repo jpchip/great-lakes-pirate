@@ -22,6 +22,7 @@ import {
   type PlacedLegends,
   type PlacedLegendSpot,
 } from '../sim/legends/legends';
+import { siteDef, siteGeo } from '../sim/hideouts/stash';
 import { createLegends, type LegendsState } from '../sim/legends/state';
 import { rumorDefs } from '../sim/rumors/rumors';
 import { log } from '../sim/run/record';
@@ -125,10 +126,13 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
   const now = (): number => state.environment.clock.gameSeconds;
   const st = (): LegendsState => (state.legends ??= createLegends());
   const legendNames = new Map(rumorDefs().legends.map((l) => [l.id, l.name]));
-  let stockedFor: { seed: number; set: Set<string> } | undefined;
+  let stockedFor: { seed: number; background: string; set: Set<string> } | undefined;
   const stockedSet = (): Set<string> => {
     const seed = deps.runSeed();
-    if (stockedFor?.seed !== seed) stockedFor = { seed, set: stockedCaches(seed) };
+    const background = state.player.captain.background;
+    if (stockedFor?.seed !== seed || stockedFor.background !== background) {
+      stockedFor = { seed, background, set: stockedCaches(seed, background) };
+    }
     return stockedFor.set;
   };
 
@@ -173,7 +177,10 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
   const cacheLead = (id: string, clue: { text: string; from: string }): LeadInput => {
     const cache = seededCache(id);
     const island = ISLANDS.find((i) => i.id === cache?.island);
-    const center = deps.cacheGeo?.(id) ?? island?.at ?? { lat: 0, lon: 0 };
+    const siteAt = cache?.site ? siteDef(cache.site) : undefined;
+    const center = deps.cacheGeo?.(id) ??
+      island?.at ??
+      (siteAt && siteGeo(siteAt)) ?? { lat: 0, lon: 0 };
     return {
       id,
       kind: 'cache',
@@ -296,7 +303,7 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
         found(clue);
         return `a paper that bears on a legend: ${clue.text}`;
       }
-      const note = cacheNote(deps.runSeed(), box, s.notes);
+      const note = cacheNote(deps.runSeed(), box, s.notes, state.player.captain.background);
       if (!note) return undefined;
       s.notes.push(note.id);
       deps.discovery.lead(cacheLead(note.id, { text: note.note, from: 'papers taken in a desk' }));

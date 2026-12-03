@@ -179,10 +179,29 @@ export const cluesFileSchema = z.array(clueDefSchema).superRefine((list, ctx) =>
  * cairns and under its cabins' floors. Each run stocks some of them, the seed choosing
  * which, which spot holds it and what's in it.
  */
-export const seededCacheSchema = z.object({
+const seededCacheBase = z.object({
   id: idOf('cache'),
   name: z.string().min(1),
-  island: idOf('island'),
+  /** The island whose prefab marks hide it; absent for a cache on a hideout site's pad. */
+  island: idOf('island').optional(),
+  /**
+   * A hideout site it lies at or by: never stocked for a run that starts there (the
+   * captain's own ground has no hoard), and kept out of the share's shuffle.
+   */
+  site: idOf('site').optional(),
+  /**
+   * No island there: a cairn set down in the site's set-piece frame (`alongM`, `inlandM` as
+   * the site's anchorage has them), on the mainland pad. `id` names the prefab the spots use.
+   */
+  pad: z
+    .object({
+      id: z.string().regex(/^[a-z0-9_]+$/),
+      poi: idOf('poi'),
+      alongM: z.number(),
+      inlandM: z.number(),
+      facingDeg: z.number().default(0),
+    })
+    .optional(),
   /** "the island's lookout cairn". */
   where: z.string().min(1),
   spots: z
@@ -206,6 +225,16 @@ export const seededCacheSchema = z.object({
    * you to, so its clue never leads to an empty hiding place.
    */
   always: z.boolean().optional(),
+});
+
+export const seededCacheSchema = seededCacheBase.superRefine((c, ctx) => {
+  if (!!c.island === !!c.pad) {
+    ctx.addIssue({ code: 'custom', message: `${c.id}: needs exactly one of island or pad` });
+  }
+  if (c.pad && !c.site) ctx.addIssue({ code: 'custom', message: `${c.id}: a pad needs a site` });
+  if (c.pad && c.spots.some((k) => k.poi !== c.pad?.id)) {
+    ctx.addIssue({ code: 'custom', message: `${c.id}: spots must name the pad's id` });
+  }
 });
 export type SeededCacheDef = z.infer<typeof seededCacheSchema>;
 

@@ -225,7 +225,7 @@ const OPEN_MOUTHS: ReadonlySet<string> = new Set(
 interface SeededCacheJson {
   id: string;
   name: string;
-  island: string;
+  island?: string;
   spots: { poi: string; mark: string; name: string }[];
   cashCents: [number, number];
   found: string;

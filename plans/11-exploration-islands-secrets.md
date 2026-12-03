@@ -744,6 +744,8 @@ The character isn't darkened inside a cave. `__glpCaves` lists, rows to, walks, 
 
 Ten clues are found in a light's logbook, among the papers rifled from a box in Bayfield or Duluth (half the boxes bear on a legend while its clues are still to find), at a carving or a net reel read with F, at a cave's mark or at the pad. Eight seeded caches lie at prefab marks on the standard islands; each run stocks 60% of them, and a box's papers are a note about a stocked one 35% of the time.
 
+**Caches up the lake (2026-12).** Three more lie west of the Apostles to give a Bayfield captain a reason to sail: under the bunkhouse floor or in the log deck at the Siskiwit logging camp (two new `cache` marks on `poi.logging_camp`), and at a cairn each on the mainland pads of the Minnesota Point and North Shore sites (`pad` on the cache: a `poi.cairn` set down in the site's set-piece frame, as the Dark Light's pad is). They carry a `site` and are never stocked for a run that starts at that site (decided by the background's `startFor`, so no save change); in every other run they are stocked. They stay out of the 60% shuffle, so existing runs keep their island caches. A box's note can name them like the others.
+
 **The lead to the payoff.** Every clue shrinks the lead's circle (piece O). With three clues, counting the tale, the cartography table draws a map in 3 game hours: the circle goes to 250 m round the spot, with a red X on the chart. At the spot you hold F for 3 s to dig or search (`Prompt.holdS`, with the progress on the HUD). The _Lucerne_'s strongbox comes up on a hooked cast once her lead has three clues, in place of that cast's cargo. The payoff:
 - the cash, rolled from the run's seed in each legend's range ($600–1,800);
 - the legend's curio (new: the captain's watch and the dark lantern);
@@ -920,6 +922,7 @@ Two fixes came out of the run: the Oak island bench landed before its anchor hel
 **Not built:** the lake-bed walk (above); entanglement as a timed escape (it's the snag's lost trip); cold on a dive in the shoulder seasons; guns from a wreck.
 
 ## Changelog
+- v0.26: Caches up the lake: Siskiwit camp, Minnesota Point and the North Shore cove, absent for the run that starts there.
 - v0.25: Phase 9 released as 0.9.0 (2026-11-24) at Jared's call; the open criteria and Beta gaps are the release's known limitations (CHANGELOG 0.9.0).
 - v0.24: Piece Z: the laptop's bench results recorded (§18.25); criteria 12 and 18 green, 19's frame budgets still need storm and cave scenes.
 - v0.23: Piece Z: the playtest checks run and the Beta gaps listed (§18.25); 0.9.0 is not tagged until Jared's sign-off.

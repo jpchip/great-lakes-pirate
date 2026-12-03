@@ -20,6 +20,7 @@ import {
   inSiteBounds,
   siteFootprint,
   siteFrame,
+  siteToZone,
   zoneToSite,
 } from '../src/sim/hideouts/site-frame';
 import {
@@ -37,7 +38,7 @@ import {
 import { canPlace, cellDepth } from '../src/sim/hideouts/validity';
 import { placeZoneIslands } from '../src/sim/islands/on-foot';
 import { placeZoneCaves } from '../src/sim/caves/caves';
-import { LEGENDS, legendSpotGeo } from '../src/sim/legends/legends';
+import { LEGENDS, legendSpotGeo, placeLegends, SEEDED_CACHES } from '../src/sim/legends/legends';
 import { flattenUnbaked } from '../src/sim/terrain/edits';
 import { GridField } from '../src/sim/terrain/grid-field';
 import { loadZoneTerrain, type LoadedZone } from '../src/sim/terrain/load';
@@ -250,6 +251,54 @@ for (const id of NEW_SITES) {
       expect(zone.terrain.heightAt(a.x, a.z)).toBeLessThan(-4);
       const reach = sailable(zone.terrain, spawnPose(zoneDef(site.zone)));
       expect(reach(a)).toBe(true);
+    });
+
+    it('sets its cache cairn on dry ground by the site, clear of the build and the legend', () => {
+      const cache = SEEDED_CACHES.find((c) => c.site === id);
+      if (!cache?.pad) return;
+      const mf = manifestFrame(zone.manifest);
+      const frame = siteFrame(site, siteFootprint(site, mf)!);
+      const h = (x: number, z: number) => zone.terrain.heightAt(x, z);
+      const placed = placeZoneIslands(site.zone, zone.manifest.islands ?? [], h);
+      const legends = placeLegends(site.zone, placed, [], mf, h);
+      const pad = placed.find((i) => i.id === cache.id);
+      expect(pad?.caches[0]?.seeded).toBe(true);
+      const spot = pad!.caches[0]!.spots[0]!;
+      expect(h(spot.x, spot.z)).toBeGreaterThan(0.5);
+      const l = zoneToSite(frame, spot.x, spot.z);
+      expect(inSiteBounds(frame, l.x, l.z, 4)).toBe(false);
+      // Near enough to the site's own pad to be walked to (the cave and pad landing range).
+      const centre = siteToZone(frame, (frame.cols * 2) / 2, (frame.rows * 2) / 2);
+      expect(Math.hypot(spot.x - centre.x, spot.z - centre.z)).toBeLessThan(120);
+      for (const p of pad!.pieces) expect(h(p.x, p.z), p.kind).toBeGreaterThan(0.3);
+      for (const g of legends.spots) {
+        expect(Math.hypot(spot.x - g.x, spot.z - g.z), g.name).toBeGreaterThan(20);
+      }
+      // Searched where it lies, a stocked cache pays out once; an unstocked one is stones.
+      for (const stocked of [true, false]) {
+        const state = createWorldState('cairn');
+        const notices: string[] = [];
+        const ashore = attachIslandAshore({
+          state,
+          heightAt: h,
+          grid: () => ({
+            x0: zone.terrain.height.x0,
+            z0: zone.terrain.height.z0,
+            step: zone.terrain.height.step,
+          }),
+          islands: () => placed,
+          ground: () => undefined,
+          runSeed: () => 7,
+          stocked: () => stocked,
+          notice: (t) => notices.push(t),
+        });
+        const before = state.player.purse;
+        const prompt = ashore.prompt({ x: spot.x, y: spot.y, z: spot.z });
+        expect(prompt?.text).toMatch(/^Search /);
+        prompt?.act();
+        if (stocked) expect(state.player.purse).toBeGreaterThan(before);
+        else expect(notices).toEqual(['Only stones under the stones']);
+      }
     });
 
     it('keeps clear of the island’s prefabs, the caves and the legends’ spots', () => {

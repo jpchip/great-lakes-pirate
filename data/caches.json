@@ -250,6 +250,72 @@
         "part": "upgrade.gun_sights",
         "text": "A good set of gun sights. They go on your gun at once."
       }
+    },
+    {
+      "id": "cache.siskiwit_camp",
+      "name": "The camp clerk's strongbox at Siskiwit",
+      "island": "island.siskiwit_camp",
+      "site": "site.siskiwit",
+      "where": "at the Siskiwit logging camp",
+      "spots": [
+        {
+          "poi": "siskiwit_camp",
+          "mark": "under_the_floor",
+          "name": "under the bunkhouse floor"
+        },
+        {
+          "poi": "siskiwit_camp",
+          "mark": "log_deck",
+          "name": "in the hollow of the log deck"
+        }
+      ],
+      "cashCents": [4000, 12000],
+      "found": "A clerk's tin box, nailed shut: {cash}, the wages the company never paid out before it pulled out of Siskiwit.",
+      "note": "A camp clerk's letter: \"The men's wages never went out. I put them where the company would never look, under the boards of the bunkhouse or in the logs, and I have not had the heart to go back for them.\""
+    },
+    {
+      "id": "cache.minnesota_point",
+      "name": "The cairn by the old light on Minnesota Point",
+      "site": "site.minnesota_point",
+      "where": "on Minnesota Point, a way down the sand from the old light",
+      "pad": {
+        "id": "minnesota_point_cairn",
+        "poi": "poi.cairn",
+        "alongM": 24,
+        "inlandM": -6
+      },
+      "spots": [
+        {
+          "poi": "minnesota_point_cairn",
+          "mark": "cairn",
+          "name": "the cairn on the sand"
+        }
+      ],
+      "cashCents": [5000, 14000],
+      "found": "Under the stones, a lamp-oil tin: {cash}, put by from the nights the dead light was not dead.",
+      "note": "A Duluth wharfinger's note: \"Whatever the keepers of the old light made on the quiet, they cached it in a cairn on the point, a ways down the sand from the tower.\""
+    },
+    {
+      "id": "cache.north_shore",
+      "name": "The cove cache above Two Harbors",
+      "site": "site.north_shore",
+      "where": "in the cove up the shore from Two Harbors",
+      "pad": {
+        "id": "north_shore_cairn",
+        "poi": "poi.cairn",
+        "alongM": 0,
+        "inlandM": 30
+      },
+      "spots": [
+        {
+          "poi": "north_shore_cairn",
+          "mark": "cairn",
+          "name": "the cairn at the head of the cove"
+        }
+      ],
+      "cashCents": [5000, 15000],
+      "found": "A fish-packer's tin under the stones: {cash}, an ore-dock crew's pay hidden before they were let go.",
+      "note": "An ore-dock hand's letter: \"I hid my pay in a cairn at the head of a cove north of Two Harbors, where the bluffs come down to the stones. Nobody has been up that way since.\""
     }
   ]
 }

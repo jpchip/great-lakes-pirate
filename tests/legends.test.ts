@@ -22,6 +22,7 @@ import { geoDistanceM } from '../src/sim/discovery/discovery';
 import {
   ISLANDS,
   placeZoneIslands,
+  poiDef,
   rollCache,
   type PlacedIsland,
 } from '../src/sim/islands/on-foot';
@@ -37,13 +38,15 @@ import {
   mapRefusal,
   placeLegends,
   SEEDED_CACHES,
+  seededCache,
   stockedCaches,
   type PlacedLegends,
 } from '../src/sim/legends/legends';
 import { RIVALS } from '../src/sim/rivals/rivals';
 import { loadZoneTerrain, type LoadedZone } from '../src/sim/terrain/load';
 import { manifestFrame } from '../src/sim/terrain/zones';
-import { createWorldState } from '../src/sim/world-state';
+import { siteDef } from '../src/sim/hideouts/stash';
+import { BACKGROUNDS, createWorldState } from '../src/sim/world-state';
 
 /**
  * Plan 11 §7–9, §18.3 criterion 13 ("each of the six legends can be finished from its
@@ -137,11 +140,28 @@ describe('legends.json, clues.json and caches.json', () => {
     ];
     expect(new Set(ids).size).toBe(ids.length);
     for (const c of SEEDED_CACHES) {
+      if (c.pad) {
+        // A cairn set down on the site's pad: no island, a prefab with the mark.
+        expect(
+          ISLANDS.some((i) => i.id === c.island),
+          c.id,
+        ).toBe(false);
+        expect(siteDef(c.site ?? '')?.zone, c.id).toBeDefined();
+        for (const s of c.spots) {
+          expect(
+            poiDef(c.pad.poi)?.marks.some((m) => m.id === s.mark),
+            `${c.id} ${s.mark}`,
+          ).toBe(true);
+        }
+        continue;
+      }
       const island = ISLANDS.find((i) => i.id === c.island);
       for (const s of c.spots) {
+        const poi = island?.onFoot?.pois.find((p) => p.id === s.poi);
+        expect(poi, `${c.id} ${s.poi}`).toBeDefined();
         expect(
-          island?.onFoot?.pois.some((p) => p.id === s.poi),
-          `${c.id} ${s.poi}`,
+          poiDef(poi?.poi ?? '')?.marks.some((m) => m.id === s.mark),
+          `${c.id} ${s.mark}`,
         ).toBe(true);
       }
     }
@@ -150,9 +170,10 @@ describe('legends.json, clues.json and caches.json', () => {
   it('stocks different caches, spots and sums by seed', () => {
     const a = stockedCaches(1);
     const b = [2, 3, 4, 5, 6].map((s) => [...stockedCaches(s)].sort().join());
-    const rolled = SEEDED_CACHES.filter((c) => !c.always);
+    const rolled = SEEDED_CACHES.filter((c) => !c.always && !c.site);
     const always = SEEDED_CACHES.filter((c) => c.always);
-    expect(a.size).toBe(Math.round(rolled.length * 0.6) + always.length);
+    const far = SEEDED_CACHES.filter((c) => c.site);
+    expect(a.size).toBe(Math.round(rolled.length * 0.6) + always.length + far.length);
     for (const c of always) expect(a.has(c.id), c.id).toBe(true);
     expect(b.some((x) => x !== [...a].sort().join())).toBe(true);
     const otter = must(SEEDED_CACHES.find((c) => c.id === 'cache.otter_trapper'));
@@ -166,6 +187,33 @@ describe('legends.json, clues.json and caches.json', () => {
     const rolls = [1, 2, 3, 4, 5, 6, 7, 8].map((s) => rollCache(def, s));
     expect(new Set(rolls.map((r) => r.spot)).size).toBe(2);
     expect(new Set(rolls.map((r) => r.cents)).size).toBeGreaterThan(4);
+  });
+
+  it('keeps the island caches’ stocking as it was, whoever the captain is', () => {
+    const legacy = (seed: number, bg?: string) =>
+      [...stockedCaches(seed, bg)].filter((id) => !seededCache(id)?.site).sort();
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      for (const bg of BACKGROUNDS) expect(legacy(seed, bg)).toEqual(legacy(seed));
+    }
+  });
+
+  it('leaves a hideout’s cache to the captains who don’t start there', () => {
+    const own: Record<string, string> = {
+      lumberjack: 'cache.siskiwit_camp',
+      saloon_keeper: 'cache.minnesota_point',
+      ex_navy: 'cache.north_shore',
+    };
+    const far = ['cache.siskiwit_camp', 'cache.minnesota_point', 'cache.north_shore'];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      for (const bg of BACKGROUNDS) {
+        const stocked = stockedCaches(seed, bg);
+        for (const id of far) expect(stocked.has(id), `${bg} ${id}`).toBe(own[bg] !== id);
+      }
+      // A note never points a lumberjack at his own camp.
+      for (let k = 0; k < 60; k++) {
+        expect(cacheNote(seed, `box${k}`, [], 'lumberjack')?.id).not.toBe('cache.siskiwit_camp');
+      }
+    }
   });
 
   it('turns up the districts and the logbooks in order, and notes by the seed', () => {
@@ -244,7 +292,9 @@ describe.skipIf(!baked)('the legends on the islands', () => {
         ).toBe(true);
       }
     }
-    for (const c of SEEDED_CACHES) {
+    for (const c of SEEDED_CACHES.filter(
+      (k) => k.island && placed.some((i) => i.id === k.island),
+    )) {
       const island = must(placed.find((i) => i.id === c.island));
       const cache = must(island.caches.find((k) => k.def.id === c.id));
       expect(cache.seeded).toBe(true);
