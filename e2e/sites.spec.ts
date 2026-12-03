@@ -39,7 +39,7 @@ for (const s of STARTS) {
     test.setTimeout(180_000);
     const errors = collectErrors(page);
     await page.goto(
-      `/?renderer=null&debug&play&newrun=${s.background}&zone=${s.zone}&site=${s.site}`,
+      `/?renderer=null&debug&play&newrun=${s.background}&weather=calm&zone=${s.zone}&site=${s.site}`,
     );
     await page.waitForFunction(() => '__glpFoot' in window);
     await expect(page.locator('body')).toHaveAttribute('data-zone', s.zone);
