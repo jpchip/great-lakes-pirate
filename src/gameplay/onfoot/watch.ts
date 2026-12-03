@@ -393,7 +393,11 @@ export function createWatch(opts: WatchOptions): Watch {
   let holdS = -1;
   let douseS = -1;
   const offerDouse = (player: CharacterState): DouseOffer | undefined =>
-    jailbreak?.inCell || heist?.carrying || tools?.carrying
+    jailbreak?.inCell ||
+    heist?.carrying ||
+    tools?.carrying ||
+    player.swimming ||
+    player.ladder !== undefined
       ? undefined
       : douseOffer(lamps, model.lamps, player.position);
   const putOut = (k: number, player: CharacterState): void => {
