@@ -31,3 +31,4 @@ raw-assets/**/*.json -filter -diff -merge
 
 # Baked by tools/geo/chart.ts (npm run geo:chart)
 data/chart-coast.json linguist-generated=true
+*.woff2  binary

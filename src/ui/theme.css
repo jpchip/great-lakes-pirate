@@ -1,9 +1,78 @@
 /*
- * Plan 13 §2 visual language, first pass: brass-and-enamel instruments for the HUD,
- * logbook paper for menus. Color tokens are the §2.2 drafts (shared with the chart
- * view); fonts stay on system serifs until plan 14 picks the open-license faces.
- * No blur, heavy shadows or animated filters (plan 13 §10).
+ * Plan 13 §2 visual language: brass-and-enamel instruments for the HUD, logbook paper for
+ * menus. Color tokens are the §2.2 drafts (shared with the chart view). Period type is bundled
+ * locally (src/ui/fonts, all SIL OFL, listed in CREDITS.md): Abril Fatface for headlines,
+ * League Gothic for labels, Libre Caslon Text for body, Old Standard TT for figures. The plain
+ * font setting swaps them all for the system sans. No blur, heavy shadows or animated filters
+ * (plan 13 §10).
  */
+
+@font-face {
+  font-family: 'Abril Fatface';
+  src: url('./fonts/abril-fatface-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'League Gothic';
+  src: url('./fonts/league-gothic-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('./fonts/libre-caslon-text-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('./fonts/libre-caslon-text-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('./fonts/libre-caslon-text-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('./fonts/old-standard-tt-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --ink: #2b2118;
   --paper: #e9dcbb;
@@ -20,7 +89,23 @@
   --fog-gray: #8d8a83;
   --enamel: rgba(20, 28, 34, 0.72);
   --hud-text: #f1e7cc;
-  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  /* Paper stocks: newsprint, ledger (a cooler cream) and bill-of-lading buff. */
+  --paper-newsprint: #ece6d6;
+  --paper-ledger: #efe7cd;
+  --paper-buff: #e2cc9c;
+  /* Printer's inks: press black, blue-black, vermilion stamp and oxblood. */
+  --ink-press: #1d1a16;
+  --ink-blue-black: #1f2633;
+  --stamp-red: #c8432b;
+  --oxblood: #5c1d1a;
+  --font-old-serif:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+  --font-display: 'Abril Fatface', 'Rockwell Extra Bold', Clarendon, var(--font-old-serif);
+  --font-label: 'League Gothic', 'Arial Narrow', var(--font-old-serif);
+  --font-body: 'Libre Caslon Text', var(--font-old-serif);
+  --font-figures: 'Old Standard TT', var(--font-old-serif);
+  --font-masthead: 'Old English Text MT', 'UnifrakturMaguntia', var(--font-display);
+  --serif: var(--font-body);
 }
 
 /*
@@ -28,7 +113,12 @@
  * Plain font swaps the period serif for the system's sans.
  */
 :root[data-font='plain'] {
-  --serif: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-label: var(--font-display);
+  --font-body: var(--font-display);
+  --font-figures: var(--font-display);
+  --font-masthead: var(--font-display);
+  --serif: var(--font-display);
 }
 
 /*
@@ -38,6 +128,7 @@
  * Shapes and words always go with the colour (the eye, the chips, the banners).
  */
 :root[data-color-mode='redGreen'] {
+  --stamp-red: var(--signal-red);
   --signal-red: #9c2a86;
   --signal-red-bright: #d548b8;
   --signal-red-light: #f08ad8;
@@ -46,6 +137,7 @@
 }
 
 :root[data-color-mode='blueYellow'] {
+  --stamp-red: var(--signal-red);
   --signal-red: #c4002f;
   --signal-red-bright: #ff2d55;
   --signal-red-light: #ff7f98;
@@ -91,9 +183,10 @@
 }
 
 .hud-label {
+  font-family: var(--font-label);
   display: inline-block;
   width: 34px;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -485,6 +578,7 @@
 }
 
 .menu-header h2 {
+  font-family: var(--font-display);
   margin: 0 0 8px;
   font-size: 24px;
 }
@@ -524,8 +618,9 @@
 }
 
 .menu-keys-title {
+  font-family: var(--font-label);
   margin: 10px 0 2px;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
@@ -559,6 +654,7 @@
 }
 
 .menu-value {
+  font-family: var(--font-figures);
   min-width: 3.2em;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -606,8 +702,12 @@
 
 .menu-button.primary {
   color: var(--paper);
-  background: var(--lake-teal);
-  border-color: var(--lake-teal);
+  background: var(--ink-blue-black);
+  border-color: var(--oxblood);
+}
+
+.menu-button.primary:hover {
+  background: var(--oxblood);
 }
 
 .menu-footer {
@@ -936,6 +1036,7 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .ship-card-prices td + td {
+  font-family: var(--font-figures);
   text-align: right;
 }
 
@@ -1044,8 +1145,9 @@ body[data-mode='chart'] .chart-layer {
 
 .port-table th,
 .ledger-table th {
+  font-family: var(--font-label);
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: normal;
   text-align: left;
   letter-spacing: 0.04em;
@@ -1061,8 +1163,14 @@ body[data-mode='chart'] .chart-layer {
 
 .port-table .num,
 .ledger-table .num {
+  font-family: var(--font-figures);
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.port-table th.num,
+.ledger-table th.num {
+  font-family: var(--font-label);
 }
 
 .port-category td {
@@ -1674,13 +1782,15 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .title-kicker {
-  font-size: 12px;
+  font-family: var(--font-label);
+  font-size: 15px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0.7;
 }
 
 .title-name {
+  font-family: var(--font-display);
   margin: 6px 0 0;
   font-size: 40px;
   font-weight: normal;
@@ -2333,9 +2443,13 @@ body[data-mode='build'] .hud-trackers {
 }
 
 .port-mini.primary {
-  color: #fff;
-  background: var(--lake-teal);
-  border-color: var(--lake-teal);
+  color: var(--paper);
+  background: var(--ink-blue-black);
+  border-color: var(--oxblood);
+}
+
+.port-mini.primary:hover {
+  background: var(--oxblood);
 }
 
 .yard-line {
@@ -2968,39 +3082,38 @@ body[data-mode='build'] .hud-trackers {
 .newsprint {
   width: min(620px, 100%);
   padding: 20px 26px 26px;
-  color: #1d1a16;
-  background: #ece6d6;
+  color: var(--ink-press);
+  background: var(--paper-newsprint);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
   transform: rotate(-0.6deg);
 }
 
 .newsprint-masthead {
   text-align: center;
-  border-bottom: 3px double #1d1a16;
+  border-bottom: 3px double var(--ink-press);
   padding-bottom: 6px;
 }
 
 .newsprint-ears {
+  font-family: var(--font-label);
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .newsprint-paper {
   margin: 4px 0 2px;
-  font:
-    700 clamp(22px, 4.4vw, 34px) / 1.05 'Old English Text MT',
-    'UnifrakturMaguntia',
-    var(--serif);
+  font: 700 clamp(22px, 4.4vw, 34px) / 1.05 var(--font-masthead);
   letter-spacing: 0.01em;
 }
 
 .newsprint-dateline {
-  border-top: 1px solid #1d1a16;
+  font-family: var(--font-label);
+  border-top: 1px solid var(--ink-press);
   padding-top: 3px;
-  font-size: 12px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -3008,11 +3121,7 @@ body[data-mode='build'] .hud-trackers {
 .newsprint-headline {
   margin: 14px 0 6px;
   text-align: center;
-  font:
-    800 clamp(30px, 6.4vw, 52px) / 0.98 'Rockwell Extra Bold',
-    'Clarendon',
-    Georgia,
-    var(--serif);
+  font: 800 clamp(30px, 6.4vw, 52px) / 0.98 var(--font-display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -3022,7 +3131,7 @@ body[data-mode='build'] .hud-trackers {
   padding-bottom: 8px;
   text-align: center;
   font: italic 600 16px / 1.25 var(--serif);
-  border-bottom: 1px solid #1d1a16;
+  border-bottom: 1px solid var(--ink-press);
 }
 
 .newsprint-columns {
@@ -3209,7 +3318,7 @@ body[data-mode='build'] .hud-trackers {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 18px;
   margin-top: 8px;
-  border-top: 3px double #1d1a16;
+  border-top: 3px double var(--ink-press);
   padding-top: 8px;
   font-size: 13px;
   line-height: 1.4;
@@ -3229,14 +3338,10 @@ body[data-mode='build'] .hud-trackers {
 .paper-col h4 {
   margin: 4px 0 6px;
   text-align: center;
-  font:
-    800 14px / 1.1 'Rockwell Extra Bold',
-    'Clarendon',
-    Georgia,
-    var(--serif);
+  font: 800 14px / 1.1 var(--font-display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  border-bottom: 1px solid #1d1a16;
+  border-bottom: 1px solid var(--ink-press);
   padding-bottom: 3px;
 }
 
@@ -3257,7 +3362,7 @@ body[data-mode='build'] .hud-trackers {
   margin-bottom: 8px;
   padding: 6px;
   text-align: center;
-  border: 1px solid #1d1a16;
+  border: 1px solid var(--ink-press);
 }
 
 .paper-notice p {
@@ -3319,7 +3424,7 @@ body[data-mode='build'] .hud-trackers {
   top: 3px;
   width: 6px;
   height: 5px;
-  background: #1d1a16;
+  background: var(--ink-press);
 }
 
 .storm-signal-mark.light {
@@ -3344,17 +3449,13 @@ body[data-mode='build'] .hud-trackers {
 
 .most-wanted-headline {
   font-size: clamp(36px, 8vw, 64px);
-  color: #1d1a16;
+  color: var(--ink-press);
 }
 
 .most-wanted-reward {
   margin: 0 0 10px;
   text-align: center;
-  font:
-    800 22px / 1 'Rockwell Extra Bold',
-    'Clarendon',
-    Georgia,
-    var(--serif);
+  font: 800 22px / 1 var(--font-display);
   letter-spacing: 0.1em;
 }
 
