@@ -239,6 +239,8 @@ const LADDER_DEPTH_M = 1.2;
 const CAIRN = { widthM: 1.4, heightM: 0.8 };
 /** No `steps` tread rises more than this: well under the controller's step height. */
 const STEP_RISE_M = 0.3;
+/** A dock deck never rides lower than this over the lake. */
+const DOCK_MIN_DECK_M = 0.5;
 /** A `steps` tread's going (front to back): a stone stair's, whatever the piece's depth. */
 const TREAD_M = { min: 0.35, max: 0.6 };
 /** How far the top tread runs on into the face it climbs, so no gap or shared face shows. */
@@ -468,10 +470,19 @@ export function placePoi(
     const pb = bearing + (piece.yawDeg * Math.PI) / 180;
     if (PLATFORMS.has(piece.kind)) {
       const g = groundRange(heightAt, c.x, c.z, pb, piece.widthM, piece.depthM);
+      // A dock with a bank height meets the ground at its landward end.
+      const aa = axes(pb);
+      const head = {
+        x: c.x - aa.fx * (piece.depthM / 2 + 0.5),
+        z: c.z - aa.fz * (piece.depthM / 2 + 0.5),
+      };
+      const headGround = heightAt(head.x, head.z);
       const top =
-        piece.clearM === undefined
-          ? baseY + piece.heightM
-          : Math.max(baseY + piece.heightM, g.hi + piece.clearM);
+        piece.bankM !== undefined
+          ? Math.max(DOCK_MIN_DECK_M, headGround + piece.bankM)
+          : piece.clearM === undefined
+            ? baseY + piece.heightM
+            : Math.max(baseY + piece.heightM, g.hi + piece.clearM);
       pieces.push({
         kind: piece.kind,
         poi: at.id,
@@ -483,6 +494,21 @@ export function placePoi(
         minY: Math.min(g.lo, top) - 1,
         maxY: top,
       });
+      // A dock whose landward end is still too high over the water gets a short flight up.
+      if (piece.bankM !== undefined && top - headGround > STEP_RISE_M) {
+        pieces.push(
+          ...stepsFlight(
+            { ...piece, kind: 'steps', widthM: Math.min(piece.widthM, 2), depthM: 1.2 },
+            at.id,
+            {
+              x: c.x - aa.fx * (piece.depthM / 2 + 1.2),
+              z: c.z - aa.fz * (piece.depthM / 2 + 1.2),
+            },
+            pb,
+            floor,
+          ),
+        );
+      }
       // A wharf or a dock standing in the water gets a ladder down its far end.
       if (piece.clearM === undefined) {
         const a = axes(pb);

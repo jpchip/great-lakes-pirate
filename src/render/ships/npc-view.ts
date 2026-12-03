@@ -9,6 +9,7 @@ import type { StyleLighting } from '../style/stylized-material';
 import { createShipWake, measureWaterline, type ShipWake, type WakeShip } from '../water/wake';
 import type { Water } from '../water/water';
 import { createFunnelSmoke, type FunnelSmoke, type SmokeSource } from './funnel-smoke';
+import { wreckLines } from './wreck-lines';
 import { npcLines } from './npc-lines';
 import { createNpcShip, styleNpcShip, type NpcShipModel } from './npc-ship';
 
@@ -53,6 +54,8 @@ interface Drawn {
   ink: InkByDistance;
   wake: ShipWake;
   sources: SmokeSource[];
+  /** A wreck rides lower than she was built: meters off her draw height. */
+  settleM: number;
   /** A consort's hawser to her steamer's stern (Phase 6 piece C). */
   hawser?: THREE.Line;
 }
@@ -126,14 +129,20 @@ export function createNpcView(env: NpcViewEnv): NpcView {
       const classId = e.npc?.classId;
       const record = SHIP_RECORDS.find((r) => r.id === classId);
       if (!record) throw new Error(`No ship class ${String(classId)}`);
-      const model = createNpcShip(npcLines(record.modelId), record.displayScale);
+      // A wreck (Phase 3 piece G) is a broken ship, not an intact one with her canvas down.
+      const derelict = e.npc?.derelict === true;
+      const lines = npcLines(record.modelId);
+      const model = createNpcShip(
+        derelict ? wreckLines(lines, e.id !== undefined ? String(e.id) : (classId ?? '')) : lines,
+        record.displayScale,
+      );
+      const settleM = derelict ? lines.freeboard * 0.5 * record.displayScale : 0;
       styleNpcShip(model, lighting, outlines);
       model.group.rotation.order = 'YXZ';
       scene.add(model.group);
       const wake = createShipWake(measureWaterline(model.group), water);
       scene.add(wake.mesh);
       // A wreck (Phase 3 piece G) has lost her canvas, her lamps and her fires.
-      const derelict = e.npc?.derelict === true;
       if (derelict && model.sails) model.sails.visible = false;
       const sources = derelict ? [] : model.stacks.map(() => ({ owed: 0 }));
       let hawser: THREE.Line | undefined;
@@ -149,7 +158,7 @@ export function createNpcView(env: NpcViewEnv): NpcView {
         scene.add(hawser);
       }
       const ink = inkByDistance(model.group);
-      drawn.set(e, { model, ink, wake, sources, ...(hawser ? { hawser } : {}) });
+      drawn.set(e, { model, ink, wake, sources, settleM, ...(hawser ? { hawser } : {}) });
       models.set(e, model);
     },
     remove(e) {
@@ -171,11 +180,15 @@ export function createNpcView(env: NpcViewEnv): NpcView {
       for (const [e, d] of drawn) {
         if (d.hawser) drawHawser(e, d.hawser);
       }
-      for (const [e, { model, ink, wake, sources }] of drawn) {
+      for (const [e, { model, ink, wake, sources, settleM }] of drawn) {
         interpolateTransform(e, alpha, t);
         const object = model.group;
         // A foundering ship settles (Phase 6 piece A).
-        object.position.set(t.position.x, t.position.y - (e.npc?.sinkM ?? 0), t.position.z);
+        object.position.set(
+          t.position.x,
+          t.position.y - (e.npc?.sinkM ?? 0) - settleM,
+          t.position.z,
+        );
         // Heading is clockwise from north; three.js yaw is counter-clockwise.
         object.rotation.set(t.pitch ?? 0, -t.heading, (t.roll ?? 0) + (e.npc?.listRad ?? 0));
         if (eye) {

@@ -24,6 +24,7 @@ export const LAMP_COLORS: Record<LightKind, number> = {
   range: 0xfff1d0,
   stern: 0xfff1d0,
   towing: 0xfff1d0,
+  anchor: 0xfff1d0,
   port: 0xff3b2e,
   starboard: 0x3dff86,
 };
@@ -42,6 +43,7 @@ export function lampArc(kind: LightKind): { dirX: number; dirZ: number; halfArc:
     case 'stern':
       return { dirX: 0, dirZ: 1, halfArc: 67.5 * DEG };
     case 'towing':
+    case 'anchor':
       return { dirX: 0, dirZ: -1, halfArc: Math.PI };
   }
 }

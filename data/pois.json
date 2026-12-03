@@ -221,7 +221,8 @@
         "out": 14,
         "widthM": 2.6,
         "depthM": 16,
-        "heightM": 1.0
+        "heightM": 1.0,
+        "bankM": 0.25
       },
       {
         "kind": "fish_house",

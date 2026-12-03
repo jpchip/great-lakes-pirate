@@ -173,6 +173,12 @@ export const poiPieceSchema = z.object({
    * top is `heightM` above `baseY` wherever the ground is (a spoil wharf on the shallows).
    */
   clearM: z.number().nonnegative().optional(),
+  /**
+   * A dock: its deck stands this far above the ground at its landward end, so you walk
+   * straight up onto it from the bank (under the controller's step height). Without it
+   * the deck is `heightM` over `baseY`, which on a falling shore is a lip to vault.
+   */
+  bankM: z.number().nonnegative().optional(),
 });
 
 export const poiSchema = z.object({
