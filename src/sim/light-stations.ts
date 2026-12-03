@@ -213,9 +213,9 @@ export function stationKit(def: LighthouseDef): StationKit {
     ];
     return {
       solids: [
-        box('house', 0, 0, 10.4, 8.4, -1, 0.4),
-        box('house', 0, 1.2, 9.2, 7, 0.4, 9.8),
-        box('tower', 0, -3.2, half * 2, half * 2, 0.4, H - 0.35),
+        box('house', 0, 0, 10.4, 8.4, -1, 0.25),
+        box('house', 0, 1.2, 9.2, 7, 0.25, 9.8),
+        box('tower', 0, -3.2, half * 2, half * 2, 0.25, H - 0.35),
         box('gallery', 0, -3.2, gh * 2, gh * 2, H - 0.35, H),
         cyl('lantern', 0, -3.2, 1.3, H, H + 3.2),
         ...squareRails(gh, H, 0, -3.2),
@@ -223,8 +223,8 @@ export function stationKit(def: LighthouseDef): StationKit {
       ],
       extras,
       doors: {
-        tower: { x: -2, z: 5.1, y: 0.4 },
-        house: { x: 2, z: 5.1, y: 0.4 },
+        tower: { x: -2, z: 5.1, y: 0.25 },
+        house: { x: 2, z: 5.1, y: 0.25 },
         oil: { x: 7.6, z: 1.8, y: 0 },
       },
       gallery: { y: H, stand: { x: 0, z: -3.2 + 1.75, y: H }, lampX: 0, lampZ: -3.2, reachM: 2.8 },
@@ -332,14 +332,26 @@ export function stationLanding(
   const fz = -Math.cos(p.seaward);
   for (let d = 4; d < 160; d += 1) {
     if (heightAt(p.x + fx * d, p.z + fz * d) > 0.2) continue;
-    const mid = d - LANDING.inlandM + LANDING.lengthM / 2;
+    // Run the stage's inner end back until the bank is within a step of its deck, so you
+    // walk onto it from the sand instead of vaulting a lip.
+    let back = 0;
+    const maxBack = Math.max(0, Math.min(12, d - 2 - LANDING.inlandM));
+    while (
+      back < maxBack &&
+      heightAt(p.x + fx * (d - LANDING.inlandM - back), p.z + fz * (d - LANDING.inlandM - back)) <
+        LANDING.deckM - 0.3
+    ) {
+      back += 0.5;
+    }
+    const length = LANDING.lengthM + back;
+    const mid = d - LANDING.inlandM - back + length / 2;
     return {
       part: 'house',
       shape: 'box',
       x: p.x + fx * mid,
       z: p.z + fz * mid,
       w: LANDING.widthM,
-      d: LANDING.lengthM,
+      d: length,
       bearing: p.seaward,
       minY: -1.5,
       maxY: LANDING.deckM,

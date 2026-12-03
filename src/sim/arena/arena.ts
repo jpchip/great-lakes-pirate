@@ -299,7 +299,11 @@ export function arenaStatus(
   if (!run.resolved && kind !== 'squall' && kind !== 'fogbank' && !run.pursued) {
     const near = nearestShip(inputs);
     if (near && near.distanceM < LOOK_RANGE_M) {
-      out.push(run.lookS > 0 ? 'Looking her over…' : 'Hold F to look her over');
+      if (kind === 'derelict') {
+        out.push(run.lookS > 0 ? 'Looking over the wreck…' : 'Hold F to look over the wreck');
+      } else {
+        out.push(run.lookS > 0 ? 'Looking her over…' : 'Hold F to look her over');
+      }
     }
   }
   if (run.resolved) {

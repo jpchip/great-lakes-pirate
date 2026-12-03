@@ -90,6 +90,12 @@ export interface NpcShipLines extends HullLines {
   jib?: boolean;
   boats: BoatLines[];
   lights: LightLines[];
+  /** Fallen spars (a wreck's broken foremast): foot and head by station, offset and height. */
+  wreckage?: {
+    from: { at: number; x: number; up: number };
+    to: { at: number; x: number; up: number };
+    radius: number;
+  }[];
   paint: HullPaint & {
     house: number;
     roof: number;

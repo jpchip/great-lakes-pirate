@@ -133,7 +133,14 @@ describe('the prefabs', () => {
     if (!camp) throw new Error('no fish camp');
     const at = place(camp, shoreFacingNorth);
     const dock = at.pieces.find((p) => p.kind === 'dock');
-    expect(dock?.maxY).toBeCloseTo(shoreFacingNorth(100, 100) + 1, 5);
+    // You walk straight onto it from the bank: its landward end is under a step's height.
+    if (!dock) throw new Error('no dock');
+    const head = {
+      x: dock.x - Math.sin(dock.bearing) * (dock.depthM / 2 + 0.5),
+      z: dock.z + Math.cos(dock.bearing) * (dock.depthM / 2 + 0.5),
+    };
+    expect(dock.maxY - shoreFacingNorth(head.x, head.z)).toBeLessThanOrEqual(0.4);
+    expect(dock.maxY).toBeGreaterThanOrEqual(0.5);
     expect(at.ladders).toHaveLength(1);
     // The fish house stands on the shore, not on the dock.
     const house = at.pieces.find((p) => p.kind === 'fish_house');

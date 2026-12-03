@@ -221,6 +221,13 @@ export function createNpcShip(l: NpcShipLines, displayScale = 1): NpcShipModel {
     gaffSail(canvas, jaws.clone().addScaledVector(UP, 0.25), boomEnd, peak, throat, cloth);
   }
 
+  // Fallen spars: a wreck's foremast, down across the deck and over the rail.
+  for (const w of l.wreckage ?? []) {
+    const pt = (q: { at: number; x: number; up: number }): THREE.Vector3 =>
+      new THREE.Vector3(q.x, deckAt(q.at) + q.up, at(q.at));
+    body.spar(pt(w.from), pt(w.to), w.radius, spar, w.radius * 0.6);
+  }
+
   // A jib from the bowsprit end to the foremast head, set with the gaff sails.
   const stemHead = shape.stemHead.clone().addScaledVector(UP, -0.15);
   let spritEnd: THREE.Vector3 | undefined;

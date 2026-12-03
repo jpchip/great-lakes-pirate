@@ -272,3 +272,17 @@ describe('NPC entities', () => {
     for (const e of meet) expect(e.velocity?.z).toBeGreaterThan(0);
   });
 });
+
+describe('wrecks', () => {
+  it('are dismasted, unlit and shorter than the intact ship', async () => {
+    const { wreckLines } = await import('../src/render/ships/wreck-lines');
+    const intact = npcLines('ship.schooner_barge');
+    const wreck = wreckLines(intact, 'test');
+    expect(wreck.masts.length).toBe(intact.masts.length - 1);
+    expect(wreck.masts.every((m, i) => m.height < (intact.masts[i + 1]?.height ?? 0))).toBe(true);
+    expect(wreck.masts.every((m) => m.gaff === undefined)).toBe(true);
+    expect(wreck.lights).toHaveLength(0);
+    expect(wreck.sailsSet).toBe(false);
+    expect(wreck.wreckage?.length).toBe(1);
+  });
+});
