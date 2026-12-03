@@ -168,6 +168,8 @@ export interface SlipwaySnapshot {
 
 export interface StashSnapshot {
   hideout: string;
+  /** What was just done here, kept on the status line (the click's own result is blank on success). */
+  done?: { text: string; n: number } | undefined;
   siteName: string;
   blurb: string;
   dateText: string;
@@ -389,6 +391,8 @@ export function stashSnapshot(opts: {
   holdCapacity: number;
   gameSeconds: number;
   lieRefusal: string | undefined;
+  /** What was just done here (crafting, re-crating, work on the ways); `n` counts them. */
+  done?: { text: string; n: number } | undefined;
   /** Where materials come from: the storage, then the hold when she's moored here. */
   sources?: readonly Hold[];
   stores?: ShipStores;
@@ -449,6 +453,7 @@ export function stashSnapshot(opts: {
       purse: player.purse,
     }),
     tab: opts.tab,
+    done: opts.done,
     ...(opts.canGoAshore ? { canGoAshore: true } : {}),
     ...(opts.onFoot ? { onFoot: true } : {}),
     ...(opts.curios ? { curios: opts.curios } : {}),

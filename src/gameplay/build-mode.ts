@@ -32,7 +32,7 @@ import { addToHold, holdUsed, type Hold } from '../sim/economy/hold';
 import type { StructureCategory, StructureDef } from '../../data/schemas/structures';
 import type { BuildActions, BuildPanelSnapshot } from '../ui/build/model';
 import type { GameAshore } from './ashore';
-import type { HideoutSite, Hideouts } from './hideouts';
+import { claimNotice, type HideoutSite, type Hideouts } from './hideouts';
 
 /**
  * Build mode (plan 09 §9, plan 13 §12; Phase 8 piece C). B on foot inside a claimed
@@ -215,12 +215,13 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     return ship ? [site.state.storage.goods, ship] : [site.state.storage.goods];
   };
 
-  const commit = (): void => {
-    if (!site || !grid) return;
-    hideouts.commit(site.hideoutId, grid);
+  const commit = (): 'built' | 'squatted' | undefined => {
+    if (!site || !grid) return undefined;
+    const claim = hideouts.commit(site.hideoutId, grid);
     // The commit re-reads the site; keep ours pointing at the saved state.
     site = hideouts.site(site.hideoutId) ?? site;
     rev++;
+    return claim;
   };
 
   // --- What the cursor would do ---------------------------------------------------------------
@@ -323,7 +324,9 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     }
     deps.sounds?.placed(list.map(materialOf));
     message = `Planned ${r.placed.length} ${r.placed.length === 1 ? 'piece' : 'pieces'}`;
-    commit();
+    // The first piece on a site nobody held claims it; the HUD is hidden here, so say so in the panel.
+    const claim = commit();
+    if (claim && site) message = `${message} · ${claimNotice(site.site, claim)}`;
   };
 
   const removeNow = (): void => {

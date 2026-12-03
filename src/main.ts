@@ -142,7 +142,7 @@ import { findLanding, type IslandLanding } from './sim/islands/island-land';
 import { zoneClearings } from './sim/terrain/clearings';
 import { plantTile, TREE_CELL_M } from './sim/terrain/vegetation';
 import { attachBuildMode } from './gameplay/build-mode';
-import { attachHideouts } from './gameplay/hideouts';
+import { attachHideouts, claimNotice } from './gameplay/hideouts';
 import { attachHideoutLife, type HideoutLife } from './gameplay/hideout-life';
 import { siteFootprint, siteFrame, siteToZone } from './sim/hideouts/site-frame';
 import { mountBuildPanel, type BuildPanelUi } from './ui/build/BuildPanel';
@@ -4110,11 +4110,7 @@ async function boot(): Promise<void> {
     },
     claimed: (site, hideout, how) => {
       if (how !== 'leased') {
-        showNotice(
-          how === 'squatted'
-            ? `You've squatted on ${site.shortName}: ${site.lease?.from ?? 'its owners'} may hear of it.`
-            : `${site.shortName} is yours: your hideout's claim is staked.`,
-        );
+        showNotice(claimNotice(site, how));
       }
       ctx.events.emit('SiteClaimed', { site: site.id, hideout, how });
     },

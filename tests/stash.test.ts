@@ -32,6 +32,7 @@ import {
   windShifted,
   type LieCheck,
 } from '../src/sim/hideouts/lie-at-anchor';
+import { withWorkshop } from '../src/sim/hideouts/crafting';
 import { sunAt } from '../src/sim/weather/celestial';
 import { layoutHarbors, pierSite } from '../src/sim/harbors';
 import { loadZoneTerrain, type LoadedZone } from '../src/sim/terrain/load';
@@ -322,6 +323,42 @@ describe('the stash in play (piece E)', () => {
     });
     hazards.state.mooring = 'free';
     expect(stash.openHere()).toBe(false);
+  });
+
+  it('keeps what a re-crate did on the screen, and clears it on reopening', () => {
+    const { ctx, hazards, stash, shown, notices } = setup();
+    ctx.events.emit('ShipDocked', {
+      shipId: 'ship.player',
+      berthId: 'pier.stockton_landing.north',
+    });
+    hazards.state.mooring = 'docked';
+    const h = ctx.state.hideouts?.['hideout.stockton'];
+    if (!h) throw new Error('no stockton stash');
+    h.layout = withWorkshop(h.layout);
+    h.storage.things = { 'item.crate': 2 };
+    h.storage.goods = [
+      {
+        good: 'good.copper',
+        qty: 3,
+        paidCents: 300,
+        hot: {
+          region: 'region.apostles',
+          heat: 0.9,
+          traceability: 0.8,
+          since: 100,
+          owner: 'company.northern_range',
+        },
+      },
+    ];
+    expect(stash.actions.craft('recipe.recrate', 1, 0)).toBeUndefined();
+    expect(notices.at(-1)).toMatch(/^You re-crated 1 CU in plain crates/);
+    expect(shown.at(-1)?.done).toEqual({ text: notices.at(-1), n: 1 });
+    // A refusal leaves what was done alone.
+    expect(stash.actions.craft('recipe.recrate', 5, 0)).toBeTypeOf('string');
+    expect(shown.at(-1)?.done?.n).toBe(1);
+    stash.close();
+    stash.openHere();
+    expect(shown.at(-1)?.done).toBeUndefined();
   });
 
   it('lies at anchor through the world ticks, then notes it and saves', () => {

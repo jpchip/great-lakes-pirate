@@ -269,6 +269,15 @@ export function attachStash(opts: StashControlOptions): StashControl {
   const canGoAshore = (): boolean =>
     !shipless() && moored() === 'docked' && !!opts.ashore?.offered();
 
+  /** The last thing done here that has no refusal to show: what the screen's status line keeps. */
+  let done: { text: string; n: number } | undefined;
+  const finish = (text: string): undefined => {
+    done = { text, n: (done?.n ?? 0) + 1 };
+    refresh();
+    opts.afterLie(text);
+    return undefined;
+  };
+
   const refresh = (): void => {
     if (!openHideout) return;
     const h = hideouts()[openHideout];
@@ -282,6 +291,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         holdCapacity: economy.capacity,
         gameSeconds: now(),
         lieRefusal: refusalText(),
+        done,
         sources: sources(openHideout, h),
         stores: ctx.state.player.stores,
         crewTier: crewTier(),
@@ -308,6 +318,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
     // A fresh screen opens on the tab asked for; shipless, the slipway is what matters.
     if (!wasOpen || tab) openTab = tab ?? (shipless() ? 'slipway' : undefined);
     openHideout = id;
+    done = undefined;
     opts.shipyard?.sync();
     refresh();
     if (!wasOpen) opts.onOpen(true);
@@ -512,9 +523,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         } else {
           text = `You loaded the still with ${r.batches} batch${r.batches > 1 ? 'es' : ''} of ${name}.`;
         }
-        refresh();
-        opts.afterLie(text);
-        return undefined;
+        return finish(text);
       },
       takeThing(thingId, qty) {
         const h = current();
@@ -555,9 +564,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
           hours: r.event.seconds / 3600,
         });
         const text = `You hauled her out and worked ${spanText(r.event.seconds)} on the ways: she's sound (${goodsText(r.event.used)}).`;
-        refresh();
-        opts.afterLie(text);
-        return undefined;
+        return finish(text);
       },
       slipwayInstall(upgrade) {
         const id = openHideout;
@@ -581,9 +588,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         });
         const name = upgradeDef(upgrade)?.name.toLowerCase() ?? upgrade;
         const text = `You fitted the ${name} on the ways (${spanText(r.event.seconds)}).`;
-        refresh();
-        opts.afterLie(text);
-        return undefined;
+        return finish(text);
       },
       slipwayPaint(option) {
         return looksWork((ship, id) => applyCosmetic(ctx.state.player, ship, id, option));

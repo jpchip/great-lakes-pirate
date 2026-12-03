@@ -29,6 +29,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Saying what happened ashore:** staking a claim in build mode now says so in the build panel (it was only on the hidden HUD); the stash screen keeps the result of crafting, re-crating and work on the ways on its status line instead of blanking it; and tying up a light's keepers, putting salvage back on the pile and putting kerosene in the boat each say what happened.
 - **Open-water ships and wrecks say what to do next:** once you've looked a ship over in an arena, her papers come up at once instead of only when you sail off, and a ship you're close to but not yet alongside says "Come alongside to board her". A wreck says she's abandoned with nothing aboard.
 - **The ending air and a new run (a correction, not a code change):** 0.9.0's known limitations said the ending's tune plays on into a new run. It can't: the end screen goes to the main menu by reloading the page, which stops it.
 

@@ -351,13 +351,14 @@ describe('claiming a site (plan 09 §2.2)', () => {
       expect(site?.hideoutId).toBe('hideout.hermit');
       expect(hideouts.siteAt(mid)).toBeUndefined();
       // An empty commit claims nothing.
-      hideouts.commit('hideout.hermit', site!.grid.clone());
+      expect(hideouts.commit('hideout.hermit', site!.grid.clone())).toBeUndefined();
       expect(state.hideouts?.['hideout.hermit']).toBeUndefined();
       const g = site!.grid.clone();
       const shack = unpackGrid(starterLayout('site.hermit'));
       const first = shack.all()[0]!;
       g.add(first.piece, false);
-      hideouts.commit('hideout.hermit', g);
+      expect(hideouts.commit('hideout.hermit', g)).toBe('built');
+      expect(hideouts.commit('hideout.hermit', g)).toBeUndefined();
       expect(state.hideouts?.['hideout.hermit']?.siteId).toBe('site.hermit');
       expect(claims).toEqual(['site.hermit hideout.hermit built']);
       expect(hideouts.siteAt(mid)?.hideoutId).toBe('hideout.hermit');
