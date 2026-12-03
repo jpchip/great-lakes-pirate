@@ -593,6 +593,11 @@ function Freight({
   if (!f) return <p class="port-dim">No freight agent here.</p>;
   return (
     <div class="port-freight" data-testid="freight">
+      {port.remarks?.freight && (
+        <p class="menu-note" data-testid="remark-freight">
+          {port.remarks.freight}
+        </p>
+      )}
       <div class="freight-head">
         <h3>This week's board</h3>
         <span
@@ -617,12 +622,18 @@ function Freight({
                 <span class="freight-route">
                   {KIND_LABEL[o.kind] && <span class="port-kind">{KIND_LABEL[o.kind]} </span>}
                   {o.qty} CU {o.cargo.toLowerCase()} <span class="port-dim">to</span> {o.toName}
+                  {o.premium && <span class="port-kind"> · pays well</span>}
                 </span>
                 <small class="port-dim">
                   {o.company}
                   {o.companyTier ? ' (company)' : ''} · {o.dueShort}
                   {o.depositCents ? ` · deposit ${formatCents(o.depositCents)}` : ''}
                 </small>
+                {o.roundTrip && (
+                  <small class="port-dim freight-hint" data-testid={`roundtrip-${o.id}`}>
+                    {o.roundTrip}
+                  </small>
+                )}
               </div>
               <strong class="freight-pay hud-num">{formatCents(o.payCents)}</strong>
               {o.blocked ? (
@@ -762,6 +773,11 @@ function Chandlery({
 }) {
   return (
     <div class="port-chandlery">
+      {port.remarks?.chandlery && (
+        <p class="menu-note" data-testid="remark-chandlery">
+          {port.remarks.chandlery}
+        </p>
+      )}
       <table class="port-table" data-testid="chandlery-table">
         <thead>
           <tr>
@@ -861,6 +877,11 @@ function Saloon({
           <span class="port-dim" data-testid="saloon-bottles">
             {bottle.have} of {bottle.max} aboard.
           </span>
+        </p>
+      )}
+      {port.remarks?.saloon && (
+        <p class="menu-note" data-testid="remark-saloon">
+          {port.remarks.saloon}
         </p>
       )}
       {port.backRoomHint && (

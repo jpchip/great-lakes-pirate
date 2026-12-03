@@ -104,6 +104,12 @@
       "reliability": 1,
       "label": "Local knowledge",
       "templates": ["{line}"]
+    },
+    "western": {
+      "weight": 3,
+      "reliability": 0.75,
+      "label": "Up the lake",
+      "templates": ["{line}"]
     }
   },
   "seasonal": [
@@ -232,5 +238,106 @@
   "priceTalk": {
     "cheap": ["going cheap", "going for a song", "a bargain", "selling for next to nothing"],
     "dear": ["fetching a fine price", "bringing top dollar", "scarce and dear", "wanted badly"]
-  }
+  },
+  "western": [
+    {
+      "id": "rumor.duluth_salt_fish",
+      "port": "port.duluth",
+      "good": "good.salted_fish",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "The commission houses on the Duluth slip are crying for {good}, {price} the {unit}, I heard.",
+        "A mate just down from Duluth says {good} brings {price} the {unit} on the slip there."
+      ]
+    },
+    {
+      "id": "rumor.duluth_fresh_fish",
+      "port": "port.duluth",
+      "good": "good.fresh_fish",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "Duluth can't get enough {good}. {price} the {unit} on the dock, by what I heard.",
+        "If you've {good} that won't keep, Duluth will take it at {price} the {unit}."
+      ]
+    },
+    {
+      "id": "rumor.duluth_furs",
+      "port": "port.duluth",
+      "good": "good.furs",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": ["The Duluth buyers are paying {price} the {unit} for {good}, and asking for more."]
+    },
+    {
+      "id": "rumor.duluth_flour",
+      "port": "port.duluth",
+      "good": "good.flour",
+      "side": "cheap",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "Flour's cheap at Duluth, {price} the {unit}, with the mills running full. Bring it home.",
+        "The Duluth mills have {good} coming out their ears. {price} the {unit}."
+      ]
+    },
+    {
+      "id": "rumor.duluth_whiskey",
+      "port": "port.duluth",
+      "good": "good.whiskey",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": ["A thirsty town, Duluth. {good} fetches {price} the {unit} there."]
+    },
+    {
+      "id": "rumor.superior_rope",
+      "port": "port.superior",
+      "good": "good.rope_canvas",
+      "side": "cheap",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "The Superior yards have rope and canvas going cheap, {price} the {unit}. A Bayfield skipper could do well hauling it home.",
+        "Rope and canvas at Superior, {price} the {unit}, with the barge works fully stocked."
+      ]
+    },
+    {
+      "id": "rumor.superior_lumber",
+      "port": "port.superior",
+      "good": "good.lumber",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "The Superior barge yards want {good}, {price} the {unit}, and take all they're sent."
+      ]
+    },
+    {
+      "id": "rumor.superior_fish",
+      "port": "port.superior",
+      "good": "good.salted_fish",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": ["Superior's boarding houses are short of {good}. {price} the {unit}, I'm told."]
+    },
+    {
+      "id": "rumor.two_harbors_provisions",
+      "port": "port.two_harbors",
+      "good": "good.provisions",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "The ore docks at Two Harbors are short of {good}, {price} the {unit}, and the crews are grumbling.",
+        "Up at Two Harbors they'll pay {price} the {unit} for {good} before the next ore boat."
+      ]
+    },
+    {
+      "id": "rumor.two_harbors_whiskey",
+      "port": "port.two_harbors",
+      "good": "good.whiskey",
+      "side": "dear",
+      "tellAt": ["port.bayfield"],
+      "lines": [
+        "Dock hands at Two Harbors will pay {price} the {unit} for {good}, if you can get it past the company store."
+      ]
+    }
+  ]
 }

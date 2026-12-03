@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/events';
 import { attachEconomy } from '../src/gameplay/economy';
 import { attachShipyard } from '../src/gameplay/shipyard';
+import { hullsForSale } from '../src/sim/shipyard/shipyard';
 import { createSchooner } from '../src/gameplay/schooner';
 import type { GameContext, GameEvents } from '../src/modes/context';
 import { gameEconomy, portInfo } from '../src/sim/economy/defs';
@@ -69,6 +70,14 @@ describe('shipyards and hulls', () => {
       portInfo(p)?.services.includes('shipyard'),
     );
     expect(yards.sort()).toEqual(['port.ashland', 'port.duluth', 'port.superior']);
+  });
+
+  it('builds the three-master only at Duluth and Superior', () => {
+    const builds = (port: string) => hullsForSale(port).map((r) => r.id);
+    expect(builds('port.duluth')).toContain(T3_SCHOONER_ID);
+    expect(builds(SUPERIOR)).toContain(T3_SCHOONER_ID);
+    expect(builds('port.ashland')).not.toContain(T3_SCHOONER_ID);
+    expect(builds('port.ashland')).toHaveLength(builds(SUPERIOR).length - 1);
   });
 
   it('prices the T1 and T2 at the plan 10 §2 values, with their slots and a 45 CU T2 hold', () => {

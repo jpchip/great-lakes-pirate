@@ -15,6 +15,7 @@ import { formatCents } from '../sim/economy/knowledge';
 import type { GameContext } from '../modes/context';
 import {
   ledgerSnapshot,
+  portRemarks,
   portSnapshot,
   type LedgerSnapshot,
   type PortSnapshot,
@@ -291,6 +292,18 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       },
     });
     snap.stashedCents = stashedCash(ctx.state.hideouts);
+    const ship = opts.shipyard?.ship;
+    snap.remarks = portRemarks(
+      portInfo(port)?.remarks,
+      {
+        threeMaster: ship?.classId === 'ship.t3_schooner',
+        divingSuit: !!ship?.upgrades.includes('upgrade.diving_suit'),
+        knownFame:
+          (opts.backRoom?.fameTier() ?? 0) >=
+          (opts.backRoom?.fenceAt('port.duluth')?.fameTier ?? 2),
+      },
+      Math.floor(now() / SECONDS_PER_GAME_DAY),
+    );
     if (opts.law) {
       snap.harbor = opts.law.harbor(port);
       if (snap.harbor) snap.tabs.splice(snap.tabs.indexOf('ledger'), 0, 'harbor');

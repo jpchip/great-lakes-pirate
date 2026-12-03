@@ -20,6 +20,8 @@ export const RUMOR_KINDS = [
   'event',
   // Talk of a cove, a shoal, a cave or a camp you haven't found (Phase 9 piece O).
   'place',
+  // Talk up the lake: Duluth, Superior and Two Harbors prices heard at Bayfield.
+  'western',
 ] as const;
 export type RumorKind = (typeof RUMOR_KINDS)[number];
 
@@ -46,6 +48,18 @@ const seasonalSchema = z.object({
   port: idOf('port'),
   good: idOf('good'),
   regions: z.array(idOf('region')).min(1),
+  lines: z.array(z.string().min(1)).min(1),
+});
+
+const westernSchema = z.object({
+  id: idOf('rumor'),
+  /** The port the talk is about. */
+  port: idOf('port'),
+  good: idOf('good'),
+  /** Told when the price there is at least par (dear) or at most par (cheap). */
+  side: z.enum(['dear', 'cheap']),
+  /** The saloons that tell it. */
+  tellAt: z.array(idOf('port')).min(1),
   lines: z.array(z.string().min(1)).min(1),
 });
 
@@ -110,9 +124,13 @@ export const rumorsFileSchema = z.object({
     event: kindSchema,
     /** Talk of a place you haven't found (Phase 9 piece O): it goes on the chart as reported. */
     place: kindSchema,
+    /** Talk up the lake: prices at Duluth, Superior and Two Harbors, heard at Bayfield. */
+    western: kindSchema,
   }),
   /** In-season trade at trade-only or seasonal ports (plan 05 §26.5). */
   seasonal: z.array(seasonalSchema),
+  /** Prices up the lake, told in Bayfield's saloon (plan 05 §27). */
+  western: z.array(westernSchema),
   /** Highest band first. */
   tellers: z.array(tellerBandSchema).min(1),
   legends: z.array(legendSchema),

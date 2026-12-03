@@ -4,7 +4,36 @@
     "name": "Bayfield",
     "zone": "zone.apostles",
     "wantedRegion": "region.chequamegon",
-    "services": ["market", "chandlery", "freight", "tavern"]
+    "services": ["market", "chandlery", "freight", "tavern"],
+    "remarks": [
+      {
+        "at": "chandlery",
+        "unless": "divingSuit",
+        "line": "The hard-hat diving suits come from Duluth and Superior. The yards and chandlers there keep them."
+      },
+      {
+        "at": "chandlery",
+        "unless": "threeMaster",
+        "line": "Want more hold than a schooner? The yards at Duluth and Superior build three-masters."
+      },
+      {
+        "at": "saloon",
+        "unless": "knownFame",
+        "line": "There's a man in a back room at Duluth who buys big lots, but he won't see a captain nobody's heard of."
+      },
+      {
+        "at": "saloon",
+        "line": "Duluth's a proper town. You can walk the waterfront from the slips to Superior Street."
+      },
+      {
+        "at": "freight",
+        "line": "The money's up the lake: the Duluth commission houses, the Superior yards and the Two Harbors ore docks pay best."
+      },
+      {
+        "at": "freight",
+        "line": "Come home with a hold, not an empty one. Duluth flour and Superior rope and canvas sell well in Bayfield."
+      }
+    ]
   },
   {
     "id": "port.ashland",

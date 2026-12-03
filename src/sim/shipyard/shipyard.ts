@@ -94,10 +94,18 @@ export function atPort(defs: EconomyDefs, port: string, listCents: number): numb
   return Math.ceil((listCents * (1 + spread)) / (1 + LIST_SPREAD));
 }
 
-/** The player's classes a shipyard builds (plan 10 §2). */
-export function hullsForSale(): SailShipRecord[] {
+/**
+ * The player's classes a shipyard builds (plan 10 §2). At a port, only those its yard builds:
+ * the three-master is Duluth's and Superior's alone.
+ */
+export function hullsForSale(port?: string): SailShipRecord[] {
   return SHIP_RECORDS.flatMap((r) =>
-    r.propulsion === 'sail' && r.role === 'player' && r.priceCents !== undefined ? [r] : [],
+    r.propulsion === 'sail' &&
+    r.role === 'player' &&
+    r.priceCents !== undefined &&
+    (port === undefined || !r.yards || r.yards.includes(port))
+      ? [r]
+      : [],
   ).sort((a, b) => (a.tier ?? 0) - (b.tier ?? 0));
 }
 
@@ -318,7 +326,7 @@ export function buyHull(
   discount = 0,
 ): ShipyardResult<ShipPurchasedEvent> {
   if (classId === ship.classId) return { ok: false, reason: 'sameHull' };
-  if (!hullsForSale().some((r) => r.id === classId)) return { ok: false, reason: 'notForSale' };
+  if (!hullsForSale(port).some((r) => r.id === classId)) return { ok: false, reason: 'notForSale' };
   const q = hullQuote(defs, markets, owner, ship, port, classId, now, discount);
   if (q.stuck) return { ok: false, reason: 'cargoStuck' };
   if (q.netCents - q.overflowCents > owner.purse) return { ok: false, reason: 'noMoney' };
