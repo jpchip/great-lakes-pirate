@@ -6,7 +6,7 @@ import { idOf } from './common';
  * `[lon, lat]` in degrees, GeoJSON order.
  *
  * Two files share this schema. `chart.json` is hand-authored: the charted area, ports,
- * lights and fallback zone bounds. `chart-coast.json` is baked by `npm run geo:chart`
+ * and fallback zone bounds. `chart-coast.json` is baked by `npm run geo:chart`
  * (tools/geo/chart.ts, plan 03 §8.2 step 9) from NOAA bathymetry and the USGS DEM: the
  * lake ring, its islands, depth contours and soundings. Don't edit it by hand.
  */
@@ -64,14 +64,6 @@ export const chartFeatureSchema = z.discriminatedUnion('kind', [
     name: z.string().min(1),
     at: lonLat,
     zone: idOf('zone'),
-  }),
-  z.object({
-    id: idOf('light'),
-    kind: z.literal('light'),
-    name: z.string().min(1),
-    at: lonLat,
-    /** Lit in spring 1900, or standing dark (R1a snapshot). */
-    status: z.enum(['lit', 'dark']),
   }),
   /** A coastal zone's geo bounds (plan 03 §4); `zones.json` takes these over later. */
   z.object({ id: idOf('zone'), kind: z.literal('zone'), name: z.string().min(1), bounds }),

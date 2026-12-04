@@ -6,8 +6,10 @@ import { Rng } from '../src/core/rng';
 import { createGameWorld } from '../src/gameplay/ecs';
 import { CHART_TIME_SCALE, createChartMode, type ChartSession } from '../src/modes/chart';
 import type { GameContext, GameEvents } from '../src/modes/context';
-import { westernSuperiorChart } from '../src/sim/chart/chart-data';
+import { LIGHT_SNAP_M, westernSuperiorChart } from '../src/sim/chart/chart-data';
+import { LIGHTHOUSES } from '../src/sim/lighthouses';
 import {
+  distance,
   firstLandHit,
   inRing,
   isWater,
@@ -90,6 +92,18 @@ describe('chart geography', () => {
     // Bayfield ↔ La Pointe 2 nm.
     const laPointe = geo.ports.find((p) => p.id === 'port.la_pointe')?.pos as Chart;
     expect(nm(Math.hypot(laPointe.x - bayfield.x, laPointe.y - bayfield.y))).toBeLessThan(3);
+  });
+
+  it('stands every light on charted land, near where lighthouses.json puts it', () => {
+    expect(geo.lights.map((l) => l.id).sort()).toEqual(LIGHTHOUSES.map((l) => l.id).sort());
+    for (const def of LIGHTHOUSES) {
+      const light = geo.lights.find((l) => l.id === def.id);
+      if (!light) throw new Error(`no chart light for ${def.id}`);
+      expect(isWater(geo, light.pos), `${def.id} floats in the water`).toBe(false);
+      const real = geo.projection.geoToChart(def.at);
+      expect(distance(light.pos, real)).toBeLessThanOrEqual(LIGHT_SNAP_M + 30);
+      expect(light.status).toBe(def.lit ? 'lit' : 'dark');
+    }
   });
 
   it('enters a zone rectangle where the leg crosses its edge', () => {
