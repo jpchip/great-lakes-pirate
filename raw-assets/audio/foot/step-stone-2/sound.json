@@ -1,7 +1,7 @@
 {
   "id": "sfx.foot.step-stone-2",
   "name": "step-stone-2",
-  "description": "A footstep on stone: a hard tap, heel and toe (variant 2)",
+  "description": "A footstep on stone (recorded, one step) (variant 2)",
   "kind": "oneshot",
   "bus": "sfx",
   "bundles": [

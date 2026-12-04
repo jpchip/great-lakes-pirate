@@ -821,6 +821,8 @@ function renderFoot(): void {
     ],
   };
   for (const ground of STEP_GROUNDS) {
+    // Stone and grass are Fantozzi's CC0 recordings (raw-assets/audio/foot/step-{stone,grass}-*).
+    if (ground === 'stone' || ground === 'grass') continue;
     for (let v = 1; v <= STEP_VARIANTS; v++) {
       foot(
         `sfx.foot.step-${ground}-${v}`,

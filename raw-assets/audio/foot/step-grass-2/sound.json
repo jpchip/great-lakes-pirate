@@ -1,7 +1,7 @@
 {
   "id": "sfx.foot.step-grass-2",
   "name": "step-grass-2",
-  "description": "A footstep in grass: a swish and a soft thump (variant 2)",
+  "description": "A footstep in grass (recorded, one step on soft ground) (variant 2)",
   "kind": "oneshot",
   "bus": "sfx",
   "bundles": [

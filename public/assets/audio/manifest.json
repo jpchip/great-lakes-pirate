@@ -574,12 +574,12 @@
     "sfx.foot.step-grass-1": {
       "type": "audio",
       "url": "foot/step-grass-1.ogg",
-      "bytes": 5050
+      "bytes": 3665
     },
     "sfx.foot.step-grass-2": {
       "type": "audio",
       "url": "foot/step-grass-2.ogg",
-      "bytes": 4718
+      "bytes": 3435
     },
     "sfx.foot.step-gravel-1": {
       "type": "audio",
@@ -604,12 +604,12 @@
     "sfx.foot.step-stone-1": {
       "type": "audio",
       "url": "foot/step-stone-1.ogg",
-      "bytes": 6093
+      "bytes": 2947
     },
     "sfx.foot.step-stone-2": {
       "type": "audio",
       "url": "foot/step-stone-2.ogg",
-      "bytes": 6007
+      "bytes": 2916
     },
     "sfx.foot.step-wood-1": {
       "type": "audio",
