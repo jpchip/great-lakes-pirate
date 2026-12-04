@@ -169,12 +169,12 @@
     "sfx.ship.whistle-freighter": {
       "type": "audio",
       "url": "ships/whistle-freighter.ogg",
-      "bytes": 35940
+      "bytes": 19931
     },
     "sfx.ship.whistle-tug": {
       "type": "audio",
       "url": "ships/whistle-tug.ogg",
-      "bytes": 46470
+      "bytes": 21706
     },
     "ui.transition.fog": {
       "type": "audio",

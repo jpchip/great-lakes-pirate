@@ -1,19 +1,24 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
-  "author": "Great Lakes Pirate contributors",
-  "reference": "Additive steam whistle: One 587 Hz bell, fast valve, pressure-following pitch, band-passed steam noise",
-  "date": "2026-10-31",
-  "license": "CC BY 4.0",
-  "attribution": "Great Lakes Pirate contributors",
-  "modifications": [],
-  "description": "Fish tug whistle: a small shrill bell, one long blast (cut short at runtime)",
-  "durationS": 5,
+  "source": "cc0",
+  "tool": "OpenGameArt: \"Steam whistle\"",
+  "author": "bart",
+  "reference": "https://opengameart.org/content/steam-whistle",
+  "date": "2026-12-04",
+  "license": "CC0 1.0",
+  "attribution": "bart, OpenGameArt (CC0); attribution appreciated by the author",
+  "modifications": [
+    "pitch-shifted up 7 semitones (ffmpeg rubberband)",
+    "high-passed at 300 Hz",
+    "downmixed to mono"
+  ],
+  "originalFile": "steam_whistle.wav",
+  "description": "Fish tug whistle: a recorded steam whistle pitched up for a small shrill bell, one long blast (cut short at runtime)",
+  "durationS": 2.321,
   "pipeline": [
     "decoded to mono 48000 Hz",
-    "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "edge fades (0.2 s out)",
+    "peak-normalized toward -1 dB (+0.1 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "820e1d8caf4c8c76"
+  "inputHash": "2041e100e4624709"
 }

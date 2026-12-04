@@ -1,11 +1,12 @@
 {
   "id": "sfx.ship.whistle-tug",
   "name": "whistle-tug",
-  "description": "Fish tug whistle: a small shrill bell, one long blast (cut short at runtime)",
+  "description": "Fish tug whistle: a recorded steam whistle pitched up for a small shrill bell, one long blast (cut short at runtime)",
   "kind": "oneshot",
   "bus": "sfx",
   "bundles": [
     "world-audio"
   ],
-  "source": "source.flac"
+  "source": "source.flac",
+  "fadeOutS": 0.2
 }

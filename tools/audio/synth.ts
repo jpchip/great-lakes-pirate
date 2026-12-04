@@ -11,8 +11,9 @@
 // the lighthouse station, the harbor master's letters, a rival's stinger, a ship aground),
 // and winter (piece N: thin ice, the ice booming, footsteps on ice and squeaking snow, the
 // sled, chattering teeth, gusts, the winter wind, a frozen harbor's night). The package steamer's chime
-// whistle is a recording since Phase 4 (raw-assets/audio/ships/whistle-chime), so it is
-// no longer rendered here.
+// whistle is a recording since Phase 4 (raw-assets/audio/ships/whistle-chime), and the
+// freighter's and tug's whistles are pitch-shifted recordings (raw-assets/audio/ships/
+// whistle-freighter, whistle-tug), so none of those are rendered here.
 //
 //   npm run audio:synth            # render all, then run `npm run audio`
 //   npm run audio:synth -- ships   # render one category only (ships, chart, music, ...)
@@ -370,15 +371,13 @@ function main(): void {
   );
   renderSongs();
   const whistles: [keyof typeof SHIP_WHISTLES, string, string][] = [
-    ['freighter', 'Steam ore freighter whistle: one deep bell, one long blast', 'One 138 Hz bell'],
-    ['tug', 'Fish tug whistle: a small shrill bell, one long blast', 'One 587 Hz bell, fast valve'],
     [
       'cutter',
       "Revenue cutter Morrill's whistle: two bells with a slow warble, one long blast",
       'Two bells at 349 and 415 Hz with a 40-cent warble at 2.2 Hz',
     ],
   ];
-  whistles.forEach(([name, description, how], k) => {
+  whistles.forEach(([name, description, how]) => {
     writeSound(
       'ships',
       {
@@ -389,8 +388,8 @@ function main(): void {
         bus: 'sfx',
         bundles: ['world-audio'],
       },
-      // Seeds as when the chime (now a recording) was second in this list.
-      shipWhistle(RATE, SHIP_WHISTLES[name], 5, 10 + (k === 0 ? 0 : k + 1)),
+      // Seed as when the chime (now a recording) was second in this list.
+      shipWhistle(RATE, SHIP_WHISTLES[name], 5, 13),
       `Additive steam whistle: ${how}, pressure-following pitch, band-passed steam noise`,
       TODAY_J,
     );
