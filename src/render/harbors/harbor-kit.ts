@@ -27,6 +27,7 @@ const CONCRETE = 0xb3ad9f;
 const COAL = 0x232224;
 const ELEVATOR = 0x8d8578;
 const ELEVATOR_ROOF = 0x5d564e;
+const ELEV_TRIM = 0x766f63;
 const WHALEBACK = 0x5a2e24;
 const FOUNDATION = PALETTE.slopeRock;
 
@@ -64,16 +65,31 @@ function windows(
   rows: number[],
   spacing: number,
   salt: number,
+  size: readonly [number, number] = [0.9, 1.3],
 ): void {
   const n = Math.max(1, Math.floor((w - 2) / spacing));
+  const xs: number[] = [];
+  for (let i = 0; i < n; i++) xs.push((i - (n - 1) / 2) * spacing);
+  windowGrid(out, b, xs, rows, d, size, salt);
+}
+
+/** Windows at explicit x positions and heights on both long walls. */
+function windowGrid(
+  out: Sink,
+  b: PlacedBuilding,
+  xs: number[],
+  rows: number[],
+  d: number,
+  size: readonly [number, number],
+  salt: number,
+): void {
   for (const wall of [-1, 1]) {
     for (const [r, y] of rows.entries()) {
-      for (let i = 0; i < n; i++) {
-        const x = (i - (n - 1) / 2) * spacing;
+      for (const [i, x] of xs.entries()) {
         const lit = hash(b.seed * 9973 + salt + wall * 31 + r * 7 + i) < 0.55;
         const g = box(
-          0.9,
-          1.3,
+          size[0],
+          size[1],
           0.12,
           x,
           y,
@@ -167,19 +183,105 @@ function building(b: PlacedBuilding, out: Sink): void {
       break;
     }
     case 'elevator': {
-      // A wooden grain elevator: the tall bin house, a cupola (headhouse) along the ridge,
-      // and a marine leg down the water side to unload the grain boats.
+      // A wooden grain elevator: a plinth, belt courses and pilasters and rows of small
+      // windows to give the bin house its scale, a tall cupola (headhouse) along the ridge,
+      // a marine leg with its boot reaching out to the grain boats, loading spouts on the
+      // water face, and a rail siding with boxcars on the land side.
+      const waterY = -b.floorM;
       sink.push(box(w, h, d, 0, 0, 0, ELEVATOR));
       sink.push(gable(w, d, 4, 0, h, 0, ELEVATOR_ROOF));
-      const hw = w * 0.45;
-      const hh = h * 0.32;
-      sink.push(box(hw, hh, d * 0.45, 0, h + 1.5, 0, ELEVATOR));
-      sink.push(gable(hw, d * 0.45, 3, 0, h + 1.5 + hh, 0, ELEVATOR_ROOF));
-      for (const x of [-w * 0.3, w * 0.3]) {
-        sink.push(box(2.2, h + hh * 0.6, 2.2, x, 0, -d / 2 - 1.1, 0x6f675c));
+      sink.push(box(w + 0.6, 1.2, d + 0.6, 0, 0, 0, 0x6f675c));
+      for (const y of [h * 0.33, h * 0.66, h - 0.4]) {
+        sink.push(box(w + 0.3, 0.35, d + 0.3, 0, y, 0, ELEV_TRIM));
       }
-      windows(local, b, hw, d * 0.45, [h + 3.5, h + hh - 2], 4, 8);
-      windows(local, b, w, d, [2], 8, 9);
+      for (let k = -3; k <= 3; k++) {
+        for (const side of [-1, 1]) {
+          sink.push(box(0.5, h, 0.3, (k * w) / 6, 0, side * (d / 2 + 0.15), ELEV_TRIM));
+        }
+      }
+      // Cupola.
+      const hw = w * 0.36;
+      const hd = d * 0.5;
+      const hh = h * 0.45;
+      const hy = h + 1.5;
+      sink.push(box(hw, hh, hd, 0, hy, 0, ELEVATOR));
+      sink.push(box(hw + 0.3, 0.3, hd + 0.3, 0, hy + hh * 0.5, 0, ELEV_TRIM));
+      sink.push(gable(hw, hd, 3.5, 0, hy + hh, 0, ELEVATOR_ROOF));
+      sink.push(box(2.4, 2.2, 2.4, 0, hy + hh + 2.4, 0, ELEVATOR));
+      sink.push(gable(2.4, 2.4, 1.2, 0, hy + hh + 4.6, 0, ELEVATOR_ROOF));
+      windows(
+        local,
+        b,
+        hw,
+        hd,
+        [hy + hh * 0.22, hy + hh * 0.5 + 1, hy + hh * 0.78],
+        2.6,
+        8,
+        [0.8, 1.1],
+      );
+      // Marine leg tower, its tilted leg and boot.
+      const xL = -w * 0.22;
+      const zL = -d / 2 - 1.9;
+      const towerH = h + hh * 0.7;
+      sink.push(box(3.4, towerH, 3.4, xL, 0, zL, 0x6f675c));
+      sink.push(gable(3.8, 3.8, 1.6, xL, towerH, zL, ELEVATOR_ROOF));
+      sink.push(box(3, 2.6, 3, xL, towerH - 3.2, zL - 2.6, 0x6f675c));
+      sink.push(
+        strut(
+          new THREE.Vector3(xL, h * 0.35, zL - 1.7),
+          new THREE.Vector3(xL, Math.min(waterY + 1.2, -0.5), -d / 2 - 11),
+          0.9,
+          0x5f584e,
+        ),
+      );
+      sink.push(box(2, 1.6, 2, xL, Math.min(waterY + 0.4, -1.3), -d / 2 - 11, 0x4a443d));
+      sink.push(box(2.2, h + hh * 0.4, 2.2, w * 0.3, 0, -d / 2 - 1.1, 0x6f675c));
+      // Loading spouts on the water face.
+      for (const x of [w * 0.02, w * 0.14, w * 0.26]) {
+        sink.push(box(1.4, 1.2, 0.9, x, h * 0.62, -d / 2 - 0.45, ELEV_TRIM));
+        sink.push(
+          strut(
+            new THREE.Vector3(x, h * 0.62, -d / 2 - 0.6),
+            new THREE.Vector3(x, h * 0.62 - 7, -d / 2 - 6.5),
+            0.35,
+            0x4a443d,
+          ),
+        );
+      }
+      // Rail siding and boxcars inland.
+      const zt = d / 2 + 4.5;
+      const tl = w + 10;
+      sink.push(box(tl, 1.3, 3.4, 0, -1, zt, 0x5a524a));
+      for (const s of [-0.72, 0.72]) sink.push(box(tl, 0.15, 0.12, 0, 0.3, zt + s, 0x3a3634));
+      for (let i = 0; i < 10; i++) {
+        sink.push(box(0.25, 0.12, 2.6, (i / 9 - 0.5) * (tl - 1), 0.28, zt, PILE));
+      }
+      for (const x of [-w * 0.18, w * 0.08]) {
+        sink.push(box(12, 3.4, 3, x, 1.1, zt, 0x7a3a2a));
+        sink.push(box(12.2, 0.25, 3.2, x, 4.5, zt, 0x4a2a22));
+        for (const t of [-4.2, 4.2]) sink.push(box(1.8, 0.8, 2.4, x + t, 0.3, zt, COAL));
+      }
+      sink.push(box(w * 0.3, 0.25, 6, w * 0.3, 5.6, d / 2 + 3, ELEVATOR_ROOF));
+      for (const t of [-0.12, 0.12, 0.36]) {
+        sink.push(box(0.3, 5.6, 0.3, w * (0.3 + t * 0.4), 0, d / 2 + 5.8, PILE));
+      }
+      // Bin-house windows: two columns per bay, clear of the pilasters and the legs.
+      const xs: number[] = [];
+      for (let k = -3; k <= 2; k++) {
+        for (const o of [-w / 24, w / 24]) {
+          const x = (k + 0.5) * (w / 6) + o;
+          if (Math.abs(x - xL) > 2.5 && Math.abs(x - w * 0.3) > 2) xs.push(x);
+        }
+      }
+      windowGrid(
+        local,
+        b,
+        xs,
+        [0.11, 0.23, 0.42, 0.55, 0.77, 0.89].map((f) => h * f),
+        d,
+        [0.7, 0.9],
+        9,
+      );
       break;
     }
     case 'shipShed': {
