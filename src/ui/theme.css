@@ -1534,6 +1534,8 @@ body[data-mode='chart'] .chart-layer {
 .ledger-tabs {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   gap: 4px;
   margin-bottom: 8px;
 }
@@ -1556,6 +1558,7 @@ body[data-mode='chart'] .chart-layer {
 
 .ledger {
   flex: 1;
+  min-width: 0;
 }
 
 .ledger-seen {

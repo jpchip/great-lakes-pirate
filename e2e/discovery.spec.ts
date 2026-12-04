@@ -97,8 +97,9 @@ test('charts places, opens a lead, fills the journal and sets out a curio', asyn
   await expect(body).not.toHaveAttribute('data-mode', 'chart');
   await page.keyboard.press('KeyJ');
   await page.getByTestId('ledger-tab-leads').click();
-  await expect(page.getByTestId('journal-lead')).toHaveCount(2);
-  await expect(page.locator('[data-lead="legend.quarry_payroll"]')).toContainText("A keeper's log");
+  // Legend leads live on the Legends page only, not repeated here.
+  await expect(page.getByTestId('journal-lead')).toHaveCount(0);
+  await expect(page.locator('.ledger-empty')).toContainText('Tall tales are kept under Legends');
   await shot(page, '2-journal-leads');
   await page.getByTestId('ledger-tab-legends').click();
   await expect(page.getByTestId('journal-legend')).toHaveCount(2);

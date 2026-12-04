@@ -11,14 +11,16 @@ function Empty({ text }: { text: string }) {
 }
 
 export function LeadsPage({ journal }: { journal: JournalDiscovery }) {
-  if (!journal.leads.length) {
+  // Legends have their own page; a legend's lead would only repeat it here.
+  const leads = journal.leads.filter((l) => l.kind !== 'legend');
+  if (!leads.length) {
     return (
-      <Empty text="No leads yet. Tall tales in the saloons, papers taken from a ship or an office, a keeper's log: any of them may set you looking." />
+      <Empty text="No leads yet. Papers taken from a ship or an office, a keeper's log: any of them may set you looking. Tall tales are kept under Legends." />
     );
   }
   return (
     <ul class="journal-entries" data-testid="journal-leads">
-      {journal.leads.map((l) => (
+      {leads.map((l) => (
         <li
           key={l.id}
           class={`journal-entry${l.closedText ? ' closed' : ''}`}
