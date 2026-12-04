@@ -7354,6 +7354,11 @@ async function boot(): Promise<void> {
   // A new captain lies alongside the starting pier at dawn: the berth is taken as if just
   // docked, so the first tick raises ShipDocked and the port screen opens (piece C).
   if (startPier) {
+    // No ship of the traffic lies at the starting pier: it's the new captain's alone, until
+    // they first cast off. The traffic was laid out already, so lay it out again without it.
+    traffic.reservePier(startPier);
+    traffic.step(undefined);
+    sailingOptions.berths = freeBerths();
     const berth =
       freeBerths().find((b) => b.dockId === startPier) ??
       sailingOptions.berths.find((b) => b.dockId === startPier);

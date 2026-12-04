@@ -33,6 +33,9 @@ import {
   runTraffic,
 } from '../src/sim/traffic/cargo';
 import { hail } from '../src/sim/traffic/news';
+import { mooringBerths } from '../src/sim/sailing/hazards';
+import { dawnSeconds } from '../src/sim/character/new-run';
+import { pierSideKey } from '../src/sim/traffic/berths';
 import { createWorldState, parseWorldState } from '../src/sim/world-state';
 import { createSea } from '../src/sim/weather/waves';
 import { createLocalWeather } from '../src/sim/weather/local-weather';
@@ -568,5 +571,53 @@ describe('berths', () => {
       side: 1,
     });
     expect(HARBORS.length).toBeGreaterThan(0);
+  });
+});
+
+describe('the starting piers', () => {
+  const starts: [string, string][] = [
+    ['apostles', 'pier.washburn_lumber'],
+    ['apostles', 'pier.bayfield_fish'],
+    ['apostles', 'pier.bayfield_city'],
+    ['twin_ports', 'pier.duluth_city'],
+    ['two_harbors', 'pier.two_harbors_city'],
+  ];
+  it.each(starts)('keep the traffic off %s’s %s for a new captain', async (zoneId, pierId) => {
+    const dir = zoneDir(zoneId);
+    if (!dir) return;
+    const zone = await loadZoneTerrain(async (p) => new Uint8Array(readFileSync(join(dir, p))));
+    const frame = manifestFrame(zone.manifest);
+    const tz: TrafficZone = {
+      frame,
+      toWorld: (p) => toWorldChart(geo, p),
+      terrain: zone.terrain,
+      harbors: layoutHarbors(frame, zone.terrain, zone.manifest.zone),
+    };
+    const all = mooringBerths(
+      tz.harbors.flatMap((h) => h.piers),
+      zone.terrain,
+    );
+    for (let n = 0; n < 40; n++) {
+      const ctx = testContext();
+      const t = dawnSeconds();
+      ctx.state.environment.clock.gameSeconds = t;
+      const traffic = attachTraffic(ctx, createContacts(geo.projection, `start${n}-traffic`, t));
+      traffic.setZone(tz);
+      traffic.step(undefined);
+      traffic.reservePier(pierId);
+      traffic.step(undefined);
+      expect(traffic.takenSides.has(pierSideKey(pierId, 1))).toBe(false);
+      expect(traffic.takenSides.has(pierSideKey(pierId, -1))).toBe(false);
+      // The new captain's berth there is always free.
+      const free = all.filter((b) => {
+        const side = sideOfBerth(b.id);
+        return !side || !traffic.takenSides.has(pierSideKey(side.pierId, side.side));
+      });
+      expect(free.some((b) => b.dockId === pierId)).toBe(true);
+      // Casting off lets the traffic use the pier again.
+      ctx.events.emit('ShipCastOff', { shipId: undefined, berthId: `${pierId}.north` });
+      traffic.step(undefined);
+      traffic.dispose();
+    }
   });
 });
