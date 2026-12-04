@@ -68,6 +68,13 @@ function pick(c: { opens: 'saloon' | 'market'; text: string; title: string }) {
   return { opens: c.opens, text: c.text, title: c.title };
 }
 
+/** The stoves standing in an enterable building, zone meters at its floor: they warm the room. */
+export function stovePoints(b: PlacedBuilding): { x: number; y: number; z: number }[] {
+  return (b.interior?.furniture ?? [])
+    .filter((f) => f.kit === 'kit.stove')
+    .map((f) => ({ ...localToZone(b, f.x, f.z), y: b.floorM }));
+}
+
 export function buildingSolids(b: PlacedBuilding): HarborSolid[] {
   if (b.kind === 'cemetery') return cemeterySolids(b);
   if (!b.interior) return [blockSolid(b)];

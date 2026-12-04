@@ -6,9 +6,11 @@ import {
   counterPoints,
   insideBuilding,
   localToZone,
+  stovePoints,
   zoneToLocal,
   type HarborSolid,
 } from '../src/sim/harbor-solids';
+import { heatedAt } from '../src/sim/cold/warmth';
 import type { PlacedBuilding } from '../src/sim/harbors';
 
 const harbors = harborsFileSchema.parse(harborsJson);
@@ -130,6 +132,28 @@ describe('harbor building solids', () => {
         expect(insideBuilding(b, k.x, k.z)).toBe(true);
         expect(hit(solids, k.x, eye, k.z), 'standing spot is clear').toBe(false);
       }
+    });
+
+    it('keeps the room warm in winter with a stove at its floor', () => {
+      const stoves = stovePoints(b);
+      expect(stoves.length).toBeGreaterThan(0);
+      for (const st of stoves) {
+        expect(insideBuilding(b, st.x, st.z)).toBe(true);
+        expect(st.y).toBe(b.floorM);
+      }
+      // Stand at the bar, a few meters off the stove, with no roof credit: the stove heats you.
+      const bar = counterPoints(b)[0];
+      if (!bar) throw new Error('no counter');
+      const at = { x: bar.x, y: b.floorM, z: bar.z };
+      expect(heatedAt(at, { fires: [], stoves, indoors: false, inHideout: false })).toBe(true);
+      // Outside in the street it doesn't reach.
+      const street = localToZone(b, 0, -b.depthM / 2 - 12);
+      expect(
+        heatedAt(
+          { x: street.x, y: b.floorM, z: street.z },
+          { fires: [], stoves, indoors: false, inHideout: false },
+        ),
+      ).toBe(false);
     });
 
     it('keeps a clear lane from the door to the counter', () => {

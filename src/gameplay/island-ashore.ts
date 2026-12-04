@@ -1,4 +1,4 @@
-import { counterPoints, insideBuilding } from '../sim/harbor-solids';
+import { counterPoints, insideBuilding, stovePoints } from '../sim/harbor-solids';
 import type { WorldState } from '../sim/world-state';
 import { COLD } from '../sim/cold/footing';
 import type { GridField } from '../sim/terrain/grid-field';
@@ -117,6 +117,8 @@ export interface IslandAshoreDeps {
 export interface IslandAshore {
   /** The fires kept on the walked islands in winter (`cold.json` `hearths`), zone meters. */
   hearths(): { x: number; y: number; z: number }[];
+  /** The stoves in the village's buildings you can walk into (the Old Mission Inn's), at their floor. */
+  stoves(): { x: number; y: number; z: number }[];
   /** True when (x, z) is within a hero island's walkable tiles (plus landing pad). */
   walkableAt(at: { x: number; z: number }): boolean;
   /** The island scene for a landing here, or undefined off the walkable islands. */
@@ -682,8 +684,22 @@ export function attachIslandAshore(deps: IslandAshoreDeps): IslandAshore {
     return out;
   };
 
+  /** The inn's stove (and any like it) warms its room all winter. */
+  const stoves = (): { x: number; y: number; z: number }[] => {
+    const out: { x: number; y: number; z: number }[] = [];
+    for (const island of deps.islands()) {
+      const v = island.village;
+      if (!v) continue;
+      for (const b of deps.harbors?.().find((l) => l.def.id === v.harbor)?.buildings ?? []) {
+        out.push(...stovePoints(b));
+      }
+    }
+    return out;
+  };
+
   return {
     hearths,
+    stoves,
     walkableAt: (at) =>
       islandAt(at.x, at.z) !== undefined ||
       stationNear(deps.stations?.() ?? [], at.x, at.z) !== undefined ||

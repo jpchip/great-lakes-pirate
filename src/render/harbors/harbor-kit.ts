@@ -399,6 +399,60 @@ function building(b: PlacedBuilding, out: Sink): void {
 
 const FURNITURE = 0x7a5f45;
 
+/** A 5x5 block alphabet for the inn's signboard, rows top to bottom, '#' a lit pixel. */
+const LETTERS: Record<string, readonly string[]> = {
+  O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+  L: ['#....', '#....', '#....', '#....', '#####'],
+  D: ['####.', '#...#', '#...#', '#...#', '####.'],
+  M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'],
+  I: ['#####', '..#..', '..#..', '..#..', '#####'],
+  S: ['.####', '#....', '.###.', '....#', '####.'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
+};
+
+/**
+ * A painted signboard on a facade (read from the street, so its letters run along -x), its letters built from small blocks so it merges with
+ * the building. `at` is the board's centre in the building's frame; it faces -z.
+ */
+function signboard(out: Sink, text: string, x: number, y: number, z: number): void {
+  const px = 0.17;
+  const gap = px * 1.4;
+  const space = px * 3.5;
+  let width = 0;
+  for (const ch of text) width += ch === ' ' ? space : px * 5 + gap;
+  width -= gap;
+  const boardW = width + 1.4;
+  const boardH = px * 5 + 0.9;
+  out.body.push(box(boardW, boardH, 0.12, x, y - boardH / 2, z + 0.02, 0x2f4a3a));
+  out.body.push(box(boardW + 0.2, 0.1, 0.16, x, y + boardH / 2, z + 0.02, 0xd8d0bd));
+  out.body.push(box(boardW + 0.2, 0.1, 0.16, x, y - boardH / 2 - 0.1, z + 0.02, 0xd8d0bd));
+  let cx = x - width / 2;
+  for (const ch of text) {
+    const glyph = LETTERS[ch];
+    if (!glyph) {
+      cx += space;
+      continue;
+    }
+    for (const [r, row] of glyph.entries()) {
+      for (let c = 0; c < 5; c++) {
+        if (row[c] !== '#') continue;
+        out.body.push(
+          box(
+            px,
+            px,
+            0.06,
+            2 * x - (cx + c * px + px / 2),
+            y + (2 - r) * px - px / 2,
+            z - 0.04,
+            0xe8dcb0,
+          ),
+        );
+      }
+    }
+    cx += px * 5 + gap;
+  }
+}
+
 /** The Old Mission Inn: a hollow ground storey you walk into, a second storey and a veranda. */
 function hotel(b: PlacedBuilding, out: Sink, paint: number, roof: number): void {
   const { widthM: w, depthM: d, heightM: h } = b;
@@ -435,11 +489,19 @@ function hotel(b: PlacedBuilding, out: Sink, paint: number, roof: number): void 
   }
   // Window panes on the ground storey, set in the walls and clear of the door.
   windows(out, b, w, d, [1.5, c + 1.4], 3.6, 10);
+  signboard(out, 'OLD MISSION INN', 0, h - 1.7, -d / 2 - 0.08);
   // A glow in the dining room at night.
   out.lit.push(box(0.9, 1.2, 0.12, it.doorOffsetM + 3, 1.1, -d / 2 - 0.05, PALETTE.windowAmber));
   for (const f of it.furniture) {
     const piece = kitPiece(f.kit);
     const [pw, pd] = piece.sizeM;
+    if (f.kit === 'kit.stove') {
+      // A stove: dark iron, a stovepipe up through the ceiling and a lit firebox door.
+      sink.push(box(pw, piece.heightM, pd, f.x, 0, f.z, 0x2b2a2a));
+      sink.push(box(0.2, c + 0.6, 0.2, f.x, piece.heightM, f.z, 0x2b2a2a));
+      out.lit.push(box(0.35, 0.3, 0.06, f.x, 0.4, f.z - pd / 2 - 0.02, PALETTE.windowAmber));
+      continue;
+    }
     sink.push(
       box(pw, piece.heightM, pd, 0, 0, 0, FURNITURE)
         .rotateY(-(f.yawDeg * Math.PI) / 180)
