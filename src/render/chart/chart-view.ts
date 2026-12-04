@@ -612,8 +612,10 @@ export class ChartView {
     const { ctx } = this;
     const night = 1 - daylight;
     for (const light of geo.lights) {
+      // A light standing dark (Minnesota Point, out since 1885) shows nothing to steer by.
+      if (light.status !== 'lit') continue;
       const s = this.toScreen(light.pos);
-      if (light.status === 'lit' && night > 0) {
+      if (night > 0) {
         // Light-tier ring (plan 13 §4.3): a thin ring at roughly the light's range,
         // plus a small glow at the tower.
         const range = (12 * METERS_PER_NAUTICAL_MILE) / this.metersPerPx;
@@ -634,8 +636,8 @@ export class ChartView {
         ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
         ctx.fill();
       }
-      drawStar(ctx, s.x, s.y, 5.5, light.status === 'lit' ? CHART_COLORS.brass : 'transparent');
-      ctx.strokeStyle = light.status === 'lit' ? CHART_COLORS.ink : CHART_COLORS.fogGray;
+      drawStar(ctx, s.x, s.y, 5.5, CHART_COLORS.brass);
+      ctx.strokeStyle = CHART_COLORS.ink;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
