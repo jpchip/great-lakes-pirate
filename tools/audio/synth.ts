@@ -124,7 +124,6 @@ import {
   ballZip,
   boardingFight,
   boilerBlast,
-  cannonGun,
   chaseStem,
   crewCheer,
   crewDefiant,
@@ -135,7 +134,6 @@ import {
   rifleNear,
   shotFlyby,
   struckStinger,
-  swivelGun,
 } from './lib/synth-combat.ts';
 import {
   STILL_LOOP_S,
@@ -653,20 +651,7 @@ function renderCombat(): void {
     bus: SoundHints['bus'] = 'sfx',
   ): void => combat({ id, name, description, kind: 'oneshot', bus }, samples, how);
 
-  sfx(
-    'sfx.combat.swivel',
-    'swivel',
-    'The bow swivel fired, heard from the deck: a sharp bang and the slap back off the water',
-    swivelGun(RATE),
-    'Band-passed noise crack, a pitch-dropping 78 Hz sine, low-passed noise body and smoke roll, a band-passed slap-back',
-  );
-  sfx(
-    'sfx.combat.cannon',
-    'cannon',
-    'The light cannon fired from her own deck: a deep bang, the carriage running back and brought up by its breeching',
-    cannonGun(RATE),
-    'Band-passed noise crack, a pitch-dropping 44 Hz sine, low-passed noise body, a rumble for the trucks, a thud and a stick-slip rope creak',
-  );
+  // The swivel and the cannon are recordings now (raw-assets/audio/combat/swivel, cannon).
   sfx(
     'sfx.combat.rifle',
     'rifle',

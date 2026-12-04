@@ -1,11 +1,11 @@
 {
   "id": "sfx.combat.cannon",
   "name": "cannon",
-  "description": "The light cannon fired from her own deck: a deep bang, the carriage running back and brought up by its breeching",
+  "description": "The light cannon fired from her own deck: a deep bang (recorded, a cannon-style firework bang)",
   "kind": "oneshot",
   "bus": "sfx",
   "bundles": [
     "combat-audio"
   ],
-  "source": "source.flac"
+  "source": "source.ogg"
 }

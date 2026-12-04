@@ -364,7 +364,7 @@
     "sfx.combat.cannon": {
       "type": "audio",
       "url": "combat/cannon.ogg",
-      "bytes": 16307
+      "bytes": 7715
     },
     "music.chase.drums": {
       "type": "audio",
@@ -424,7 +424,7 @@
     "sfx.combat.swivel": {
       "type": "audio",
       "url": "combat/swivel.ogg",
-      "bytes": 9187
+      "bytes": 2943
     },
     "voice.foot.bark-giveup": {
       "type": "audio",
