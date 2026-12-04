@@ -31,7 +31,6 @@ export type ChartFeatureInput =
       points: readonly (readonly [number, number, number, number])[];
     }
   | { id: string; kind: 'port'; name: string; at: LonLat; zone: string }
-  | { id: string; kind: 'light'; name: string; at: LonLat; status: 'lit' | 'dark' }
   | { id: string; kind: 'zone'; name: string; bounds: GeoBounds };
 
 export interface Rect {
@@ -152,7 +151,6 @@ export function buildGeography(
   let water: Ring | undefined;
   const islands: Ring[] = [];
   const ports: ChartPort[] = [];
-  const lights: ChartLight[] = [];
   const zones: ChartZone[] = [];
   const depths: DepthContour[] = [];
   const soundings: ChartSounding[] = [];
@@ -169,9 +167,6 @@ export function buildGeography(
         break;
       case 'port':
         ports.push({ id: f.id, name: f.name, pos: at(f.at), zoneId: f.zone });
-        break;
-      case 'light':
-        lights.push({ id: f.id, name: f.name, pos: at(f.at), status: f.status });
         break;
       case 'zone':
         zones.push({ id: f.id, name: f.name, ...rect(f.bounds) });
@@ -197,7 +192,8 @@ export function buildGeography(
     water,
     islands,
     ports,
-    lights,
+    // Filled in by chart-data from lighthouses.json (chartLights).
+    lights: [],
     zones,
     depths,
     soundings,
@@ -238,6 +234,48 @@ export function inRing(p: Chart, ring: Ring): boolean {
 /** Navigable on the chart: inside the lake ring and outside every island. */
 export function isWater(geo: ChartGeography, p: Chart): boolean {
   return inRing(p, geo.water) && !geo.islands.some((island) => inRing(p, island));
+}
+
+/**
+ * Nudges a point that sits in water onto the nearest charted shore, `insetM` inland of
+ * the outline, or returns it unchanged if it is already on land. Undefined when no shore
+ * is within `maxM`. Chart units are meters, so these are real meters.
+ */
+export function snapToLand(
+  geo: ChartGeography,
+  p: Chart,
+  maxM: number,
+  insetM = 60,
+): Chart | undefined {
+  if (!isWater(geo, p)) return p;
+  let best: { d: number; q: Chart } | undefined;
+  for (const ring of [geo.water, ...geo.islands]) {
+    const b = ring.bounds;
+    if (p.x < b.min.x - maxM || p.x > b.max.x + maxM) continue;
+    if (p.y < b.min.y - maxM || p.y > b.max.y + maxM) continue;
+    const pts = ring.points;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[j] as Chart;
+      const c = pts[i] as Chart;
+      const dx = c.x - a.x;
+      const dy = c.y - a.y;
+      const len2 = dx * dx + dy * dy;
+      const t =
+        len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2));
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d <= maxM && (!best || d < best.d)) best = { d, q };
+    }
+  }
+  if (!best) return undefined;
+  const ux = best.d === 0 ? 0 : (best.q.x - p.x) / best.d;
+  const uy = best.d === 0 ? 0 : (best.q.y - p.y) / best.d;
+  // Step inland by the inset, backing off for a spit thinner than that.
+  for (let inset = insetM; inset >= 4; inset /= 2) {
+    const r = { x: best.q.x + ux * inset, y: best.q.y + uy * inset };
+    if (!isWater(geo, r)) return r;
+  }
+  return best.q;
 }
 
 /**
