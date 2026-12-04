@@ -809,8 +809,16 @@
 
 .menu-footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: flex-start;
   justify-content: flex-end;
   margin-top: 14px;
+}
+
+.menu-footer .menu-button {
+  margin-top: 0;
+  white-space: nowrap;
 }
 
 /* The journal with the ship sailing on: off to the side, the lake still in view. */
@@ -1976,9 +1984,18 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .menu-button.danger {
+  font-weight: bold;
+  letter-spacing: 0.04em;
   color: var(--paper);
-  background: var(--signal-red);
-  border-color: var(--signal-red);
+  text-transform: uppercase;
+  background: var(--oxblood);
+  border-color: var(--rule);
+  outline: 2px solid var(--stamp-ink);
+  outline-offset: 1px;
+}
+
+.menu-button.danger:hover:not(:disabled) {
+  background: var(--ink-press);
 }
 
 .menu.create {
@@ -3383,17 +3400,28 @@ body[data-mode='build'] .hud-trackers {
   max-width: 440px;
 }
 
-.menu-footer .abandon,
-.abandon-confirm {
+.menu-footer .abandon {
   margin-right: auto;
 }
 
+/* The confirmation is a bar of its own above the footer's buttons. */
 .abandon-confirm {
   display: flex;
+  flex: 1 1 100%;
+  order: -1;
   flex-wrap: wrap;
+  gap: 8px 10px;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  justify-content: flex-end;
+  padding-bottom: 8px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--ledger-rule);
+}
+
+.abandon-confirm > span {
+  margin-right: auto;
+  font-style: italic;
+  color: var(--stamp-ink);
 }
 
 /* The newsstand (Phase 5 piece F): the papers down the side, the front page beside. */
