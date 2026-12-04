@@ -7356,9 +7356,11 @@ async function boot(): Promise<void> {
   if (startPier) {
     // No ship of the traffic lies at the starting pier: it's the new captain's alone, until
     // they first cast off. The traffic was laid out already, so lay it out again without it.
-    traffic.reservePier(startPier);
-    traffic.step(undefined);
-    sailingOptions.berths = freeBerths();
+    if (sailingOptions.docks.some((d) => d.id === startPier)) {
+      traffic.reservePier(startPier);
+      traffic.step(undefined);
+      sailingOptions.berths = freeBerths();
+    }
     const berth =
       freeBerths().find((b) => b.dockId === startPier) ??
       sailingOptions.berths.find((b) => b.dockId === startPier);
