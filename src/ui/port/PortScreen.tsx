@@ -668,6 +668,11 @@ function Freight({
                 class={`freight-card ${h.status}`}
                 title={h.status === 'failed' ? undefined : `Due ${h.dueText}`}
               >
+                {h.status !== 'onTime' && (
+                  <span class="stamp small freight-stamp" aria-hidden="true">
+                    {h.status === 'late' ? 'Late' : 'Void'}
+                  </span>
+                )}
                 <div class="freight-main">
                   <span class="freight-route">
                     {h.aboard} CU {h.cargo.toLowerCase()} <span class="port-dim">to</span>{' '}
