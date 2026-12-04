@@ -88,7 +88,7 @@ export interface SailingArena {
 
 /** The player's helm orders from the plan 02 §2 bindings. */
 export function playerCommand(input: InputMapper, out: SailingCommand): SailingCommand {
-  out.steer = (input.isDown('SteerStarboard') ? 1 : 0) - (input.isDown('SteerPort') ? 1 : 0);
+  out.steer = input.axis('SteerPort', 'SteerStarboard');
   out.raiseSail = input.pressed('RaiseSail');
   out.lowerSail = input.pressed('LowerSail');
   out.trimIn = input.isDown('TrimIn');

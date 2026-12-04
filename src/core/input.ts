@@ -6,6 +6,8 @@
  * Keys use KeyboardEvent.code (layout-independent); mouse buttons are `Mouse0`…`Mouse4`.
  */
 
+import { isStickCode, pickPad, readPad, type PadSnapshot } from './gamepad';
+
 export type InputContext = 'menu' | 'sailing' | 'onFoot' | 'chart' | 'build';
 
 export type Action =
@@ -60,6 +62,65 @@ export type Action =
   | 'Build';
 
 export type Bindings = Record<InputContext, Partial<Record<Action, readonly string[]>>>;
+
+/**
+ * Default controller bindings (Xbox names; see core/gamepad.ts), kept apart from the
+ * keyboard ones: an action is down if a key or a pad input bound to it is down. Phase 1
+ * covers the helm, walking and the chart; the radial wheels for the rest (port, repair,
+ * lie at anchor, the tool belt) and weapon choice follow in later phases (plan 13 §9).
+ */
+export const PAD_DEFAULT_BINDINGS: Bindings = {
+  menu: {
+    Confirm: ['PadSouth'],
+    Cancel: ['PadEast'],
+  },
+  sailing: {
+    Pause: ['PadStart'],
+    SteerPort: ['PadLStickLeft'],
+    SteerStarboard: ['PadLStickRight'],
+    RaiseSail: ['PadUp'],
+    LowerSail: ['PadDown'],
+    TrimIn: ['PadLB'],
+    TrimOut: ['PadRB'],
+    Anchor: ['PadRight'],
+    Sweeps: ['PadWest'],
+    Lantern: ['PadLeft'],
+    Spyglass: ['PadR3'],
+    Interact: ['PadSouth'],
+    Hail: ['PadNorth'],
+    ToggleChart: ['PadSelect'],
+    Journal: ['PadL3'],
+    GoAshore: ['PadEast'],
+    AimMode: ['PadLT'],
+    Fire: ['PadRT'],
+  },
+  onFoot: {
+    Pause: ['PadStart'],
+    MoveForward: ['PadLStickUp'],
+    MoveBack: ['PadLStickDown'],
+    MoveLeft: ['PadLStickLeft'],
+    MoveRight: ['PadLStickRight'],
+    Sprint: ['PadL3'],
+    Crouch: ['PadEast'],
+    Jump: ['PadSouth'],
+    Interact: ['PadWest'],
+    LeanLeft: ['PadLB'],
+    LeanRight: ['PadRB'],
+    ToggleChart: ['PadSelect'],
+    Journal: ['PadUp'],
+    Build: ['PadNorth'],
+    Tool1: ['PadLeft'],
+    Tool2: ['PadRight'],
+  },
+  chart: {
+    Pause: ['PadStart'],
+    ToggleChart: ['PadSelect'],
+    Confirm: ['PadSouth'],
+    Cancel: ['PadEast'],
+    Journal: ['PadUp'],
+  },
+  build: {},
+};
 
 export const DEFAULT_BINDINGS: Bindings = {
   menu: {
@@ -161,8 +222,87 @@ export class InputMapper {
   /** Actions pressed by the UI this tick (a screen's "Cast off" button). */
   private readonly triggered = new Set<Action>();
   private detach: (() => void) | undefined;
+  /** Pad codes down at the last poll, and their analog values (core/gamepad.ts). */
+  private padDown: ReadonlySet<string> = new Set();
+  private padStick: ReadonlyMap<string, number> = new Map();
+  private padAxes: readonly number[] = [0, 0, 0, 0];
+  /** The pad's stick dead zone, 0–1. */
+  padDeadzone = 0.18;
+  /** Set when a pad button or stick moves, cleared when a key or the mouse does. */
+  padActive = false;
+  /** Called when the pad connects or the last one goes. */
+  onPadChange: ((connected: boolean) => void) | undefined;
+  private padConnected = false;
 
-  constructor(public bindings: Bindings = DEFAULT_BINDINGS) {}
+  constructor(
+    public bindings: Bindings = DEFAULT_BINDINGS,
+    public padBindings: Bindings = PAD_DEFAULT_BINDINGS,
+  ) {}
+
+  /** Whether a usable controller is plugged in (and has been touched, as browsers require). */
+  get padPresent(): boolean {
+    return this.padConnected;
+  }
+
+  /**
+   * Reads the controller once per frame: its buttons and stick directions go through the
+   * same down/up path as keys, so `pressed`, `isDown` and toggles work unchanged. Pass
+   * `navigator.getGamepads()`. A pad that goes away lets go of everything it held.
+   */
+  poll(pads: ArrayLike<PadSnapshot | null>): void {
+    const pad = pickPad(pads);
+    if (!pad) {
+      if (this.padConnected) {
+        for (const code of this.padDown) this.release(code);
+        this.padDown = new Set();
+        this.padStick = new Map();
+        this.padAxes = [0, 0, 0, 0];
+        this.padConnected = false;
+        this.padActive = false;
+        this.onPadChange?.(false);
+      }
+      return;
+    }
+    if (!this.padConnected) {
+      this.padConnected = true;
+      this.onPadChange?.(true);
+    }
+    const reading = readPad(pad, this.padDown, this.padDeadzone);
+    for (const code of reading.down) if (!this.padDown.has(code)) this.press(code);
+    for (const code of this.padDown) if (!reading.down.has(code)) this.release(code);
+    if (reading.down.size > 0 || reading.axes.some((v) => v !== 0)) this.padActive = true;
+    this.padDown = reading.down;
+    this.padStick = reading.stick;
+    this.padAxes = reading.axes;
+  }
+
+  /** The right stick after its dead zone, scaled to pixels of mouse look for `seconds`. */
+  look(seconds: number, pixelsPerSecond: number, invertY = false): { dx: number; dy: number } {
+    const [x, y] = [this.padAxes[2] ?? 0, this.padAxes[3] ?? 0];
+    return {
+      dx: x * pixelsPerSecond * seconds,
+      dy: y * pixelsPerSecond * seconds * (invertY ? -1 : 1),
+    };
+  }
+
+  /**
+   * An action's strength, 0–1: a stick direction bound to it gives its tilt after the dead
+   * zone, any other input bound to it gives 1 while held.
+   */
+  analog(action: Action): number {
+    if (this.toggled.has(action)) return this.latched.has(action) ? 1 : 0;
+    let best = 0;
+    for (const code of this.codes(action)) {
+      if (isStickCode(code)) best = Math.max(best, this.padStick.get(code) ?? 0);
+      else if (this.held.has(code)) best = 1;
+    }
+    return best;
+  }
+
+  /** `positive` minus `negative`, each analog: −1 to 1, for steering and walking. */
+  axis(negative: Action, positive: Action): number {
+    return this.analog(positive) - this.analog(negative);
+  }
 
   get context(): InputContext {
     return this.currentContext;
@@ -185,19 +325,10 @@ export class InputMapper {
   attach(target: EventTarget): void {
     this.detachListeners();
     const down = (code: string): void => {
-      if (!this.held.has(code)) {
-        this.pressedThisTick.add(code);
-        for (const action of this.toggled) {
-          if (!this.codes(action).includes(code)) continue;
-          if (this.latched.has(action)) this.latched.delete(action);
-          else this.latched.add(action);
-        }
-      }
-      this.held.add(code);
+      this.padActive = false;
+      this.press(code);
     };
-    const up = (code: string): void => {
-      this.held.delete(code);
-    };
+    const up = (code: string): void => this.release(code);
     const onKeyDown = (e: Event): void => down((e as KeyboardEvent).code);
     const onKeyUp = (e: Event): void => up((e as KeyboardEvent).code);
     const onMouseDown = (e: Event): void => down(`Mouse${(e as MouseEvent).button}`);
@@ -214,6 +345,22 @@ export class InputMapper {
     this.detach = () => {
       for (const [type, fn] of listeners) target.removeEventListener(type, fn);
     };
+  }
+
+  private press(code: string): void {
+    if (!this.held.has(code)) {
+      this.pressedThisTick.add(code);
+      for (const action of this.toggled) {
+        if (!this.codes(action).includes(code)) continue;
+        if (this.latched.has(action)) this.latched.delete(action);
+        else this.latched.add(action);
+      }
+    }
+    this.held.add(code);
+  }
+
+  private release(code: string): void {
+    this.held.delete(code);
   }
 
   detachListeners(): void {
@@ -248,8 +395,12 @@ export class InputMapper {
     this.triggered.clear();
   }
 
+  /** The keys and pad inputs bound to `action` here: keyboard first, then the controller. */
   private codes(action: Action): readonly string[] {
-    return this.bindings[this.context][action] ?? [];
+    const keys = this.bindings[this.context][action];
+    const pad = this.padBindings[this.context][action];
+    if (!pad?.length) return keys ?? [];
+    return keys?.length ? [...keys, ...pad] : pad;
   }
 }
 

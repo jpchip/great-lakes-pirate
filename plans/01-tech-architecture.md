@@ -15,7 +15,7 @@ Define the technology choices, high-level architecture, project layout, conventi
 | Constraint | Consequence |
 |---|---|
 | **Solo developer** | Favor simple, boring, well-documented tools. Avoid custom engines. Keep the architecture small enough to hold in one head. Automate the asset pipeline. |
-| **Browser, desktop only, mouse and keyboard** | No mobile performance work, no touch/gamepad input layer. Pointer lock for on-foot camera. |
+| **Browser, desktop only, mouse and keyboard, plus gamepad** | No mobile performance work, no touch input layer. Gamepad (Standard mapping) is polled into the same action map (`core/gamepad.ts`). Pointer lock for on-foot mouse look. |
 | **Runs well on limited hardware** (the developer's own machine is the baseline: low-end laptop with integrated graphics assumed) | Conservative render budgets, quality presets, resolution scaling, instancing, LOD, streaming per coastal zone. **Physics stays minimal**: arcade and hand-rolled wherever possible. |
 | **Open source, not sold** | Public repo with an open license. Every asset (AI, CC0, audio) must be redistributable in a public repo. |
 | **TypeScript + Vite + three.js** | Decided. |

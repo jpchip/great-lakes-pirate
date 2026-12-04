@@ -2,7 +2,7 @@
 
 Status: DRAFT v0.10 (decisions made; Phases 1, 3, 4, 5, 6 and 7 UI built)
 Parent: [00-master-plan.md](00-master-plan.md)
-Inputs: [01](01-tech-architecture.md) (Preact DOM overlay, input action map, budgets), the HUD and screen needs of every system plan (02–12), master plan (mouse and keyboard only, stylized art, period flavor, sepia/newsprint UI idea)
+Inputs: [01](01-tech-architecture.md) (Preact DOM overlay, input action map, budgets), the HUD and screen needs of every system plan (02–12), master plan (mouse and keyboard first, gamepad supported, stylized art, period flavor, sepia/newsprint UI idea)
 Feeds: 14 (UI art assets, fonts), 15 (UI sounds), 17 (usability testing)
 
 ## Purpose
@@ -22,7 +22,7 @@ Define the look and behavior of every piece of interface:
 1. **Period voice, modern clarity.** It looks like 1900 (charts, ledgers, newspapers, engraved icons) but reads instantly. Never sacrifice legibility for flavor.
 2. **The world first.** The sailing HUD stays minimal. The lake, sky and ship carry most of the information (pennant, heel, telltales, wind streaks; [02 §9](02-arcade-sailing.md)).
 3. **Always explain consequences:** heat, detection, risk of death, invalid placements. The player should never be confused about *why* something happened.
-4. **Mouse and keyboard native:** hover tooltips, right-click actions, shift-click for bulk, scroll for quantities, full keyboard shortcuts. No gamepad.
+4. **Mouse and keyboard native:** hover tooltips, right-click actions, shift-click for bulk, scroll for quantities, full keyboard shortcuts. Gamepad is supported too (default map in `core/input.ts` `PAD_DEFAULT_BINDINGS`); menu navigation by pad is a later phase.
 5. **Cheap:** a DOM overlay with no expensive CSS effects; it updates only what changes.
 
 ---
