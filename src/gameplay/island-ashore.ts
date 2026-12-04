@@ -1,3 +1,4 @@
+import { counterPoints, insideBuilding } from '../sim/harbor-solids';
 import type { WorldState } from '../sim/world-state';
 import { COLD } from '../sim/cold/footing';
 import type { GridField } from '../sim/terrain/grid-field';
@@ -85,6 +86,8 @@ export interface IslandAshoreDeps {
   harbors?(): readonly HarborLayout[];
   /** Opens a port's market at a counter on foot (La Pointe's trading post); the refusal. */
   trade?(port: string, title: string): string | undefined;
+  /** Opens one tab of a port's screen at a counter on foot (the Old Mission Inn's dining room). */
+  shop?(port: string, tab: 'saloon' | 'market', title: string): string | undefined;
   /**
    * Opens a village's port screen from its dock on foot (come over the ice road): its
    * market, saloon, papers and harbor master, none of the ship's business. The refusal.
@@ -555,7 +558,11 @@ export function attachIslandAshore(deps: IslandAshoreDeps): IslandAshore {
       }
     }
     return (
-      deps.salvage?.prompt(at) ?? deps.hideouts?.prompt(at) ?? tradingPost(at) ?? villageDock(at)
+      deps.salvage?.prompt(at) ??
+      deps.hideouts?.prompt(at) ??
+      tradingPost(at) ??
+      innCounter(at) ??
+      villageDock(at)
     );
   };
 
@@ -600,6 +607,31 @@ export function attachIslandAshore(deps: IslandAshoreDeps): IslandAshore {
           if (refused) deps.notice(refused);
         },
       };
+    }
+    return undefined;
+  };
+
+  /** At a counter inside a village building you can walk into (La Pointe's Old Mission Inn). */
+  const innCounter = (at: { x: number; y: number; z: number }): IslandPrompt | undefined => {
+    if (!deps.shop || !deps.harbors) return undefined;
+    for (const island of deps.islands()) {
+      const v = island.village;
+      if (!v) continue;
+      const layout = deps.harbors().find((l) => l.def.id === v.harbor);
+      for (const b of layout?.buildings ?? []) {
+        if (!b.interior || !insideBuilding(b, at.x, at.z)) continue;
+        for (const c of counterPoints(b)) {
+          if (Math.hypot(at.x - c.x, at.z - c.z) > COUNTER_M) continue;
+          const shop = deps.shop;
+          return {
+            text: c.text,
+            act: () => {
+              const refused = shop(v.port, c.opens, c.title);
+              if (refused) deps.notice(refused);
+            },
+          };
+        }
+      }
     }
     return undefined;
   };

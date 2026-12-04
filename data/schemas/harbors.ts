@@ -55,7 +55,48 @@ export const buildingKindSchema = z.enum([
   'shack',
   'strongbox',
   'storageShed',
+  /** La Pointe 1900: the town hall, the Old Mission Inn, the summer cottages, the burying ground. */
+  'townHall',
+  'hotel',
+  'cottage',
+  'cemetery',
 ]);
+
+/**
+ * A building you can walk into (La Pointe's Old Mission Inn). Positions are in the
+ * building's own frame, meters: x across (right, facing out of the front door), z back
+ * from the building's center, so the front wall is at z = -depth / 2.
+ */
+export const interiorSchema = z.object({
+  /** The front door's width, centered on `doorOffsetM`. */
+  doorWidthM: z.number().positive().default(1.6),
+  doorOffsetM: z.number().default(0),
+  /** The ground storey's ceiling above the floor. */
+  ceilingM: z.number().positive().default(3.2),
+  furniture: z
+    .array(
+      z.object({
+        /** A kit piece id from data/kit.json, which gives its size. */
+        kit: z.string().min(1),
+        x: z.number(),
+        z: z.number(),
+        yawDeg: z.number().default(0),
+      }),
+    )
+    .default([]),
+  /** Where you stand to be served: opens a port tab. */
+  counters: z
+    .array(
+      z.object({
+        x: z.number(),
+        z: z.number(),
+        opens: z.enum(['saloon', 'market']),
+        text: z.string().min(1),
+        title: z.string().min(1),
+      }),
+    )
+    .default([]),
+});
 
 export const buildingSchema = z.object({
   kind: buildingKindSchema,
@@ -68,6 +109,10 @@ export const buildingSchema = z.object({
   heightM: z.number().positive(),
   /** Turn from the footprint's axes, degrees. */
   yawDeg: z.number().default(0),
+  /** Set to make the building enterable. */
+  interior: interiorSchema.optional(),
+  /** A cemetery's grave houses. */
+  graves: z.number().int().nonnegative().default(0),
 });
 
 /** Houses scattered behind the waterfront: the town's silhouette and its lit windows. */
@@ -94,5 +139,6 @@ export const harborSchema = z.object({
 export const harborsFileSchema = z.array(harborSchema);
 export type HarborDef = z.infer<typeof harborSchema>;
 export type PierDef = z.infer<typeof pierSchema>;
+export type InteriorDef = z.infer<typeof interiorSchema>;
 export type BuildingDef = z.infer<typeof buildingSchema>;
 export type BuildingKind = z.infer<typeof buildingKindSchema>;

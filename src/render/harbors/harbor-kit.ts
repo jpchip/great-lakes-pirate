@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { HarborLayout, PlacedBuilding, PlacedPier } from '../../sim/harbors';
+import { kitPiece } from '../../sim/district/kit';
+import { graveSolids } from '../../sim/harbor-solids';
 import { PALETTE } from '../style/palette';
 import { box, frustum, gable, merged, part, strut } from '../style/parts';
 
@@ -347,6 +349,40 @@ function building(b: PlacedBuilding, out: Sink): void {
       sink.push(box(0.8, 0.6, 0.8, -w / 2 - 0.7, 0.7, -d / 2 + 1, 0x8d7150));
       break;
     }
+    case 'townHall': {
+      // Two storeys of white clapboard, a flag staff and a small belfry on the ridge.
+      sink.push(box(w, h, d, 0, 0, 0, 0xe3dccb));
+      sink.push(gable(d, w, 2.6, 0, h, 0, roof).rotateY(Math.PI / 2));
+      sink.push(box(2, 2.2, 2, 0, h + 1.2, -d / 2 + 2, 0xe3dccb));
+      sink.push(
+        part(new THREE.ConeGeometry(1.6, 2, 4), roof)
+          .rotateY(Math.PI / 4)
+          .translate(0, h + 4.4, -d / 2 + 2),
+      );
+      sink.push(box(0.15, 5, 0.15, w / 2 + 1, 0, -d / 2 - 1, 0x6b5643));
+      sink.push(box(1.6, 0.9, 0.05, w / 2 + 1.8, 4.1, -d / 2 - 1, 0xb8453a));
+      windows(local, b, w, d, [1.5, 4.4], 2.8, 8);
+      break;
+    }
+    case 'cottage': {
+      // A summer cottage: a story and a half, a deep front porch on posts.
+      sink.push(box(w, h, d, 0, 0, 0, paint));
+      sink.push(gable(w, d, 2 + d * 0.14, 0, h, 0, roof));
+      sink.push(box(w, 0.25, 1.8, 0, 0, -d / 2 - 0.9, DECK));
+      sink.push(box(w + 0.4, 0.2, 2, 0, 2.5, -d / 2 - 1, roof));
+      for (const side of [-1, 1])
+        sink.push(box(0.2, 2.5, 0.2, side * (w / 2 - 0.2), 0, -d / 2 - 1.7, 0xd8d0bd));
+      windows(local, b, w, d, [1.4], 2.6, 9);
+      break;
+    }
+    case 'hotel': {
+      hotel(b, local, paint, roof);
+      break;
+    }
+    case 'cemetery': {
+      cemetery(b, local);
+      break;
+    }
     case 'house': {
       sink.push(box(w, h, d, 0, 0, 0, paint));
       sink.push(gable(w, d, 2.4 + d * 0.12, 0, h, 0, roof));
@@ -359,6 +395,101 @@ function building(b: PlacedBuilding, out: Sink): void {
   toWorld(local.lit, b.x, b.floorM, b.z, b.facing);
   out.body.push(...local.body);
   out.lit.push(...local.lit);
+}
+
+const FURNITURE = 0x7a5f45;
+
+/** The Old Mission Inn: a hollow ground storey you walk into, a second storey and a veranda. */
+function hotel(b: PlacedBuilding, out: Sink, paint: number, roof: number): void {
+  const { widthM: w, depthM: d, heightM: h } = b;
+  const sink = out.body;
+  const it = b.interior;
+  if (!it) {
+    sink.push(box(w, h, d, 0, 0, 0, paint));
+    sink.push(gable(w, d, 3, 0, h, 0, roof));
+    windows(out, b, w, d, [1.6, 4.6], 3, 10);
+    return;
+  }
+  const t = 0.25;
+  const c = it.ceilingM;
+  sink.push(box(w, 0.2, d, 0, -0.2, 0, DECK));
+  sink.push(box(w, c, t, 0, 0, d / 2 - t / 2, paint));
+  sink.push(box(t, c, d, -w / 2 + t / 2, 0, 0, paint));
+  sink.push(box(t, c, d, w / 2 - t / 2, 0, 0, paint));
+  const half = it.doorWidthM / 2;
+  const doorL = it.doorOffsetM - half;
+  const doorR = it.doorOffsetM + half;
+  const fz = -d / 2 + t / 2;
+  sink.push(box(doorL + w / 2, c, t, (doorL - w / 2) / 2, 0, fz, paint));
+  sink.push(box(w / 2 - doorR, c, t, (doorR + w / 2) / 2, 0, fz, paint));
+  sink.push(box(it.doorWidthM, c - 2.2, t, it.doorOffsetM, 2.2, fz, paint));
+  // The upper storey and a low-pitched roof.
+  sink.push(box(w, h - c, d, 0, c, 0, paint));
+  sink.push(gable(w, d, 3, 0, h, 0, roof));
+  sink.push(box(1, 3.2, 1, w * 0.3, h, d * 0.15, PALETTE.brick));
+  // A veranda along the front: deck, posts and a roof.
+  sink.push(box(w - 2, 0.25, 2.2, 0, 0, -d / 2 - 1.1, DECK));
+  sink.push(box(w - 1.6, 0.2, 2.6, 0, c - 0.2, -d / 2 - 1.3, roof));
+  for (const x of [-w / 2 + 1.2, -w / 4, w / 4, w / 2 - 1.2]) {
+    sink.push(box(0.2, c - 0.2, 0.2, x, 0, -d / 2 - 2.1, 0xd8d0bd));
+  }
+  // Window panes on the ground storey, set in the walls and clear of the door.
+  windows(out, b, w, d, [1.5, c + 1.4], 3.6, 10);
+  // A glow in the dining room at night.
+  out.lit.push(box(0.9, 1.2, 0.12, it.doorOffsetM + 3, 1.1, -d / 2 - 0.05, PALETTE.windowAmber));
+  for (const f of it.furniture) {
+    const piece = kitPiece(f.kit);
+    const [pw, pd] = piece.sizeM;
+    sink.push(
+      box(pw, piece.heightM, pd, 0, 0, 0, FURNITURE)
+        .rotateY(-(f.yawDeg * Math.PI) / 180)
+        .translate(f.x, 0, f.z),
+    );
+  }
+}
+
+/** A burying ground: a picket fence with a gate toward the street, and low grave houses. */
+function cemetery(b: PlacedBuilding, out: Sink): void {
+  const { widthM: w, depthM: d } = b;
+  const sink = out.body;
+  const post = 0xd8d0bd;
+  const gate = 2.2;
+  const run = (x0: number, z0: number, x1: number, z1: number): void => {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const n = Math.max(2, Math.round(len / 1.2));
+    for (let i = 0; i <= n; i++) {
+      const u = i / n;
+      sink.push(box(0.12, 1.1, 0.12, x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u, post));
+    }
+    const cx = (x0 + x1) / 2;
+    const cz = (z0 + z1) / 2;
+    const horiz = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+    sink.push(box(horiz ? len : 0.06, 0.1, horiz ? 0.06 : len, cx, 0.8, cz, post));
+  };
+  run(-w / 2, d / 2, w / 2, d / 2);
+  run(-w / 2, -d / 2, w / 2, d / 2 - d);
+  run(w / 2, -d / 2, w / 2, d / 2);
+  run(-w / 2, -d / 2, -gate / 2, -d / 2);
+  run(gate / 2, -d / 2, w / 2, -d / 2);
+  // The grave houses: little gabled roofs over each grave.
+  for (const g of graveSolids(b)) {
+    const l = zoneToLocalPoint(b, g.x, g.z);
+    const yaw = g.bearing - b.facing;
+    const wood = 0x8a7b66 + (Math.floor(hash(g.x * 13 + g.z) * 3) << 8);
+    const parts = [
+      box(g.across, 0.35, g.along, 0, 0, 0, wood),
+      gable(g.across + 0.1, g.along + 0.1, 0.5, 0, 0.35, 0, 0x5a4a3a),
+    ];
+    for (const p of parts) sink.push(p.rotateY(-yaw).translate(l.x, 0, l.z));
+  }
+}
+
+function zoneToLocalPoint(b: PlacedBuilding, x: number, z: number): { x: number; z: number } {
+  const dx = x - b.x;
+  const dz = z - b.z;
+  const c = Math.cos(b.facing);
+  const s = Math.sin(b.facing);
+  return { x: dx * c + dz * s, z: -dx * s + dz * c };
 }
 
 // --- Piers --------------------------------------------------------------------------
