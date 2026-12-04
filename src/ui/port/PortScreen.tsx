@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { keyName } from '../keys';
 import { formatCents } from '../../sim/economy/knowledge';
+import { Money } from './Money';
 import type { TradeSide } from '../../sim/economy/market';
 import type { LieUntil } from '../../sim/hideouts/lie-at-anchor';
 import type { FitSource } from '../../sim/shipyard/shipyard';
@@ -137,7 +138,7 @@ function Elsewhere({ seen, label }: { seen: ElsewhereSnapshot | undefined; label
       class={`port-elsewhere${seen.stale ? ' stale' : ''}`}
       title={`${label} at ${seen.portName}, ${seen.age}`}
     >
-      {formatCents(seen.cents)} <small>{seen.portName}</small>
+      <Money cents={seen.cents} /> <small>{seen.portName}</small>
     </span>
   );
 }
@@ -340,7 +341,7 @@ function Market({
               Stock
             </th>
             <th class="num">Aboard</th>
-            <th title="The best price you know of to sell it elsewhere">Elsewhere</th>
+            <th title="The best price you know of to sell it elsewhere">Best sale elsewhere</th>
             <th />
           </tr>
         </thead>
@@ -379,9 +380,11 @@ function Market({
                     </span>
                   )}
                 </td>
-                <td class="num hud-num">{formatCents(r.buyCents)}</td>
                 <td class="num hud-num">
-                  {r.feud?.refused ? '—' : formatCents(r.sellCents)}
+                  <Money cents={r.buyCents} />
+                </td>
+                <td class="num hud-num">
+                  {r.feud?.refused ? '—' : <Money cents={r.sellCents} />}
                   {r.feud && (
                     <small
                       class={`port-feud${r.feud.refused ? ' refused' : ''}`}
@@ -398,7 +401,7 @@ function Market({
                   {r.held > 0 && r.heldPaidCents !== undefined && (
                     <small class="port-dim port-paid" title="What a CU of it aboard cost you">
                       {' '}
-                      @ {formatCents(r.heldPaidCents)}
+                      @ <Money cents={r.heldPaidCents} />
                     </small>
                   )}
                 </td>

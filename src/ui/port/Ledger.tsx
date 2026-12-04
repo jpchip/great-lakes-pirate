@@ -7,6 +7,7 @@ import type { LedgerLawSnapshot } from './harbor-model';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { formatCents } from '../../sim/economy/knowledge';
+import { Money } from './Money';
 import {
   CONTRACT_OUTCOME_WORD,
   type LedgerContractRow,
@@ -275,8 +276,12 @@ function ByPort({ ledger, here }: { ledger: LedgerSnapshot; here: string | undef
                     {g.name}
                     <Heard p={p} />
                   </td>
-                  <td class="num">{formatCents(p.buyCents)}</td>
-                  <td class="num">{formatCents(p.sellCents)}</td>
+                  <td class="num">
+                    <Money cents={p.buyCents} />
+                  </td>
+                  <td class="num">
+                    <Money cents={p.sellCents} />
+                  </td>
                 </tr>
               );
             })}
@@ -429,8 +434,12 @@ function ByGood({ ledger }: { ledger: LedgerSnapshot }) {
             price ? (
               <tr key={port.id} class={price.stale ? 'stale' : ''}>
                 <td>{port.name}</td>
-                <td class="num">{formatCents(price.buyCents)}</td>
-                <td class="num">{formatCents(price.sellCents)}</td>
+                <td class="num">
+                  <Money cents={price.buyCents} />
+                </td>
+                <td class="num">
+                  <Money cents={price.sellCents} />
+                </td>
                 <td>
                   {price.age}
                   <Heard p={price} />

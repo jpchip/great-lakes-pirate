@@ -59,6 +59,7 @@ function ImportRun({ importRun }: { importRun(file: File): Promise<string | unde
         onClick={() => input.current?.click()}
       >
         Import run
+        <Hint>From a file</Hint>
       </button>
       <input
         ref={input}
@@ -105,6 +106,15 @@ const SHIP_NAMES = ['Lizzie Bell', 'Ida May', 'Northern Belle', 'Maggie Ross', '
 
 const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)] as T;
 
+/** The dotted leader and small-caps note after a menu entry, as on a printed bill of fare. */
+function Hint({ children }: { children: string }) {
+  return (
+    <span class="menu-hint" aria-hidden="true">
+      {children}
+    </span>
+  );
+}
+
 function Title({
   saved,
   savedProblem,
@@ -119,10 +129,12 @@ function Title({
   importRun?: ((file: File) => Promise<string | undefined>) | undefined;
 }) {
   return (
-    <div class="title-card" data-testid="main-menu">
+    <div class="title-card poster" data-testid="main-menu">
       <div class="title-kicker">Lake Superior, 1900</div>
-      <h1 class="title-name">Great Lakes Pirate</h1>
-      <div class="loading-rule" />
+      <h1 class="title-name">
+        Great Lakes <span class="title-name-big">Pirate</span>
+      </h1>
+      <div class="rule-ornament" aria-hidden="true" />
       {saved && (
         <div class="title-saved" data-testid="saved-run">
           <Portrait portrait={portraitDef(saved.portrait)} size={52} />
@@ -146,6 +158,7 @@ function Title({
             onClick={resume}
           >
             Continue
+            <Hint>Your run</Hint>
           </button>
         )}
         <button
@@ -155,6 +168,7 @@ function Title({
           onClick={() => go(saved ? 'replace' : 'create')}
         >
           New run
+          <Hint>A new captain</Hint>
         </button>
         <button
           type="button"
@@ -163,6 +177,7 @@ function Title({
           onClick={() => go('tutorial')}
         >
           Tutorial
+          <Hint>Lessons</Hint>
         </button>
         <button
           type="button"
@@ -171,6 +186,7 @@ function Title({
           onClick={() => go('hall')}
         >
           Hall of Captains
+          <Hint>Past runs</Hint>
         </button>
         {!saved && importRun && <ImportRun importRun={importRun} />}
         <button
@@ -180,8 +196,12 @@ function Title({
           onClick={() => go('settings')}
         >
           Settings
+          <Hint>Keys &amp; sound</Hint>
         </button>
       </nav>
+      <p class="title-imprint" aria-hidden="true">
+        Printed at the Duluth Daily Lantern Job Office · No. {__GAME_VERSION__}
+      </p>
     </div>
   );
 }
