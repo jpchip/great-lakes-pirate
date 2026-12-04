@@ -341,7 +341,7 @@ function Market({
               Stock
             </th>
             <th class="num">Aboard</th>
-            <th title="The best price you know of to sell it elsewhere">Elsewhere</th>
+            <th title="The best price you know of to sell it elsewhere">Best sale elsewhere</th>
             <th />
           </tr>
         </thead>
