@@ -11,8 +11,9 @@
 // the lighthouse station, the harbor master's letters, a rival's stinger, a ship aground),
 // and winter (piece N: thin ice, the ice booming, footsteps on ice and squeaking snow, the
 // sled, chattering teeth, gusts, the winter wind, a frozen harbor's night). The package steamer's chime
-// whistle is a recording since Phase 4 (raw-assets/audio/ships/whistle-chime), so it is
-// no longer rendered here.
+// whistle is a recording since Phase 4 (raw-assets/audio/ships/whistle-chime), and the
+// freighter's and tug's whistles are pitch-shifted recordings (raw-assets/audio/ships/
+// whistle-freighter, whistle-tug), so none of those are rendered here.
 //
 //   npm run audio:synth            # render all, then run `npm run audio`
 //   npm run audio:synth -- ships   # render one category only (ships, chart, music, ...)
@@ -123,7 +124,6 @@ import {
   ballZip,
   boardingFight,
   boilerBlast,
-  cannonGun,
   chaseStem,
   crewCheer,
   crewDefiant,
@@ -134,7 +134,6 @@ import {
   rifleNear,
   shotFlyby,
   struckStinger,
-  swivelGun,
 } from './lib/synth-combat.ts';
 import {
   STILL_LOOP_S,
@@ -370,15 +369,13 @@ function main(): void {
   );
   renderSongs();
   const whistles: [keyof typeof SHIP_WHISTLES, string, string][] = [
-    ['freighter', 'Steam ore freighter whistle: one deep bell, one long blast', 'One 138 Hz bell'],
-    ['tug', 'Fish tug whistle: a small shrill bell, one long blast', 'One 587 Hz bell, fast valve'],
     [
       'cutter',
       "Revenue cutter Morrill's whistle: two bells with a slow warble, one long blast",
       'Two bells at 349 and 415 Hz with a 40-cent warble at 2.2 Hz',
     ],
   ];
-  whistles.forEach(([name, description, how], k) => {
+  whistles.forEach(([name, description, how]) => {
     writeSound(
       'ships',
       {
@@ -389,8 +386,8 @@ function main(): void {
         bus: 'sfx',
         bundles: ['world-audio'],
       },
-      // Seeds as when the chime (now a recording) was second in this list.
-      shipWhistle(RATE, SHIP_WHISTLES[name], 5, 10 + (k === 0 ? 0 : k + 1)),
+      // Seed as when the chime (now a recording) was second in this list.
+      shipWhistle(RATE, SHIP_WHISTLES[name], 5, 13),
       `Additive steam whistle: ${how}, pressure-following pitch, band-passed steam noise`,
       TODAY_J,
     );
@@ -654,20 +651,7 @@ function renderCombat(): void {
     bus: SoundHints['bus'] = 'sfx',
   ): void => combat({ id, name, description, kind: 'oneshot', bus }, samples, how);
 
-  sfx(
-    'sfx.combat.swivel',
-    'swivel',
-    'The bow swivel fired, heard from the deck: a sharp bang and the slap back off the water',
-    swivelGun(RATE),
-    'Band-passed noise crack, a pitch-dropping 78 Hz sine, low-passed noise body and smoke roll, a band-passed slap-back',
-  );
-  sfx(
-    'sfx.combat.cannon',
-    'cannon',
-    'The light cannon fired from her own deck: a deep bang, the carriage running back and brought up by its breeching',
-    cannonGun(RATE),
-    'Band-passed noise crack, a pitch-dropping 44 Hz sine, low-passed noise body, a rumble for the trucks, a thud and a stick-slip rope creak',
-  );
+  // The swivel and the cannon are recordings now (raw-assets/audio/combat/swivel, cannon).
   sfx(
     'sfx.combat.rifle',
     'rifle',
@@ -837,6 +821,8 @@ function renderFoot(): void {
     ],
   };
   for (const ground of STEP_GROUNDS) {
+    // Stone and grass are Fantozzi's CC0 recordings (raw-assets/audio/foot/step-{stone,grass}-*).
+    if (ground === 'stone' || ground === 'grass') continue;
     for (let v = 1; v <= STEP_VARIANTS; v++) {
       foot(
         `sfx.foot.step-${ground}-${v}`,

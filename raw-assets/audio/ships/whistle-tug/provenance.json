@@ -1,10 +1,15 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
-  "author": "Great Lakes Pirate contributors",
-  "reference": "Additive steam whistle: One 587 Hz bell, fast valve, pressure-following pitch, band-passed steam noise",
-  "date": "2026-10-31",
-  "license": "CC BY 4.0",
-  "attribution": "Great Lakes Pirate contributors",
-  "modifications": []
+  "source": "cc0",
+  "date": "2026-12-04",
+  "modifications": [
+    "pitch-shifted up 7 semitones (ffmpeg rubberband)",
+    "high-passed at 300 Hz",
+    "downmixed to mono"
+  ],
+  "tool": "OpenGameArt: \"Steam whistle\"",
+  "author": "bart",
+  "reference": "https://opengameart.org/content/steam-whistle",
+  "license": "CC0 1.0",
+  "originalFile": "steam_whistle.wav",
+  "attribution": "bart, OpenGameArt (CC0); attribution appreciated by the author"
 }
