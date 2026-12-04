@@ -15,6 +15,9 @@ export function JailScreen({ jail, actions }: { jail: JailSnapshot; actions: Jai
           <header class="menu-header">
             <h2>{jail.title}</h2>
           </header>
+          <span class="stamp ink jail-verdict" aria-hidden="true">
+            Discharged
+          </span>
           <p class="jail-lead" data-testid="jail-lead">
             {jail.lead}
           </p>
@@ -65,6 +68,9 @@ export function JailScreen({ jail, actions }: { jail: JailSnapshot; actions: Jai
             <h2>Sentenced to hang</h2>
             <span class="menu-paused">{jail.lockup}</span>
           </header>
+          <span class="stamp jail-verdict" aria-hidden="true">
+            No bail
+          </span>
           <p class="jail-lead">
             {jail.taken}. The region had you Most Wanted: there's no sentence to serve and no bail
             to post. You hang at dawn.
@@ -118,6 +124,9 @@ export function JailScreen({ jail, actions }: { jail: JailSnapshot; actions: Jai
           <h2>In {jail.lockup}</h2>
           <span class="menu-paused">{jail.tierName}</span>
         </header>
+        <span class="stamp jail-verdict" aria-hidden="true">
+          Committed
+        </span>
         <p class="jail-lead">{jail.taken}.</p>
         <div class="jail-columns">
           <section>
