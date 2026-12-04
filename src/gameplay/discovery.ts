@@ -86,6 +86,7 @@ export interface JournalLeadRow {
   id: string;
   title: string;
   where: string;
+  kind: string;
   kindText: string;
   /** "About 3 nautical miles across". */
   areaText: string;
@@ -480,6 +481,7 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
           id: l.id,
           title: l.title,
           where: l.where,
+          kind: l.kind,
           kindText: LEAD_KIND_TEXT[l.kind],
           areaText: areaText(l.radiusM),
           clues: l.clues.map((c) => ({ text: c.text, from: c.from, dateText: weekLabel(c.at) })),
