@@ -6,7 +6,13 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import portraitsJson from '../data/portraits.json';
 import { portraitsFileSchema } from '../data/schemas/backgrounds';
-import { beardGeometry, hatGeometry, propGeometry } from '../src/render/characters/accessories';
+import {
+  beardGeometry,
+  carryCrateBox,
+  hatGeometry,
+  propGeometry,
+  type CarryHold,
+} from '../src/render/characters/accessories';
 import { gaitClip } from '../src/render/characters/gait';
 import {
   BODY_IDS,
@@ -223,6 +229,36 @@ describe('accessories', () => {
       propGeometry('rifle', frame(30), frame(1), frame(4))?.getAttribute('skinIndex').getX(0),
     ).toBe(4);
     expect(propGeometry('none', frame(30), frame(1), frame(4))).toBeNull();
+  });
+
+  it('builds a crate between the hands on the chest joint, or none without a carry pose', () => {
+    const frame = (index: number) => ({
+      index,
+      position: new THREE.Vector3(0, 1.2, 0),
+      along: new THREE.Vector3(-1, 0, 0),
+    });
+    expect(propGeometry('crate', frame(30), frame(1), frame(4))).toBeNull();
+    const carry: CarryHold = {
+      index: 4,
+      toBind: new THREE.Matrix4(),
+      handL: new THREE.Vector3(0.25, 1.0, 0.3),
+      handR: new THREE.Vector3(-0.25, 1.0, 0.3),
+    };
+    const crate = propGeometry('crate', frame(30), frame(1), frame(4), carry);
+    expect(crate?.getAttribute('skinIndex').getX(0)).toBe(4);
+    crate?.computeBoundingBox();
+    const box = crate?.boundingBox;
+    // Centered between the hands, a little ahead, and no wider than the span.
+    expect((box?.min.x ?? 0) + (box?.max.x ?? 0)).toBeCloseTo(0, 1);
+    expect(box?.max.z).toBeGreaterThan(0.3);
+  });
+
+  it('sizes the carried crate to the hands, within limits', () => {
+    const narrow = carryCrateBox(new THREE.Vector3(0.1, 1, 0), new THREE.Vector3(-0.1, 1, 0));
+    expect(narrow.size.x).toBeCloseTo(0.36);
+    const wide = carryCrateBox(new THREE.Vector3(0.6, 1, 0), new THREE.Vector3(-0.6, 1, 0));
+    expect(wide.size.x).toBeCloseTo(0.6);
+    expect(wide.center.z).toBeGreaterThan(0);
   });
 });
 

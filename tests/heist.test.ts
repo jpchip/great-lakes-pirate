@@ -338,6 +338,8 @@ describe.skipIf(!baked)('locks, loot and carrying in Bayfield', () => {
     expect(s.prompt()?.label).toBe('Put the crate down');
     s.press();
     expect(s.heist.dropped).toHaveLength(1);
+    // It remembers which way it was set down, for the picture of it.
+    expect(s.heist.dropped[0]?.heading).toEqual(expect.any(Number));
     expect(s.prompt()?.label).toMatch(/^Pick up the /);
     s.hold(0.8);
     expect(s.heist.carrying).toBeDefined();
