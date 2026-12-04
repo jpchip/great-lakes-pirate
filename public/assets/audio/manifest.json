@@ -169,12 +169,12 @@
     "sfx.ship.whistle-freighter": {
       "type": "audio",
       "url": "ships/whistle-freighter.ogg",
-      "bytes": 35940
+      "bytes": 19931
     },
     "sfx.ship.whistle-tug": {
       "type": "audio",
       "url": "ships/whistle-tug.ogg",
-      "bytes": 46470
+      "bytes": 21706
     },
     "ui.transition.fog": {
       "type": "audio",
@@ -364,7 +364,7 @@
     "sfx.combat.cannon": {
       "type": "audio",
       "url": "combat/cannon.ogg",
-      "bytes": 16307
+      "bytes": 7715
     },
     "music.chase.drums": {
       "type": "audio",
@@ -424,7 +424,7 @@
     "sfx.combat.swivel": {
       "type": "audio",
       "url": "combat/swivel.ogg",
-      "bytes": 9187
+      "bytes": 2943
     },
     "voice.foot.bark-giveup": {
       "type": "audio",
@@ -574,12 +574,12 @@
     "sfx.foot.step-grass-1": {
       "type": "audio",
       "url": "foot/step-grass-1.ogg",
-      "bytes": 5050
+      "bytes": 3665
     },
     "sfx.foot.step-grass-2": {
       "type": "audio",
       "url": "foot/step-grass-2.ogg",
-      "bytes": 4718
+      "bytes": 3435
     },
     "sfx.foot.step-gravel-1": {
       "type": "audio",
@@ -604,12 +604,12 @@
     "sfx.foot.step-stone-1": {
       "type": "audio",
       "url": "foot/step-stone-1.ogg",
-      "bytes": 6093
+      "bytes": 2947
     },
     "sfx.foot.step-stone-2": {
       "type": "audio",
       "url": "foot/step-stone-2.ogg",
-      "bytes": 6007
+      "bytes": 2916
     },
     "sfx.foot.step-wood-1": {
       "type": "audio",

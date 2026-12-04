@@ -1,10 +1,10 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
-  "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise under a hump, a low-passed noise thump",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
-  "attribution": "Great Lakes Pirate contributors",
-  "modifications": []
+  "source": "cc0",
+  "date": "2026-12-04",
+  "modifications": [],
+  "author": "Fantozzi (OpenGameArt upload; from freesound.org/people/Fantozzi/packs/10338)",
+  "license": "CC0 1.0",
+  "tool": "OpenGameArt: Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "reference": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "originalFile": "Fantozzi-SandR1.flac"
 }

@@ -1,4 +1,18 @@
-import type { LastRun } from '../../sim/run/run-end';
+import type { LastRun, RunEndCause } from '../../sim/run/run-end';
+
+/** The word on the verdict stamp; a Record, so a new ending must name its own. */
+const VERDICT: Record<RunEndCause, string> = {
+  executed: 'Hanged',
+  abandoned: 'Struck off',
+  killed: 'Killed',
+  drowned: 'Lost',
+  fell: 'Fell',
+  froze: 'Froze',
+  through_ice: 'Through the ice',
+  mauled: 'Mauled',
+  retired: 'Retired',
+  lawman: 'Sworn in',
+};
 
 /**
  * The end of the run (plan 12 §9, plan 13 §12; Phase 5 piece D): a front page in
@@ -61,6 +75,12 @@ export function EndScreen({
         </div>
       </article>
       <aside class="end-summary" data-testid="run-summary">
+        <span
+          class={`stamp end-verdict${run.cause === 'retired' || run.cause === 'lawman' ? ' ink' : ''}`}
+          aria-hidden="true"
+        >
+          {VERDICT[run.cause]}
+        </span>
         <h2>
           Captain {run.captain} of the <i>{run.shipName}</i>
         </h2>

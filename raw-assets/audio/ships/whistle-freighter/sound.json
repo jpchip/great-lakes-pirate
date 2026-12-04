@@ -1,11 +1,12 @@
 {
   "id": "sfx.ship.whistle-freighter",
   "name": "whistle-freighter",
-  "description": "Steam ore freighter whistle: one deep bell, one long blast (cut short at runtime)",
+  "description": "Steam ore freighter whistle: a recorded steam whistle pitched down for a deep bell, one long blast (cut short at runtime)",
   "kind": "oneshot",
   "bus": "sfx",
   "bundles": [
     "world-audio"
   ],
-  "source": "source.flac"
+  "source": "source.flac",
+  "fadeOutS": 0.2
 }

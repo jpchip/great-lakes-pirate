@@ -107,6 +107,11 @@
   --ledger-rule: rgba(74, 98, 122, 0.38);
   --ledger-money-rule: color-mix(in srgb, var(--stamp-red) 45%, transparent);
   --pencil: #5b5f66;
+  --ink-faded: #5a4a38;
+  --log-line: 22px;
+  --log-margin: 30px;
+  /* The hand-written voice: the body italic, since no handwriting face is bundled. */
+  --font-hand: var(--font-body);
   --font-old-serif:
     'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
   --font-display: 'Abril Fatface', 'Rockwell Extra Bold', Clarendon, var(--font-old-serif);
@@ -127,6 +132,7 @@
   --font-body: var(--font-display);
   --font-figures: var(--font-display);
   --font-masthead: var(--font-display);
+  --font-hand: var(--font-display);
   --serif: var(--font-display);
 }
 
@@ -585,7 +591,9 @@
 }
 
 :root[data-reduce-motion] .stamp,
-:root[data-reduce-motion] .port-role.wanted {
+:root[data-reduce-motion] .port-role.wanted,
+:root[data-reduce-motion] .jail-banner,
+:root[data-reduce-motion] .journal-status {
   transform: none;
 }
 
@@ -843,7 +851,7 @@
 
 .sail-on-live {
   font-style: italic;
-  color: var(--lake-teal);
+  color: var(--ink-blue-black);
 }
 
 @media (max-width: 720px) {
@@ -1520,6 +1528,14 @@ body[data-mode='chart'] .chart-layer {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 3px double var(--rule);
+}
+
+.port-freight .freight-head h3 {
+  font: 400 20px/1 var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .freight-head h3 {
@@ -1535,6 +1551,7 @@ body[data-mode='chart'] .chart-layer {
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: lading;
 }
 
 .freight-card {
@@ -1542,11 +1559,47 @@ body[data-mode='chart'] .chart-layer {
   grid-template-columns: 1fr auto 96px;
   align-items: center;
   gap: 16px;
-  padding: 8px 10px;
+  position: relative;
+  padding: 16px 10px 8px;
   margin-bottom: 6px;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid var(--paper-dark);
-  border-radius: 3px;
+  color: var(--ink-press);
+  background: var(--paper-buff);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px var(--paper-buff),
+    inset 0 0 0 3px rgba(29, 26, 22, 0.35);
+  counter-increment: lading;
+}
+
+/* The form's number, printed top left. */
+.freight-card::before {
+  content: 'No. ' counter(lading, decimal-leading-zero);
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  font: 400 13px var(--font-label);
+  letter-spacing: 0.1em;
+  color: var(--ink-faded);
+}
+
+.freight-stamp {
+  position: absolute;
+  top: 4px;
+  right: 18px;
+}
+
+.freight-card .port-dim {
+  color: var(--ink-faded);
+}
+
+/* Held on a bill of lading: a signature line under the cargo. */
+.freight-card.onTime .freight-main::after,
+.freight-card.late .freight-main::after {
+  content: '';
+  width: 60%;
+  height: 16px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .freight-main {
@@ -1560,7 +1613,13 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .freight-pay {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-block: -16px -8px;
+  padding: 16px 0 8px 14px;
   font-size: 18px;
+  border-left: 2px dotted var(--rule);
 }
 
 .freight-card .port-mini {
@@ -1571,17 +1630,20 @@ body[data-mode='chart'] .chart-layer {
   justify-self: end;
   text-align: right;
   font-size: 12px;
-  color: var(--fog-gray);
+  font-style: italic;
+  color: var(--ink-faded);
 }
 
 .freight-card.locked {
-  color: var(--fog-gray);
+  color: var(--ink-faded);
+  background: var(--paper-ledger);
+  border-style: dashed;
 }
 
 .port-kind {
   font-variant: small-caps;
   font-weight: bold;
-  color: var(--lake-teal);
+  color: color-mix(in srgb, var(--lake-teal) 65%, var(--ink-press));
 }
 
 .freight-card.late {
@@ -1589,7 +1651,7 @@ body[data-mode='chart'] .chart-layer {
 }
 
 .freight-card.failed {
-  color: var(--signal-red);
+  color: var(--signal-red-dark);
 }
 
 .port-mini.danger {
@@ -1655,10 +1717,10 @@ body[data-mode='chart'] .chart-layer {
 .ledger-section h4,
 .ledger-subhead {
   margin: 0 0 6px;
-  font: 12px var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
-  color: var(--brass);
+  font: 400 15px var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-blue-black);
 }
 
 .ledger-section {
@@ -3152,6 +3214,36 @@ body[data-mode='build'] .hud-trackers {
 
 .menu.jail {
   width: min(600px, calc((100vw - 32px) / var(--ui-scale, 1)));
+  background: var(--paper-ledger);
+  border: 3px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 4px var(--paper-ledger),
+    inset 0 0 0 5px var(--rule),
+    var(--shadow-hard);
+}
+
+.menu.jail .menu-header {
+  padding-bottom: 6px;
+  border-bottom: 3px double var(--rule);
+}
+
+.menu.jail .menu-header h2 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.jail-verdict {
+  float: right;
+  margin: 8px 0 6px 12px;
+}
+
+.jail-backdrop.gallows .menu.jail {
+  background: var(--paper-newsprint);
+  border-width: 6px;
+  box-shadow:
+    inset 0 0 0 4px var(--paper-newsprint),
+    inset 0 0 0 5px var(--rule),
+    var(--shadow-hard);
 }
 
 .jail-lead {
@@ -3162,10 +3254,11 @@ body[data-mode='build'] .hud-trackers {
 
 .jail-heading {
   margin: 12px 0 4px;
-  font-size: 13px;
+  font: 400 16px var(--font-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--signal-red);
+  color: var(--stamp-ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .jail-columns {
@@ -3196,7 +3289,15 @@ body[data-mode='build'] .hud-trackers {
 }
 
 .jail-facts dt {
-  opacity: 0.7;
+  font: 400 15px var(--font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+}
+
+.jail-facts dt,
+.jail-facts dd {
+  border-bottom: 1px solid var(--ledger-rule);
 }
 
 .jail-facts dd {
@@ -3222,7 +3323,7 @@ body[data-mode='build'] .hud-trackers {
 }
 
 .jail-note.bad {
-  color: var(--signal-red);
+  color: var(--signal-red-dark);
   font-weight: 600;
 }
 
@@ -3259,7 +3360,7 @@ body[data-mode='build'] .hud-trackers {
   padding: 20px 26px 26px;
   color: var(--ink-press);
   background: var(--paper-newsprint);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-hard);
   transform: rotate(-0.6deg);
 }
 
@@ -3340,14 +3441,30 @@ body[data-mode='build'] .hud-trackers {
 .end-summary {
   width: min(360px, 100%);
   padding: 18px 22px;
-  background: var(--paper);
-  border: 1px solid var(--paper-dark);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  background: var(--paper-newsprint);
+  border: 3px solid var(--rule);
+  box-shadow:
+    inset 0 0 0 4px var(--paper-newsprint),
+    inset 0 0 0 5px var(--rule),
+    var(--shadow-hard);
+}
+
+/* The deaths get a heavier, mourning border; the voluntary endings keep the plain one. */
+.end-screen:not([data-cause='retired'], [data-cause='lawman']) .end-summary {
+  border-width: 6px;
+}
+
+.end-verdict {
+  float: right;
+  margin: 0 0 6px 10px;
+  font-size: 18px;
 }
 
 .end-summary h2 {
   margin: 0 0 10px;
-  font-size: 19px;
+  padding-bottom: 8px;
+  font: 400 19px var(--font-display);
+  border-bottom: 3px double var(--rule);
 }
 
 .end-summary dl {
@@ -3359,12 +3476,15 @@ body[data-mode='build'] .hud-trackers {
   justify-content: space-between;
   gap: 12px;
   padding: 4px 0;
-  border-bottom: 1px dotted var(--paper-dark);
+  border-bottom: 1px solid var(--ledger-rule);
   font-size: 14px;
 }
 
 .end-summary dt {
-  opacity: 0.75;
+  font: 400 15px var(--font-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faded);
 }
 
 .end-summary dd {
@@ -4169,7 +4289,7 @@ body[data-mode='build'] .hud-trackers {
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--paper-dark);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-hard);
   transform: rotate(0.4deg);
 }
 
@@ -4264,19 +4384,51 @@ body[data-mode='build'] .hud-trackers {
 /* The journal's discovery pages (Phase 9 piece O): leads, legends, discoveries, curios. */
 .journal-entries {
   margin: 0;
-  padding: 0;
+  padding: 0 8px 0 calc(var(--log-margin) + 10px);
   list-style: none;
+  line-height: var(--log-line);
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(var(--log-margin) - 4px),
+      var(--ledger-money-rule) 0 calc(var(--log-margin) - 3px),
+      transparent 0 var(--log-margin),
+      var(--ledger-money-rule) 0 calc(var(--log-margin) + 1px),
+      transparent 0
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--log-line) - 1px),
+      var(--ledger-rule) 0 var(--log-line)
+    ),
+    var(--paper-ledger);
+  background-attachment: local;
 }
 
 .journal-entry {
-  margin: 0 0 10px;
-  padding: 0 0 8px;
-  border-bottom: 1px dotted var(--paper-dark);
+  margin: 0;
+  padding: 0 0 var(--log-line);
+  border-bottom: 0;
 }
 
 .journal-entries.compact .journal-entry {
-  margin-bottom: 6px;
-  padding-bottom: 4px;
+  padding-bottom: 0;
+}
+
+.journal-entry small,
+.journal-clues li,
+.journal-quote,
+.journal-told,
+.journal-steps li {
+  line-height: var(--log-line);
+}
+
+.journal-clues li,
+.journal-quote,
+.journal-told {
+  font-family: var(--font-hand);
+  font-style: italic;
 }
 
 .journal-entry.closed,
@@ -4289,40 +4441,39 @@ body[data-mode='build'] .hud-trackers {
 }
 
 .journal-entry.blank {
-  border-bottom-style: none;
-  margin-bottom: 4px;
+  padding-bottom: 0;
 }
 
 .journal-clues {
-  margin: 6px 0 0;
+  margin: 0;
   padding-left: 20px;
   font-size: 13px;
 }
 
 .journal-clues li {
-  margin-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .journal-told {
-  margin: 6px 0 0;
+  margin: 0;
   font-size: 13px;
 }
 
 .journal-quote {
-  margin: 6px 0;
+  margin: 0;
   font-style: italic;
   font-size: 13px;
 }
 
 .journal-steps {
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 13px;
 }
 
 .journal-steps li {
-  color: #5a4a38;
+  color: var(--ink-faded);
 }
 
 .journal-steps li.done {
@@ -4330,10 +4481,14 @@ body[data-mode='build'] .hud-trackers {
 }
 
 .journal-status {
-  font: 11px var(--serif);
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
-  color: var(--brass);
+  display: inline-block;
+  padding: 0 3px;
+  font: 400 13px/1.1 var(--font-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stamp-ink);
+  border: 1px solid currentColor;
+  transform: rotate(-3deg);
 }
 
 .journal-status.found {
