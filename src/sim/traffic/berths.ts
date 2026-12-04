@@ -96,13 +96,15 @@ const slotKey = (pierId: string, side: PierSide): string => `${pierId}|${side}`;
 /**
  * Lays the ships in port at a harbor alongside its piers, in the order given (keep it
  * stable so a ship doesn't jump piers as others come and go). `taken` are pier sides
- * already held, such as the player's. Ships with no room left lie out of sight.
+ * already held, such as the player's. `reservedPier` is kept clear on both sides (a new
+ * captain's starting pier). Ships with no room left lie out of sight.
  */
 export function assignBerths(
   layout: HarborLayout,
   ships: readonly { id: string; record: ShipRecord }[],
   terrain: BerthTerrain | undefined,
   taken: ReadonlySet<string> = new Set(),
+  reservedPier?: string,
 ): Map<string, NpcBerth> {
   const used = new Set(taken);
   const city = layout.piers.find((p) => p.kind === 'city');
@@ -112,7 +114,7 @@ export function assignBerths(
     const kinds = PIER_PREFERENCE[ship.record.id] ?? ['city'];
     search: for (const kind of kinds) {
       for (const pier of layout.piers) {
-        if (pier.kind !== kind) continue;
+        if (pier.kind !== kind || pier.id === reservedPier) continue;
         for (const side of [1, -1] as const) {
           if (used.has(slotKey(pier.id, side))) continue;
           const pose = berthPose(pier, ship.record, side, terrain);

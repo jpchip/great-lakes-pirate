@@ -134,6 +134,11 @@ export interface GameTraffic {
    * they lie, still and listing, with the hold they went aground with.
    */
   setStranded(list: (() => readonly StrandedShip[]) | undefined): void;
+  /**
+   * Keeps a pier clear of the traffic, both sides, so a new captain's starting berth is
+   * theirs alone. The hold is let go when the player casts off (or with `undefined`).
+   */
+  reservePier(pierId: string | undefined): void;
   dispose(): void;
 }
 
@@ -180,6 +185,11 @@ export function attachTraffic(
     for (const d of done) ctx.events.emit('CargoDelivered', d);
   };
   const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => deliver(gameSeconds));
+  /** A pier kept clear of the traffic until the player first casts off. */
+  let reservedPier: string | undefined;
+  const offCast = ctx.events.on('ShipCastOff', () => {
+    reservedPier = undefined;
+  });
 
   let zone: TrafficZone | undefined;
   const shown = new Map<string, Shown>();
@@ -314,7 +324,7 @@ export function attachTraffic(
     if (player) taken.add(pierSideKey(player.pierId, player.side));
     const key =
       [...inPort.values()].map((l) => l.map((s) => s.id).join(',')).join(';') +
-      `|${[...taken].join(',')}`;
+      `|${[...taken].join(',')}|${reservedPier ?? ''}`;
     // Ships aground on a shoal (Phase 9 piece I), where they lie.
     for (const st of stranded?.() ?? []) {
       const c = byId.get(st.shipId);
@@ -329,7 +339,8 @@ export function attachTraffic(
       berths = new Map();
       for (const [harbor, list] of inPort) {
         list.sort((a, b) => a.id.localeCompare(b.id));
-        for (const [id, b] of assignBerths(harbor, list, zone.terrain, taken)) berths.set(id, b);
+        for (const [id, b] of assignBerths(harbor, list, zone.terrain, taken, reservedPier))
+          berths.set(id, b);
       }
     }
     for (const list of inPort.values()) {
@@ -406,6 +417,9 @@ export function attachTraffic(
     defs,
     setStranded(list) {
       stranded = list;
+    },
+    reservePier(pierId) {
+      reservedPier = pierId;
     },
     get shown() {
       return shown;
@@ -495,6 +509,7 @@ export function attachTraffic(
     syncLost,
     dispose() {
       offTick();
+      offCast();
       clear();
     },
   };
