@@ -80,9 +80,50 @@ const LABELS: Record<string, string> = {
   PadRight: 'D-pad right',
 };
 
-/** A readable name for a pad code (Xbox names; glyph sets follow in a later phase). */
-export function padLabel(code: string): string {
-  const known = LABELS[code];
+export type PadFamily = 'xbox' | 'playstation' | 'switch' | 'generic';
+
+/** The family a pad belongs to, guessed from the browser's `Gamepad.id` (vendor 054c, 057e). */
+export function padFamilyOf(id: string): PadFamily {
+  const s = id.toLowerCase();
+  if (/054c|playstation|dualshock|dualsense|sony/.test(s)) return 'playstation';
+  if (/057e|nintendo|switch|joy-con|pro controller/.test(s)) return 'switch';
+  if (/045e|xbox|xinput|microsoft/.test(s)) return 'xbox';
+  return 'generic';
+}
+
+/** Button names where a family differs from the Xbox ones. */
+const FAMILY_LABELS: Record<PadFamily, Record<string, string>> = {
+  xbox: {},
+  generic: {},
+  playstation: {
+    PadSouth: 'Cross',
+    PadEast: 'Circle',
+    PadWest: 'Square',
+    PadNorth: 'Triangle',
+    PadLB: 'L1',
+    PadRB: 'R1',
+    PadLT: 'L2',
+    PadRT: 'R2',
+    PadSelect: 'Share',
+    PadStart: 'Options',
+  },
+  switch: {
+    PadSouth: 'B',
+    PadEast: 'A',
+    PadWest: 'Y',
+    PadNorth: 'X',
+    PadLB: 'L',
+    PadRB: 'R',
+    PadLT: 'ZL',
+    PadRT: 'ZR',
+    PadSelect: '−',
+    PadStart: '+',
+  },
+};
+
+/** A readable name for a pad code, in the pad family's own button names. */
+export function padLabel(code: string, family: PadFamily = 'xbox'): string {
+  const known = FAMILY_LABELS[family][code] ?? LABELS[code];
   if (known) return known;
   const m = /^Pad([LR])Stick(\w+)$/.exec(code);
   return m ? `${m[1]} stick ${(m[2] ?? '').toLowerCase()}` : code;
