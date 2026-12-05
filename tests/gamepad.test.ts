@@ -125,6 +125,25 @@ describe('InputMapper with a pad', () => {
   });
 });
 
+describe('raw pad reads for build mode', () => {
+  it('gives stick axes, held buttons and presses that last until the tick ends', () => {
+    const input = new InputMapper();
+    input.padDeadzone = 0;
+    input.context = 'build';
+    input.poll([pad([0], [0.5, 0, 0, -1])]);
+    expect(input.stickAxes('left')[0]).toBeGreaterThan(0.2);
+    expect(input.stickAxes('right')[1]).toBeCloseTo(-1);
+    expect(input.padHeld('PadSouth')).toBe(true);
+    expect(input.padPressed('PadSouth')).toBe(true);
+    input.endTick();
+    expect(input.padPressed('PadSouth')).toBe(false);
+    expect(input.padHeld('PadSouth')).toBe(true);
+    input.poll([pad()]);
+    expect(input.padHeld('PadSouth')).toBe(false);
+    expect(input.stickAxes('left')).toEqual([0, 0]);
+  });
+});
+
 describe('pad settings', () => {
   it('defaults and tolerates saves from before the pad existed', () => {
     const d = defaultSettings();

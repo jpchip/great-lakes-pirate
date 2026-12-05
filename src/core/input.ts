@@ -390,6 +390,22 @@ export class InputMapper {
     this.triggered.add(action);
   }
 
+  /** A stick after its dead zone, [x, y] each -1..1 (y grows downward). */
+  stickAxes(side: 'left' | 'right'): [number, number] {
+    const i = side === 'left' ? 0 : 2;
+    return [this.padAxes[i] ?? 0, this.padAxes[i + 1] ?? 0];
+  }
+
+  /** True if a pad code went down since the last `endTick()` (like `pressed`, for a raw code). */
+  padPressed(code: string): boolean {
+    return this.pressedThisTick.has(code);
+  }
+
+  /** Whether a pad code (a button or stick direction) is held now. */
+  padHeld(code: string): boolean {
+    return this.padDown.has(code);
+  }
+
   endTick(): void {
     this.pressedThisTick.clear();
     this.triggered.clear();
