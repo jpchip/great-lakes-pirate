@@ -509,10 +509,10 @@ describe('T3 three-master tuning (plan 02 §10, plan 10 §2; Phase 10)', () => {
     expect(tack(c3())).toBeLessThan(10);
   });
 
-  it('changes sail fastest with a crew of eight, and has no sweeps', () => {
+  it('changes sail fastest with a crew of eight, and carries sweeps', () => {
     expect(c3().sailChangeTimeS).toBeLessThan(c2().sailChangeTimeS);
     const r = sailShipRecord(T3_SCHOONER_ID);
-    expect(r.sweeps).toBe(false);
+    expect(r.sweeps).toBe(true);
     expect([r.draftEmptyM, r.draftFullM]).toEqual([3.5, 4.5]);
     expect(r.cargoCapacity).toBeGreaterThan(sailShipRecord(T2_SCHOONER_ID).cargoCapacity * 1.8);
   });

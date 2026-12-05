@@ -74,6 +74,10 @@ export const upgradeEffectsSchema = z.object({
    * moderate airs, fading out between 14 and 18 knots of wind.
    */
   lightAirMul: z.number().positive().optional(),
+  /** Sweeps: multiplier on rowing speed (spoon-bladed sweeps). */
+  sweepsMul: z.number().positive().optional(),
+  /** Sweeps: multiplier on the turn rate under oars. */
+  sweepsTurnMul: z.number().positive().optional(),
   /** How much further she's seen with her sails set (topsails), at full sail. */
   sailSightMul: z.number().positive().optional(),
   /** How far she's seen in full dark (dark-tanned sails: 0.75), easing in at dusk. */

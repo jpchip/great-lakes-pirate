@@ -418,3 +418,24 @@ describe('in the game', () => {
     expect(bay.fittings?.upgrades.map((u) => u.id)).toContain('upgrade.marine_telescope');
   });
 });
+
+describe('spoon-bladed sweeps', () => {
+  it('row twice as fast and turn half again as quick, and are sold at yard and chandlery', () => {
+    const u = upgradeDefs().get('upgrade.spoon_sweeps');
+    expect(u?.sources).toEqual(['shipyard', 'chandlery']);
+    const fit = fitShip(T1, defaultHazardRules(), ['upgrade.spoon_sweeps']);
+    expect(fit.record.sweepsKn).toBeCloseTo(T1.sweepsKn * 2);
+    expect(fit.record.sweepsTurnDegS).toBeCloseTo(T1.sweepsTurnDegS * 1.5);
+    const base = compileSailingClass(T1, defaultHandling());
+    const fast = compileSailingClass(fit.record, defaultHandling());
+    expect(fast.sweepsSpeed).toBeGreaterThan(base.sweepsSpeed);
+    expect(fast.sweepsTurnRate).toBeGreaterThan(base.sweepsTurnRate);
+  });
+
+  it('also speed up the three-master, which carries sweeps like the others', () => {
+    const t3 = sailShipRecord(T3_SCHOONER_ID);
+    expect(t3.sweeps).toBe(true);
+    const fit = fitShip(t3, defaultHazardRules(), ['upgrade.spoon_sweeps']);
+    expect(fit.record.sweepsKn).toBeCloseTo(t3.sweepsKn * 2);
+  });
+});

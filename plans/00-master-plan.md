@@ -91,7 +91,7 @@ Each of these gets its own plan doc. Summaries capture decisions plus remaining 
   - Crew size is a hidden **ship stat** that matters for boarding (see §4.6). Solo, you can only loot ships that have already surrendered.
   - Ship tiers (draft): small schooner → mid schooner (e.g., three-masted) → large/fast schooner. Exact tiers belong to plan 10.
 - **Always your own ship:** the player can't steal or captain other vessels, only take their cargo.
-- **Controls: mouse and keyboard only** (decided). No gamepad support planned.
+- **Controls: mouse and keyboard first, gamepad supported** (revised 2026-12-04; was mouse and keyboard only). Standard-mapping controllers play on foot and at the helm; menus, chart, aim and build follow in phases.
 - **Camera (decided):** a chase camera plus a spyglass at sea, third-person on foot ([02](02-arcade-sailing.md), [08](08-docks-district-stealth.md)).
 
 ### 4.2 World, Scale, Weather & Seasons — **Hybrid Scale**
@@ -396,6 +396,7 @@ All planned documents are drafted and their open questions answered. Next:
 | 2026-10-21 | Ojibwe communities included, portrayed respectfully. |
 | 2026-10-21 | Start year moved to 1900 (supersedes 1890) to include more lighthouses. |
 | 2026-10-21 | Mouse and keyboard only. |
+| 2026-12-04 | Gamepad support added (supersedes the row above): pad codes feed the same action map; phase 1 covers helm and walking. |
 | 2026-10-21 | ~~Audio is AI-generated.~~ Superseded 2026-10-22: CC0 first, AI fills gaps (plan 15). |
 | 2026-10-21 | Art style is stylized; the specific look will be picked via a Phase 0 style test. |
 | 2026-10-21 | Companies the player can attack are fictionalized; neutral landmarks keep real names; a few real ships appear as Easter eggs. |

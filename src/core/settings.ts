@@ -91,6 +91,15 @@ const accessSchema = z.object({
   holdToAim: z.boolean().catch(false),
 });
 
+/** The controller (plan 13 §9): stick feel. Button bindings are `padBindings`. */
+const padSchema = z.object({
+  /** Radial dead zone of both sticks. */
+  deadzone: z.number().min(0.05).max(0.4).catch(0.18),
+  /** On-foot look speed multiplier for the right stick. */
+  lookSensitivity: z.number().min(0.25).max(3).catch(1),
+  invertY: z.boolean().catch(false),
+});
+
 export const settingsSchema = z.object({
   graphics: graphicsSchema.catch(() => graphicsSchema.parse({})),
   camera: cameraSchema.catch(() => cameraSchema.parse({})),
@@ -99,6 +108,9 @@ export const settingsSchema = z.object({
   ui: uiSchema.catch(() => uiSchema.parse({})),
   access: accessSchema.catch(() => accessSchema.parse({})),
   bindings: bindingOverridesSchema,
+  pad: padSchema.catch(() => padSchema.parse({})),
+  /** Controller button overrides, like `bindings` but for pad codes. */
+  padBindings: bindingOverridesSchema,
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

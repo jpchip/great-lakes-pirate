@@ -195,7 +195,7 @@ export interface Heist {
   readonly doors: readonly HeistDoor[];
   readonly containers: readonly HeistContainer[];
   /** Crates put down in the district tonight. */
-  readonly dropped: readonly (Crate & { x: number; y: number; z: number })[];
+  readonly dropped: readonly (Crate & { x: number; y: number; z: number; heading: number })[];
   on(fn: (e: HeistEvent) => void): () => void;
 }
 
@@ -370,7 +370,7 @@ export function createHeist(opts: HeistOptions): Heist {
     opts.extra?.length ? containers.filter((c) => c.live?.() ?? true) : containers;
 
   let carrying: Crate | undefined;
-  const dropped: (Crate & { x: number; y: number; z: number })[] = [];
+  const dropped: (Crate & { x: number; y: number; z: number; heading: number })[] = [];
   /** Seconds of picking done on each lock (doors by id, boxes by mark), kept while you're here. */
   const picked = new Map<string, number>();
   let holdS = -1;
@@ -678,7 +678,7 @@ export function createHeist(opts: HeistOptions): Heist {
         const z = p.z - Math.cos(h) * 0.8;
         const floor = model.floorAt(x, z);
         const sunk = floor < model.waterLevel - 0.3;
-        if (!sunk) dropped.push({ ...carrying, x, y: floor, z });
+        if (!sunk) dropped.push({ ...carrying, x, y: floor, z, heading: h });
         emit({ type: 'CrateDropped', good: carrying.good, sunk });
         noiseAt(sunk ? 10 : 5, 'crate', p);
         carrying = undefined;

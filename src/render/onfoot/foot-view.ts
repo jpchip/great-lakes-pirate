@@ -9,6 +9,7 @@ import { captainClip, idleFor, npcClip, type CaptainAct } from '../characters/fi
 import { lookFromPortrait, type Look } from '../characters/looks';
 import { OutlineSettings } from '../style/outline';
 import { createFigures } from './figures';
+import { crateTint, droppedCrateGeometry } from './crate-mesh';
 import { ROWBOAT } from '../../sim/ashore/rowboat';
 import { PALETTE } from '../style/palette';
 import { box, frustum, merged, part, place } from '../style/parts';
@@ -51,6 +52,8 @@ export interface FootFrame {
     speed?: number | undefined;
     /** Arms full: a crate, a man over the shoulder, a carcass. */
     carrying?: boolean | undefined;
+    /** A crate in the arms (heist crate, kerosene case, salvage): drawn held. */
+    load?: { good?: string | undefined } | undefined;
     /** F held at a held job (a lock, rope on a man, a dig). */
     working?: boolean | undefined;
     /** The last thing the hands did (a blow, a throw), with a count that grows each time. */
@@ -86,6 +89,9 @@ export interface FootFrame {
         shut?: readonly string[];
       }
     | undefined;
+  /** Crates put down ashore, zone meters. */
+  crates?:
+    readonly { x: number; y: number; z: number; heading: number; good: string }[] | undefined;
   /** The watch, zone meters (Phase 7 piece D's guards). */
   guards?: readonly GuardFrame[] | undefined;
   /** Winter on foot (Phase 9 piece M): the sled, your prints, the ice road. */
@@ -223,12 +229,43 @@ export function createFootView(
   group.add(figures.group);
   /** Each NPC's last place and smoothed speed, for those the frame gives no speed. */
   const motion = new Map<string, { x: number; z: number; speed: number }>();
-  let looks: { portrait: string | undefined; look: Look } | undefined;
-  const captainLook = (portrait: string | undefined): Look => {
-    if (!looks || looks.portrait !== portrait) {
-      looks = { portrait, look: lookFromPortrait(portraitDef(portrait)) };
+  let looks: { portrait: string | undefined; crate: number | undefined; look: Look } | undefined;
+  const captainLook = (portrait: string | undefined, crate?: number): Look => {
+    if (!looks || looks.portrait !== portrait || looks.crate !== crate) {
+      const base = lookFromPortrait(portraitDef(portrait));
+      looks = {
+        portrait,
+        crate,
+        look:
+          crate === undefined
+            ? base
+            : { ...base, held: 'crate', colors: { ...base.colors, prop: crate } },
+      };
     }
     return looks.look;
+  };
+  // Crates set down: one mesh each, the geometry shared by tint.
+  const crateGeos = new Map<number, THREE.BufferGeometry>();
+  const crateMeshes: THREE.Mesh[] = [];
+  const placeCrates = (list: FootFrame['crates']): void => {
+    const n = list?.length ?? 0;
+    while (crateMeshes.length < n) {
+      const m = new THREE.Mesh(undefined, material);
+      m.name = 'crate';
+      group.add(m);
+      crateMeshes.push(m);
+    }
+    crateMeshes.forEach((m, i) => {
+      const c = list?.[i];
+      m.visible = !!c;
+      if (!c) return;
+      const tint = crateTint(c.good);
+      let geo = crateGeos.get(tint);
+      if (!geo) crateGeos.set(tint, (geo = droppedCrateGeometry(tint)));
+      m.geometry = geo;
+      m.position.set(c.x, c.y, c.z);
+      m.rotation.set(0, -c.heading, 0);
+    });
   };
   let lastNow: number | undefined;
   const capsulesOnly =
@@ -246,6 +283,11 @@ export function createFootView(
   });
   const captain = new THREE.Mesh(standGeo, figure);
   captain.name = 'captain';
+  // The capsule stand-in's load: a box ahead of the chest.
+  const loadBox = new THREE.Mesh(droppedCrateGeometry(crateTint(undefined)), figure);
+  loadBox.position.set(0, 0.95, -0.38);
+  loadBox.visible = false;
+  captain.add(loadBox);
   const boat = new THREE.Mesh(boatGeometry(), material);
   boat.name = 'rowboat';
   boat.rotation.order = 'YXZ';
@@ -369,7 +411,11 @@ export function createFootView(
       winter.update(frame.winter, clock.t);
       const c = frame.captain;
       wildlife.update(frame.wildlife, c, clock.t);
-      const body = figures.captain(captainLook(c.portrait));
+      placeCrates(frame.crates);
+      // The crate shows while the carry pose does (swimming and the like drop it).
+      const held = c.load && c.carrying && !c.swimming ? crateTint(c.load.good) : undefined;
+      const body = figures.captain(captainLook(c.portrait, held));
+      loadBox.visible = held !== undefined;
       captain.visible = c.visible && !body;
       captain.geometry = c.crouching || c.swimming ? crouchGeo : standGeo;
       captain.position.set(c.x, c.y, c.z);
@@ -422,6 +468,8 @@ export function createFootView(
       figures.end(dt, cameraAt);
     },
     dispose() {
+      for (const g of crateGeos.values()) g.dispose();
+      loadBox.geometry.dispose();
       figures.dispose();
       winter.dispose();
       wildlife.dispose();
