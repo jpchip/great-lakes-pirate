@@ -1,7 +1,9 @@
 import { signal } from '@preact/signals';
+import { padLabel, type PadFamily } from '../core/gamepad';
 import {
   codeLabel,
   DEFAULT_BINDINGS,
+  PAD_DEFAULT_BINDINGS,
   type Action,
   type Bindings,
   type InputContext,
@@ -20,6 +22,32 @@ export const keyBindings = signal<Bindings>(DEFAULT_BINDINGS);
 
 export function setKeyBindings(bindings: Bindings): void {
   keyBindings.value = bindings;
+}
+
+/**
+ * Which device the player last used. With the pad, prompts name its buttons ("Hold A") in
+ * the button names of its family; with the keyboard and mouse, the keys.
+ */
+export const activeDevice = signal<'kbm' | 'pad'>('kbm');
+export const padFamily = signal<PadFamily>('xbox');
+/** The controller bindings in force. */
+export const padKeyBindings = signal<Bindings>(PAD_DEFAULT_BINDINGS);
+
+export function setPadBindings(bindings: Bindings): void {
+  padKeyBindings.value = bindings;
+}
+
+/** Called each frame; signals only change when the value does. */
+export function setActiveDevice(pad: boolean, family: PadFamily): void {
+  const device = pad ? 'pad' : 'kbm';
+  if (activeDevice.value !== device) activeDevice.value = device;
+  if (padFamily.value !== family) padFamily.value = family;
+}
+
+/** The pad button name for `action` in `context`, if the controller has one for it. */
+function padName(action: Action, context: InputContext): string | undefined {
+  const code = padKeyBindings.value[context][action]?.[0];
+  return code ? padLabel(code, padFamily.value) : undefined;
 }
 
 const SHORT: Record<string, string> = {
@@ -49,6 +77,10 @@ export function keyName(
   context: InputContext = 'sailing',
   bindings: Bindings = keyBindings.value,
 ): string {
+  if (activeDevice.value === 'pad') {
+    const pad = padName(action, context);
+    if (pad) return pad;
+  }
   const code = bindings[context][action]?.[0] ?? DEFAULT_BINDINGS[context][action]?.[0];
   return code ? shortKey(code) : '?';
 }
@@ -84,11 +116,16 @@ export function keyText(
   context: InputContext = 'sailing',
   bindings: Bindings = keyBindings.value,
 ): string {
-  if (bindings === DEFAULT_BINDINGS) return text;
+  const pad = activeDevice.value === 'pad';
+  if (bindings === DEFAULT_BINDINGS && !pad) return text;
   const letters = (LETTERS[context] ??= defaultLetters(context));
   return text.replace(KEY_IN_TEXT, (whole, lead: string, letter: string) => {
     const action = letters.get(letter);
     if (!action) return whole;
+    if (pad) {
+      const name = padName(action, context);
+      if (name) return `${lead}${name}`;
+    }
     const now = bindings[context][action]?.[0];
     if (!now || now === `Key${letter}`) return whole;
     return `${lead}${shortKey(now)}`;
