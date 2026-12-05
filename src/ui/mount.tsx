@@ -16,6 +16,7 @@ import { ShipCardView } from './hud/ShipCardView';
 import { HailForecastView } from './hud/HailForecastView';
 import type { HailForecast } from './hud/hail-forecast';
 import { AimHud, TargetCardView } from './hud/AimHud';
+import { Wheel, wheelView } from './hud/Wheel';
 import type { AimHudSnapshot, TargetCardSnapshot } from '../gameplay/aim';
 import type { ShipCard } from './hud/ship-card';
 import { ChartHud, type ChartHudActions } from './chart/ChartHud';
@@ -369,6 +370,7 @@ export function mountGameUi({
           {!menuOpen.value && <ShipCardView card={shipCard} />}
           {!menuOpen.value && !port.value && <HailForecastView card={hailCard} />}
           {!menuOpen.value && <AimHud aim={aimHud} />}
+          {!menuOpen.value && <Wheel view={wheelView.value} />}
           {!menuOpen.value && <TargetCardView card={targetCard} />}
           {chartActions && <ChartHud chart={chart} actions={{ ...chartActions, toggleSailOn }} />}
           {port.value && portActions && !menuOpen.value && (

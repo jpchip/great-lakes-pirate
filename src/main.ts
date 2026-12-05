@@ -7,8 +7,11 @@ import {
   DEFAULT_BINDINGS,
   InputMapper,
   PAD_DEFAULT_BINDINGS,
+  type Action,
   type InputContext,
 } from './core/input';
+import { PadWheel, type WheelSpec } from './gameplay/pad-wheel';
+import { setWheelView } from './ui/hud/Wheel';
 import { padFamilyOf, type PadSnapshot } from './core/gamepad';
 import { hitRumble, playRumble, shotRumble } from './core/rumble';
 import { createLoop } from './core/loop';
@@ -2689,6 +2692,30 @@ async function boot(): Promise<void> {
     },
     { capture: true },
   );
+  const padWheel = new PadWheel();
+  const SEA_WHEEL: WheelSpec = {
+    hold: 'PadL3',
+    title: 'Helm',
+    slices: [
+      { action: 'Journal', label: 'Journal' },
+      { action: 'Port', label: 'Port screen' },
+      { action: 'Repair', label: 'Repair' },
+      { action: 'LieAtAnchor', label: 'Lie at anchor' },
+    ],
+  };
+  /** The wheel the context offers now: the helm's at sea, the tool belt on foot. */
+  const wheelSpec = (): WheelSpec | undefined => {
+    if (machine.overlayOpen || machine.gameplayPaused) return undefined;
+    if (input.context === 'sailing' && machine.mode === 'sailing') return SEA_WHEEL;
+    if (input.context === 'onFoot') {
+      const belt = ashore.toolsHud()?.belt ?? [];
+      const slices = belt
+        .filter((s) => !s.hidden)
+        .map((s) => ({ action: `Tool${s.key}` as Action, label: `${s.key} ${s.name}` }));
+      return slices.length ? { hold: 'PadR3', title: 'Tools', slices } : undefined;
+    }
+    return undefined;
+  };
   // The pad at sea (plan 13 §9): the right stick orbits the camera, and while aiming it
   // moves a gunsight on the screen instead, drawn toward a ship near it by the aim assist.
   const reticle = document.createElement('div');
@@ -7322,6 +7349,9 @@ async function boot(): Promise<void> {
         menuNav.frame(pads, performance.now());
         setActiveDevice(input.padActive, padFamilyOf(input.padId));
       }
+      // The pad's radial wheels: the helm's less-used actions, and the tool belt on foot.
+      padWheel.update(input, wheelSpec());
+      setWheelView(padWheel.view());
       tutorialTick?.(frameSeconds);
       if (falseLights) {
         const sun = sunAt(state.environment.clock.gameSeconds).elevationRad;
