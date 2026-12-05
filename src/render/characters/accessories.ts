@@ -473,6 +473,35 @@ export function beardGeometry(
   return toGeometry(b, headJoint);
 }
 
+/**
+ * Where the carry clip holds both hands, measured from the clip itself (see
+ * `humanoid.ts` `carryHold`): positions in the armature's root space with the body in the
+ * clip's first frame, and the matrix that takes a point from that posed space back into
+ * the chest joint's bind space (so a crate built where the arms are stays there).
+ */
+export interface CarryHold {
+  index: number;
+  toBind: THREE.Matrix4;
+  handL: THREE.Vector3;
+  handR: THREE.Vector3;
+}
+
+/** The size of a crate in the arms, and set down: one box, so both read the same. */
+export const CARRIED_CRATE = { w: 0.5, h: 0.38, d: 0.42 } as const;
+
+/** The box held between two hands: width follows the hands, centered a little forward. */
+export function carryCrateBox(
+  handL: THREE.Vector3,
+  handR: THREE.Vector3,
+): { center: THREE.Vector3; size: THREE.Vector3 } {
+  const span = handL.distanceTo(handR);
+  const w = Math.min(0.6, Math.max(0.36, span - 0.06));
+  const center = handL.clone().add(handR).multiplyScalar(0.5);
+  // The rig faces +Z; the arms wrap the box's sides, so its middle sits a little ahead.
+  center.z += 0.05;
+  return { center, size: new THREE.Vector3(w, CARRIED_CRATE.h, CARRIED_CRATE.d) };
+}
+
 /** Bind-space frame of a joint: position and the hand's "down the fingers" direction. */
 export interface JointFrame {
   index: number;
@@ -490,11 +519,53 @@ export function propGeometry(
   hand: JointFrame,
   pelvis: JointFrame,
   chest: JointFrame,
+  carry?: CarryHold,
 ): THREE.BufferGeometry | null {
   const b = builder();
   switch (prop) {
     case 'none':
       return null;
+    case 'crate': {
+      if (!carry) return null;
+      const { center, size } = carryCrateBox(carry.handL, carry.handR);
+      const at = (dx: number, dy: number, dz: number, sx: number, sy: number, sz: number): void =>
+        box(
+          b,
+          center.clone().add(new THREE.Vector3(dx, dy, dz)),
+          new THREE.Vector3(sx, sy, sz),
+          'prop',
+        );
+      // Body, then slats: two darker bands round it and a leather corner strap each side.
+      at(0, 0, 0, size.x, size.y, size.z);
+      for (const dy of [-size.y * 0.3, size.y * 0.3]) {
+        const band = new THREE.Vector3(size.x + 0.012, 0.05, size.z + 0.012);
+        box(b, center.clone().add(new THREE.Vector3(0, dy, 0)), band, 'leather');
+      }
+      for (const dx of [-size.x / 2 + 0.02, size.x / 2 - 0.02]) {
+        box(
+          b,
+          center.clone().add(new THREE.Vector3(dx, 0, 0)),
+          new THREE.Vector3(0.04, size.y + 0.012, size.z + 0.012),
+          'leather',
+        );
+      }
+      // Built where the arms are in the carry pose; carry it back to the chest's bind space.
+      const g = toGeometry(b, carry.index);
+      if (g) {
+        const pos = g.getAttribute('position');
+        const nrm = g.getAttribute('normal');
+        const normal = new THREE.Matrix3().getNormalMatrix(carry.toBind);
+        const v = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          pos.setXYZ(i, ...v.fromBufferAttribute(pos, i).applyMatrix4(carry.toBind).toArray());
+          nrm.setXYZ(
+            i,
+            ...v.fromBufferAttribute(nrm, i).applyMatrix3(normal).normalize().toArray(),
+          );
+        }
+      }
+      return g;
+    }
     case 'lantern': {
       // Hand at the bail; the lantern a little past the palm along the fingers.
       const c = hand.position.clone().addScaledVector(hand.along, 0.07);

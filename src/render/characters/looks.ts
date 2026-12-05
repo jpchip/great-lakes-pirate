@@ -15,7 +15,7 @@ export type HairStyle = 'short' | 'cropped' | 'long' | 'buns' | 'bald';
 export type BeardStyle = 'none' | 'full' | 'mustache';
 export type HatStyle =
   'none' | 'cap' | 'peaked' | 'bowler' | 'souwester' | 'wool' | 'bonnet' | 'helmet' | 'slouch';
-export type HeldProp = 'none' | 'lantern' | 'club' | 'rifle';
+export type HeldProp = 'none' | 'lantern' | 'club' | 'rifle' | 'crate';
 
 export interface Look {
   body: BodyId;

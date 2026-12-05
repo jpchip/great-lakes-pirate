@@ -2397,11 +2397,19 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
             };
           }),
         ],
+        crates: (watch?.heist?.dropped ?? []).map((c) => {
+          const q = toZone(c.x, c.z);
+          return { x: q.x, y: c.y, z: q.z, heading: headingToZone(c.heading), good: c.good };
+        }),
         captain: {
           x: at.x,
           y,
           z: at.z,
           heading: headingToZone(heading),
+          load: (() => {
+            const crate = watch?.heist?.carrying ?? watch?.station?.carrying;
+            return crate ? { good: crate.good } : deps.island?.carrying() ? {} : undefined;
+          })(),
           crouching: character.crouching,
           swimming: character.swimming,
           visible: !inBoat,

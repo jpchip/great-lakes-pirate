@@ -7,6 +7,7 @@ import {
   beardGeometry,
   hatGeometry,
   propGeometry,
+  type CarryHold,
   type HeadFrame,
   type JointFrame,
 } from './accessories';
@@ -49,6 +50,8 @@ export interface BodyAsset {
   clips: Map<ClipName, THREE.AnimationClip>;
   head: HeadFrame;
   joints: { hand: JointFrame; pelvis: JointFrame; chest: JointFrame };
+  /** Where the carry clip's arms hold a load; absent without that clip. */
+  carry?: CarryHold;
 }
 
 function jointFrame(
@@ -113,6 +116,40 @@ export function measureHead(geometry: THREE.BufferGeometry): HeadFrame {
   return { top, eyeY, frontZ, radius, centerZ, scaleZ };
 }
 
+/**
+ * Measures the carry clip's hold: poses a clone of the armature at the clip's first frame
+ * (the frozen idle-while-carrying one) and reads both hands and the chest joint.
+ */
+export function carryHold(
+  armature: THREE.Object3D,
+  clip: THREE.AnimationClip | undefined,
+  names: readonly string[],
+  inverses: readonly THREE.Matrix4[],
+): CarryHold | undefined {
+  const index = names.indexOf('spine_03');
+  const inverse = inverses[index];
+  if (!clip || !inverse) return undefined;
+  const root = armature.clone(true);
+  const mixer = new THREE.AnimationMixer(root);
+  mixer.clipAction(clip).play();
+  mixer.setTime(0);
+  root.updateMatrixWorld(true);
+  const world = (name: string): THREE.Object3D => {
+    const o = root.getObjectByName(name);
+    if (!o) throw new Error(`bone ${name} missing`);
+    return o;
+  };
+  const handL = new THREE.Vector3().setFromMatrixPosition(world('hand_l').matrixWorld);
+  const handR = new THREE.Vector3().setFromMatrixPosition(world('hand_r').matrixWorld);
+  // v_bind = inverse(boneInverse) · inverse(boneWorld@t0) · v_posed
+  const toBind = new THREE.Matrix4()
+    .copy(world('spine_03').matrixWorld)
+    .invert()
+    .premultiply(new THREE.Matrix4().copy(inverse).invert());
+  mixer.stopAllAction();
+  return { index, toBind, handL, handR };
+}
+
 /** Pull a body out of its loaded GLB. */
 export function parseBody(id: BodyId, gltf: GLTF): BodyAsset {
   const found = new Map<string, THREE.BufferGeometry>();
@@ -144,6 +181,7 @@ export function parseBody(id: BodyId, gltf: GLTF): BodyAsset {
   }
   const headGeo = pieces.get('head.lod0');
   if (!headGeo) throw new Error(`${id}.glb has no head`);
+  const carry = carryHold(armature, clips.get('carry'), jointNames, boneInverses);
   return {
     id,
     armature,
@@ -157,6 +195,7 @@ export function parseBody(id: BodyId, gltf: GLTF): BodyAsset {
       pelvis: jointFrame(jointNames, boneInverses, 'pelvis', 'spine_01'),
       chest: jointFrame(jointNames, boneInverses, 'spine_03', 'neck_01'),
     },
+    ...(carry ? { carry } : {}),
   };
 }
 
@@ -215,7 +254,7 @@ export class HumanoidLibrary {
     for (const extra of [
       hatGeometry(look.hat, body.head, headJoint),
       lod < 2 ? beardGeometry(look.beard, body.head, headJoint) : null,
-      propGeometry(look.held, body.joints.hand, body.joints.pelvis, body.joints.chest),
+      propGeometry(look.held, body.joints.hand, body.joints.pelvis, body.joints.chest, body.carry),
     ]) {
       if (extra) parts.push(normalizeAttributes(extra));
     }

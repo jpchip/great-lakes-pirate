@@ -26,6 +26,8 @@ const freeze = params.has('t') ? Number(params.get('t')) : null;
 const tod = params.get('tod') ?? 'day';
 const forcedLod = params.has('lod') ? Number(params.get('lod')) : null;
 const cycle = params.get('cycle') === '1';
+/** `?held=crate`: every figure with a crate in the arms (pair with `clip=carry`). */
+const heldOverride = params.get('held') === 'crate';
 
 const container = document.getElementById('app');
 const hud = document.getElementById('hud');
@@ -76,7 +78,10 @@ const library = await loadHumanoids(new URL('./', document.baseURI).href);
 const spacing = 1.15;
 const characters: Character[] = [];
 const labels: HTMLDivElement[] = [];
-looks.forEach(({ label, look }, i) => {
+looks.forEach(({ label, look: base }, i) => {
+  const look: Look = heldOverride
+    ? { ...base, held: 'crate', colors: { ...base.colors, prop: 0x9b7d55 } }
+    : base;
   const character = new Character(library, look, { style: 'toon', lighting, outline });
   character.root.position.x = (i - (looks.length - 1) / 2) * spacing;
   // Face the camera (heading π faces +Z, toward the viewer).

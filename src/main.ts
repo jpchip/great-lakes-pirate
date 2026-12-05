@@ -5509,6 +5509,26 @@ async function boot(): Promise<void> {
         }
         return true;
       },
+      /** For screenshots: look from `from` at `to` (district-local meters), or back behind you. */
+      cameraLocal: (
+        from?: { x: number; y: number; z: number },
+        to?: { x: number; y: number; z: number },
+      ) => {
+        const d = ashore.district;
+        if (!d || !from || !to) {
+          ashore.cameraOverride = undefined;
+          return;
+        }
+        const f = d.frame.toZone(from.x, from.z);
+        const t = d.frame.toZone(to.x, to.z);
+        // Heights are above the floor under each point.
+        const fy = from.y + d.model.floorAt(from.x, from.z);
+        const ty = to.y + d.model.floorAt(to.x, to.z);
+        ashore.cameraOverride = () => ({
+          position: { x: f.x, y: fy, z: f.z },
+          target: { x: t.x, y: ty, z: t.z },
+        });
+      },
       /**
        * Piece E: stands you `distM` behind a guard (held at his post), facing his way, as a
        * cosh would want. False if there's no such guard.
@@ -5577,6 +5597,7 @@ async function boot(): Promise<void> {
               z: c.z,
               ...h.contents(c.mark, t),
             })) ?? [],
+          dropped: h?.dropped.map((c) => ({ ...c })) ?? [],
           hot: state.player.cargo.filter((s) => s.hot).map((s) => ({ ...s })),
           stow: ashore.stowPoints()[0],
           prompt: ashore.toolsHud()?.prompt?.label,
