@@ -154,7 +154,7 @@ Harder but viable. A legit player avoids all heat, gets the best contracts, and 
 | **Telegraph office** | Duluth, Superior, Ashland | Buy price updates; news |
 | **Passage office** | Duluth, Superior, Ashland, Bayfield, Washburn | Steamer tickets between ports when shipless ([02 §6.5](02-arcade-sailing.md)) |
 | **Police station / jail** | Duluth, Superior, Ashland (others have a constable) | Bail, fines, bribes (plan 06) |
-| **Harbor tug tow** | Duluth, Superior, Ashland, Two Harbors | Tows a ship in or out of the harbor in calms (mainly T3, which has no sweeps; [02 §3.6](02-arcade-sailing.md)). Small fee; game time passes |
+| **Harbor tug tow** | Duluth, Superior, Ashland, Two Harbors | Tows a ship in or out of the harbor in calms (mainly the T3, which is slow to row; [02 §3.6](02-arcade-sailing.md)). Small fee; game time passes |
 
 **Dock fees:** a small daily berth fee in big ports, free at anchor. **Provisions:** a light upkeep (cents per day aboard), auto-deducted when docked (cut list).
 

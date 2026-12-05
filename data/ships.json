@@ -151,9 +151,9 @@
       [180, 0.78]
     ],
     "sailChangeTimeS": 2,
-    "sweeps": false,
-    "sweepsKn": 0,
-    "sweepsTurnDegS": 0,
+    "sweeps": true,
+    "sweepsKn": 1.5,
+    "sweepsTurnDegS": 3,
     "draftEmptyM": 3.5,
     "draftFullM": 4.5,
     "cargoCapacity": 90,

@@ -432,9 +432,10 @@ describe('spoon-bladed sweeps', () => {
     expect(fast.sweepsTurnRate).toBeGreaterThan(base.sweepsTurnRate);
   });
 
-  it('leave a hull with no sweeps without them', () => {
+  it('also speed up the three-master, which carries sweeps like the others', () => {
     const t3 = sailShipRecord(T3_SCHOONER_ID);
+    expect(t3.sweeps).toBe(true);
     const fit = fitShip(t3, defaultHazardRules(), ['upgrade.spoon_sweeps']);
-    expect(fit.record.sweepsKn).toBe(t3.sweepsKn);
+    expect(fit.record.sweepsKn).toBeCloseTo(t3.sweepsKn * 1.33);
   });
 });
