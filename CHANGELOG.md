@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **A calmer mouse look:** dragging the ship's camera turns about 40% less per pixel than before (0.003 rad/pixel instead of 0.005), after a tester found it too flicky. The Camera speed setting, now called Mouse look speed, also scales mouse look on foot and at the oars, which it ignored before; the slider still runs 0.25 to 3 for anyone who wants it quicker.
+
 ### Added
 
 - **Spoon-bladed sweeps:** a utility upgrade sold at the shipyards and chandleries ($60 in a large port, fitted in two hours) that makes the sweeps pull twice as hard and turn her half again as fast under oars. The three-master now carries sweeps too (1.5 knots, the same as the T1 and T2), so no player hull is left becalmed.

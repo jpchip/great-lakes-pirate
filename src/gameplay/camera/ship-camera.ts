@@ -51,7 +51,7 @@ export interface ShipCameraParams {
 }
 
 export const DEFAULT_SHIP_CAMERA: ShipCameraParams = {
-  sensitivity: 0.005,
+  sensitivity: 0.003,
   minDistance: 22,
   maxDistance: 900,
   startDistance: 70,

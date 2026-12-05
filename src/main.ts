@@ -4671,6 +4671,7 @@ async function boot(): Promise<void> {
     // Rowed ashore from the wreck: on to the nearest yard (Phase 7 piece A, decision 2).
     castawayLanded: () => abandon.cameAshore(),
     look: footLook,
+    mouseLookScale: () => settings.value.camera.sensitivity,
     padLook: (seconds) =>
       input.look(
         seconds,

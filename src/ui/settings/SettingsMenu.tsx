@@ -308,7 +308,7 @@ function Camera({ settings, update, bindings }: SettingsMenuProps) {
         onChange={(on) => update((s) => (s.camera.spyglassToggle = on))}
       />
       <label class="menu-row">
-        <span>Camera speed</span>
+        <span>Mouse look speed</span>
         <input
           type="range"
           min="0.25"
