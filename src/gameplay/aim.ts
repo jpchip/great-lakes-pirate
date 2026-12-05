@@ -114,6 +114,8 @@ export interface GameAim {
   holdToAim: boolean;
   /** Every frame: the cursor's ray from the camera, and the real seconds since the last. */
   setCursor(ray: Ray, frameSeconds: number): void;
+  /** The ships the gunner can make out now, for the pad's aim assist: zone meters. */
+  targetPoints(): { x: number; z: number }[];
   /** Lay on a point on the water directly (tests, the dev hook). */
   aimAt(x: number, z: number): void;
   enter(weapon?: AimWeapon): boolean;
@@ -550,6 +552,21 @@ export function attachAim(deps: AimDeps): GameAim {
         falling,
         available: available(),
       };
+    },
+
+    targetPoints() {
+      const t = player.transform;
+      const out: { x: number; z: number }[] = [];
+      if (!active || !t) return out;
+      const sight = deps.sightM();
+      for (const e of deps.ships()) {
+        const pos = e.transform?.position;
+        if (!pos || e === player || !e.id || !e.npc || e.damage?.sunk) continue;
+        if (Math.hypot(pos.x - t.position.x, pos.z - t.position.z) > sight * HULL_SIGHT_MUL)
+          continue;
+        out.push({ x: pos.x, z: pos.z });
+      }
+      return out;
     },
 
     targetCard() {
