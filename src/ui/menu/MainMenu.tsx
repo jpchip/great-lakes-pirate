@@ -606,6 +606,9 @@ export function MainMenu({
             update={settings.update}
             rebind={settings.rebind}
             resetBindings={settings.resetBindings}
+            padBindings={settings.padBindings}
+            rebindPad={settings.rebindPad}
+            resetPadBindings={settings.resetPadBindings}
             close={() => setScreen('title')}
             reloadNote={NO_RELOAD_NOTE}
             audio={settings.audio}

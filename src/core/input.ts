@@ -6,7 +6,7 @@
  * Keys use KeyboardEvent.code (layout-independent); mouse buttons are `Mouse0`…`Mouse4`.
  */
 
-import { isStickCode, pickPad, readPad, type PadSnapshot } from './gamepad';
+import { isStickCode, pickPad, readPad, RESERVED_PAD_CODES, type PadSnapshot } from './gamepad';
 
 export type InputContext = 'menu' | 'sailing' | 'onFoot' | 'chart' | 'build';
 
@@ -530,8 +530,9 @@ export function rebind(
   context: InputContext,
   action: Action,
   code: string,
+  reserved: readonly string[] = RESERVED_CODES,
 ): Bindings {
-  if (RESERVED_CODES.includes(code)) return bindings;
+  if (reserved.includes(code)) return bindings;
   const next: Partial<Record<Action, readonly string[]>> = {};
   for (const [other, codes] of Object.entries(bindings[context]) as [Action, string[]][]) {
     next[other] = other === action ? codes : codes.filter((c) => c !== code);
@@ -539,6 +540,16 @@ export function rebind(
   const current = (next[action] ?? []).filter((c) => c !== code);
   next[action] = [code, ...current.slice(1)];
   return { ...bindings, [context]: next };
+}
+
+/** `rebind` for the controller: the same rules, with Menu (Start) reserved. */
+export function rebindPad(
+  bindings: Bindings,
+  context: InputContext,
+  action: Action,
+  code: string,
+): Bindings {
+  return rebind(bindings, context, action, code, RESERVED_PAD_CODES);
 }
 
 /**
