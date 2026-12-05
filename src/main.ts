@@ -10,6 +10,7 @@ import {
   type InputContext,
 } from './core/input';
 import { padFamilyOf, type PadSnapshot } from './core/gamepad';
+import { hitRumble, playRumble, shotRumble } from './core/rumble';
 import { createLoop } from './core/loop';
 import { Rng } from './core/rng';
 import {
@@ -2460,6 +2461,19 @@ async function boot(): Promise<void> {
     const max = pool === 'hull' ? d.hullMax : pool === 'rigging' ? d.riggingMax : d.engineMax;
     return max > 0 ? points / max : 0;
   };
+  // Controller rumble (core/rumble): the player's guns, and hits on the player's ship.
+  const rumbleOn = (): boolean =>
+    input.padActive && settings.value.pad.vibration && typeof navigator.getGamepads === 'function';
+  ctx.events.on('WeaponFired', (e) => {
+    if (e.by === 'ship.player' && !e.warning && rumbleOn()) {
+      playRumble(shotRumble(e.rounds), navigator.getGamepads());
+    }
+  });
+  ctx.events.on('ShipHit', (e) => {
+    if (e.shipId === 'ship.player' && e.damage > 0 && rumbleOn()) {
+      playRumble(hitRumble(e.damage), navigator.getGamepads());
+    }
+  });
   ctx.events.on('ShipHit', (e) => {
     if (e.pool === 'hull' || e.pool === 'rigging' || e.pool === 'engine')
       targets.hit(e.shipId, e.pool, shareOf(e.shipId, e.pool, e.damage));
