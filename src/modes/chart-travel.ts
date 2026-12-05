@@ -44,11 +44,13 @@ import type { PlayerLocation, WorldState } from '../sim/world-state';
 import type { ZoneDef } from '../../data/schemas/zones';
 import {
   chartHud,
+  encounterCard,
   type ChartHudSnapshot,
   type ChartNotice,
   type ChartTrip,
 } from '../ui/chart/model';
 import { attachPlotting } from '../ui/chart/plotting';
+import { PadPlotter, stepCursor, stepView } from '../ui/chart/pad-cursor';
 import { durationText } from '../ui/chart/text';
 import type { Arrival } from '../ui/loading/model';
 import {
@@ -207,6 +209,10 @@ export interface ChartTravel {
   clear(): void;
   answer(choice: EncounterChoice): void;
   dismissNotice(): void;
+  /** True when the pad drives the chart's HUD buttons or a card, not the cursor. */
+  padNavActive(): boolean;
+  /** B from the pad over a card or the HUD: true when it was used. */
+  padBack(): boolean;
   /** Show the weather as it stands (0) or forecast this many hours ahead. */
   setForecast(leadHours: number): void;
   /**
@@ -305,11 +311,21 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
   let fitted = false;
   window.addEventListener('resize', () => (fitted = false));
 
+  const canPlot = (): boolean => !!trip && !session.voyage && !session.pending && !arriving;
+  // The controller's cursor (gamepad Phase 4) and whether the pad is on the HUD buttons.
+  const padPlot = new PadPlotter(
+    view,
+    () => session.waypoints,
+    () => session.geo.ports,
+    () => session.position,
+  );
+  let hudFocus = false;
   const plotting = attachPlotting({
     view,
     session,
-    canPlot: () => !!trip && !session.voyage && !session.pending && !arriving,
+    canPlot,
     replot: () => chart.replot(),
+    padHover: () => (ctx.input.padActive && !hudFocus && canPlot() ? padPlot.hover() : undefined),
   });
 
   /** The weather picture the chart draws: as it stands, or the forecast at the chosen lead. */
@@ -398,6 +414,8 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
     // The traffic sailed on while the ship was in the zone.
     placeTraffic(session.contacts, clock.gameSeconds);
     fitted = false;
+    hudFocus = false;
+    padPlot.cursor.x = padPlot.cursor.y = 0;
     chart.replot();
     machine.transition('chart');
   };
@@ -429,10 +447,36 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
         session.lookout = host.lookout();
         const input = ctx.input;
         // Keys only with the chart on top: Enter and Esc over the journal are the journal's.
+        if (session.pending || notice || arriving || input.context !== 'chart') hudFocus = false;
         const free = input.context === 'chart' && !session.pending && !notice && !arriving;
-        if (free && input.pressed('Confirm')) travel.setSail();
-        else if (free && input.pressed('Cancel')) travel.undo();
-        else if (free && input.pressed('ToggleChart') && backLabel()) travel.back();
+        if (free && input.padActive && !hudFocus && view.width > 0) {
+          if (padPlot.cursor.x === 0 && padPlot.cursor.y === 0) padPlot.centre();
+          const st = input.padSticks();
+          const edge = stepCursor(
+            padPlot.cursor,
+            { x: st.lx, y: st.ly },
+            dt,
+            view.width,
+            view.height,
+          );
+          const zoom = (input.padHeld('PadRT') ? 1 : 0) - (input.padHeld('PadLT') ? 1 : 0);
+          stepView(view, padPlot.cursor, st, edge, zoom, dt);
+          let changed = padPlot.follow();
+          if (canPlot()) {
+            if (input.padPressed('PadSouth')) changed = padPlot.a() || changed;
+            if (input.padPressed('PadWest')) changed = padPlot.x() || changed;
+            if (input.padPressed('PadNorth')) changed = padPlot.y() || changed;
+            if (changed) chart.replot();
+          }
+          if (input.padPressed('PadRB')) hudFocus = true;
+        } else if (free && input.padPressed('PadRB') && hudFocus) hudFocus = false;
+        const padHold = free && input.padActive && !hudFocus;
+        if (free && !hudFocus && input.pressed('Confirm')) travel.setSail();
+        else if (free && !hudFocus && input.pressed('Cancel')) {
+          // B puts a held waypoint back first, and undoes the last one otherwise.
+          if (padHold && padPlot.b()) chart.replot();
+          else travel.undo();
+        } else if (free && input.pressed('ToggleChart') && backLabel()) travel.back();
         // On a look or at the edge before setting out, the world is held unless the ship
         // sails on: then the zone runs and the chart follows her. A voyage runs chart time.
         if (trip && sailingOn()) {
@@ -490,6 +534,15 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           spotRangeM: spotRangeM(h) * weather,
           visible,
           hoverWaypoint: plotting.hoverWaypoint,
+          padCursor:
+            ctx.input.padActive && !hudFocus && canPlot() && machine.mode === 'chart'
+              ? {
+                  x: padPlot.cursor.x,
+                  y: padPlot.cursor.y,
+                  grabbing: padPlot.grabbed !== undefined,
+                  snapped: padPlot.onPort() || padPlot.hover() !== undefined,
+                }
+              : undefined,
           etaLabel: eta,
           marks: (host.marks?.() ?? []).map((m) => ({
             pos: geo.projection.geoToChart(m.at),
@@ -705,8 +758,30 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           forecastLead: Math.min(forecastLead, host.forecastHours?.() ?? Infinity),
           forecastHours: host.forecastHours?.(),
           forecastSkill: forecastSkill(ctx.state.player.captain),
+          pad: ctx.input.padActive ? (hudFocus ? 'hud' : 'cursor') : undefined,
         }),
       );
+    },
+    padNavActive() {
+      return machine.mode === 'chart' && !!trip && (hudFocus || !!session.pending || !!notice);
+    },
+    padBack() {
+      if (!trip) return false;
+      const enc = session.pending;
+      if (enc) {
+        const card = encounterCard(enc, session, clock.gameSeconds);
+        travel.answer(card.avoidLabel ? 'avoid' : card.canIgnore ? 'ignore' : 'engage');
+        return true;
+      }
+      if (notice) {
+        notice = undefined;
+        return true;
+      }
+      if (hudFocus) {
+        hudFocus = false;
+        return true;
+      }
+      return false;
     },
   };
   return travel;

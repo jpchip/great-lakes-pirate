@@ -100,6 +100,10 @@ const padSchema = z.object({
   invertY: z.boolean().catch(false),
   /** Rumble for gunfire and hits on the player's ship, when the pad is in use. */
   vibration: z.boolean().catch(true),
+  /** How strongly the aim cursor is drawn toward a ship near it. */
+  aimAssist: z.enum(['off', 'low', 'high']).catch('low'),
+  /** Aim cursor speed multiplier for the right stick. */
+  aimSpeed: z.number().min(0.4).max(2.5).catch(1),
 });
 
 export const settingsSchema = z.object({

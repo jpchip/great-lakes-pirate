@@ -57,6 +57,8 @@ export interface ChartFrame {
   visible: ReadonlySet<string>;
   /** Index of the waypoint under the cursor, for highlighting. */
   hoverWaypoint: number | undefined;
+  /** A controller's cursor, in canvas pixels; `snapped` over a port or waypoint. */
+  padCursor?: { x: number; y: number; grabbing: boolean; snapped: boolean } | undefined;
   /** Text by the destination, e.g. "ETA 03:40 (9 h 20 m)". */
   etaLabel: string | undefined;
   /** The weather to draw (Phase 3 piece E): as it stands, or a forecast. */
@@ -280,6 +282,7 @@ export class ChartView {
     this.drawAshore(frame.ashore);
     this.drawCompassRose(h);
     this.drawScaleBar(h);
+    if (frame.padCursor) this.drawPadCursor(frame.padCursor);
   }
 
   private redrawLayer(geo: ChartGeography, key: string, pw: number, ph: number, dpr: number): void {
@@ -1119,6 +1122,31 @@ export class ChartView {
       ctx.stroke();
     });
     if (lastLeg && !course.problem) this.drawDestination(lastLeg.to, frame.etaLabel);
+  }
+
+  /** The controller's crosshair, on top of everything the chart draws. */
+  private drawPadCursor(c: NonNullable<ChartFrame['padCursor']>): void {
+    const { ctx } = this;
+    ctx.save();
+    ctx.strokeStyle = c.snapped ? '#b3261e' : CHART_COLORS.ink;
+    ctx.fillStyle = 'rgba(179, 38, 30, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.grabbing ? 9 : 7, 0, Math.PI * 2);
+    if (c.grabbing) ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    for (const [dx, dy] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ] as const) {
+      ctx.moveTo(c.x + dx * 10, c.y + dy * 10);
+      ctx.lineTo(c.x + dx * 17, c.y + dy * 17);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   private drawDestination(p: Chart, label: string | undefined): void {

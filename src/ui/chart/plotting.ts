@@ -26,6 +26,8 @@ export interface PlottingOptions {
   canPlot(): boolean;
   /** Plan the course again after the waypoints change. */
   replot(): void;
+  /** The waypoint a controller cursor is over or holds, shown when the mouse isn't. */
+  padHover?: (() => number | undefined) | undefined;
 }
 
 /** Index to insert at so `p` splits the leg of `[from, ...waypoints]` it is closest to. */
@@ -50,7 +52,13 @@ export function nearestLeg(from: Chart, waypoints: readonly Chart[], p: Chart): 
   return best;
 }
 
-export function attachPlotting({ view, session, canPlot, replot }: PlottingOptions): Plotting {
+export function attachPlotting({
+  view,
+  session,
+  canPlot,
+  replot,
+  padHover,
+}: PlottingOptions): Plotting {
   const canvas = view.canvas;
   let dragWaypoint: number | undefined;
   let pan: { x: number; y: number; moved: boolean } | undefined;
@@ -146,7 +154,7 @@ export function attachPlotting({ view, session, canPlot, replot }: PlottingOptio
 
   return {
     get hoverWaypoint() {
-      return hoverWaypoint;
+      return padHover?.() ?? hoverWaypoint;
     },
     detach() {
       canvas.removeEventListener('pointerdown', onDown);
