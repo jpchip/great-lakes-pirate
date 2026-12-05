@@ -83,6 +83,8 @@ export interface ChartHudSnapshot {
    * report on its way, and the tier-5 warning. Added by the game, not the chart session.
    */
   law?: { text: string; danger: boolean }[] | undefined;
+  /** Set while a controller is in use: whether it drives the cursor or the HUD buttons. */
+  pad?: 'cursor' | 'hud' | undefined;
 }
 
 /** The chart card's weather lines (plan 04 §5.4, §12). */
@@ -124,6 +126,8 @@ export interface ChartHudSources {
   forecastSkill?: number;
   /** The furthest lead the ship's barometer gives, game hours; all leads when absent. */
   forecastHours?: number | undefined;
+  /** Pad in use: on the chart cursor, or on the HUD buttons. */
+  pad?: 'cursor' | 'hud' | undefined;
 }
 
 export const LOOKOUT_LABELS: Record<LookoutPref, string> = {
@@ -318,5 +322,6 @@ export function chartHud(src: ChartHudSources): ChartHudSnapshot {
     notice: src.notice,
     locked: src.locked,
     weather: weatherHud(src),
+    pad: src.pad,
   };
 }

@@ -1,9 +1,11 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
-import { keyName } from '../keys';
+import { keyName, padFamily } from '../keys';
+import { padLabel, pickPad, readPad, RESERVED_PAD_CODES } from '../../core/gamepad';
 import type { ReadonlySignal } from '@preact/signals';
 import {
   codeLabel,
   DEFAULT_BINDINGS,
+  PAD_DEFAULT_BINDINGS,
   REBINDABLE,
   RESERVED_CODES,
   type Action,
@@ -47,6 +49,10 @@ export interface SettingsMenuProps {
   update(change: (draft: Settings) => void): void;
   rebind(context: InputContext, action: Action, code: string): void;
   resetBindings(): void;
+  /** The controller's buttons, rebinding and reset (plan 13 §9). */
+  padBindings: ReadonlySignal<Bindings>;
+  rebindPad(context: InputContext, action: Action, code: string): void;
+  resetPadBindings(): void;
   close(): void;
   /** Shown under the preset picker when antialiasing waits for a reload. */
   reloadNote: ReadonlySignal<boolean>;
@@ -113,7 +119,7 @@ function Abandon({ abandon }: { abandon(): void }) {
   return (
     <span class="abandon-confirm">
       <span>End this captain's run for good?</span>
-      <button type="button" class="menu-button" onClick={() => setAsking(false)}>
+      <button type="button" class="menu-button" data-autofocus onClick={() => setAsking(false)}>
         Keep sailing
       </button>
       <button
@@ -388,7 +394,166 @@ function Sound({ audio, settings, update }: SettingsMenuProps) {
   );
 }
 
-function Controls({ bindings, rebind, resetBindings, settings, update }: SettingsMenuProps) {
+function Controls(props: SettingsMenuProps) {
+  const [device, setDevice] = useState<'keyboard' | 'controller'>('keyboard');
+  return (
+    <div class="menu-section">
+      <div class="menu-row" role="group" aria-label="Device">
+        {(['keyboard', 'controller'] as const).map((d) => (
+          <button
+            type="button"
+            key={d}
+            class={`menu-button${device === d ? ' primary' : ''}`}
+            data-testid={`controls-${d}`}
+            aria-pressed={device === d}
+            onClick={() => setDevice(d)}
+          >
+            {d === 'keyboard' ? 'Keyboard and mouse' : 'Controller'}
+          </button>
+        ))}
+      </div>
+      {device === 'keyboard' ? <KeyboardControls {...props} /> : <ControllerControls {...props} />}
+    </div>
+  );
+}
+
+/** The controller's own settings and buttons (core/gamepad). */
+function ControllerControls({
+  padBindings,
+  rebindPad,
+  resetPadBindings,
+  settings,
+  update,
+}: SettingsMenuProps) {
+  const [listening, setListening] = useState<[InputContext, Action] | undefined>(undefined);
+
+  // Listens for the next pad button. Whatever is held when listening starts (the A that
+  // opened it) doesn't count. Menu (Start), Esc or a click cancels.
+  useLayoutEffect(() => {
+    if (!listening) return undefined;
+    const [context, action] = listening;
+    let raf = 0;
+    let previous: ReadonlySet<string> | undefined;
+    const cancel = (): void => setListening(undefined);
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.code !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      cancel();
+    };
+    const tick = (): void => {
+      raf = requestAnimationFrame(tick);
+      const pad = pickPad(navigator.getGamepads?.() ?? []);
+      if (!pad) return;
+      const now = readPad(pad, previous ?? new Set(), 0.18).down;
+      if (previous) {
+        for (const code of now) {
+          if (previous.has(code)) continue;
+          if (RESERVED_PAD_CODES.includes(code)) return cancel();
+          rebindPad(context, action, code);
+          return cancel();
+        }
+      }
+      previous = now;
+    };
+    raf = requestAnimationFrame(tick);
+    window.addEventListener('keydown', onKey, true);
+    const t = window.setTimeout(() => window.addEventListener('mousedown', cancel, true), 0);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('mousedown', cancel, true);
+    };
+  }, [listening, rebindPad]);
+
+  const p = settings.value.pad;
+  return (
+    <>
+      <p class="menu-note">
+        Select a button, then press the new button on the controller. Menu, Esc or a click cancels.
+        A stick direction works too. Menu is always the pause button.
+      </p>
+      <label class="menu-row">
+        <span>Stick dead zone</span>
+        <input
+          type="range"
+          min="0.05"
+          max="0.4"
+          step="0.01"
+          data-testid="pad-deadzone"
+          value={p.deadzone}
+          onInput={(e) => {
+            const v = Number((e.currentTarget as HTMLInputElement).value);
+            update((s) => (s.pad.deadzone = v));
+          }}
+        />
+      </label>
+      <label class="menu-row">
+        <span>Look speed on foot</span>
+        <input
+          type="range"
+          min="0.25"
+          max="3"
+          step="0.05"
+          data-testid="pad-look"
+          value={p.lookSensitivity}
+          onInput={(e) => {
+            const v = Number((e.currentTarget as HTMLInputElement).value);
+            update((s) => (s.pad.lookSensitivity = v));
+          }}
+        />
+      </label>
+      <Toggle
+        label="Invert look up and down"
+        checked={p.invertY}
+        onChange={(on) => update((s) => (s.pad.invertY = on))}
+      />
+      {KEY_GROUPS.map(([context, title]) => {
+        const keys = padBindings.value[context];
+        return (
+          <div class="menu-keys" key={context} data-testid={`padkeys-${context}`}>
+            <h3 class="menu-keys-title">{title}</h3>
+            {(REBINDABLE[context] ?? []).map((action) => {
+              const codes = keys[action] ?? [];
+              const was = PAD_DEFAULT_BINDINGS[context][action] ?? [];
+              const changed = codes.join() !== was.join();
+              const on = listening?.[0] === context && listening[1] === action;
+              return (
+                <div class="menu-row" key={action}>
+                  <span>{ACTION_LABELS[action] ?? action}</span>
+                  <button
+                    type="button"
+                    class={`menu-key${changed ? ' changed' : ''}${on ? ' listening' : ''}`}
+                    data-testid={`padbind-${context}-${action}`}
+                    onClick={() => setListening([context, action])}
+                  >
+                    {on
+                      ? 'Press a button…'
+                      : codes.length
+                        ? codes.map((c) => padLabel(c, padFamily.value)).join(' / ')
+                        : 'Unbound'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+      <button type="button" class="menu-button" onClick={resetPadBindings}>
+        Reset controller to defaults
+      </button>
+    </>
+  );
+}
+
+function KeyboardControls({
+  bindings,
+  rebind,
+  resetBindings,
+  settings,
+  update,
+}: SettingsMenuProps) {
   const [listening, setListening] = useState<[InputContext, Action] | undefined>(undefined);
 
   // A layout effect, so the keys are listened for before "Press a key…" shows.
@@ -423,7 +588,7 @@ function Controls({ bindings, rebind, resetBindings, settings, update }: Setting
 
   const a = settings.value.access;
   return (
-    <div class="menu-section">
+    <>
       <p class="menu-note">Click a key, then press the new key or mouse button. Esc cancels.</p>
       <Toggle
         label="Crouch toggles instead of hold"
@@ -476,7 +641,7 @@ function Controls({ bindings, rebind, resetBindings, settings, update }: Setting
       <button type="button" class="menu-button" onClick={resetBindings}>
         Reset keys to defaults
       </button>
-    </div>
+    </>
   );
 }
 

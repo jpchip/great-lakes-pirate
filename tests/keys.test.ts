@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_BINDINGS, rebind } from '../src/core/input';
-import { keyName, keyText, shortKey } from '../src/ui/keys';
+import { afterEach, describe, expect, it } from 'vitest';
+import { padFamilyOf } from '../src/core/gamepad';
+import { DEFAULT_BINDINGS, PAD_DEFAULT_BINDINGS, rebind } from '../src/core/input';
+import {
+  activeDevice,
+  keyName,
+  keyText,
+  padFamily,
+  setPadBindings,
+  shortKey,
+} from '../src/ui/keys';
 
 /** The keys named on screen follow the bindings (plan 13 §9). */
 
@@ -49,5 +57,63 @@ describe('key names on screen', () => {
     expect(shortKey('Digit2')).toBe('2');
     const b = rebind(DEFAULT_BINDINGS, 'sailing', 'GoAshore', 'Mouse3');
     expect(keyName('GoAshore', 'sailing', b)).toBe('Mouse 4');
+  });
+});
+
+describe('controller prompts', () => {
+  const pad = (family: 'xbox' | 'playstation' | 'switch' = 'xbox') => {
+    activeDevice.value = 'pad';
+    padFamily.value = family;
+  };
+  afterEach(() => {
+    activeDevice.value = 'kbm';
+    padFamily.value = 'xbox';
+    setPadBindings(PAD_DEFAULT_BINDINGS);
+  });
+
+  it('names the pad buttons while the pad is the active device', () => {
+    pad();
+    expect(keyName('Interact', 'sailing')).toBe('A');
+    expect(keyName('Interact', 'onFoot')).toBe('X');
+    expect(keyText('Hold F to look her over', 'sailing')).toBe('Hold A to look her over');
+    expect(keyText('F look her over · H hail', 'sailing')).toBe('A look her over · Y hail');
+  });
+
+  it('uses the family names for the buttons', () => {
+    pad('playstation');
+    expect(keyName('Interact', 'sailing')).toBe('Cross');
+    expect(keyName('Fire', 'sailing')).toBe('R2');
+    pad('switch');
+    expect(keyName('Interact', 'sailing')).toBe('B');
+  });
+
+  it('falls back to the key when the pad has nothing bound, and when the keys are in use', () => {
+    pad();
+    expect(keyName('Port', 'sailing')).toBe('P');
+    activeDevice.value = 'kbm';
+    expect(keyName('Interact', 'sailing')).toBe('F');
+    expect(keyText('Hold F to look her over', 'sailing', DEFAULT_BINDINGS)).toBe(
+      'Hold F to look her over',
+    );
+  });
+
+  it('follows a rebound pad button', () => {
+    pad();
+    setPadBindings({
+      ...PAD_DEFAULT_BINDINGS,
+      sailing: { ...PAD_DEFAULT_BINDINGS.sailing, Interact: ['PadNorth'] },
+    });
+    expect(keyName('Interact', 'sailing')).toBe('Y');
+  });
+
+  it('guesses the family from the pad id', () => {
+    expect(padFamilyOf('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)')).toBe(
+      'playstation',
+    );
+    expect(padFamilyOf('Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)')).toBe(
+      'switch',
+    );
+    expect(padFamilyOf('Xbox 360 Controller (XInput STANDARD GAMEPAD)')).toBe('xbox');
+    expect(padFamilyOf('Mystery pad')).toBe('generic');
   });
 });

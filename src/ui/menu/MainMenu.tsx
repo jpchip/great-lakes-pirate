@@ -9,6 +9,7 @@ import { Portrait } from './Portrait';
 import { EndScreen } from '../end/EndScreen';
 import type { LastRun } from '../../sim/run/run-end';
 import type { HallRecord } from '../../sim/run/hall';
+import type { MenuNav } from '../nav/nav';
 import { LESSONS, type LessonId } from '../../sim/tutorial/lessons';
 
 /**
@@ -26,6 +27,8 @@ export type MenuChoice =
   | { kind: 'tutorial'; lesson: LessonId };
 
 export interface MainMenuProps {
+  /** Menu navigation by keys and pad; its Back steps back like Esc. */
+  nav?: MenuNav | undefined;
   saved: SavedRunSummary | undefined;
   /** Why the saved run can't be continued, if it can't. */
   savedProblem: string | undefined;
@@ -527,6 +530,7 @@ function Create({ back, start }: { back(): void; start(setup: NewRunSetup): void
 }
 
 export function MainMenu({
+  nav,
   saved,
   savedProblem,
   lastRun,
@@ -548,13 +552,20 @@ export function MainMenu({
   };
   // Esc steps back to the title (plan 13 §6); the front page opened from the Hall returns there.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.code !== 'Escape' || current.current === 'title') return;
-      e.preventDefault();
+    const back = (): boolean => {
+      if (current.current === 'title') return false;
       setScreen(current.current === 'lastRun' ? 'hall' : 'title');
+      return true;
+    };
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.code === 'Escape' && back()) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const unregister = nav?.setBack(back);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      unregister?.();
+    };
   }, []);
   return (
     <div class="front" data-testid="front-menu" data-screen={screen}>
@@ -595,6 +606,9 @@ export function MainMenu({
             update={settings.update}
             rebind={settings.rebind}
             resetBindings={settings.resetBindings}
+            padBindings={settings.padBindings}
+            rebindPad={settings.rebindPad}
+            resetPadBindings={settings.resetPadBindings}
             close={() => setScreen('title')}
             reloadNote={NO_RELOAD_NOTE}
             audio={settings.audio}

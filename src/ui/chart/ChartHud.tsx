@@ -38,7 +38,12 @@ export function ChartHud({
   if (!c) return null;
   const enc = c.encounter;
   return (
-    <div class="chart-hud" data-testid="chart-hud" data-trip={c.trip}>
+    <div
+      class="chart-hud"
+      data-testid="chart-hud"
+      data-trip={c.trip}
+      aria-modal={c.pad === 'hud' ? 'true' : undefined}
+    >
       {c.locked && <ChartLockedBanner />}
       <div class="chart-card chart-log" data-testid="chart-log">
         <div class="chart-kicker">{c.trip === 'look' ? 'The chart' : 'On the chart'}</div>
@@ -159,14 +164,27 @@ export function ChartHud({
             </button>
           </div>
         )}
-        <div class="chart-help">
-          Click to add waypoints (they snap to ports), drag to move them, right-click to remove,
-          Shift-click to insert. Drag the chart to pan, wheel to zoom.
-        </div>
+        {c.pad ? (
+          <div class="chart-help" data-testid="chart-pad-help">
+            {c.pad === 'hud'
+              ? 'D-pad: choose · A: press · B or RB: back to the chart.'
+              : 'Left stick: cursor · right stick: pan · LT/RT: zoom · A: plot or grab · X: delete · Y: insert · B: undo · RB: chart buttons.'}
+          </div>
+        ) : (
+          <div class="chart-help">
+            Click to add waypoints (they snap to ports), drag to move them, right-click to remove,
+            Shift-click to insert. Drag the chart to pan, wheel to zoom.
+          </div>
+        )}
       </div>
       {c.weather && <WeatherCard weather={c.weather} setForecast={actions.setForecast} />}
       {enc && (
-        <div class="chart-card chart-encounter" data-testid="chart-encounter" role="dialog">
+        <div
+          class="chart-card chart-encounter"
+          data-testid="chart-encounter"
+          role="dialog"
+          aria-modal="true"
+        >
           <div class="chart-kicker">{enc.kind}</div>
           <div class="chart-encounter-name">{enc.name}</div>
           <p>{enc.text}</p>
@@ -176,6 +194,7 @@ export function ChartHud({
               type="button"
               class="menu-button primary"
               data-testid="encounter-engage"
+              data-autofocus
               onClick={() => actions.answer('engage')}
             >
               {enc.engageLabel}
@@ -204,7 +223,12 @@ export function ChartHud({
         </div>
       )}
       {c.notice && !enc && (
-        <div class="chart-card chart-encounter" data-testid="chart-notice" role="status">
+        <div
+          class="chart-card chart-encounter"
+          data-testid="chart-notice"
+          role="status"
+          aria-modal="true"
+        >
           <div class="chart-encounter-name">{c.notice.title}</div>
           <p>{c.notice.text}</p>
           <div class="chart-row">
@@ -212,6 +236,7 @@ export function ChartHud({
               type="button"
               class="menu-button primary"
               data-testid="chart-notice-ok"
+              data-autofocus
               onClick={actions.dismissNotice}
             >
               Very well

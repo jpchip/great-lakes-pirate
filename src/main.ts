@@ -9,7 +9,7 @@ import {
   PAD_DEFAULT_BINDINGS,
   type InputContext,
 } from './core/input';
-import type { PadSnapshot } from './core/gamepad';
+import { padFamilyOf, type PadSnapshot } from './core/gamepad';
 import { createLoop } from './core/loop';
 import { Rng } from './core/rng';
 import {
@@ -196,9 +196,10 @@ import { NoticeBoard } from './ui/hud/notices';
 import { offersChart } from './sim/terrain/zone-edge';
 import { arenaLoadingScreen, loadingScreen, type Arrival } from './ui/loading/model';
 import { mountGameUi } from './ui/mount';
+import { createMenuNav } from './ui/nav/nav';
 import { showMainMenu } from './ui/menu/mount-menu';
 import { applyAccess, signalRed } from './ui/access';
-import { setKeyBindings } from './ui/keys';
+import { setActiveDevice, setKeyBindings, setPadBindings } from './ui/keys';
 import { setChartSignalRed } from './render/chart/chart-view';
 import { showMobileWarning } from './ui/menu/mobile-warning';
 import { hallRecords } from './sim/run/hall';
@@ -593,12 +594,27 @@ async function boot(): Promise<void> {
   const hall = prepared.db ? hallRecords(await readHall(prepared.db).catch(() => [])) : [];
   // The main menu (Phase 4 piece C) comes up before the game boots into a run, unless a
   // check asks to start somewhere (START_SWITCHES).
+  // Menu navigation (plan 13 §9): active in the main menu, then wherever the game's input
+  // is in the menu context, except while a key is being rebound.
+  const navInput: { current: InputMapper | undefined } = { current: undefined };
+  const chartTravelRef: { current: ChartTravel | undefined } = { current: undefined };
+  const menuNav = createMenuNav({
+    isActive: () =>
+      (!navInput.current ||
+        navInput.current.context === 'menu' ||
+        // On the chart the pad drives the cursor, except over a card or the HUD buttons.
+        (navInput.current.context === 'chart' && !!chartTravelRef.current?.padNavActive())) &&
+      !document.querySelector('.menu-key.listening'),
+  });
   let choice: MenuChoice | undefined = devNewRun(params);
   if (!START_SWITCHES.some((k) => params.has(k))) {
     machine.transition('mainMenu');
+    // Arrow keys and the pad move through the menu before the game's input exists.
+    menuNav.startLoop();
     const menuRoot =
       document.getElementById('ui') ?? document.body.appendChild(document.createElement('div'));
     choice = await showMainMenu({
+      nav: menuNav,
       root: menuRoot,
       settings,
       storage: browserStorage(),
@@ -746,6 +762,9 @@ async function boot(): Promise<void> {
   );
   input.padDeadzone = settings.value.pad.deadzone;
   input.attach(window);
+  navInput.current = input;
+  // A pad press the menu used is not also a game press when the screen closes.
+  menuNav.afterCommand = () => input.endTick();
   const ctx: GameContext = {
     state,
     world: createGameWorld(),
@@ -1422,6 +1441,7 @@ async function boot(): Promise<void> {
     if (journal) input.bindings.chart = { ...input.bindings.chart, Journal: journal };
     // The keys named on screen follow the bindings (plan 13 §9).
     setKeyBindings(input.bindings);
+    setPadBindings(input.padBindings);
     sailing.state.manualTrim = s.sailing.manualTrim;
     if (audio) audio.captions.enabled = s.ui.captions;
   };
@@ -1464,6 +1484,7 @@ async function boot(): Promise<void> {
   /** Puts the tier-5 front page away (piece F); set once the papers are attached. */
   const frontPageRef: { current: (() => void) | undefined } = { current: undefined };
   const ui = mountGameUi({
+    nav: menuNav,
     // The port screen's tab, heard: the harbor master's bell, the saloon's room (piece J).
     onPortTab: (tab) => audio?.portTab(tab),
     root: uiRoot,
@@ -2655,6 +2676,69 @@ async function boot(): Promise<void> {
     },
     { capture: true },
   );
+  // The pad at sea (plan 13 §9): the right stick orbits the camera, and while aiming it
+  // moves a gunsight on the screen instead, drawn toward a ship near it by the aim assist.
+  const reticle = document.createElement('div');
+  reticle.className = 'pad-reticle';
+  reticle.hidden = true;
+  reticle.setAttribute('aria-hidden', 'true');
+  uiRoot.appendChild(reticle);
+  const padCursor = { x: 0, y: -0.1 };
+  const padProbe = { x: 0, y: 0 };
+  let padWasAiming = false;
+  const padAimFrame = (frameSeconds: number): void => {
+    input.padAim = aim.active;
+    if (!cameraRig) return;
+    if (cameraRig.mouseMoved) {
+      // The mouse took over from the pad.
+      cameraRig.mouseMoved = false;
+      input.padActive = false;
+    }
+    const sailing = machine.mode === 'sailing' && input.context === 'sailing';
+    const usePad = input.padActive && sailing && frameSeconds > 0;
+    const showing = usePad && aim.active;
+    reticle.hidden = !showing;
+    if (!usePad) {
+      padWasAiming = false;
+      return;
+    }
+    const pad = settings.value.pad;
+    const stick = input.look(1, 1, pad.invertY);
+    if (!aim.active) {
+      padWasAiming = false;
+      // 500 px/s at full tilt is a drag of the mouse across half the screen.
+      cameraRig.stickOrbit(stick.dx * 500 * frameSeconds, stick.dy * 500 * frameSeconds);
+      return;
+    }
+    if (!padWasAiming) {
+      padWasAiming = true;
+      padCursor.x = 0;
+      padCursor.y = -0.1;
+    }
+    const speed = 1.6 * pad.aimSpeed * frameSeconds;
+    padCursor.x = Math.max(-1, Math.min(1, padCursor.x + stick.dx * speed));
+    padCursor.y = Math.max(-1, Math.min(1, padCursor.y - stick.dy * speed));
+    // Assist: the nearest ship on the screen within a hand's width draws the cursor in,
+    // less so while the stick is pushed hard (you are choosing a different one).
+    const pull = pad.aimAssist === 'high' ? 6 : pad.aimAssist === 'low' ? 2.5 : 0;
+    if (pull > 0) {
+      const push = Math.hypot(stick.dx, stick.dy);
+      let best: { x: number; y: number; d: number } | undefined;
+      for (const t of aim.targetPoints()) {
+        if (!cameraRig.project(t.x, 3, t.z, padProbe)) continue;
+        const d = Math.hypot(padProbe.x - padCursor.x, padProbe.y - padCursor.y);
+        if (d < 0.18 && (!best || d < best.d)) best = { x: padProbe.x, y: padProbe.y, d };
+      }
+      if (best) {
+        const k = Math.min(1, pull * frameSeconds) * (push > 0.6 ? 0.25 : 1);
+        padCursor.x += (best.x - padCursor.x) * k;
+        padCursor.y += (best.y - padCursor.y) * k;
+      }
+    }
+    cameraRig.setCursorNdc(padCursor.x, padCursor.y);
+    reticle.style.left = `${((padCursor.x + 1) / 2) * 100}%`;
+    reticle.style.top = `${((1 - padCursor.y) / 2) * 100}%`;
+  };
   // Tab is the aim key at the helm: the browser mustn't move focus with it.
   window.addEventListener('keydown', (e) => {
     if (input.context !== 'sailing') return;
@@ -6790,6 +6874,8 @@ async function boot(): Promise<void> {
     ],
   });
   travelRef.current = chartTravel;
+  chartTravelRef.current = chartTravel;
+  menuNav.setBack(() => chartTravel.padBack());
   // The law reads the ship's live place, not the last save's (decay, crimes, the HUD).
   // In an arena the ship is in the arena's own space: the saved place stands.
   // In an arena the law reads where the encounter is on the chart, so a capture at sea is
@@ -7230,7 +7316,8 @@ async function boot(): Promise<void> {
         if (refused) showNotice(refused);
       }
       if (sameContext && machine.mode === 'sailing' && !machine.gameplayPaused && !changingZone) {
-        aim.step(input, fireOnSea);
+        // The pad's fire button needs no click on the sea to count.
+        aim.step(input, fireOnSea || input.padActive);
       } else if (aim.active && (machine.mode !== 'sailing' || input.context !== 'sailing')) {
         aim.exit();
       }
@@ -7239,7 +7326,11 @@ async function boot(): Promise<void> {
     frame(alpha, frameSeconds) {
       // The controller is read once a frame; its presses wait for the next tick like keys.
       if (typeof navigator !== 'undefined' && navigator.getGamepads && !document.hidden) {
-        input.poll(navigator.getGamepads() as ArrayLike<PadSnapshot | null>);
+        const pads = navigator.getGamepads() as ArrayLike<PadSnapshot | null>;
+        input.poll(pads);
+        // After the poll, so a screen that B closes has already cleared the press.
+        menuNav.frame(pads, performance.now());
+        setActiveDevice(input.padActive, padFamilyOf(input.padId));
       }
       tutorialTick?.(frameSeconds);
       if (falseLights) {
@@ -7250,6 +7341,7 @@ async function boot(): Promise<void> {
       audio?.update(frameSeconds, machine.mode, machine.hasOverlay('loading'));
       if (audio) audioCuesToDataset(audio);
       ui.setSpyglass(cameraRig?.ship.spyglass ?? false);
+      padAimFrame(frameSeconds);
       if (cameraRig) {
         cameraRig.ship.setAim(aim.camera());
         cameraRig.setAimCursor(aim.active);
