@@ -418,3 +418,23 @@ describe('in the game', () => {
     expect(bay.fittings?.upgrades.map((u) => u.id)).toContain('upgrade.marine_telescope');
   });
 });
+
+describe('spoon-bladed sweeps', () => {
+  it('row a third faster and turn half again as quick, and are sold at yard and chandlery', () => {
+    const u = upgradeDefs().get('upgrade.spoon_sweeps');
+    expect(u?.sources).toEqual(['shipyard', 'chandlery']);
+    const fit = fitShip(T1, defaultHazardRules(), ['upgrade.spoon_sweeps']);
+    expect(fit.record.sweepsKn).toBeCloseTo(T1.sweepsKn * 1.33);
+    expect(fit.record.sweepsTurnDegS).toBeCloseTo(T1.sweepsTurnDegS * 1.5);
+    const base = compileSailingClass(T1, defaultHandling());
+    const fast = compileSailingClass(fit.record, defaultHandling());
+    expect(fast.sweepsSpeed).toBeGreaterThan(base.sweepsSpeed);
+    expect(fast.sweepsTurnRate).toBeGreaterThan(base.sweepsTurnRate);
+  });
+
+  it('leave a hull with no sweeps without them', () => {
+    const t3 = sailShipRecord(T3_SCHOONER_ID);
+    const fit = fitShip(t3, defaultHazardRules(), ['upgrade.spoon_sweeps']);
+    expect(fit.record.sweepsKn).toBe(t3.sweepsKn);
+  });
+});

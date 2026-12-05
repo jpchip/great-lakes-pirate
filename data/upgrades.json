@@ -300,5 +300,19 @@
     },
     "needsGun": true,
     "fameTier": 2
+  },
+  {
+    "id": "upgrade.spoon_sweeps",
+    "name": "Spoon-bladed sweeps",
+    "category": "utility",
+    "blurb": "Longer ash sweeps with spooned blades and leathered tholes: she rows a third faster and turns half again as quick under oars. No use to a ship that carries no sweeps.",
+    "priceCents": 3000,
+    "sources": ["shipyard", "chandlery"],
+    "installHours": 2,
+    "transferable": false,
+    "effects": {
+      "sweepsMul": 1.33,
+      "sweepsTurnMul": 1.5
+    }
   }
 ]
