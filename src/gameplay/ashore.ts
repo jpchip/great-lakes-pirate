@@ -174,6 +174,8 @@ export interface AshoreDeps {
   /** Cast away from a lost ship (decision 2), you've reached dry land. */
   castawayLanded?(): void;
   look: PointerLook;
+  /** The controller's right stick as pixels of look for a frame (core/input.ts `look`). */
+  padLook?: ((frameSeconds: number) => { dx: number; dy: number }) | undefined;
   /**
    * Where a docks district sits in this zone (Phase 7): its frame from the harbor's set
    * piece. Without it, every landing is piece A's stand-in scene.
@@ -2009,8 +2011,8 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     if (scene.ground instanceof CaveGround) {
       scene.ground.ref = inBoat ? 0 : character.position.y;
     }
-    const ahead = (input.isDown('MoveForward') ? 1 : 0) - (input.isDown('MoveBack') ? 1 : 0);
-    const side = (input.isDown('MoveRight') ? 1 : 0) - (input.isDown('MoveLeft') ? 1 : 0);
+    const ahead = input.axis('MoveBack', 'MoveForward');
+    const side = input.axis('MoveLeft', 'MoveRight');
     if (inBoat && boat) {
       resetLean(lean);
       warmthTick(dt);
@@ -2303,7 +2305,10 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         view?.render(alpha, ctx.sea.time, frameSeconds);
         return;
       }
-      const { dx, dy } = deps.look.consume();
+      const mouse = deps.look.consume();
+      const stick = deps.padLook?.(frameSeconds) ?? { dx: 0, dy: 0 };
+      const dx = mouse.dx + stick.dx;
+      const dy = mouse.dy + stick.dy;
       const cam = inBoat ? rowCamera : walkCamera;
       cam.look(dx, dy);
       const p = character.position;

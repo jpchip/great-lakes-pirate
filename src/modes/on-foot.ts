@@ -78,8 +78,8 @@ export function createOnFootMode(
       stepCharacter(
         character,
         {
-          forward: (input.isDown('MoveForward') ? 1 : 0) - (input.isDown('MoveBack') ? 1 : 0),
-          right: (input.isDown('MoveRight') ? 1 : 0) - (input.isDown('MoveLeft') ? 1 : 0),
+          forward: input.axis('MoveBack', 'MoveForward'),
+          right: input.axis('MoveLeft', 'MoveRight'),
           run: input.isDown('Sprint'),
           crouch: input.isDown('Crouch'),
           jump: input.pressed('Jump'),

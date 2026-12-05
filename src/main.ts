@@ -2,7 +2,14 @@ import { Raycaster, Vector2, Vector3 } from 'three';
 import { chartToZone, zoneToChart } from './core/coords';
 import { SECONDS_PER_GAME_DAY, dayAndHour, parseTimeWarp } from './core/time';
 import { EventBus } from './core/events';
-import { codeLabel, DEFAULT_BINDINGS, InputMapper, type InputContext } from './core/input';
+import {
+  codeLabel,
+  DEFAULT_BINDINGS,
+  InputMapper,
+  PAD_DEFAULT_BINDINGS,
+  type InputContext,
+} from './core/input';
+import type { PadSnapshot } from './core/gamepad';
 import { createLoop } from './core/loop';
 import { Rng } from './core/rng';
 import {
@@ -315,6 +322,8 @@ const AUTOSAVE_INTERVAL_MS = 2 * 60_000;
 
 /** The fog fade's length (ui/theme.css `.loading`), so a zone swaps out of sight. */
 const FADE_MS = 650;
+/** Right-stick look at full tilt, in pixels of mouse look per second (about a turn in 3 s). */
+const PAD_LOOK_PIXELS_PER_SECOND = 700;
 /** How far past the ice road's end the hand sled may lie and still carry what you buy, m. */
 const SLED_AT_END_M = 30;
 
@@ -730,7 +739,11 @@ async function boot(): Promise<void> {
   const zoneFrame = (z: LoadedZone | undefined, def: ZoneDef) =>
     z ? manifestFrame(z.manifest) : defFrame(def);
   const weatherSource = { state: state.environment.weather, frame: zoneFrame(zone, zoneData) };
-  const input = new InputMapper(applyBindingOverrides(DEFAULT_BINDINGS, settings.value.bindings));
+  const input = new InputMapper(
+    applyBindingOverrides(DEFAULT_BINDINGS, settings.value.bindings),
+    applyBindingOverrides(PAD_DEFAULT_BINDINGS, settings.value.padBindings),
+  );
+  input.padDeadzone = settings.value.pad.deadzone;
   input.attach(window);
   const ctx: GameContext = {
     state,
@@ -1399,6 +1412,8 @@ async function boot(): Promise<void> {
     input.setToggle('Crouch', s.access.crouchToggle);
     input.setToggle('Sprint', s.access.runToggle);
     input.bindings = applyBindingOverrides(DEFAULT_BINDINGS, s.bindings);
+    input.padBindings = applyBindingOverrides(PAD_DEFAULT_BINDINGS, s.padBindings);
+    input.padDeadzone = s.pad.deadzone;
     // M back off the chart follows M onto it.
     const toggle = input.bindings.sailing.ToggleChart;
     if (toggle) input.bindings.chart = { ...input.bindings.chart, ToggleChart: toggle };
@@ -4528,6 +4543,12 @@ async function boot(): Promise<void> {
     // Rowed ashore from the wreck: on to the nearest yard (Phase 7 piece A, decision 2).
     castawayLanded: () => abandon.cameAshore(),
     look: footLook,
+    padLook: (seconds) =>
+      input.look(
+        seconds,
+        PAD_LOOK_PIXELS_PER_SECOND * settings.value.pad.lookSensitivity,
+        settings.value.pad.invertY,
+      ),
     // Counters ashore (piece F): a shop's tab by day, the bar, and the back room after dark.
     shop: ({ def, model }, mark) => {
       const found = shopPrompt(model.layout.buildings, mark, gameTools().file, {
@@ -7192,6 +7213,10 @@ async function boot(): Promise<void> {
       input.endTick();
     },
     frame(alpha, frameSeconds) {
+      // The controller is read once a frame; its presses wait for the next tick like keys.
+      if (typeof navigator !== 'undefined' && navigator.getGamepads && !document.hidden) {
+        input.poll(navigator.getGamepads() as ArrayLike<PadSnapshot | null>);
+      }
       tutorialTick?.(frameSeconds);
       if (falseLights) {
         const sun = sunAt(state.environment.clock.gameSeconds).elevationRad;
