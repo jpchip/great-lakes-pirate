@@ -596,9 +596,13 @@ async function boot(): Promise<void> {
   // Menu navigation (plan 13 §9): active in the main menu, then wherever the game's input
   // is in the menu context, except while a key is being rebound.
   const navInput: { current: InputMapper | undefined } = { current: undefined };
+  const chartTravelRef: { current: ChartTravel | undefined } = { current: undefined };
   const menuNav = createMenuNav({
     isActive: () =>
-      (!navInput.current || navInput.current.context === 'menu') &&
+      (!navInput.current ||
+        navInput.current.context === 'menu' ||
+        // On the chart the pad drives the cursor, except over a card or the HUD buttons.
+        (navInput.current.context === 'chart' && !!chartTravelRef.current?.padNavActive())) &&
       !document.querySelector('.menu-key.listening'),
   });
   let choice: MenuChoice | undefined = devNewRun(params);
@@ -6782,6 +6786,8 @@ async function boot(): Promise<void> {
     ],
   });
   travelRef.current = chartTravel;
+  chartTravelRef.current = chartTravel;
+  menuNav.setBack(() => chartTravel.padBack());
   // The law reads the ship's live place, not the last save's (decay, crimes, the HUD).
   // In an arena the ship is in the arena's own space: the saved place stands.
   // In an arena the law reads where the encounter is on the chart, so a capture at sea is
