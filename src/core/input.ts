@@ -430,16 +430,6 @@ export class InputMapper {
     return [this.padAxes[i] ?? 0, this.padAxes[i + 1] ?? 0];
   }
 
-  /** True if a pad code went down since the last `endTick()` (like `pressed`, for a raw code). */
-  padPressed(code: string): boolean {
-    return this.pressedThisTick.has(code);
-  }
-
-  /** Whether a pad code (a button or stick direction) is held now. */
-  padHeld(code: string): boolean {
-    return this.padDown.has(code);
-  }
-
   endTick(): void {
     this.pressedThisTick.clear();
     this.triggered.clear();
