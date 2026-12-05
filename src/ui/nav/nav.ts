@@ -1,5 +1,6 @@
 import type { PadSnapshot } from '../../core/gamepad';
 import { PadNav, type NavCommand } from './pad-nav';
+import { openOsk } from './osk';
 import { cycleIndex, nearestIndex, pickNeighbor, type Dir } from './spatial';
 
 /**
@@ -89,6 +90,10 @@ const isTextual = (el: Element): boolean =>
   el instanceof HTMLTextAreaElement ||
   (el instanceof HTMLInputElement &&
     !['checkbox', 'radio', 'button', 'submit', 'range', 'file'].includes(el.type));
+
+/** A one-line text field the on-screen keyboard can type into. */
+const isTextInput = (el: HTMLInputElement): boolean =>
+  ['text', 'search', ''].includes(el.type) && !el.readOnly && !el.disabled;
 
 export function createMenuNav(options: MenuNavOptions): MenuNav {
   const pads = new PadNav();
@@ -187,6 +192,26 @@ export function createMenuNav(options: MenuNavOptions): MenuNav {
     el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
   };
 
+  let keyboardOpen = false;
+  /** The pad's A on a text field opens the on-screen keyboard over its screen. */
+  const openKeyboard = (target: HTMLInputElement): void => {
+    if (keyboardOpen) return;
+    keyboardOpen = true;
+    const root =
+      target.closest<HTMLElement>('#ui') ?? document.getElementById('ui') ?? document.body;
+    let unregister = (): void => {};
+    const handle = openOsk(target, root, () => {
+      keyboardOpen = false;
+      unregister();
+      lastScope = activeScope();
+      focusEl(target);
+    });
+    unregister = nav.setBack(() => {
+      handle.close();
+      return true;
+    });
+  };
+
   const back = (): void => {
     for (let i = backs.length - 1; i >= 0; i--) {
       if (backs[i]?.()) return;
@@ -211,6 +236,7 @@ export function createMenuNav(options: MenuNavOptions): MenuNav {
       case 'confirm': {
         const el = document.activeElement;
         if (el instanceof HTMLSelectElement) cycleSelect(el, 1);
+        else if (el instanceof HTMLInputElement && isTextInput(el)) openKeyboard(el);
         else if (el instanceof HTMLElement && !isTextual(el) && !disabled(el)) el.click();
         break;
       }
