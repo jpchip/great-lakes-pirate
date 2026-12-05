@@ -311,3 +311,27 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* The pad's cursor in build mode (gameplay/build-mode.ts padFrame). */
+.build-reticle {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--ink-blue-black);
+  pointer-events: none;
+  z-index: 5;
+}
+.build-reticle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: var(--ink-blue-black);
+  border-radius: 50%;
+}
