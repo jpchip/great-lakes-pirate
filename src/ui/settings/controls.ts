@@ -2,7 +2,9 @@ import { computed, signal, type ReadonlySignal, type Signal } from '@preact/sign
 import {
   bindingOverrides,
   DEFAULT_BINDINGS,
+  PAD_DEFAULT_BINDINGS,
   rebind,
+  rebindPad,
   type Action,
   type Bindings,
   type InputContext,
@@ -24,6 +26,10 @@ export interface SettingsControls {
   update(change: (draft: Settings) => void): void;
   rebind(context: InputContext, action: Action, code: string): void;
   resetBindings(): void;
+  /** The controller's buttons: defaults with the player's overrides. */
+  padBindings: ReadonlySignal<Bindings>;
+  rebindPad(context: InputContext, action: Action, code: string): void;
+  resetPadBindings(): void;
   audio: AudioControls | undefined;
 }
 
@@ -38,6 +44,9 @@ export function settingsControls(
   const current = signal(settings.value);
   settings.subscribe((s) => (current.value = s));
   const bindings = computed(() => applyBindingOverrides(DEFAULT_BINDINGS, current.value.bindings));
+  const padBindings = computed(() =>
+    applyBindingOverrides(PAD_DEFAULT_BINDINGS, current.value.padBindings),
+  );
   // The volumes live in the mixer; a signal copy re-renders the sliders as they move.
   const audioSettings = audio ? signal<AudioSettings>({ ...audio.settings }) : undefined;
   return {
@@ -49,6 +58,12 @@ export function settingsControls(
       settings.update((s) => (s.bindings = bindingOverrides(next)));
     },
     resetBindings: () => settings.update((s) => (s.bindings = {})),
+    padBindings,
+    rebindPad(context, action, code) {
+      const next = rebindPad(padBindings.value, context, action, code);
+      settings.update((s) => (s.padBindings = bindingOverrides(next, PAD_DEFAULT_BINDINGS)));
+    },
+    resetPadBindings: () => settings.update((s) => (s.padBindings = {})),
     audio:
       audio && audioSettings
         ? {
