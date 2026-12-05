@@ -98,6 +98,10 @@ const padSchema = z.object({
   /** On-foot look speed multiplier for the right stick. */
   lookSensitivity: z.number().min(0.25).max(3).catch(1),
   invertY: z.boolean().catch(false),
+  /** How strongly the aim cursor is drawn toward a ship near it. */
+  aimAssist: z.enum(['off', 'low', 'high']).catch('low'),
+  /** Aim cursor speed multiplier for the right stick. */
+  aimSpeed: z.number().min(0.4).max(2.5).catch(1),
 });
 
 export const settingsSchema = z.object({

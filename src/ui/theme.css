@@ -5276,3 +5276,42 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
     font-size: 52px;
   }
 }
+
+/* The pad's gunsight: the aim cursor, moved by the right stick (main.ts padAimFrame). */
+.pad-reticle {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--ink-blue-black),
+    inset 0 0 0 1px var(--ink-blue-black);
+  pointer-events: none;
+  z-index: 5;
+}
+.pad-reticle::before,
+.pad-reticle::after {
+  content: '';
+  position: absolute;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink-blue-black);
+}
+.pad-reticle::before {
+  left: 50%;
+  top: -7px;
+  width: 2px;
+  height: 46px;
+  margin-left: -1px;
+}
+.pad-reticle::after {
+  top: 50%;
+  left: -7px;
+  height: 2px;
+  width: 46px;
+  margin-top: -1px;
+}
+.pad-reticle[hidden] {
+  display: none;
+}
