@@ -5277,6 +5277,78 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   }
 }
 
+/* The pad's radial wheel (ui/hud/Wheel.tsx): choices on a ring, the first at the top. */
+.pad-wheel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 80vmin);
+  height: min(420px, 80vmin);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink-blue-black) 55%, transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+.pad-wheel-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--paper);
+  font-size: 1.1em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pad-wheel-slice {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border: 2px solid var(--ink-blue-black);
+  background: var(--paper);
+  color: var(--ink-blue-black);
+  white-space: nowrap;
+}
+.pad-wheel-slice.selected {
+  background: var(--ink-blue-black);
+  color: var(--paper);
+  outline: 3px solid var(--paper);
+}
+
+/* The on-screen keyboard (ui/nav/osk.ts): opened by the pad's A on a text field. */
+.osk {
+  width: min(560px, calc((100vw - 32px) / var(--ui-scale, 1)));
+}
+.osk-value {
+  min-height: 2.2em;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink-blue-black);
+  background: var(--paper);
+  font-size: 1.25em;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.osk-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.osk-key {
+  padding: 8px 0;
+  text-align: center;
+}
+.osk-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.osk-key[aria-pressed='true'] {
+  background: var(--ink-press);
+  color: var(--paper);
+}
+
 /* The pad's gunsight: the aim cursor, moved by the right stick (main.ts padAimFrame). */
 .pad-reticle {
   position: fixed;

@@ -102,7 +102,6 @@ export const PAD_DEFAULT_BINDINGS: Bindings = {
     Interact: ['PadSouth'],
     Hail: ['PadNorth'],
     ToggleChart: ['PadSelect'],
-    Journal: ['PadL3'],
     GoAshore: ['PadEast'],
     AimMode: ['PadLT'],
     Fire: ['PadRT'],
@@ -411,6 +410,11 @@ export class InputMapper {
     return this.codes(action).some((code) => this.held.has(code));
   }
 
+  /** Whether a pad code (a button or stick direction) is down now. */
+  isPadDown(code: string): boolean {
+    return this.padDown.has(code);
+  }
+
   /** True if an input bound to `action` went down since the last `endTick()`. */
   pressed(action: Action): boolean {
     return (
@@ -422,6 +426,12 @@ export class InputMapper {
   /** Presses an action for the next tick, as if its key went down: for on-screen buttons. */
   trigger(action: Action): void {
     this.triggered.add(action);
+  }
+
+  /** A stick after its dead zone, [x, y] each -1..1 (y grows downward). */
+  stickAxes(side: 'left' | 'right'): [number, number] {
+    const i = side === 'left' ? 0 : 2;
+    return [this.padAxes[i] ?? 0, this.padAxes[i + 1] ?? 0];
   }
 
   endTick(): void {

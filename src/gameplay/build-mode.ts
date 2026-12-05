@@ -147,6 +147,8 @@ const DIST_MAX = 90;
 const PITCH_MIN = 0.2;
 const PITCH_MAX = 1.45;
 const PAN_MS = 14;
+/** The pad's cursor speed over the canvas at full tilt, pixels a second. */
+const PAD_CURSOR_PX_S = 650;
 /** B opens build mode this far outside the bounds too, meters. */
 export const BUILD_MARGIN_M = 6;
 
@@ -654,6 +656,97 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     'ArrowRight',
   ]);
 
+  /**
+   * The pad in build mode: the left stick moves a cursor over the canvas, the right stick
+   * pans, the D-pad turns the view (left, right) and changes the level (up, down), the
+   * triggers zoom, A places (hold to drag, as the left mouse does), and the other buttons
+   * do what the keys do: B leaves, X toggles remove, Y picks up what's under the cursor,
+   * the bumpers turn the piece, Menu builds the plan, L3 and R3 change the piece. Hold View:
+   * the bumpers undo and redo, and Y shows the grid.
+   */
+  const PAD_KEYS: readonly [string, string, { ctrl: boolean; shift: boolean }][] = [
+    ['PadEast', 'KeyB', { ctrl: false, shift: false }],
+    ['PadWest', 'KeyX', { ctrl: false, shift: false }],
+    ['PadNorth', 'KeyQ', { ctrl: false, shift: false }],
+    ['PadLB', 'KeyR', { ctrl: false, shift: true }],
+    ['PadRB', 'KeyR', { ctrl: false, shift: false }],
+    ['PadSelect', 'Tab', { ctrl: false, shift: false }],
+    ['PadUp', 'PageUp', { ctrl: false, shift: false }],
+    ['PadDown', 'PageDown', { ctrl: false, shift: false }],
+    ['PadStart', 'Enter', { ctrl: false, shift: false }],
+  ];
+  /** With View held: the bumpers undo and redo, and Y shows the grid. */
+  const PAD_CHORD: readonly [string, string, { ctrl: boolean; shift: boolean }][] = [
+    ['PadLB', 'KeyZ', { ctrl: true, shift: false }],
+    ['PadRB', 'KeyY', { ctrl: true, shift: false }],
+    ['PadNorth', 'Tab', { ctrl: false, shift: false }],
+  ];
+  /** The next or previous piece in the palette, over every category. */
+  const stepPiece = (delta: number): void => {
+    const all = PALETTE_CATEGORIES.flatMap((c) => piecesIn(c.id));
+    if (!all.length) return;
+    const at = all.findIndex((p) => p.id === held?.id);
+    const next = all[(((at < 0 ? 0 : at + delta) % all.length) + all.length) % all.length];
+    if (next) actions.piece(next.id);
+  };
+  let padPlacing = false;
+  /** The pad's cursor, drawn over the canvas (the mouse has the system's own). */
+  let reticle: HTMLElement | undefined;
+  const hideReticle = (): void => {
+    reticle?.remove();
+    reticle = undefined;
+  };
+  const padFrame = (dt: number): void => {
+    const input = ctx.input;
+    if (!input.padActive) {
+      padPlacing = false;
+      hideReticle();
+      return;
+    }
+    const canvas = deps.canvas();
+    const [lx, ly] = input.stickAxes('left');
+    if (canvas && (lx || ly || !mouse)) {
+      const r = canvas.getBoundingClientRect();
+      const m = mouse ?? { x: r.width / 2, y: r.height / 2 };
+      mouse = {
+        x: Math.max(0, Math.min(r.width, m.x + lx * PAD_CURSOR_PX_S * dt)),
+        y: Math.max(0, Math.min(r.height, m.y + ly * PAD_CURSOR_PX_S * dt)),
+      };
+    }
+    if (canvas && mouse) {
+      if (!reticle) {
+        reticle = document.createElement('div');
+        reticle.className = 'build-reticle';
+        reticle.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(reticle);
+      }
+      const r = canvas.getBoundingClientRect();
+      reticle.style.left = `${r.left + mouse.x}px`;
+      reticle.style.top = `${r.top + mouse.y}px`;
+    }
+    const [rx, ry] = input.stickAxes('right');
+    if (rx || ry) {
+      const speed = PAN_MS * (0.4 + cam.dist / 40) * dt;
+      cam.tx += (-Math.sin(cam.yaw) * -ry + Math.cos(cam.yaw) * rx) * speed;
+      cam.tz += (-Math.cos(cam.yaw) * -ry - Math.sin(cam.yaw) * rx) * speed;
+    }
+    const turn = (input.padHeld('PadRight') ? 1 : 0) - (input.padHeld('PadLeft') ? 1 : 0);
+    if (turn) cam.yaw -= turn * 1.5 * dt;
+    const zoom = (input.padHeld('PadLT') ? 1 : 0) - (input.padHeld('PadRT') ? 1 : 0);
+    if (zoom) cam.dist = Math.max(DIST_MIN, Math.min(DIST_MAX, cam.dist * 1.8 ** (zoom * dt)));
+    // A is the left mouse: down starts a drag, up lays the piece.
+    const down = input.padHeld('PadSouth');
+    if (down && !padPlacing) press();
+    if (!down && padPlacing) release();
+    padPlacing = down;
+    const chord = input.padHeld('PadSelect');
+    for (const [code, key, mods] of chord ? PAD_CHORD : PAD_KEYS) {
+      if (input.padPressed(code) && onKey(key, mods) && !active) return;
+    }
+    if (input.padPressed('PadL3')) stepPiece(-1);
+    if (input.padPressed('PadR3')) stepPiece(1);
+  };
+
   let detach: (() => void) | undefined;
   const attachInput = (): void => {
     const canvas = deps.canvas();
@@ -672,6 +765,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       keys.delete(e.code);
     };
     const onMove = (e: MouseEvent): void => {
+      // The mouse took over from the pad.
+      ctx.input.padActive = false;
       if (orbiting) {
         cam.yaw -= (e.clientX - orbiting.x) * 0.006;
         cam.pitch = Math.max(
@@ -803,6 +898,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     },
     exit() {
       active = false;
+      hideReticle();
+      padPlacing = false;
       detach?.();
       detach = undefined;
       keys.clear();
@@ -823,6 +920,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
         return;
       }
       if (!site) return;
+      padFrame(dt);
+      if (!active) return;
       // WASD pans across the site, relative to where the camera looks.
       let f = 0;
       let r = 0;
