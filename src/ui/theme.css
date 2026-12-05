@@ -5277,6 +5277,40 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   }
 }
 
+/* The on-screen keyboard (ui/nav/osk.ts): opened by the pad's A on a text field. */
+.osk {
+  width: min(560px, calc((100vw - 32px) / var(--ui-scale, 1)));
+}
+.osk-value {
+  min-height: 2.2em;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink-blue-black);
+  background: var(--paper);
+  font-size: 1.25em;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.osk-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.osk-key {
+  padding: 8px 0;
+  text-align: center;
+}
+.osk-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+.osk-key[aria-pressed='true'] {
+  background: var(--ink-press);
+  color: var(--paper);
+}
+
 /* The pad's gunsight: the aim cursor, moved by the right stick (main.ts padAimFrame). */
 .pad-reticle {
   position: fixed;
