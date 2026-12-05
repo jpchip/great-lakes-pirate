@@ -6,6 +6,7 @@ import { MainMenu, type MenuChoice } from './MainMenu';
 import type { SavedRunSummary } from './model';
 import type { LastRun } from '../../sim/run/run-end';
 import type { HallRecord } from '../../sim/run/hall';
+import type { MenuNav } from '../nav/nav';
 
 /**
  * Puts the main menu on the UI root before the game boots (Phase 4 piece C) and waits
@@ -15,6 +16,8 @@ import type { HallRecord } from '../../sim/run/hall';
  */
 export function showMainMenu(opts: {
   root: HTMLElement;
+  /** Menu navigation by keys and pad. */
+  nav?: MenuNav | undefined;
   settings: SettingsStore;
   storage: Storage | undefined;
   saved: SavedRunSummary | undefined;
@@ -60,6 +63,8 @@ export function showMainMenu(opts: {
         </div>,
         opts.root,
       );
+      // The game's own loop takes over the navigation once it runs.
+      opts.nav?.stopLoop();
       resolve(choice);
     };
     render(
@@ -73,6 +78,7 @@ export function showMainMenu(opts: {
         onCreating={opts.onCreating}
         importRun={opts.importRun}
         initialScreen={opts.initialScreen}
+        nav={opts.nav}
       />,
       opts.root,
     );
