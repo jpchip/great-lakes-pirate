@@ -599,9 +599,13 @@ async function boot(): Promise<void> {
   // Menu navigation (plan 13 §9): active in the main menu, then wherever the game's input
   // is in the menu context, except while a key is being rebound.
   const navInput: { current: InputMapper | undefined } = { current: undefined };
+  const chartTravelRef: { current: ChartTravel | undefined } = { current: undefined };
   const menuNav = createMenuNav({
     isActive: () =>
-      (!navInput.current || navInput.current.context === 'menu') &&
+      (!navInput.current ||
+        navInput.current.context === 'menu' ||
+        // On the chart the pad drives the cursor, except over a card or the HUD buttons.
+        (navInput.current.context === 'chart' && !!chartTravelRef.current?.padNavActive())) &&
       !document.querySelector('.menu-key.listening'),
   });
   let choice: MenuChoice | undefined = devNewRun(params);
@@ -2697,6 +2701,69 @@ async function boot(): Promise<void> {
       return slices.length ? { hold: 'PadR3', title: 'Tools', slices } : undefined;
     }
     return undefined;
+  };
+  // The pad at sea (plan 13 §9): the right stick orbits the camera, and while aiming it
+  // moves a gunsight on the screen instead, drawn toward a ship near it by the aim assist.
+  const reticle = document.createElement('div');
+  reticle.className = 'pad-reticle';
+  reticle.hidden = true;
+  reticle.setAttribute('aria-hidden', 'true');
+  uiRoot.appendChild(reticle);
+  const padCursor = { x: 0, y: -0.1 };
+  const padProbe = { x: 0, y: 0 };
+  let padWasAiming = false;
+  const padAimFrame = (frameSeconds: number): void => {
+    input.padAim = aim.active;
+    if (!cameraRig) return;
+    if (cameraRig.mouseMoved) {
+      // The mouse took over from the pad.
+      cameraRig.mouseMoved = false;
+      input.padActive = false;
+    }
+    const sailing = machine.mode === 'sailing' && input.context === 'sailing';
+    const usePad = input.padActive && sailing && frameSeconds > 0;
+    const showing = usePad && aim.active;
+    reticle.hidden = !showing;
+    if (!usePad) {
+      padWasAiming = false;
+      return;
+    }
+    const pad = settings.value.pad;
+    const stick = input.look(1, 1, pad.invertY);
+    if (!aim.active) {
+      padWasAiming = false;
+      // 500 px/s at full tilt is a drag of the mouse across half the screen.
+      cameraRig.stickOrbit(stick.dx * 500 * frameSeconds, stick.dy * 500 * frameSeconds);
+      return;
+    }
+    if (!padWasAiming) {
+      padWasAiming = true;
+      padCursor.x = 0;
+      padCursor.y = -0.1;
+    }
+    const speed = 1.6 * pad.aimSpeed * frameSeconds;
+    padCursor.x = Math.max(-1, Math.min(1, padCursor.x + stick.dx * speed));
+    padCursor.y = Math.max(-1, Math.min(1, padCursor.y - stick.dy * speed));
+    // Assist: the nearest ship on the screen within a hand's width draws the cursor in,
+    // less so while the stick is pushed hard (you are choosing a different one).
+    const pull = pad.aimAssist === 'high' ? 6 : pad.aimAssist === 'low' ? 2.5 : 0;
+    if (pull > 0) {
+      const push = Math.hypot(stick.dx, stick.dy);
+      let best: { x: number; y: number; d: number } | undefined;
+      for (const t of aim.targetPoints()) {
+        if (!cameraRig.project(t.x, 3, t.z, padProbe)) continue;
+        const d = Math.hypot(padProbe.x - padCursor.x, padProbe.y - padCursor.y);
+        if (d < 0.18 && (!best || d < best.d)) best = { x: padProbe.x, y: padProbe.y, d };
+      }
+      if (best) {
+        const k = Math.min(1, pull * frameSeconds) * (push > 0.6 ? 0.25 : 1);
+        padCursor.x += (best.x - padCursor.x) * k;
+        padCursor.y += (best.y - padCursor.y) * k;
+      }
+    }
+    cameraRig.setCursorNdc(padCursor.x, padCursor.y);
+    reticle.style.left = `${((padCursor.x + 1) / 2) * 100}%`;
+    reticle.style.top = `${((1 - padCursor.y) / 2) * 100}%`;
   };
   // Tab is the aim key at the helm: the browser mustn't move focus with it.
   window.addEventListener('keydown', (e) => {
@@ -6810,6 +6877,8 @@ async function boot(): Promise<void> {
     ],
   });
   travelRef.current = chartTravel;
+  chartTravelRef.current = chartTravel;
+  menuNav.setBack(() => chartTravel.padBack());
   // The law reads the ship's live place, not the last save's (decay, crimes, the HUD).
   // In an arena the ship is in the arena's own space: the saved place stands.
   // In an arena the law reads where the encounter is on the chart, so a capture at sea is
@@ -7250,7 +7319,8 @@ async function boot(): Promise<void> {
         if (refused) showNotice(refused);
       }
       if (sameContext && machine.mode === 'sailing' && !machine.gameplayPaused && !changingZone) {
-        aim.step(input, fireOnSea);
+        // The pad's fire button needs no click on the sea to count.
+        aim.step(input, fireOnSea || input.padActive);
       } else if (aim.active && (machine.mode !== 'sailing' || input.context !== 'sailing')) {
         aim.exit();
       }
@@ -7277,6 +7347,7 @@ async function boot(): Promise<void> {
       audio?.update(frameSeconds, machine.mode, machine.hasOverlay('loading'));
       if (audio) audioCuesToDataset(audio);
       ui.setSpyglass(cameraRig?.ship.spyglass ?? false);
+      padAimFrame(frameSeconds);
       if (cameraRig) {
         cameraRig.ship.setAim(aim.camera());
         cameraRig.setAimCursor(aim.active);

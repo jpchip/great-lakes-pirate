@@ -21,6 +21,8 @@ export class CameraRig {
   private dy = 0;
   private wheel = 0;
   private readonly cursor = new THREE.Vector2();
+  /** Set when the mouse moves; main reads and clears it to hand control back from the pad. */
+  mouseMoved = false;
   private wasDown = false;
   private toggled = false;
   private readonly look = new THREE.Vector3();
@@ -40,6 +42,7 @@ export class CameraRig {
       lastY = e.clientY;
     };
     const onMove = (e: PointerEvent): void => {
+      this.mouseMoved = true;
       const rect = element.getBoundingClientRect();
       this.cursor.set(
         ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
@@ -91,6 +94,26 @@ export class CameraRig {
     dir.y = this.look.y;
     dir.z = this.look.z;
     return this.ray;
+  }
+
+  /** Puts the cursor at a screen point, -1..1 each way (the pad's aim cursor). */
+  setCursorNdc(x: number, y: number): void {
+    this.cursor.set(x, y);
+  }
+
+  /** Orbit the view by stick pixels, as a drag of the mouse would. */
+  stickOrbit(dx: number, dy: number): void {
+    if (this.suspended) return;
+    this.dx += dx;
+    this.dy += dy;
+  }
+
+  /** A world point on the screen, -1..1 each way, as the camera was last placed. */
+  project(x: number, y: number, z: number, out: { x: number; y: number }): boolean {
+    this.look.set(x, y, z).project(this.camera);
+    out.x = this.look.x;
+    out.y = this.look.y;
+    return this.look.z > 0 && this.look.z < 1;
   }
 
   /** A gunsight cursor over the water while aiming. */

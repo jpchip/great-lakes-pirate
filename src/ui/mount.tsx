@@ -459,6 +459,9 @@ export function mountGameUi({
               update={controls.update}
               rebind={controls.rebind}
               resetBindings={controls.resetBindings}
+              padBindings={controls.padBindings}
+              rebindPad={controls.rebindPad}
+              resetPadBindings={controls.resetPadBindings}
               close={() => setMenu(false)}
               reloadNote={reloadNote}
               audio={controls.audio}
