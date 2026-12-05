@@ -245,6 +245,8 @@ export class InputMapper {
   padAim = false;
   /** Set when a pad button or stick moves, cleared when a key or the mouse does. */
   padActive = false;
+  /** The connected pad's `Gamepad.id`, for the family of button names to show. */
+  padId = '';
   /** Called when the pad connects or the last one goes. */
   onPadChange: ((connected: boolean) => void) | undefined;
   private padConnected = false;
@@ -282,6 +284,7 @@ export class InputMapper {
       this.padConnected = true;
       this.onPadChange?.(true);
     }
+    this.padId = pad.id;
     const reading = readPad(pad, this.padDown, this.padDeadzone);
     for (const code of reading.down) if (!this.padDown.has(code)) this.press(code);
     for (const code of this.padDown) if (!reading.down.has(code)) this.release(code);

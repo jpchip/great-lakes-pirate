@@ -9,7 +9,7 @@ import {
   PAD_DEFAULT_BINDINGS,
   type InputContext,
 } from './core/input';
-import type { PadSnapshot } from './core/gamepad';
+import { padFamilyOf, type PadSnapshot } from './core/gamepad';
 import { createLoop } from './core/loop';
 import { Rng } from './core/rng';
 import {
@@ -199,7 +199,7 @@ import { mountGameUi } from './ui/mount';
 import { createMenuNav } from './ui/nav/nav';
 import { showMainMenu } from './ui/menu/mount-menu';
 import { applyAccess, signalRed } from './ui/access';
-import { setKeyBindings } from './ui/keys';
+import { setActiveDevice, setKeyBindings, setPadBindings } from './ui/keys';
 import { setChartSignalRed } from './render/chart/chart-view';
 import { showMobileWarning } from './ui/menu/mobile-warning';
 import { hallRecords } from './sim/run/hall';
@@ -1436,6 +1436,7 @@ async function boot(): Promise<void> {
     if (journal) input.bindings.chart = { ...input.bindings.chart, Journal: journal };
     // The keys named on screen follow the bindings (plan 13 §9).
     setKeyBindings(input.bindings);
+    setPadBindings(input.padBindings);
     sailing.state.manualTrim = s.sailing.manualTrim;
     if (audio) audio.captions.enabled = s.ui.captions;
   };
@@ -7299,6 +7300,7 @@ async function boot(): Promise<void> {
         input.poll(pads);
         // After the poll, so a screen that B closes has already cleared the press.
         menuNav.frame(pads, performance.now());
+        setActiveDevice(input.padActive, padFamilyOf(input.padId));
       }
       tutorialTick?.(frameSeconds);
       if (falseLights) {
