@@ -456,28 +456,168 @@
         "heightM": 3.5
       },
       {
-        "kind": "church",
-        "name": "St. Joseph's Church",
-        "alongM": -110,
-        "inlandM": 95,
-        "widthM": 9,
-        "depthM": 17,
-        "heightM": 7
+        "kind": "townHall",
+        "alongM": 60,
+        "inlandM": 62,
+        "widthM": 10,
+        "depthM": 14,
+        "heightM": 7,
+        "name": "Town hall"
       },
       {
-        "kind": "store",
-        "name": "Old Mission",
+        "kind": "church",
+        "alongM": 95,
+        "inlandM": 68,
+        "widthM": 9,
+        "depthM": 17,
+        "heightM": 7,
+        "name": "St. Joseph's Church"
+      },
+      {
+        "kind": "cemetery",
+        "alongM": 100,
+        "inlandM": 97,
+        "widthM": 28,
+        "depthM": 26,
+        "heightM": 1.1,
+        "name": "St. Joseph's burying ground",
+        "graves": 14
+      },
+      {
+        "kind": "hotel",
+        "alongM": -115,
+        "inlandM": 58,
+        "widthM": 22,
+        "depthM": 14,
+        "heightM": 8,
+        "name": "Old Mission Inn",
+        "interior": {
+          "doorWidthM": 2.0,
+          "doorOffsetM": 0,
+          "ceilingM": 3.2,
+          "furniture": [
+            {
+              "kit": "kit.desk",
+              "x": -8,
+              "z": -3.5,
+              "yawDeg": 0
+            },
+            {
+              "kit": "kit.bar_counter",
+              "x": 0,
+              "z": 4.5,
+              "yawDeg": 0
+            },
+            {
+              "kit": "kit.table",
+              "x": -6,
+              "z": 1.5
+            },
+            {
+              "kit": "kit.table",
+              "x": 6,
+              "z": 1.5
+            },
+            {
+              "kit": "kit.table",
+              "x": -6,
+              "z": 3.0
+            },
+            {
+              "kit": "kit.table",
+              "x": 6,
+              "z": 3.0
+            },
+            {
+              "kit": "kit.bench",
+              "x": -6,
+              "z": 0.2
+            },
+            {
+              "kit": "kit.bench",
+              "x": 6,
+              "z": 0.2
+            },
+            {
+              "kit": "kit.stove",
+              "x": 3.5,
+              "z": 1.0
+            }
+          ],
+          "counters": [
+            {
+              "x": 0,
+              "z": 3.1,
+              "opens": "saloon",
+              "text": "Stand at the Old Mission Inn's bar",
+              "title": "Old Mission Inn"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "church",
+        "alongM": -148,
+        "inlandM": 92,
+        "widthM": 7,
+        "depthM": 12,
+        "heightM": 5,
+        "name": "Old Mission church"
+      },
+      {
+        "kind": "cottage",
+        "alongM": -108,
+        "inlandM": 28,
+        "widthM": 10,
+        "depthM": 10,
+        "heightM": 7,
+        "name": "Angus house"
+      },
+      {
+        "kind": "cottage",
         "alongM": -150,
-        "inlandM": 55,
-        "widthM": 14,
-        "depthM": 11,
-        "heightM": 8
+        "inlandM": 14,
+        "widthM": 7,
+        "depthM": 8,
+        "heightM": 4.5
+      },
+      {
+        "kind": "cottage",
+        "alongM": -130,
+        "inlandM": 12,
+        "widthM": 7,
+        "depthM": 8,
+        "heightM": 4.5
+      },
+      {
+        "kind": "cottage",
+        "alongM": -35,
+        "inlandM": 12,
+        "widthM": 7,
+        "depthM": 8,
+        "heightM": 4.5
+      },
+      {
+        "kind": "cottage",
+        "alongM": -18,
+        "inlandM": 10,
+        "widthM": 7,
+        "depthM": 8,
+        "heightM": 4.5
+      },
+      {
+        "kind": "cottage",
+        "alongM": -80,
+        "inlandM": 56,
+        "widthM": 7,
+        "depthM": 8,
+        "heightM": 4.5
       }
     ],
     "town": {
-      "houses": 32,
-      "alongM": [-175, 125],
-      "inlandM": [30, 280],
+      "houses": 28,
+      "alongM": [-170, 140],
+      "inlandM": [85, 250],
       "maxGroundM": 12,
       "seed": 1834
     }

@@ -1,3 +1,4 @@
+import { buildingSolids } from '../../sim/harbor-solids';
 import type { PlacedBuilding, PlacedPier } from '../../sim/harbors';
 import type { Pose } from '../../sim/terrain/test-bay';
 import { ColliderSet, type BoxCollider, type Collider, type Surface } from './colliders';
@@ -219,8 +220,12 @@ export function plantColliders(
 }
 
 /** A building as a solid block to its roof ridge (piece C opens the ones you can enter). */
-function buildingCollider(b: PlacedBuilding): BoxCollider {
-  return bearingBox(b.x, b.z, b.facing, b.widthM, b.depthM, b.footM, b.floorM + b.heightM + 3);
+function buildingColliders(b: PlacedBuilding): BoxCollider[] {
+  return buildingSolids(b).map((k) => ({
+    ...bearingBox(k.x, k.z, k.bearing, k.across, k.along, k.minY, k.maxY, k.surface),
+    ...(k.spot ? { spot: k.spot } : {}),
+    ...(k.blocksSight === undefined ? {} : { blocksSight: k.blocksSight }),
+  }));
 }
 
 export function buildAshoreScene(input: AshoreSceneInput): AshoreScene {
@@ -272,7 +277,7 @@ export function buildAshoreScene(input: AshoreSceneInput): AshoreScene {
     pierColliders(p, ground, all, ladders);
   }
   for (const b of input.buildings ?? []) {
-    if (inside(b.x, b.z, 20)) all.push(buildingCollider(b));
+    if (inside(b.x, b.z, 20)) all.push(...buildingColliders(b));
   }
   let ship: BoxCollider | undefined;
   if (input.ship) {

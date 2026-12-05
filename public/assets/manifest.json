@@ -4,12 +4,12 @@
     "character.male": {
       "type": "gltf",
       "url": "characters/male.glb",
-      "bytes": 1252948
+      "bytes": 1266468
     },
     "character.female": {
       "type": "gltf",
       "url": "characters/female.glb",
-      "bytes": 1254904
+      "bytes": 1267832
     }
   },
   "bundles": {

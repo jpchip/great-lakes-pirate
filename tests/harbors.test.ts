@@ -40,6 +40,54 @@ import type { ZoneTerrain } from '../src/sim/terrain/zone-terrain';
 const DEG = Math.PI / 180;
 
 describe('the harbor data', () => {
+  it('keeps La Pointe’s piers where the ice road and the gangway expect them', () => {
+    const lp = HARBORS.find((h) => h.id === 'harbor.la_pointe');
+    expect(lp?.piers).toEqual([
+      {
+        id: 'pier.la_pointe_city',
+        name: 'Village dock',
+        kind: 'city',
+        alongM: 25,
+        inlandM: 30,
+        lengthM: 60,
+        widthM: 7,
+        deckM: 1.6,
+      },
+      {
+        id: 'pier.la_pointe_fish',
+        name: 'Fish dock',
+        kind: 'fish',
+        alongM: 100,
+        inlandM: 30,
+        lengthM: 50,
+        widthM: 8,
+        deckM: 1.5,
+      },
+    ]);
+  });
+
+  it('lays La Pointe out as a 1900 village with an Old Mission Inn you can enter', () => {
+    const lp = HARBORS.find((h) => h.id === 'harbor.la_pointe');
+    const names = (lp?.buildings ?? []).map((b) => b.name);
+    for (const n of [
+      'Old fur company warehouse',
+      'General store',
+      'Town hall',
+      "St. Joseph's Church",
+      "St. Joseph's burying ground",
+      'Old Mission Inn',
+      'Old Mission church',
+      'Angus house',
+    ]) {
+      expect(names, n).toContain(n);
+    }
+    const inn = lp?.buildings.find((b) => b.name === 'Old Mission Inn');
+    expect(inn?.kind).toBe('hotel');
+    expect(inn?.interior?.counters.some((c) => c.opens === 'saloon')).toBe(true);
+    // The old store-kind Old Mission is gone, and there's no fire to speak of.
+    expect(names).not.toContain('Old Mission');
+  });
+
   it('names a real set piece for every harbor, and gives each kind of pier once', () => {
     for (const h of HARBORS) {
       const ids = new Set(zoneDef(harborZoneId(h)).setPieces.map((s) => s.id));
@@ -220,6 +268,28 @@ describe('the harbors on the Apostles zone', () => {
       if (l.def.town.houses === 0) expect(houses, l.def.id).toBe(0);
       else expect(houses, l.def.id).toBeGreaterThan(l.def.town.houses * 0.6);
       expect(houses, l.def.id).toBeLessThanOrEqual(l.def.town.houses);
+    }
+  });
+
+  it.skipIf(!baked)('keeps La Pointe’s buildings clear of each other and of its piers', () => {
+    const l = layouts.find((k) => k.def.id === 'harbor.la_pointe');
+    if (!l) throw new Error('no La Pointe');
+    const named = l.buildings.filter((b) => b.kind !== 'house');
+    for (const [i, a] of named.entries()) {
+      for (const b of named.slice(i + 1)) {
+        const gap =
+          Math.hypot(a.x - b.x, a.z - b.z) -
+          (Math.hypot(a.widthM, a.depthM) + Math.hypot(b.widthM, b.depthM)) / 2;
+        expect(gap, `${a.name ?? a.kind} and ${b.name ?? b.kind}`).toBeGreaterThan(-6);
+      }
+    }
+    for (const p of l.piers) {
+      for (const b of l.buildings) {
+        expect(
+          Math.hypot(b.x - p.root.x, b.z - p.root.z),
+          `${b.name ?? b.kind} by ${p.id}`,
+        ).toBeGreaterThan(8);
+      }
     }
   });
 
