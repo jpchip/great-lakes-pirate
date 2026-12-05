@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyDeadzone, padLabel, readPad, type PadSnapshot } from '../src/core/gamepad';
-import { InputMapper } from '../src/core/input';
+import { InputMapper, PAD_DEFAULT_BINDINGS } from '../src/core/input';
 import { defaultSettings, parseSettings } from '../src/core/settings';
 
 function pad(over: { buttons?: number[]; axes?: number[]; mapping?: string } = {}): PadSnapshot {
@@ -125,6 +125,43 @@ describe('InputMapper with a pad', () => {
   });
 });
 
+describe('the pad while aiming at the helm', () => {
+  it('turns the D-pad into the 1/2/3 gun choice and X into the shot, and frees them after', () => {
+    const input = new InputMapper();
+    input.context = 'sailing';
+    // Not aiming: D-pad left is the lantern, X the sweeps.
+    input.poll([pad({ buttons: [14, 2] })]);
+    expect(input.isDown('Lantern')).toBe(true);
+    expect(input.isDown('Sweeps')).toBe(true);
+    expect(input.isDown('AimSwivel')).toBe(false);
+    input.poll([pad()]);
+    input.endTick();
+    input.padAim = true;
+    input.poll([pad({ buttons: [14, 2, 12, 15] })]);
+    expect(input.isDown('AimSwivel')).toBe(true);
+    expect(input.isDown('CycleAmmo')).toBe(true);
+    expect(input.isDown('AimBroadside')).toBe(true);
+    expect(input.isDown('AimRifle')).toBe(true);
+    // And they no longer light the lantern, work the sweeps, raise sail or drop anchor.
+    expect(input.isDown('Lantern')).toBe(false);
+    expect(input.isDown('Sweeps')).toBe(false);
+    expect(input.isDown('RaiseSail')).toBe(false);
+    expect(input.isDown('Anchor')).toBe(false);
+    // Other buttons are untouched, and the keyboard's 1/2/3 still work.
+    input.poll([pad({ buttons: [5, 7] })]);
+    expect(input.isDown('TrimOut')).toBe(true);
+    expect(input.isDown('Fire')).toBe(true);
+  });
+
+  it('leaves other contexts alone while aiming', () => {
+    const input = new InputMapper();
+    input.padAim = true;
+    input.context = 'onFoot';
+    input.poll([pad({ buttons: [14] })]);
+    expect(input.isDown('Tool1')).toBe(true);
+  });
+});
+
 describe('raw pad reads for build mode', () => {
   it('gives stick axes, held buttons and presses that last until the tick ends', () => {
     const input = new InputMapper();
@@ -149,8 +186,26 @@ describe('pad settings', () => {
     const d = defaultSettings();
     expect(d.pad.deadzone).toBeCloseTo(0.18);
     expect(d.padBindings).toEqual({});
+    expect(d.pad.aimAssist).toBe('low');
+    expect(d.pad.aimSpeed).toBe(1);
     const old = parseSettings({ graphics: { quality: 'low' } });
     expect(old.pad.invertY).toBe(false);
     expect(parseSettings({ pad: { deadzone: 'x' } }).pad.deadzone).toBeCloseTo(0.18);
+  });
+});
+
+describe('raw pad reads for the chart cursor', () => {
+  it('reports sticks, held and pressed pad codes, and leaves A off Sail', () => {
+    const input = new InputMapper();
+    input.context = 'chart';
+    input.poll([pad({ buttons: [0, 7], axes: [0, 0, 1, 0] })]);
+    expect(input.padHeld('PadRT')).toBe(true);
+    expect(input.padHeld('PadLT')).toBe(false);
+    expect(input.padPressed('PadSouth')).toBe(true);
+    expect(input.padSticks().rx).toBeCloseTo(1);
+    expect(input.pressed('Confirm')).toBe(false);
+    input.endTick();
+    expect(input.padPressed('PadSouth')).toBe(false);
+    expect(PAD_DEFAULT_BINDINGS.chart.Confirm).toBeUndefined();
   });
 });
