@@ -420,11 +420,11 @@ describe('in the game', () => {
 });
 
 describe('spoon-bladed sweeps', () => {
-  it('row a third faster and turn half again as quick, and are sold at yard and chandlery', () => {
+  it('row twice as fast and turn half again as quick, and are sold at yard and chandlery', () => {
     const u = upgradeDefs().get('upgrade.spoon_sweeps');
     expect(u?.sources).toEqual(['shipyard', 'chandlery']);
     const fit = fitShip(T1, defaultHazardRules(), ['upgrade.spoon_sweeps']);
-    expect(fit.record.sweepsKn).toBeCloseTo(T1.sweepsKn * 1.33);
+    expect(fit.record.sweepsKn).toBeCloseTo(T1.sweepsKn * 2);
     expect(fit.record.sweepsTurnDegS).toBeCloseTo(T1.sweepsTurnDegS * 1.5);
     const base = compileSailingClass(T1, defaultHandling());
     const fast = compileSailingClass(fit.record, defaultHandling());
@@ -436,6 +436,6 @@ describe('spoon-bladed sweeps', () => {
     const t3 = sailShipRecord(T3_SCHOONER_ID);
     expect(t3.sweeps).toBe(true);
     const fit = fitShip(t3, defaultHazardRules(), ['upgrade.spoon_sweeps']);
-    expect(fit.record.sweepsKn).toBeCloseTo(t3.sweepsKn * 1.33);
+    expect(fit.record.sweepsKn).toBeCloseTo(t3.sweepsKn * 2);
   });
 });

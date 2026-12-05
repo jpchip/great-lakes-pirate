@@ -305,13 +305,13 @@
     "id": "upgrade.spoon_sweeps",
     "name": "Spoon-bladed sweeps",
     "category": "utility",
-    "blurb": "Longer ash sweeps with spooned blades and leathered tholes: she rows a third faster and turns half again as quick under oars.",
-    "priceCents": 3000,
+    "blurb": "Longer ash sweeps with spooned blades and leathered tholes: she rows twice as fast and turns half again as quick under oars.",
+    "priceCents": 6000,
     "sources": ["shipyard", "chandlery"],
     "installHours": 2,
     "transferable": false,
     "effects": {
-      "sweepsMul": 1.33,
+      "sweepsMul": 2,
       "sweepsTurnMul": 1.5
     }
   }
