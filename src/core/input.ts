@@ -69,6 +69,19 @@ export type Bindings = Record<InputContext, Partial<Record<Action, readonly stri
  * covers the helm, walking and the chart; the radial wheels for the rest (port, repair,
  * lie at anchor, the tool belt) and weapon choice follow in later phases (plan 13 §9).
  */
+/**
+ * While aiming at the helm, some pad buttons change meaning (the D-pad picks the gun as
+ * 1/2/3 do on the keyboard, X changes the shot). Buttons claimed here stop doing what they
+ * do the rest of the time, so choosing a gun never also drops the anchor.
+ */
+export const PAD_AIM_BINDINGS: Partial<Record<Action, readonly string[]>> = {
+  AimSwivel: ['PadLeft'],
+  AimBroadside: ['PadUp'],
+  AimRifle: ['PadRight'],
+  CycleAmmo: ['PadWest'],
+};
+const PAD_AIM_CLAIMED = new Set(Object.values(PAD_AIM_BINDINGS).flat());
+
 export const PAD_DEFAULT_BINDINGS: Bindings = {
   menu: {
     Confirm: ['PadSouth'],
@@ -115,7 +128,7 @@ export const PAD_DEFAULT_BINDINGS: Bindings = {
   chart: {
     Pause: ['PadStart'],
     ToggleChart: ['PadSelect'],
-    Confirm: ['PadSouth'],
+    // A plots on the chart (modes/chart-travel.ts reads it raw); Sail is a HUD button.
     Cancel: ['PadEast'],
     Journal: ['PadUp'],
   },
@@ -228,6 +241,8 @@ export class InputMapper {
   private padAxes: readonly number[] = [0, 0, 0, 0];
   /** The pad's stick dead zone, 0–1. */
   padDeadzone = 0.18;
+  /** True while aiming at the helm: the pad's layer `PAD_AIM_BINDINGS` is in force. */
+  padAim = false;
   /** Set when a pad button or stick moves, cleared when a key or the mouse does. */
   padActive = false;
   /** The connected pad's `Gamepad.id`, for the family of button names to show. */
@@ -277,6 +292,22 @@ export class InputMapper {
     this.padDown = reading.down;
     this.padStick = reading.stick;
     this.padAxes = reading.axes;
+  }
+
+  /** Both sticks after the dead zone, each −1 to 1 (y down is positive). */
+  padSticks(): { lx: number; ly: number; rx: number; ry: number } {
+    const [lx = 0, ly = 0, rx = 0, ry = 0] = this.padAxes;
+    return { lx, ly, rx, ry };
+  }
+
+  /** True while the pad input `code` (`PadRT`…) is held, whatever it is bound to. */
+  padHeld(code: string): boolean {
+    return this.padDown.has(code);
+  }
+
+  /** True if the pad input `code` went down since the last `endTick()`. */
+  padPressed(code: string): boolean {
+    return code.startsWith('Pad') && this.pressedThisTick.has(code);
   }
 
   /** The right stick after its dead zone, scaled to pixels of mouse look for `seconds`. */
@@ -401,7 +432,12 @@ export class InputMapper {
   /** The keys and pad inputs bound to `action` here: keyboard first, then the controller. */
   private codes(action: Action): readonly string[] {
     const keys = this.bindings[this.context][action];
-    const pad = this.padBindings[this.context][action];
+    let pad = this.padBindings[this.context][action];
+    if (this.padAim && this.context === 'sailing') {
+      const layer = PAD_AIM_BINDINGS[action];
+      if (layer) pad = layer;
+      else if (pad) pad = pad.filter((c) => !PAD_AIM_CLAIMED.has(c));
+    }
     if (!pad?.length) return keys ?? [];
     return keys?.length ? [...keys, ...pad] : pad;
   }
