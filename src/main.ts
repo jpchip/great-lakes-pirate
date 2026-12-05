@@ -201,6 +201,7 @@ import { offersChart } from './sim/terrain/zone-edge';
 import { arenaLoadingScreen, loadingScreen, type Arrival } from './ui/loading/model';
 import { mountGameUi } from './ui/mount';
 import { createMenuNav } from './ui/nav/nav';
+import { installHintBar } from './ui/nav/hint-bar';
 import { showMainMenu } from './ui/menu/mount-menu';
 import { applyAccess, signalRed } from './ui/access';
 import { setActiveDevice, setKeyBindings, setPadBindings } from './ui/keys';
@@ -1453,6 +1454,7 @@ async function boot(): Promise<void> {
   let contextBeforeMenu: InputContext = 'sailing';
   const uiRoot =
     document.getElementById('ui') ?? document.body.appendChild(document.createElement('div'));
+  installHintBar(uiRoot);
   // The port screen and the journal (Phase 4 piece B); attached once the UI is up.
   const portsRef: { current: PortControl | undefined } = { current: undefined };
   const smugglerRef: { current: SmugglerControl | undefined } = { current: undefined };
@@ -2746,6 +2748,7 @@ async function boot(): Promise<void> {
     const stick = input.look(1, 1, pad.invertY);
     if (!aim.active) {
       padWasAiming = false;
+      if (padWheel.isOpen) return; // the stick is choosing a wheel slice
       // 500 px/s at full tilt is a drag of the mouse across half the screen.
       cameraRig.stickOrbit(stick.dx * 500 * frameSeconds, stick.dy * 500 * frameSeconds);
       return;
