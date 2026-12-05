@@ -7,8 +7,11 @@ import {
   DEFAULT_BINDINGS,
   InputMapper,
   PAD_DEFAULT_BINDINGS,
+  type Action,
   type InputContext,
 } from './core/input';
+import { PadWheel, type WheelSpec } from './gameplay/pad-wheel';
+import { setWheelView } from './ui/hud/Wheel';
 import type { PadSnapshot } from './core/gamepad';
 import { createLoop } from './core/loop';
 import { Rng } from './core/rng';
@@ -2670,6 +2673,30 @@ async function boot(): Promise<void> {
     },
     { capture: true },
   );
+  const padWheel = new PadWheel();
+  const SEA_WHEEL: WheelSpec = {
+    hold: 'PadL3',
+    title: 'Helm',
+    slices: [
+      { action: 'Journal', label: 'Journal' },
+      { action: 'Port', label: 'Port screen' },
+      { action: 'Repair', label: 'Repair' },
+      { action: 'LieAtAnchor', label: 'Lie at anchor' },
+    ],
+  };
+  /** The wheel the context offers now: the helm's at sea, the tool belt on foot. */
+  const wheelSpec = (): WheelSpec | undefined => {
+    if (machine.overlayOpen || machine.gameplayPaused) return undefined;
+    if (input.context === 'sailing' && machine.mode === 'sailing') return SEA_WHEEL;
+    if (input.context === 'onFoot') {
+      const belt = ashore.toolsHud()?.belt ?? [];
+      const slices = belt
+        .filter((s) => !s.hidden)
+        .map((s) => ({ action: `Tool${s.key}` as Action, label: `${s.key} ${s.name}` }));
+      return slices.length ? { hold: 'PadR3', title: 'Tools', slices } : undefined;
+    }
+    return undefined;
+  };
   // Tab is the aim key at the helm: the browser mustn't move focus with it.
   window.addEventListener('keydown', (e) => {
     if (input.context !== 'sailing') return;
@@ -7236,6 +7263,9 @@ async function boot(): Promise<void> {
         // After the poll, so a screen that B closes has already cleared the press.
         menuNav.frame(pads, performance.now());
       }
+      // The pad's radial wheels: the helm's less-used actions, and the tool belt on foot.
+      padWheel.update(input, wheelSpec());
+      setWheelView(padWheel.view());
       tutorialTick?.(frameSeconds);
       if (falseLights) {
         const sun = sunAt(state.environment.clock.gameSeconds).elevationRad;

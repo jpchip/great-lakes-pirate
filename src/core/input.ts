@@ -89,7 +89,6 @@ export const PAD_DEFAULT_BINDINGS: Bindings = {
     Interact: ['PadSouth'],
     Hail: ['PadNorth'],
     ToggleChart: ['PadSelect'],
-    Journal: ['PadL3'],
     GoAshore: ['PadEast'],
     AimMode: ['PadLT'],
     Fire: ['PadRT'],
@@ -375,6 +374,11 @@ export class InputMapper {
   isDown(action: Action): boolean {
     if (this.toggled.has(action)) return this.latched.has(action);
     return this.codes(action).some((code) => this.held.has(code));
+  }
+
+  /** Whether a pad code (a button or stick direction) is down now. */
+  isPadDown(code: string): boolean {
+    return this.padDown.has(code);
   }
 
   /** True if an input bound to `action` went down since the last `endTick()`. */

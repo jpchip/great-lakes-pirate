@@ -5276,3 +5276,41 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
     font-size: 52px;
   }
 }
+
+/* The pad's radial wheel (ui/hud/Wheel.tsx): choices on a ring, the first at the top. */
+.pad-wheel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(420px, 80vmin);
+  height: min(420px, 80vmin);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink-blue-black) 55%, transparent);
+  pointer-events: none;
+  z-index: 6;
+}
+.pad-wheel-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--paper);
+  font-size: 1.1em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pad-wheel-slice {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border: 2px solid var(--ink-blue-black);
+  background: var(--paper);
+  color: var(--ink-blue-black);
+  white-space: nowrap;
+}
+.pad-wheel-slice.selected {
+  background: var(--ink-blue-black);
+  color: var(--paper);
+  outline: 3px solid var(--paper);
+}
