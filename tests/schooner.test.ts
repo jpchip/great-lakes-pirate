@@ -297,7 +297,7 @@ describe('the T3 three-master (Phase 10)', () => {
   it('matches its ship record and is looked up by it', () => {
     const record = sailShipRecord(T3_SCHOONER_ID);
     expect(record.tier).toBe(3);
-    expect(record.sweeps).toBe(false);
+    expect(record.sweeps).toBe(true);
     expect(T3_SCHOONER_LINES.length).toBe(record.lengthM);
     expect(T3_SCHOONER_LINES.length).toBeGreaterThanOrEqual(record.buoyancy.length);
     expect(T3_SCHOONER_LINES.beam).toBeGreaterThanOrEqual(record.buoyancy.beam);

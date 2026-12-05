@@ -162,6 +162,8 @@ export function fitShip(
   let anchorHoldMul = 1;
   let leakMul = 1;
   let lightAirMul = 1;
+  let sweepsMul = 1;
+  let sweepsTurnMul = 1;
   const safe = [0, 0, 0, 0];
   let shallowWarnDrafts = baseRules.shallowWarnDrafts;
   const instruments: Instruments = { ...BASE_INSTRUMENTS };
@@ -181,6 +183,8 @@ export function fitShip(
     anchorHoldMul *= e.anchorHoldMul ?? 1;
     leakMul *= e.leakMul ?? 1;
     lightAirMul *= e.lightAirMul ?? 1;
+    sweepsMul *= e.sweepsMul ?? 1;
+    sweepsTurnMul *= e.sweepsTurnMul ?? 1;
     e.safeWindKn?.forEach((kn, i) => (safe[i] = (safe[i] ?? 0) + kn));
     if (e.shallowWarnDrafts) shallowWarnDrafts = Math.max(shallowWarnDrafts, e.shallowWarnDrafts);
     if (e.forecastHours)
@@ -197,6 +201,8 @@ export function fitShip(
     cargoCapacity: Math.floor(base.cargoCapacity * cargoMul),
     draftFullM: base.draftFullM + draftFullM,
     sailChangeTimeS: base.sailChangeTimeS * sailChangeMul,
+    sweepsKn: base.sweepsKn * sweepsMul,
+    sweepsTurnDegS: base.sweepsTurnDegS * sweepsTurnMul,
     ...(lightAirMul !== 1 ? { lightAirMul: (base.lightAirMul ?? 1) * lightAirMul } : {}),
   };
   const s = baseRules.safeWindKn;
