@@ -5143,6 +5143,17 @@ button.playing-card.marked {
 }
 
 /*
+ * Menu navigation by keys or pad (ui/nav): focus is set by script, so browsers may not
+ * show it as :focus-visible. While the keys or pad are in use, the focused control always
+ * wears a ring; a mouse click or move puts it away.
+ */
+body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [tabindex]):focus {
+  outline: 3px solid var(--ink-blue-black);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--paper) 85%, transparent);
+}
+
+/*
  * The poster main menu: newsprint stock, a thick-thin frame, a wood-type title and the menu as a
  * printed bill of fare, each entry led by dots to a small-caps note.
  */

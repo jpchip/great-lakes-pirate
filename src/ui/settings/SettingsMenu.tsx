@@ -113,7 +113,7 @@ function Abandon({ abandon }: { abandon(): void }) {
   return (
     <span class="abandon-confirm">
       <span>End this captain's run for good?</span>
-      <button type="button" class="menu-button" onClick={() => setAsking(false)}>
+      <button type="button" class="menu-button" data-autofocus onClick={() => setAsking(false)}>
         Keep sailing
       </button>
       <button

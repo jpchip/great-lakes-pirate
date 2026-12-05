@@ -196,6 +196,7 @@ import { NoticeBoard } from './ui/hud/notices';
 import { offersChart } from './sim/terrain/zone-edge';
 import { arenaLoadingScreen, loadingScreen, type Arrival } from './ui/loading/model';
 import { mountGameUi } from './ui/mount';
+import { createMenuNav } from './ui/nav/nav';
 import { showMainMenu } from './ui/menu/mount-menu';
 import { applyAccess, signalRed } from './ui/access';
 import { setKeyBindings } from './ui/keys';
@@ -592,12 +593,23 @@ async function boot(): Promise<void> {
   const hall = prepared.db ? hallRecords(await readHall(prepared.db).catch(() => [])) : [];
   // The main menu (Phase 4 piece C) comes up before the game boots into a run, unless a
   // check asks to start somewhere (START_SWITCHES).
+  // Menu navigation (plan 13 §9): active in the main menu, then wherever the game's input
+  // is in the menu context, except while a key is being rebound.
+  const navInput: { current: InputMapper | undefined } = { current: undefined };
+  const menuNav = createMenuNav({
+    isActive: () =>
+      (!navInput.current || navInput.current.context === 'menu') &&
+      !document.querySelector('.menu-key.listening'),
+  });
   let choice: MenuChoice | undefined = devNewRun(params);
   if (!START_SWITCHES.some((k) => params.has(k))) {
     machine.transition('mainMenu');
+    // Arrow keys and the pad move through the menu before the game's input exists.
+    menuNav.startLoop();
     const menuRoot =
       document.getElementById('ui') ?? document.body.appendChild(document.createElement('div'));
     choice = await showMainMenu({
+      nav: menuNav,
       root: menuRoot,
       settings,
       storage: browserStorage(),
@@ -745,6 +757,9 @@ async function boot(): Promise<void> {
   );
   input.padDeadzone = settings.value.pad.deadzone;
   input.attach(window);
+  navInput.current = input;
+  // A pad press the menu used is not also a game press when the screen closes.
+  menuNav.afterCommand = () => input.endTick();
   const ctx: GameContext = {
     state,
     world: createGameWorld(),
@@ -1463,6 +1478,7 @@ async function boot(): Promise<void> {
   /** Puts the tier-5 front page away (piece F); set once the papers are attached. */
   const frontPageRef: { current: (() => void) | undefined } = { current: undefined };
   const ui = mountGameUi({
+    nav: menuNav,
     // The port screen's tab, heard: the harbor master's bell, the saloon's room (piece J).
     onPortTab: (tab) => audio?.portTab(tab),
     root: uiRoot,
@@ -7215,7 +7231,10 @@ async function boot(): Promise<void> {
     frame(alpha, frameSeconds) {
       // The controller is read once a frame; its presses wait for the next tick like keys.
       if (typeof navigator !== 'undefined' && navigator.getGamepads && !document.hidden) {
-        input.poll(navigator.getGamepads() as ArrayLike<PadSnapshot | null>);
+        const pads = navigator.getGamepads() as ArrayLike<PadSnapshot | null>;
+        input.poll(pads);
+        // After the poll, so a screen that B closes has already cleared the press.
+        menuNav.frame(pads, performance.now());
       }
       tutorialTick?.(frameSeconds);
       if (falseLights) {

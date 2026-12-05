@@ -51,6 +51,7 @@ import { MostWantedPage } from './news/MostWantedPage';
 import type { MostWantedPage as FrontPageModel } from '../sim/news/papers';
 import type { EventSceneView } from '../gameplay/events';
 import { EventScene, type EventSceneActions } from './events/EventScene';
+import type { MenuNav } from './nav/nav';
 import './theme.css';
 
 /**
@@ -61,6 +62,8 @@ import './theme.css';
 
 export interface GameUiOptions {
   root: HTMLElement;
+  /** Menu navigation by keys and pad; Back goes to the same close as Esc. */
+  nav?: MenuNav | undefined;
   settings: SettingsStore;
   /** The menu opened or closed: pause or resume the game. */
   onMenu(open: boolean): void;
@@ -181,6 +184,7 @@ export interface GameUi {
 
 export function mountGameUi({
   root,
+  nav,
   settings,
   onMenu,
   audio,
@@ -276,45 +280,28 @@ export function mountGameUi({
     (!journal.value && !port.value && chart.value?.sailingOn !== undefined);
 
   // Esc closes the menu (plan 13 §6); opening is the sailing Pause action, in main.
+  /** Backs out of the topmost screen; false when there's nothing to close. */
+  const back = (): boolean => {
+    // No backing out of the lockup or the end of the run.
+    if (jail.value || ended.value) return true;
+    if (frontPage.value) closeFrontPage();
+    else if (eventScene.value && !menuOpen.value) sceneActions?.close();
+    else if (menuOpen.value) setMenu(false);
+    else if (boarding.value) boardingActions?.close();
+    else if (smuggler.value) smugglerActions?.close();
+    else if (stash.value || lie.value) stashActions?.close();
+    else if (sleep.value) sleepActions?.close();
+    else if (sledView.value) sledActions?.close();
+    else if (port.value) portActions?.close();
+    else if (journal.value) portActions?.closeJournal();
+    else return false;
+    return true;
+  };
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape') return;
-    // No Esc out of the lockup or the end of the run.
-    if (jail.value || ended.value) {
-      e.preventDefault();
-      return;
-    }
-    if (frontPage.value) {
-      e.preventDefault();
-      closeFrontPage();
-    } else if (eventScene.value && !menuOpen.value) {
-      e.preventDefault();
-      sceneActions?.close();
-    } else if (menuOpen.value) {
-      e.preventDefault();
-      setMenu(false);
-    } else if (boarding.value) {
-      e.preventDefault();
-      boardingActions?.close();
-    } else if (smuggler.value) {
-      e.preventDefault();
-      smugglerActions?.close();
-    } else if (stash.value || lie.value) {
-      e.preventDefault();
-      stashActions?.close();
-    } else if (sleep.value) {
-      e.preventDefault();
-      sleepActions?.close();
-    } else if (sledView.value) {
-      e.preventDefault();
-      sledActions?.close();
-    } else if (port.value) {
-      e.preventDefault();
-      portActions?.close();
-    } else if (journal.value) {
-      e.preventDefault();
-      portActions?.closeJournal();
-    }
+    if (e.code === 'Escape' && back()) e.preventDefault();
   });
+  // The pad's B and Start, and the nav layer's Back, close the same things Esc does.
+  nav?.setBack(back);
   // In port, F casts off and J turns to the ledger; J closes the journal (plan 13 §6).
   window.addEventListener('keydown', (e) => {
     if (menuOpen.value || frontPage.value || eventScene.value || e.repeat) return;
