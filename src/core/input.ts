@@ -115,7 +115,7 @@ export const PAD_DEFAULT_BINDINGS: Bindings = {
   chart: {
     Pause: ['PadStart'],
     ToggleChart: ['PadSelect'],
-    Confirm: ['PadSouth'],
+    // A plots on the chart (modes/chart-travel.ts reads it raw); Sail is a HUD button.
     Cancel: ['PadEast'],
     Journal: ['PadUp'],
   },
@@ -277,6 +277,22 @@ export class InputMapper {
     this.padDown = reading.down;
     this.padStick = reading.stick;
     this.padAxes = reading.axes;
+  }
+
+  /** Both sticks after the dead zone, each −1 to 1 (y down is positive). */
+  padSticks(): { lx: number; ly: number; rx: number; ry: number } {
+    const [lx = 0, ly = 0, rx = 0, ry = 0] = this.padAxes;
+    return { lx, ly, rx, ry };
+  }
+
+  /** True while the pad input `code` (`PadRT`…) is held, whatever it is bound to. */
+  padHeld(code: string): boolean {
+    return this.padDown.has(code);
+  }
+
+  /** True if the pad input `code` went down since the last `endTick()`. */
+  padPressed(code: string): boolean {
+    return code.startsWith('Pad') && this.pressedThisTick.has(code);
   }
 
   /** The right stick after its dead zone, scaled to pixels of mouse look for `seconds`. */

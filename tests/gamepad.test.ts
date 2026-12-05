@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyDeadzone, padLabel, readPad, type PadSnapshot } from '../src/core/gamepad';
-import { InputMapper } from '../src/core/input';
+import { InputMapper, PAD_DEFAULT_BINDINGS } from '../src/core/input';
 import { defaultSettings, parseSettings } from '../src/core/settings';
 
 function pad(over: { buttons?: number[]; axes?: number[]; mapping?: string } = {}): PadSnapshot {
@@ -133,5 +133,21 @@ describe('pad settings', () => {
     const old = parseSettings({ graphics: { quality: 'low' } });
     expect(old.pad.invertY).toBe(false);
     expect(parseSettings({ pad: { deadzone: 'x' } }).pad.deadzone).toBeCloseTo(0.18);
+  });
+});
+
+describe('raw pad reads for the chart cursor', () => {
+  it('reports sticks, held and pressed pad codes, and leaves A off Sail', () => {
+    const input = new InputMapper();
+    input.context = 'chart';
+    input.poll([pad({ buttons: [0, 7], axes: [0, 0, 1, 0] })]);
+    expect(input.padHeld('PadRT')).toBe(true);
+    expect(input.padHeld('PadLT')).toBe(false);
+    expect(input.padPressed('PadSouth')).toBe(true);
+    expect(input.padSticks().rx).toBeCloseTo(1);
+    expect(input.pressed('Confirm')).toBe(false);
+    input.endTick();
+    expect(input.padPressed('PadSouth')).toBe(false);
+    expect(PAD_DEFAULT_BINDINGS.chart.Confirm).toBeUndefined();
   });
 });
