@@ -130,7 +130,7 @@ describe('raw pad reads for build mode', () => {
     const input = new InputMapper();
     input.padDeadzone = 0;
     input.context = 'build';
-    input.poll([pad([0], [0.5, 0, 0, -1])]);
+    input.poll([pad({ buttons: [0], axes: [0.5, 0, 0, -1] })]);
     expect(input.stickAxes('left')[0]).toBeGreaterThan(0.2);
     expect(input.stickAxes('right')[1]).toBeCloseTo(-1);
     expect(input.padHeld('PadSouth')).toBe(true);
