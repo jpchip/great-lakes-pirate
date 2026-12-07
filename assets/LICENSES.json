@@ -29,6 +29,16 @@
       "publicRedistribution": true,
       "verdict": "Allowed for shipped outputs (decided 2026-10-22). On unpaid tiers Google may use prompts and outputs to improve its products, so don't send anything private.",
       "notes": "The clause covers generated content in general; it says nothing specific to images."
+    },
+    "elevenlabs": {
+      "use": "Sound effects regeneration for synthesized game audio (tools/audio/elevenlabs/)",
+      "checked": "2026-12-07",
+      "terms": ["https://elevenlabs.io/terms"],
+      "license": "Paid-plan outputs owned by the subscriber; redistribution permitted for shipped game assets when terms allow",
+      "attribution": "Record tool, prompt, and date in each sound's provenance.json",
+      "publicRedistribution": true,
+      "verdict": "Allowed for shipped assets on a paid plan. Store the exact prompt in provenance; commit accepted raw sources under raw-assets/audio/.",
+      "notes": "Sound Effects API only in this workflow; musical stingers remain synthesized until regenerated with the Music API."
     }
   }
 }

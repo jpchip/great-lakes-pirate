@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ElevenLabs audio review</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        color: #e8e4dc;
+        background: #1a1814;
+      }
+      body {
+        margin: 0;
+        padding: 1rem 1.25rem 3rem;
+        max-width: 56rem;
+      }
+      h1 {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        margin-bottom: 1.25rem;
+      }
+      select,
+      button {
+        font: inherit;
+        padding: 0.35rem 0.6rem;
+        border-radius: 4px;
+        border: 1px solid #4a4438;
+        background: #2a2620;
+        color: inherit;
+      }
+      button.primary {
+        background: #3d5a3a;
+        border-color: #5a7a56;
+      }
+      button.danger {
+        background: #5a3a3a;
+      }
+      .stats {
+        opacity: 0.75;
+        font-size: 0.9rem;
+      }
+      .card {
+        border: 1px solid #3a342c;
+        border-radius: 6px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #221e18;
+      }
+      .card h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-family: ui-monospace, monospace;
+      }
+      .prompt {
+        font-size: 0.85rem;
+        opacity: 0.85;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+      }
+      .status {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.6;
+      }
+      .row {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0.5rem 0;
+        padding: 0.5rem 0;
+        border-top: 1px solid #2e2a24;
+      }
+      .row label {
+        font-family: ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      audio {
+        width: 100%;
+        max-width: 28rem;
+        height: 2rem;
+      }
+      .takes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.35rem;
+      }
+      .take {
+        flex: 1 1 12rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .msg {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #9fcf9a;
+      }
+      .msg.err {
+        color: #cf9a9a;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ElevenLabs sound review</h1>
+    <div class="toolbar">
+      <label
+        >Filter
+        <select id="filter">
+          <option value="review">Awaiting review (generated)</option>
+          <option value="all">All entries</option>
+          <option value="pending">Pending generation</option>
+          <option value="accepted">Accepted</option>
+          <option value="kept">Kept current</option>
+          <option value="redo">Marked redo</option>
+        </select>
+      </label>
+      <span class="stats" id="stats"></span>
+    </div>
+    <div id="list"></div>
+    <script>
+      const list = document.getElementById('list');
+      const filterEl = document.getElementById('filter');
+      const statsEl = document.getElementById('stats');
+      let data = { entries: [], summary: {} };
+
+      filterEl.addEventListener('change', render);
+
+      async function load() {
+        const res = await fetch('/api/entries');
+        data = await res.json();
+        const s = data.summary;
+        statsEl.textContent = `pending ${s.pending ?? 0} · generated ${s.generated ?? 0} · accepted ${s.accepted ?? 0} · kept ${s.kept ?? 0}`;
+        render();
+      }
+
+      function render() {
+        const f = filterEl.value;
+        list.innerHTML = '';
+        for (const e of data.entries) {
+          if (f === 'review' && e.status !== 'generated') continue;
+          if (f !== 'all' && f !== 'review' && e.status !== f) continue;
+          list.appendChild(card(e));
+        }
+      }
+
+      function card(e) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.dataset.id = e.id;
+        const takes =
+          e.takeUrls?.length > 0
+            ? e.takeUrls
+                .map(
+                  (u, i) =>
+                    `<div class="take"><div>Take ${i + 1}</div><audio controls preload="none" src="${u}"></audio></div>`,
+                )
+                .join('')
+            : '<em>No takes yet — run npm run audio:eleven</em>';
+
+        const fileRows = e.files
+          .map((file) => {
+            const cur = `/audio/current/${e.category}/${file}.ogg`;
+            let opts = `<option value="current">Keep current</option>`;
+            for (let i = 1; i <= (e.takes || 0); i++) {
+              opts += `<option value="${i}">Take ${i}</option>`;
+            }
+            const prev = e.choices?.[file];
+            const selected =
+              prev === 'current' || prev === undefined
+                ? 'current'
+                : String(prev);
+            opts = opts.replace(
+              `value="${selected}"`,
+              `value="${selected}" selected`,
+            );
+            return `<div class="row" data-file="${file}">
+              <label>${file}</label>
+              <audio controls preload="none" src="${cur}"></audio>
+              <label>Replace with
+                <select class="choice">${opts}</select>
+              </label>
+            </div>`;
+          })
+          .join('');
+
+        div.innerHTML = `
+          <div class="status">${e.status}</div>
+          <h2>${e.id}</h2>
+          <div class="prompt">${escapeHtml(e.prompt || '')}</div>
+          <strong>New takes</strong>
+          <div class="takes">${takes}</div>
+          ${e.files.length ? `<strong>Per file</strong>${fileRows}` : ''}
+          <div class="actions">
+            <button type="button" class="primary" data-act="apply">Apply choices</button>
+            <button type="button" data-act="keep">Keep all current</button>
+            <button type="button" class="danger" data-act="redo">Regenerate later</button>
+          </div>
+          <div class="msg hidden"></div>
+        `;
+
+        div.querySelector('[data-act="apply"]')?.addEventListener('click', () =>
+          act(e.id, 'apply', div),
+        );
+        div.querySelector('[data-act="keep"]')?.addEventListener('click', () =>
+          act(e.id, 'keep', div),
+        );
+        div.querySelector('[data-act="redo"]')?.addEventListener('click', () =>
+          act(e.id, 'redo', div),
+        );
+        return div;
+      }
+
+      function choicesFromCard(div) {
+        const choices = {};
+        div.querySelectorAll('.row[data-file]').forEach((row) => {
+          const file = row.dataset.file;
+          const val = row.querySelector('.choice')?.value;
+          choices[file] = val === 'current' ? 'current' : Number(val);
+        });
+        return choices;
+      }
+
+      async function act(id, kind, div) {
+        const msg = div.querySelector('.msg');
+        msg.classList.remove('hidden', 'err');
+        msg.textContent = '…';
+        const body =
+          kind === 'apply'
+            ? { id, choices: choicesFromCard(div) }
+            : { id };
+        const res = await fetch(`/api/${kind}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const out = await res.json();
+        if (!res.ok) {
+          msg.classList.add('err');
+          msg.textContent = out.error || 'Request failed';
+          return;
+        }
+        msg.textContent = out.message || 'Done';
+        await load();
+      }
+
+      function escapeHtml(s) {
+        return s
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      load();
+    </script>
+  </body>
+</html>

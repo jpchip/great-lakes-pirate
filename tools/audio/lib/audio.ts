@@ -42,7 +42,12 @@ export const audioProvenanceSchema = provenanceSchema.extend({
 export type AudioProvenance = z.infer<typeof audioProvenanceSchema>;
 
 /** Licenses a shipped sound may carry (plan 15 §3.2: no NC or ND). */
-export const ALLOWED_AUDIO_LICENSES = ['CC0 1.0', 'CC BY 4.0', 'Public domain'] as const;
+export const ALLOWED_AUDIO_LICENSES = [
+  'CC0 1.0',
+  'CC BY 4.0',
+  'Public domain',
+  'ElevenLabs paid plan (owned)',
+] as const;
 
 /**
  * Level targets per bus (plan 15 §9). Beds are normalized by loudness; we approximate

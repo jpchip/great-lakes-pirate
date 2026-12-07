@@ -75,7 +75,7 @@ describe('hull pipeline (plan 14 §7)', () => {
     const licenses = JSON.parse(readFileSync('assets/LICENSES.json', 'utf8')) as {
       tools: Record<string, { checked: string; terms: string[]; verdict: string }>;
     };
-    for (const tool of ['meshy', 'nano-banana']) {
+    for (const tool of ['meshy', 'nano-banana', 'elevenlabs']) {
       const entry = licenses.tools[tool];
       expect(entry?.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(entry?.terms.length).toBeGreaterThan(0);
