@@ -4,6 +4,8 @@ Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One e
 
 ## How to use these
 
+**Voice-like prompts (updated):** ElevenLabs reads the prompt literally, so a description of the *situation* (a guard raising the alarm) gets you a man *saying* it. The prompts for barks, shouts, grunts and breaths now describe only the raw sound: the vowel, the pitch movement, the force, and what *not* to do (not a word, not speech). If a take still says a word, shorten the duration, remove any word-like text from the prompt, and add terms like 'cough', 'bark', 'grunt' or 'closed mouth'. Crowd shouts (cheers, boarding fight, crew calls) and the newsboy are the exceptions: real words are fine there.
+
 - **Where:** [ElevenLabs Sound Effects](https://elevenlabs.io/sound-effects) takes a text prompt plus an optional duration (0.5 to 30 s) and a prompt-influence setting; use a **paid plan** (see the licensing notes in the inventory). Turn on its **loop** option for loops. The same prompts work in most text-to-SFX tools.
 - **Length:** each entry gives the current clip length. Set the duration to about that, then trim in an editor. Anything marked *cut short at runtime* is played as a blast of 0.9 to 7 s, so it needs a clean sustained middle at least as long as the current clip.
 - **Variants:** generate 3 to 6 takes of each and keep the best two (or however many variants exist). Name them to match (`step-wood-1`, `step-wood-2`).
@@ -17,7 +19,7 @@ Style lines used below:
 - **Dry SFX:** `Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port.`
 - **Ambience:** `No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes.`
 - **Natural acoustics** (caves, distance, big spaces): `Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port.`
-- **Voice:** `Non-verbal vocalisation only, no actual words, a rough adult male voice, dry.`
+- **Voice:** see the rewritten entries; they no longer use this line
 - **Music:** `Instrumental only, period folk sound (concertina, tin whistle, fiddle, frame drum), no vocals, no modern production.`
 
 
@@ -44,7 +46,9 @@ Files: `ball-zip` · current length 0.5 s · was: *A rifle ball going by close: 
 ### `combat/boarding-fight`
 Files: `boarding-fight` · current length 4.6 s · was: *The boarding fight: men shouting, handspikes and steel clashing, feet on the deck, a pistol or two*
 
-> The boarding fight: men shouting, handspikes and steel clashing, feet on the deck, a pistol or two. Outdoors on a ship's deck, no music; men shouting (no clear words), wood and steel clashing. Duration about 4.6 seconds.
+> Chaos of a boarding fight on a wooden ship deck: many men yelling and roaring at once with no clear words, steel blades clashing and scraping, wooden clubs thudding, boots stamping on planks, two distant flintlock pistol shots, no music. Duration about 4.6 seconds.
+
+*Notes: A crowd; clear words are not a problem here.*
 
 ### `combat/boiler`
 Files: `boiler` · current length 7.5 s · was: *A steamer's boiler bursting: a huge blast, steam roaring out, iron ringing, wreckage falling into the lake*
@@ -54,17 +58,23 @@ Files: `boiler` · current length 7.5 s · was: *A steamer's boiler bursting: a 
 ### `combat/crew-cheer`
 Files: `crew-cheer` · current length 2.8 s · was: *Your crew's cheer: three ragged huzzahs*
 
-> Your crew's cheer: three ragged huzzahs. Several rough adult male voices, outdoors on a ship's deck; no real words, just 'huzzah' style shouts. Duration about 2.8 seconds.
+> A small crowd of five or six rough men cheering outdoors: three loud ragged shouts of 'HURRAH!' in a row, uneven and overlapping, hoarse and enthusiastic, with a little open-air distance. A crowd cheer, not a single voice. Duration about 2.8 seconds.
+
+*Notes: Real words are fine here: 'Hurrah' or 'Huzzah' is the intended sound.*
 
 ### `combat/crew-defiant`
 Files: `crew-defiant` · current length 2.6 s · was: *Her crew won't strike: a rough shout together, twice, and handspikes rapped on the rail*
 
-> Her crew won't strike: a rough shout together, twice, and handspikes rapped on the rail. Several rough adult male voices shouting together, outdoors on a ship's deck; no clear words. Duration about 2.6 seconds.
+> A group of five or six rough men shouting 'NO!' defiantly together, twice, angrily, outdoors on a wooden deck, followed by wooden sticks banging sharply on a wooden rail, bang bang bang. Crowd shout plus wood knocks. Duration about 2.6 seconds.
+
+*Notes: Words are fine; the intended shout is a defiant 'No!'. If it comes out as speech, change it to 'a group growl-shout, no words, just angry vowels'.*
 
 ### `combat/crew-strike`
 Files: `crew-strike` · current length 3.4 s · was: *Her crew calling out to hold fire as she strikes, and her bell rung fast*
 
-> Her crew calling out to hold fire as she strikes, and her bell rung fast. Several men shouting across a deck, no clear words, a small ship's bell rung fast. Duration about 3.4 seconds.
+> A group of four or five men shouting at once across a ship's deck, urgent and relieved, 'Hold your fire! We strike!' as a crowd, overlapping and a little hoarse, while a small ship's brass bell is rung rapidly, ding-ding-ding-ding. Duration about 3.4 seconds.
+
+*Notes: Words are fine here, since the point is a crew surrendering.*
 
 ### `combat/grapple`
 Files: `grapple` · current length 3.6 s · was: *The grapple: the hook swung and thrown, biting on her rail, the line hauled taut, the hulls grinding together*
@@ -97,27 +107,37 @@ Files: `shot-flyby` · current length 2.0 s · was: *A round shot going by: a ru
 ### `foot/bark-giveup`
 Files: `bark-giveup` · current length 0.9 s · was: *A guard letting it go: a falling grunt*
 
-> A guard letting it go: a falling grunt. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 0.9 seconds.
+> One short, tired male exhale with a falling pitch: a low 'hhhaah' sigh-grunt through the nose and open mouth, going down in pitch and fading. Not speech. Dry, close, no background. Duration about 0.9 seconds.
+
+*Notes: Generate 6 takes.*
 
 ### `foot/bark-hey`
 Files: `bark-hey` · current length 1.3 s · was: *A guard raising the alarm: a sharp shout and a second, harder*
 
-> A guard raising the alarm: a sharp shout and a second, harder. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 1.3 seconds.
+> Two short, harsh, loud male vocal bursts in a row, like a hard barked 'HAH! HAH!' shouted from the chest, the second louder and rougher than the first. Pure raw vocal sound on an open 'ah' vowel with a hoarse edge. Gruff middle-aged man. Not a word, not a sentence, no phrase, no speech. Completely dry, no echo, no background. Duration about 1.3 seconds.
+
+*Notes: Generate 6 takes. If it still says a word, add 'like a cough or a bark' and 'no consonants' to the prompt.*
 
 ### `foot/bark-hm`
 Files: `bark-hm` · current length 0.7 s · was: *A guard grown suspicious: a short questioning hum*
 
-> A guard grown suspicious: a short questioning hum. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 0.7 seconds.
+> One short low male hum through closed lips, 'mmm?', rising slightly at the end, like a man thinking something over. A closed-mouth throat sound only, not speech. Dry, close, no background. Duration about 0.7 seconds.
+
+*Notes: Generate 6 takes.*
 
 ### `foot/bark-mutter`
 Files: `bark-mutter` · current length 1.7 s · was: *A guard searching: a low grumble*
 
-> A guard searching: a low grumble. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 1.7 seconds.
+> A low, rough, indistinct male grumble: a long throaty growl-like mumble with no clear syllables, like a man muttering to himself under his breath. Vocal fry, chesty, mostly vowels and a few soft consonant noises. No intelligible words at all. Dry, close, no background. Duration about 1.7 seconds.
+
+*Notes: If words come through, shorten the duration or add 'only a rumble in the throat'.*
 
 ### `foot/bark-who`
 Files: `bark-who` · current length 1.1 s · was: *A guard challenging: two rising syllables, no words*
 
-> A guard challenging: two rising syllables, no words. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 1.1 seconds.
+> Two short, low, gruff male grunts that rise in pitch, 'hnh? HNH?', like a questioning huff through the throat. The second rises higher than the first. Closed mouth to half-open, nasal, hoarse. No words, no syllables that sound like words, not speech. Dry, close, no background. Duration about 1.1 seconds.
+
+*Notes: Generate 6 takes.*
 
 ### `foot/bars`
 Files: `bars` · current length 1.9 s · was: *Cell bars rattled and banged: iron ringing in a small room*
@@ -132,7 +152,9 @@ Files: `bottle` · current length 1.8 s · was: *A bottle of whiskey passed over
 ### `foot/cosh`
 Files: `cosh` · current length 1.3 s · was: *The cosh: a dull crack, the breath going out of him, and he folds*
 
-> The cosh: a dull crack, the breath going out of him, and he folds. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.3 seconds.
+> A heavy leather-and-lead club hitting the back of a head: one dull flat thump, a short pained male exhale 'hnf', then a body crumpling to the ground. Foley, no words. Dry, close. Duration about 1.3 seconds.
+
+*Notes: Generate 4 takes.*
 
 ### `foot/crate-down`
 Files: `crate-down` · current length 0.8 s · was: *A crate set down: a heavy wooden knock and what is inside settling*
@@ -177,7 +199,9 @@ Files: `keys` · current length 1.0 s · was: *A ring of keys lifted or turned*
 ### `foot/knife`
 Files: `knife` · current length 1.2 s · was: *The knife: steel out, a short blow, a breath, a fall*
 
-> The knife: steel out, a short blow, a breath, a fall. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.
+> A knife fight finishing blow: metal blade slides from a sheath, one quick short stab thud into cloth and flesh, a single sharp male exhale 'hh!', then a body falling to a wooden floor. Foley only, no words or shouting. Dry, close. Duration about 1.2 seconds.
+
+*Notes: Generate 4 takes.*
 
 ### `foot/land`
 Files: `land` · current length 0.6 s · was: *Landing from a height: both boots and the breath knocked out*
@@ -222,7 +246,9 @@ Files: `saloon-room` · current length 14.0 s · was: *The saloon's room: men ta
 ### `foot/shiver`
 Files: `shiver` · current length 1.7 s · was: *A shivering breath in cold water: in through the teeth in jerks, and out*
 
-> A shivering breath in cold water: in through the teeth in jerks, and out. Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 1.7 seconds.
+> A man shivering in freezing water: sharp irregular jerky inhales through clenched teeth, then a shaky exhale, with a faint 'ssst-ssst' of breath. Breath sounds only, no voice words. Close, dry. Duration about 1.7 seconds.
+
+*Notes: Generate 6 takes.*
 
 ### `foot/step-dirt`
 Files: `step-dirt-1`, `step-dirt-2` · current length 0.4 s · was: *A footstep on dirt or sand: a soft thump and a scuff*
@@ -356,7 +382,9 @@ Files: `bear-growl` · current length 5.1 s · was: *A bear growling low: a roll
 ### `island/bear-huff`
 Files: `bear-huff` · current length 1.2 s · was: *A bear huffing: breath forced out of a big chest, a pop of the jaw, the air drawn back*
 
-> A bear huffing: breath forced out of a big chest, a pop of the jaw, the air drawn back. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.
+> A large bear huffing: a heavy breath forced out of a huge chest, a short dry popping click of the jaw, then a slow breath drawn back in. Animal only, no human voice. Close. Duration about 1.2 seconds.
+
+*Notes: *
 
 ### `island/birds` (loop)
 Files: `birds` · current length 22.5 s · was: *Songbirds in a birch wood in spring and summer: a few singers, phrases and trills, long quiet between*
@@ -391,7 +419,9 @@ Files: `deer-bound` · current length 4.9 s · was: *A deer bounding off through
 ### `island/deer-snort`
 Files: `deer-snort` · current length 0.9 s · was: *A deer snorting: a sharp breath through the nose, a rough voiced puff*
 
-> A deer snorting: a sharp breath through the nose, a rough voiced puff. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.9 seconds.
+> A deer's alarm snort: one sharp forceful blast of air through the nose, a rough 'phfff!' with a short voiced puff on the end. An animal sound, no human voice. Dry, outdoors. Duration about 0.9 seconds.
+
+*Notes: *
 
 ### `island/dive`
 Files: `dive` · current length 6.0 s · was: *Going down in the hard-hat suit: the faceplate screwed shut, the deck pump hissing air in at each stroke, bubbles off the exhaust valve, the helmet creaking, all muffled as the water closes over*
@@ -459,7 +489,9 @@ Files: `lockup-release` · current length 4.0 s · was: *Let out of the lockup: 
 ### `law/newsboy`
 Files: `newsboy` · current length 3.0 s · was: *A paper boy crying the new edition down the street: 'Pa-per! Pa-per!'*
 
-> A paper boy crying the new edition down the street: 'Pa-per! Pa-per!'. A young boy's voice calling 'Pa-per! Pa-per!' in the street; dry. (This is the one sound that needs actual words.) Duration about 3.0 seconds.
+> A young boy of about twelve calling out in the street in a clear, high, carrying voice, 'Pa-per! Pa-per!', stretching and rising on the second syllable, like a newspaper seller, outdoors with a little distance. Period accent, no music. Duration about 3.0 seconds.
+
+*Notes: This one needs the words.*
 
 ### `law/rifle`
 Files: `rifle` · current length 1.6 s · was: *A deputy's rifle shot, with a short slap back off the water*
@@ -487,7 +519,9 @@ Files: `aground` · current length 5.3 s · was: *A ship going aground: the stri
 ### `sandbox/aground-crew`
 Files: `aground-crew` · current length 3.9 s · was: *Her crew as she strikes: men shouting the alarm and the ship's bell rung hard*
 
-> Her crew as she strikes: men shouting the alarm and the ship's bell rung hard. Several men shouting an alarm, no clear words, a ship's bell rung hard. Duration about 3.9 seconds.
+> A ship's crew in alarm as the hull strikes rock: several men shouting urgently at once, a few clear cries of 'Rocks! Hard aground!' mixed with raw shouting, and a ship's bell rung hard and fast, clang clang clang. Outdoors, wooden deck. Duration about 3.9 seconds.
+
+*Notes: Words are fine.*
 
 ### `sandbox/chips`
 Files: `chips-1`, `chips-2` · current length 0.5 s · was: *Clay chips set down on the pile and settling*
@@ -517,7 +551,9 @@ Files: `fold` · current length 0.6 s · was: *A hand folded: the cards gathered
 ### `sandbox/greeting`
 Files: `greeting` · current length 1.9 s · was: *A keeper's greeting by day: a friendly call and a 'well, now' (no words)*
 
-> A keeper's greeting by day: a friendly call and a 'well, now' (no words). Non-verbal vocalisation only, no actual words, a rough adult male voice, dry. Duration about 1.9 seconds.
+> A short warm male throat sound: a friendly rising-then-falling 'hmm-hm!' hum with a slight chuckle, like an older man acknowledging someone. Closed or half-open mouth, no words. Dry, close, no background. Duration about 1.9 seconds.
+
+*Notes: If it speaks, ask for 'hummed, closed mouth'. Alternatively leave this one synthesized.*
 
 ### `sandbox/harbor-bell`
 Files: `harbor-bell` · current length 2.6 s · was: *The harbor master's desk bell, struck once*
@@ -569,10 +605,12 @@ Files: `slosh` · current length 0.6 s · was: *The kerosene sloshing in its can
 
 > The kerosene sloshing in its can as you carry it. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.6 seconds.
 
-### `sandbox/snore` (loop)
+### `sandbox/snore`
 Files: `snore` · current length 7.0 s · was: *A keeper asleep in the house: two slow snoring breaths through the wall*
 
-> A keeper asleep in the house: two slow snoring breaths through the wall. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 7.0 seconds.
+> A man asleep snoring slowly: two long, slow, deep snores, each an inhale with a rattle and an exhale with a low rumble, heard faintly through a wall, no words. Duration about 7.0 seconds.
+
+*Notes: Make it loop-friendly.*
 
 ### `sandbox/stair`
 Files: `stair` · current length 4.0 s · was: *The tower's iron stair climbed or come down: a dozen treads ringing in the tower*
@@ -649,7 +687,9 @@ Files: `telegraph` · current length 1.9 s · was: *A telegraph sounder taking a
 ### `winter/chatter`
 Files: `chatter` · current length 1.9 s · was: *Teeth chattering in the cold: rapid clicks in uneven bursts and a shuddering breath*
 
-> Teeth chattering in the cold: rapid clicks in uneven bursts and a shuddering breath. Dry, close-miked, no words. Duration about 1.9 seconds.
+> Teeth chattering rapidly in the cold: fast, uneven bursts of hard small clicks, with a shaky shuddering breath between bursts. No words, no voice beyond breath. Close, dry. Duration about 1.9 seconds.
+
+*Notes: Generate 6 takes.*
 
 ### `winter/frozen-night` (loop)
 Files: `frozen-night` · current length 20.0 s · was: *A harbor frozen in, at night: still air, a ship's timbers ticking in the ice, a rope's end on a mast, the ice far off*
@@ -684,7 +724,9 @@ Files: `ice-groan` · current length 3.1 s · was: *Thin ice groaning under you:
 ### `winter/ice-haul`
 Files: `ice-haul` · current length 2.1 s · was: *Hauling out over the edge of the ice: wet wool dragged up, a grunt, the water pouring off, a knee and a hand down*
 
-> Hauling out over the edge of the ice: wet wool dragged up, a grunt, the water pouring off, a knee and a hand down. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.1 seconds.
+> A man hauling himself out of freezing water onto ice: wet heavy cloth dragging, one strained effort grunt 'unh!', water pouring off, a hand and a knee slapping down on ice. Effort grunt only, no words. Close, dry. Duration about 2.1 seconds.
+
+*Notes: *
 
 ### `winter/ice-sing`
 Files: `ice-sing-1`, `ice-sing-2` · current length 3.0 s · was: *The lake's ice booming far off on a cold night: a deep thump and the long falling 'pew' across the ice*
