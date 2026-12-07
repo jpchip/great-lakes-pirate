@@ -608,7 +608,13 @@ export function createStealth(
           goTo(g, at);
           return;
         }
-        if (g.meter >= SUSPICIOUS && g.state !== 'suspicious' && g.state !== 'fetch') {
+        // A drunk watch hears it but stays drunk: turning suspicious would cancel his pass-out.
+        if (
+          g.meter >= SUSPICIOUS &&
+          g.state !== 'suspicious' &&
+          g.state !== 'fetch' &&
+          g.state !== 'drunk'
+        ) {
           setState(g, 'suspicious');
         }
       }

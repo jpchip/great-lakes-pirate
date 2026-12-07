@@ -541,6 +541,29 @@ describe('guards (plan 08 §5.2)', () => {
     expect(guardOf(k, 'c').state).toBe('search');
   });
 
+  it('a drunk guard who hears a lock click still passes out on time', () => {
+    const r = run(FULL_MOON, {
+      guards: [
+        {
+          id: 's',
+          type: 'npc.sailor',
+          route: { loop: false, points: [{ x: 12.5, z: 30, waitS: 999, face: Math.PI }] },
+        },
+      ],
+      at: { x: 12, z: 40 },
+    });
+    const t0 = r.inputs.gameSeconds;
+    r.stealth.makeDrunk('s', t0, 600);
+    r.wait(1);
+    r.stealth.noise({ kind: 'lock', x: 12.5, y: 1, z: 31, radiusM: 30, source: 'player' });
+    r.wait(1);
+    expect(guardOf(r, 's').state).toBe('drunk');
+    expect(r.stealth.readout().guards.find((g) => g.id === 's')?.passOutInGameS).toBeGreaterThan(0);
+    r.inputs.gameSeconds = t0 + 700;
+    r.wait(0.1);
+    expect(guardOf(r, 's').state).toBe('unconscious');
+  });
+
   it('a drunk guard sees little, then passes out', () => {
     const r = run(FULL_MOON, {
       guards: [
