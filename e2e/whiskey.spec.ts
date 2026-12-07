@@ -91,6 +91,10 @@ test('stand her crew whiskey, and her hold is yours while the watch sleeps', asy
     .poll(async () => (await foot(page, (f) => f.crews())).find((c) => c.ship === crew.ship)?.stood)
     .toBe(true);
   expect(await watchState()).toBe('drunk');
+  // The HUD counts down to the moment he drops.
+  await expect(
+    page.getByTestId('stealth-doze').filter({ hasText: /dozing off in \d+:\d\d/i }),
+  ).toBeVisible();
 
   // Within the hour he's asleep at her gangway.
   await foot(page, (f) => f.hour(21.5));

@@ -256,6 +256,8 @@ export interface GuardReadout {
   x: number;
   y: number;
   z: number;
+  /** Drunk: game seconds till he passes out. */
+  passOutInGameS?: number;
 }
 
 export interface StealthReadout {
@@ -615,7 +617,13 @@ export function createStealth(
           goTo(g, at);
           return;
         }
-        if (g.meter >= SUSPICIOUS && g.state !== 'suspicious' && g.state !== 'fetch') {
+        // A drunk watch hears it but stays drunk: turning suspicious would cancel his pass-out.
+        if (
+          g.meter >= SUSPICIOUS &&
+          g.state !== 'suspicious' &&
+          g.state !== 'fetch' &&
+          g.state !== 'drunk'
+        ) {
           setState(g, 'suspicious');
         }
       }
@@ -1205,6 +1213,7 @@ export function createStealth(
           x: g.body.position.x,
           y: g.body.position.y + (isDown(g.state) ? 0.6 : g.params.standHeight + 0.35),
           z: g.body.position.z,
+          ...(g.state === 'drunk' ? { passOutInGameS: Math.max(0, g.untilGame - nowGame) } : {}),
         })),
         pursued: guards.some((g) => g.state === 'alerted' && g.type.pursues),
         searched: guards.some((g) => g.state === 'search'),

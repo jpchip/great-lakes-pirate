@@ -58,11 +58,44 @@ export interface DawnView {
   urgent: boolean;
 }
 
+export interface DozeView {
+  id: string;
+  name: string;
+  realSecondsLeft: number;
+  text: string;
+  label: string;
+}
+
+/** "Dozing off in 2:40": real seconds, since the player waits in real time on foot. */
+export function dozeText(gameSecondsLeft: number): string {
+  const real = Math.ceil(gameSecondsLeft / R_ON_FOOT);
+  if (real <= 0) return 'Nodding off…';
+  return `Dozing off in ${Math.floor(real / 60)}:${String(real % 60).padStart(2, '0')}`;
+}
+
+export function dozeViews(readout: StealthReadout): DozeView[] {
+  const out: DozeView[] = [];
+  for (const g of readout.guards) {
+    if (g.state !== 'drunk' || g.passOutInGameS === undefined) continue;
+    const text = dozeText(g.passOutInGameS);
+    out.push({
+      id: g.id,
+      name: g.name,
+      realSecondsLeft: Math.max(0, Math.ceil(g.passOutInGameS / R_ON_FOOT)),
+      text,
+      label: `${g.name.charAt(0).toUpperCase()}${g.name.slice(1)}: ${text.charAt(0).toLowerCase()}${text.slice(1)}`,
+    });
+  }
+  return out.sort((a, b) => a.realSecondsLeft - b.realSecondsLeft).slice(0, 3);
+}
+
 export interface StealthHudSnapshot {
   gem: GemView;
   noise: NoiseView;
   eyes: EyeView[];
   dawn: DawnView | undefined;
+  /** Guards who've had a drink and are about to pass out, soonest first. */
+  dozing: DozeView[];
   /** The worst any guard is at: drives a banner line and the music (piece I). */
   danger: 'none' | 'suspicious' | 'seen' | 'searching' | 'pursued';
   /** The tool belt, conduct and the F prompt (piece E), when there are tools to show. */
@@ -267,6 +300,7 @@ export function stealthHud(
     noise: noiseView(readout.noiseM),
     eyes,
     dawn: dawnView(gameSeconds),
+    dozing: dozeViews(readout),
     danger,
   };
 }

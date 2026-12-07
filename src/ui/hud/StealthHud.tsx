@@ -153,6 +153,23 @@ export function StealthHud({ hud }: { hud: StealthHudSnapshot }) {
           <span class="hud-num">{hud.dawn.text}</span>
         </div>
       )}
+      {hud.dozing.length > 0 && (
+        <div class="stealth-dozing">
+          {hud.dozing.map((d) => (
+            <div
+              key={d.id}
+              class="hud-chip stealth-doze"
+              data-testid="stealth-doze"
+              data-guard={d.id}
+              data-left={d.realSecondsLeft}
+              role="timer"
+              aria-label={d.label}
+            >
+              <span class="hud-num">{d.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {hud.danger !== 'none' && (
         <div class={`stealth-danger danger-${hud.danger}`} role="status">
           {DANGER_WORDS[hud.danger]}
