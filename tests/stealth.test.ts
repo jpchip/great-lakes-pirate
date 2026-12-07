@@ -494,6 +494,27 @@ describe('guards (plan 08 §5.2)', () => {
     expect(firstAlert(b.events)).toBeUndefined();
   });
 
+  it('one faint lock click does not startle a guard at the edge of earshot', () => {
+    const r = run(FULL_MOON, {
+      guards: [
+        {
+          id: 'w',
+          type: 'npc.watchman',
+          route: { loop: false, points: [{ x: 3, z: 1, waitS: 999, face: Math.PI }] },
+        },
+      ],
+      at: { x: -20, z: 16 },
+    });
+    r.stealth.noise({ kind: 'lock', x: 3 + 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.wait(0.1);
+    expect(guardOf(r, 'w').state).toBe('patrol');
+    // A click right beside him does make him look.
+    r.stealth.noise({ kind: 'lock', x: 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.stealth.noise({ kind: 'lock', x: 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.wait(0.1);
+    expect(guardOf(r, 'w').state).toBe('suspicious');
+  });
+
   it('a knocked-out guard wakes and reports; a body raises the alarm (exit criterion 5)', () => {
     const r = run(NEW_MOON, { at: { x: -50, z: 30 } });
     r.stealth.knockOut('constable.street', r.inputs.gameSeconds);
