@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized shouts (no words), struck-plate clangs and thuds, two pitched-up rifle shots",
-  "date": "2026-11-09",
-  "license": "CC BY 4.0",
+  "reference": "Chaos of a boarding fight on a wooden ship deck: many men yelling and roaring at once with no clear words, steel blades clashing and scraping, wooden clubs thudding, boots stamping on planks, two distant flintlock pistol shots, no music. Duration about 4.6 seconds.",
+  "prompt": "Chaos of a boarding fight on a wooden ship deck: many men yelling and roaring at once with no clear words, steel blades clashing and scraping, wooden clubs thudding, boots stamping on planks, two distant flintlock pistol shots, no music. Duration about 4.6 seconds.",
+  "date": "2026-12-07",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

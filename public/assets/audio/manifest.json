@@ -344,7 +344,7 @@
     "sfx.combat.splash-ball": {
       "type": "audio",
       "url": "combat/ball-splash.ogg",
-      "bytes": 4586
+      "bytes": 5349
     },
     "sfx.combat.zip": {
       "type": "audio",
@@ -354,12 +354,12 @@
     "sfx.combat.boarding-fight": {
       "type": "audio",
       "url": "combat/boarding-fight.ogg",
-      "bytes": 46228
+      "bytes": 30298
     },
     "sfx.combat.boiler": {
       "type": "audio",
       "url": "combat/boiler.ogg",
-      "bytes": 42592
+      "bytes": 43609
     },
     "sfx.combat.cannon": {
       "type": "audio",
@@ -379,12 +379,12 @@
     "voice.combat.cheer": {
       "type": "audio",
       "url": "combat/crew-cheer.ogg",
-      "bytes": 16454
+      "bytes": 16383
     },
     "voice.combat.defiant": {
       "type": "audio",
       "url": "combat/crew-defiant.ogg",
-      "bytes": 15304
+      "bytes": 15802
     },
     "voice.combat.strike": {
       "type": "audio",
@@ -394,27 +394,27 @@
     "sfx.combat.grapple": {
       "type": "audio",
       "url": "combat/grapple.ogg",
-      "bytes": 37219
+      "bytes": 23706
     },
     "sfx.combat.hit-canvas": {
       "type": "audio",
       "url": "combat/hit-canvas.ogg",
-      "bytes": 16155
+      "bytes": 10489
     },
     "sfx.combat.hit-wood": {
       "type": "audio",
       "url": "combat/hit-wood.ogg",
-      "bytes": 16892
+      "bytes": 12175
     },
     "sfx.combat.rifle": {
       "type": "audio",
       "url": "combat/rifle.ogg",
-      "bytes": 10185
+      "bytes": 9247
     },
     "sfx.combat.flyby": {
       "type": "audio",
       "url": "combat/shot-flyby.ogg",
-      "bytes": 13442
+      "bytes": 12343
     },
     "music.stinger.struck": {
       "type": "audio",
@@ -429,12 +429,12 @@
     "voice.foot.bark-giveup": {
       "type": "audio",
       "url": "foot/bark-giveup.ogg",
-      "bytes": 8995
+      "bytes": 5448
     },
     "voice.foot.bark-hey": {
       "type": "audio",
       "url": "foot/bark-hey.ogg",
-      "bytes": 11078
+      "bytes": 7920
     },
     "voice.foot.bark-hm": {
       "type": "audio",
