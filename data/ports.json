@@ -19,11 +19,11 @@
       {
         "at": "saloon",
         "unless": "knownFame",
-        "line": "There's a man in a back room at Duluth who buys big lots, but he won't see a captain nobody's heard of."
+        "line": "The keeper says a man down the lake keeps a back room that buys big lots, but he won't see a captain nobody's heard of."
       },
       {
         "at": "saloon",
-        "line": "Duluth's a proper town. You can walk the waterfront from the slips to Superior Street."
+        "line": "The keeper wipes the bar and says Bayfield's quiet, but the big money talks in the bigger towns up the lake."
       },
       {
         "at": "freight",
