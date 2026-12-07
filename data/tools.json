@@ -102,7 +102,7 @@
       "npc.keeper": 0.35
     },
     "wary": 0.4,
-    "passOutMin": [20, 45],
+    "passOutMin": [8, 15],
     "trick": {
       "saloonHours": [16, 1],
       "crewPerBottle": 4,

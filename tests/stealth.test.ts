@@ -40,7 +40,15 @@ import {
   type StealthInputs,
 } from '../src/gameplay/onfoot/stealth';
 import type { SkyLight } from '../src/sim/law/perception';
-import { dawnView, eyeViews, gemView, noiseView, stealthHud } from '../src/ui/hud/stealth-model';
+import {
+  dawnView,
+  dozeText,
+  dozeViews,
+  eyeViews,
+  gemView,
+  noiseView,
+  stealthHud,
+} from '../src/ui/hud/stealth-model';
 
 const DT = 1 / 60;
 
@@ -585,6 +593,35 @@ describe('the same route on two nights', () => {
 });
 
 describe('the stealth HUD', () => {
+  it('counts down to a drunk guard passing out', () => {
+    const guard = (id: string, state: 'drunk' | 'patrol', passOutInGameS?: number) => ({
+      id,
+      name: `${id} watch`,
+      type: 'npc.watchman',
+      state,
+      meter: 0,
+      identified: false,
+      x: 0,
+      y: 2,
+      z: 0,
+      ...(passOutInGameS === undefined ? {} : { passOutInGameS }),
+    });
+    const views = dozeViews({
+      light: { level01: 0, ambient01: 0, lamps01: 0, brightest: undefined },
+      exposure01: 0,
+      noiseM: 0,
+      pursued: false,
+      searched: false,
+      captured: false,
+      guards: [guard('a', 'drunk', 960), guard('b', 'drunk', 60), guard('c', 'patrol')],
+    });
+    expect(views.map((v) => v.id)).toEqual(['b', 'a']);
+    expect(need(views[1]).text).toBe('Dozing off in 2:40');
+    expect(need(views[0]).label).toBe('B watch: dozing off in 0:10');
+    expect(dozeText(0)).toBe('Nodding off…');
+    expect(dozeText(5)).toBe('Dozing off in 0:01');
+  });
+
   it('words for the gem and the ring', () => {
     expect(gemView(0.02).words).toBe('Hidden');
     expect(gemView(0.9).level).toBe('exposed');
