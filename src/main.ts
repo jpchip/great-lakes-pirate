@@ -1454,7 +1454,9 @@ async function boot(): Promise<void> {
   let contextBeforeMenu: InputContext = 'sailing';
   const uiRoot =
     document.getElementById('ui') ?? document.body.appendChild(document.createElement('div'));
-  installHintBar(uiRoot);
+  // On the body, not in #ui: Preact adopts a child already in its container as its own first
+  // node, and the bar's `hidden` then lands on the HUD.
+  installHintBar(document.body);
   // The port screen and the journal (Phase 4 piece B); attached once the UI is up.
   const portsRef: { current: PortControl | undefined } = { current: undefined };
   const smugglerRef: { current: SmugglerControl | undefined } = { current: undefined };
