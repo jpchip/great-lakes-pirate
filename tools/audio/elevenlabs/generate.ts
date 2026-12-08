@@ -140,7 +140,9 @@ async function main(): Promise<void> {
       takes += n;
       seconds += e.durationS * n;
     }
-    console.log(`elevenlabs: dry-run ${queue.length} entries, ${takes} takes, ~${seconds.toFixed(0)} s of audio`);
+    console.log(
+      `elevenlabs: dry-run ${queue.length} entries, ${takes} takes, ~${seconds.toFixed(0)} s of audio`,
+    );
     for (const e of queue) console.log(`  ${e.id} (${takeCount(e)} takes × ${e.durationS}s)`);
     return;
   }

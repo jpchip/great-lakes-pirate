@@ -61,7 +61,9 @@ function ensureElevenLabsRow(md: string, add: Set<string>): string {
   }
   const parts = lines[rowIdx]?.split('|') ?? [];
   if (parts.length < 5) return lines.join('\n');
-  const existing = new Set([...(parts[1]?.matchAll(/`public\/assets\/audio\/[^`]+`/g) ?? [])].map((m) => m[0]));
+  const existing = new Set(
+    [...(parts[1]?.matchAll(/`public\/assets\/audio\/[^`]+`/g) ?? [])].map((m) => m[0]),
+  );
   for (const p of add) existing.add(p);
   parts[1] = ' ' + [...existing].sort().join(', ') + ' ';
   lines[rowIdx] = parts.join('|');

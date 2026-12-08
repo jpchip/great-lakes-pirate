@@ -69,11 +69,7 @@ function apiEntries(): unknown {
   return { entries, summary: entrySummary(state) };
 }
 
-async function handlePost(
-  path: string,
-  req: IncomingMessage,
-  res: ServerResponse,
-): Promise<void> {
+async function handlePost(path: string, req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = JSON.parse(await readBody(req)) as {
     id?: string;
     choices?: Record<string, number | 'current'>;
@@ -97,7 +93,9 @@ async function handlePost(
   }
   if (path === '/api/redo') {
     markRedo(body.id);
-    json(res, 200, { message: 'Marked for regenerate — run npm run audio:eleven -- --redo ' + body.id });
+    json(res, 200, {
+      message: 'Marked for regenerate — run npm run audio:eleven -- --redo ' + body.id,
+    });
     return;
   }
   if (path === '/api/apply') {

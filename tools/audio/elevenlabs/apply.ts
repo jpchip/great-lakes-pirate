@@ -1,12 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ELEVENLABS_LICENSE,
-  ELEVENLABS_TERMS_URL,
-  ELEVENLABS_TOOL,
-} from './constants.ts';
+import { ELEVENLABS_LICENSE, ELEVENLABS_TERMS_URL, ELEVENLABS_TOOL } from './constants.ts';
 import { creditAcceptedSounds } from './credits.ts';
 import {
   cacheDirForEntry,
@@ -42,12 +45,7 @@ function removeOtherSources(dir: string, keep: string): void {
   }
 }
 
-function installSource(
-  category: string,
-  file: string,
-  takePath: string,
-  prompt: string,
-): void {
+function installSource(category: string, file: string, takePath: string, prompt: string): void {
   const dir = join(RAW_AUDIO, category, file);
   if (!existsSync(dir)) throw new Error(`missing raw folder ${category}/${file}`);
   const destName = 'source.mp3';

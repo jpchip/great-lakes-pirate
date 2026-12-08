@@ -36,11 +36,13 @@ export function parseGenerationPrompts(markdown: string): PromptEntry[] {
   const lines = body.split('\n');
   const entries: PromptEntry[] = [];
 
-  let current: Omit<PromptEntry, 'prompt' | 'durationS' | 'files'> & {
-    files?: string[];
-    durationS?: number;
-    prompt?: string;
-  } | null = null;
+  let current:
+    | (Omit<PromptEntry, 'prompt' | 'durationS' | 'files'> & {
+        files?: string[];
+        durationS?: number;
+        prompt?: string;
+      })
+    | null = null;
 
   const flush = (): void => {
     if (!current?.prompt || current.durationS === undefined || !current.files?.length) return;

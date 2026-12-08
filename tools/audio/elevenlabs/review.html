@@ -178,14 +178,8 @@
               opts += `<option value="${i}">Take ${i}</option>`;
             }
             const prev = e.choices?.[file];
-            const selected =
-              prev === 'current' || prev === undefined
-                ? 'current'
-                : String(prev);
-            opts = opts.replace(
-              `value="${selected}"`,
-              `value="${selected}" selected`,
-            );
+            const selected = prev === 'current' || prev === undefined ? 'current' : String(prev);
+            opts = opts.replace(`value="${selected}"`, `value="${selected}" selected`);
             return `<div class="row" data-file="${file}">
               <label>${file}</label>
               <audio controls preload="none" src="${cur}"></audio>
@@ -211,15 +205,15 @@
           <div class="msg hidden"></div>
         `;
 
-        div.querySelector('[data-act="apply"]')?.addEventListener('click', () =>
-          act(e.id, 'apply', div),
-        );
-        div.querySelector('[data-act="keep"]')?.addEventListener('click', () =>
-          act(e.id, 'keep', div),
-        );
-        div.querySelector('[data-act="redo"]')?.addEventListener('click', () =>
-          act(e.id, 'redo', div),
-        );
+        div
+          .querySelector('[data-act="apply"]')
+          ?.addEventListener('click', () => act(e.id, 'apply', div));
+        div
+          .querySelector('[data-act="keep"]')
+          ?.addEventListener('click', () => act(e.id, 'keep', div));
+        div
+          .querySelector('[data-act="redo"]')
+          ?.addEventListener('click', () => act(e.id, 'redo', div));
         return div;
       }
 
@@ -237,10 +231,7 @@
         const msg = div.querySelector('.msg');
         msg.classList.remove('hidden', 'err');
         msg.textContent = '…';
-        const body =
-          kind === 'apply'
-            ? { id, choices: choicesFromCard(div) }
-            : { id };
+        const body = kind === 'apply' ? { id, choices: choicesFromCard(div) } : { id };
         const res = await fetch(`/api/${kind}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -257,10 +248,7 @@
       }
 
       function escapeHtml(s) {
-        return s
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
       load();
