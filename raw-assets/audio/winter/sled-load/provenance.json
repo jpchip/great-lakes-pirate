@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Sine thuds, band-passed noise, stick-slip creaks",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "A load set down on the sled's slats and lashed: the thump, a slide, the rope drawn tight. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.7 seconds.",
+  "prompt": "A load set down on the sled's slats and lashed: the thump, a slide, the rope drawn tight. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

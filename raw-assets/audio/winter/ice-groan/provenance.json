@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A wandering low sine with harmonics, a stick-slip creak, low noise, falling sine chirps, reverb",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "Thin ice groaning under you: a low rising moan as the sheet bends, its stick-slip, a deep pew and a snap. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.1 seconds.",
+  "prompt": "Thin ice groaning under you: a low rising moan as the sheet bends, its stick-slip, a deep pew and a snap. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.1 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

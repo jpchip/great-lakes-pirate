@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Modal steel-plate clangs, low-passed and band-passed noise for the rush, dense short rock pings",
-  "date": "2026-11-01",
-  "license": "CC BY 4.0",
+  "reference": "An ore car dumping into an ore dock's pocket: door clang, the ore rushing down, door shut. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 6.5 seconds.",
+  "prompt": "An ore car dumping into an ore dock's pocket: door clang, the ore rushing down, door shut. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 6.5 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "An ore car dumping into an ore dock's pocket: door clang, the ore rushing down, door shut",
-  "durationS": 6.5,
+  "durationS": 6.48,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "RMS-normalized toward -24 dB (-6.6 dB)",
+    "RMS-normalized toward -24 dB (-4.3 dB)",
     "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "c4ceaf0daccb2cd5"
+  "inputHash": "2f8fb27255d0c57e"
 }

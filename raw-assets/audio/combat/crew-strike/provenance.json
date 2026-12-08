@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized falling calls, additive ship's bell strokes on an 880 Hz prime",
-  "date": "2026-11-09",
-  "license": "CC BY 4.0",
+  "reference": "A group of four or five men shouting at once across a ship's deck, urgent and relieved, 'Hold your fire! We strike!' as a crowd, overlapping and a little hoarse, while a small ship's brass bell is rung rapidly, ding-ding-ding-ding. Duration about 3.4 seconds.",
+  "prompt": "A group of four or five men shouting at once across a ship's deck, urgent and relieved, 'Hold your fire! We strike!' as a crowd, overlapping and a little hoarse, while a small ship's brass bell is rung rapidly, ding-ding-ding-ding. Duration about 3.4 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

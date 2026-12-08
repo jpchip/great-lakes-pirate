@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise scratch and hiss, low-passed noise whoomp and draw, damped sine glass partials, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "The lamp lit: a match struck and flaring, the wick taking with a whoomp, the flame drawing, the chimney glass set down. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.7 seconds.",
+  "prompt": "The lamp lit: a match struck and flaring, the wick taking with a whoomp, the flame drawing, the chimney glass set down. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The lamp lit: a match struck and flaring, the wick taking with a whoomp, the flame drawing, the chimney glass set down",
-  "durationS": 2.697,
+  "durationS": 2.68,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+3.3 dB)",
+    "peak-normalized toward -1 dB (+2.2 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "b5f5611a2b5777e2"
+  "inputHash": "53b52fa5baed41f5"
 }

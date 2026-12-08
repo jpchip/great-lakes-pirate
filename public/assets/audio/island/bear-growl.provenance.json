@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A 78 Hz voice with harmonic shaping, a slow wander rattle, low-passed reverb",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A bear growling low: a rolling voice with a rattle in it, swelling and dying. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 5.1 seconds.",
+  "prompt": "A bear growling low: a rolling voice with a rattle in it, swelling and dying. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 5.1 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A bear growling low: a rolling voice with a rattle in it, swelling and dying (2.6 s)",
-  "durationS": 5.1,
+  "durationS": 5.08,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+18.5 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "c5241a22c34bac97"
+  "inputHash": "64eafc7d50771837"
 }

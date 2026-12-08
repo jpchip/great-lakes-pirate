@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Very low noise, sparse stick-slip creaks and ticks, sine taps, a far dispersive chirp, a large reverb, the tail folded onto the head",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "A harbor frozen in, at night: still air, a ship's timbers ticking in the ice, a rope's end on a mast, the ice far off. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 20.0 seconds.",
+  "prompt": "A harbor frozen in, at night: still air, a ship's timbers ticking in the ice, a rope's end on a mast, the ice far off. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 20.0 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

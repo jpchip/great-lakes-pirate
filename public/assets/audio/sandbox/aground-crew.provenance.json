@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized shouts in four voices (no words), a ship's bell's partials, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "A ship's crew in alarm as the hull strikes rock: several men shouting urgently at once, a few clear cries of 'Rocks! Hard aground!' mixed with raw shouting, and a ship's bell rung hard and fast, clang clang clang. Outdoors, wooden deck. Duration about 3.9 seconds.",
+  "prompt": "A ship's crew in alarm as the hull strikes rock: several men shouting urgently at once, a few clear cries of 'Rocks! Hard aground!' mixed with raw shouting, and a ship's bell rung hard and fast, clang clang clang. Outdoors, wooden deck. Duration about 3.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Her crew as she strikes: men shouting the alarm and the ship's bell rung hard",
-  "durationS": 3.874,
+  "durationS": 3.88,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (-2.8 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "bf56bfd2e7ee5d2f"
+  "inputHash": "794831dbdf1ec0ef"
 }

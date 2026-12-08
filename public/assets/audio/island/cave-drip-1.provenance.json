@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A falling sine chirp with a fast decay, a ring through a large reverb",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A drip falling into a pool in a cave, with its ring and a long echo. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 3.5 seconds.",
+  "prompt": "A drip falling into a pool in a cave, with its ring and a long echo. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 3.5 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A drip falling into a pool in a cave, with its ring and a long echo (variant 1)",
-  "durationS": 3.464,
+  "durationS": 3.48,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+7.6 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "a7f264afb60eb66a"
+  "inputHash": "76b28e9d9ff8a6f3"
 }

@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "The saw and hammer generators low-passed and reverberated over low-passed noise air",
-  "date": "2026-11-17",
-  "license": "CC BY 4.0",
+  "reference": "The yard at work, the work session's bed: saws and hammers going in turn a little way off, a board thrown down, the open air. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 9.0 seconds.",
+  "prompt": "The yard at work, the work session's bed: saws and hammers going in turn a little way off, a board thrown down, the open air. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 9.0 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

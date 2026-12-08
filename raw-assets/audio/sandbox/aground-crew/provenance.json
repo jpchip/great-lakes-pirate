@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized shouts in four voices (no words), a ship's bell's partials, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "A ship's crew in alarm as the hull strikes rock: several men shouting urgently at once, a few clear cries of 'Rocks! Hard aground!' mixed with raw shouting, and a ship's bell rung hard and fast, clang clang clang. Outdoors, wooden deck. Duration about 3.9 seconds.",
+  "prompt": "A ship's crew in alarm as the hull strikes rock: several men shouting urgently at once, a few clear cries of 'Rocks! Hard aground!' mixed with raw shouting, and a ship's bell rung hard and fast, clang clang clang. Outdoors, wooden deck. Duration about 3.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

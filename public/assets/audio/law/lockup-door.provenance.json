@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Stick-slip pulses through resonant band-passes for the hinge, modal iron clangs, thuds, a stone-room reverb",
-  "date": "2026-11-07",
-  "license": "CC BY 4.0",
+  "reference": "The lockup's cell door going shut: a creak, the iron door banging home, bolt and key. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.6 seconds.",
+  "prompt": "The lockup's cell door going shut: a creak, the iron door banging home, bolt and key. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.6 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The lockup's cell door going shut: a creak, the iron door banging home, bolt and key",
-  "durationS": 3.575,
+  "durationS": 3.56,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -3 dB (-2.1 dB)",
+    "peak-normalized toward -3 dB (-5.6 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "21bb6a0484f44506"
+  "inputHash": "f656fc5ad7b9d29b"
 }

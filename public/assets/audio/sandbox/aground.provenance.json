@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A low pitch-dropping sine boom, low-passed and band-passed noise drag with rock-grain bursts, stick-slip creaks, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "A ship going aground: the strike, the keel dragging over rock and slowing, the timbers groaning, a plank cracking. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 5.3 seconds.",
+  "prompt": "A ship going aground: the strike, the keel dragging over rock and slowing, the timbers groaning, a plank cracking. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 5.3 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A ship going aground: the strike, the keel dragging over rock and slowing, the timbers groaning, a plank cracking",
-  "durationS": 5.299,
+  "durationS": 5.28,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+0.2 dB)",
+    "peak-normalized toward -1 dB (+9.9 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "fdedce7519bd1024"
+  "inputHash": "1095931d3175050f"
 }

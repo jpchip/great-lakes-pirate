@@ -84,7 +84,7 @@
     "sfx.signal.fog-bell": {
       "type": "audio",
       "url": "signals/fog-bell.ogg",
-      "bytes": 45880
+      "bytes": 38809
     },
     "sfx.signal.fog-whistle": {
       "type": "audio",
@@ -164,7 +164,7 @@
     "sfx.ship.whistle-cutter": {
       "type": "audio",
       "url": "ships/whistle-cutter.ogg",
-      "bytes": 43459
+      "bytes": 36258
     },
     "sfx.ship.whistle-freighter": {
       "type": "audio",
@@ -234,12 +234,12 @@
     "amb.harbor.mill-saw": {
       "type": "audio",
       "url": "harbor/mill-saw.ogg",
-      "bytes": 70308
+      "bytes": 53341
     },
     "amb.harbor.ore-dump": {
       "type": "audio",
       "url": "harbor/ore-dump.ogg",
-      "bytes": 52980
+      "bytes": 46580
     },
     "ui.trade.coins-1": {
       "type": "audio",
@@ -289,17 +289,17 @@
     "sfx.law.engine": {
       "type": "audio",
       "url": "law/cutter-engine.ogg",
-      "bytes": 31816
+      "bytes": 33711
     },
     "ui.jail.door": {
       "type": "audio",
       "url": "law/lockup-door.ogg",
-      "bytes": 25927
+      "bytes": 19669
     },
     "ui.jail.release": {
       "type": "audio",
       "url": "law/lockup-release.ogg",
-      "bytes": 32757
+      "bytes": 21933
     },
     "sfx.law.rifle": {
       "type": "audio",
@@ -309,12 +309,12 @@
     "sfx.law.rigging-hit": {
       "type": "audio",
       "url": "law/rigging-hit.ogg",
-      "bytes": 14928
+      "bytes": 13903
     },
     "sfx.law.splash": {
       "type": "audio",
       "url": "law/shot-splash.ogg",
-      "bytes": 16495
+      "bytes": 15201
     },
     "music.stinger.wanted-cool": {
       "type": "audio",
@@ -389,7 +389,7 @@
     "voice.combat.strike": {
       "type": "audio",
       "url": "combat/crew-strike.ogg",
-      "bytes": 26385
+      "bytes": 20250
     },
     "sfx.combat.grapple": {
       "type": "audio",
@@ -439,117 +439,117 @@
     "voice.foot.bark-hm": {
       "type": "audio",
       "url": "foot/bark-hm.ogg",
-      "bytes": 5511
+      "bytes": 4315
     },
     "voice.foot.bark-mutter": {
       "type": "audio",
       "url": "foot/bark-mutter.ogg",
-      "bytes": 12530
+      "bytes": 10352
     },
     "voice.foot.bark-who": {
       "type": "audio",
       "url": "foot/bark-who.ogg",
-      "bytes": 10829
+      "bytes": 6235
     },
     "sfx.foot.bars": {
       "type": "audio",
       "url": "foot/bars.ogg",
-      "bytes": 20039
+      "bytes": 13411
     },
     "sfx.foot.bottle": {
       "type": "audio",
       "url": "foot/bottle.ogg",
-      "bytes": 20104
+      "bytes": 11608
     },
     "sfx.foot.cosh": {
       "type": "audio",
       "url": "foot/cosh.ogg",
-      "bytes": 14089
+      "bytes": 9078
     },
     "sfx.foot.crate-down": {
       "type": "audio",
       "url": "foot/crate-down.ogg",
-      "bytes": 8934
+      "bytes": 5010
     },
     "sfx.foot.crate-lift": {
       "type": "audio",
       "url": "foot/crate-lift.ogg",
-      "bytes": 8645
+      "bytes": 5481
     },
     "amb.foot.crickets": {
       "type": "audio",
       "url": "foot/crickets.ogg",
-      "bytes": 92607
+      "bytes": 74237
     },
     "sfx.foot.crowbar": {
       "type": "audio",
       "url": "foot/crowbar.ogg",
-      "bytes": 18226
+      "bytes": 12813
     },
     "amb.foot.docks-night": {
       "type": "audio",
       "url": "foot/docks-night.ogg",
-      "bytes": 106907
+      "bytes": 106091
     },
     "sfx.foot.door": {
       "type": "audio",
       "url": "foot/door.ogg",
-      "bytes": 14064
+      "bytes": 7550
     },
     "amb.foot.forest": {
       "type": "audio",
       "url": "foot/forest.ogg",
-      "bytes": 113891
+      "bytes": 116174
     },
     "sfx.foot.keys": {
       "type": "audio",
       "url": "foot/keys.ogg",
-      "bytes": 7251
+      "bytes": 7697
     },
     "sfx.foot.knife": {
       "type": "audio",
       "url": "foot/knife.ogg",
-      "bytes": 11050
+      "bytes": 6844
     },
     "sfx.foot.land": {
       "type": "audio",
       "url": "foot/land.ogg",
-      "bytes": 5683
+      "bytes": 4925
     },
     "sfx.foot.lock-click": {
       "type": "audio",
       "url": "foot/lock-click.ogg",
-      "bytes": 3848
+      "bytes": 4530
     },
     "sfx.foot.lock-open": {
       "type": "audio",
       "url": "foot/lock-open.ogg",
-      "bytes": 10600
+      "bytes": 5766
     },
     "sfx.foot.lock-pick": {
       "type": "audio",
       "url": "foot/lock-pick.ogg",
-      "bytes": 15258
+      "bytes": 9597
     },
     "sfx.foot.pick-snap": {
       "type": "audio",
       "url": "foot/pick-snap.ogg",
-      "bytes": 4434
+      "bytes": 3248
     },
     "sfx.foot.whistle": {
       "type": "audio",
       "url": "foot/police-whistle.ogg",
-      "bytes": 17859
+      "bytes": 17063
     },
     "sfx.foot.rope": {
       "type": "audio",
       "url": "foot/rope.ogg",
-      "bytes": 13972
+      "bytes": 11083
     },
     "amb.foot.saloon-room": {
       "type": "audio",
       "url": "foot/saloon-room.ogg",
-      "bytes": 118708
+      "bytes": 101297
     },
     "music.foot.saloon": {
       "type": "audio",
@@ -559,17 +559,17 @@
     "voice.foot.shiver": {
       "type": "audio",
       "url": "foot/shiver.ogg",
-      "bytes": 11874
+      "bytes": 10481
     },
     "sfx.foot.step-dirt-1": {
       "type": "audio",
       "url": "foot/step-dirt-1.ogg",
-      "bytes": 4965
+      "bytes": 3519
     },
     "sfx.foot.step-dirt-2": {
       "type": "audio",
       "url": "foot/step-dirt-2.ogg",
-      "bytes": 4959
+      "bytes": 3563
     },
     "sfx.foot.step-grass-1": {
       "type": "audio",
@@ -584,22 +584,22 @@
     "sfx.foot.step-gravel-1": {
       "type": "audio",
       "url": "foot/step-gravel-1.ogg",
-      "bytes": 5016
+      "bytes": 3710
     },
     "sfx.foot.step-gravel-2": {
       "type": "audio",
       "url": "foot/step-gravel-2.ogg",
-      "bytes": 5201
+      "bytes": 3778
     },
     "sfx.foot.step-snow-1": {
       "type": "audio",
       "url": "foot/step-snow-1.ogg",
-      "bytes": 4254
+      "bytes": 3956
     },
     "sfx.foot.step-snow-2": {
       "type": "audio",
       "url": "foot/step-snow-2.ogg",
-      "bytes": 4244
+      "bytes": 4266
     },
     "sfx.foot.step-stone-1": {
       "type": "audio",
@@ -614,12 +614,12 @@
     "sfx.foot.step-wood-1": {
       "type": "audio",
       "url": "foot/step-wood-1.ogg",
-      "bytes": 4204
+      "bytes": 2938
     },
     "sfx.foot.step-wood-2": {
       "type": "audio",
       "url": "foot/step-wood-2.ogg",
-      "bytes": 4238
+      "bytes": 3028
     },
     "music.stinger.spotted": {
       "type": "audio",
@@ -629,22 +629,22 @@
     "sfx.foot.stone": {
       "type": "audio",
       "url": "foot/stone.ogg",
-      "bytes": 10494
+      "bytes": 5820
     },
     "sfx.foot.swim-splash": {
       "type": "audio",
       "url": "foot/swim-splash.ogg",
-      "bytes": 9710
+      "bytes": 10397
     },
     "sfx.foot.swim-stroke-1": {
       "type": "audio",
       "url": "foot/swim-stroke-1.ogg",
-      "bytes": 7842
+      "bytes": 5999
     },
     "sfx.foot.swim-stroke-2": {
       "type": "audio",
       "url": "foot/swim-stroke-2.ogg",
-      "bytes": 7826
+      "bytes": 6060
     },
     "music.foot.tension": {
       "type": "audio",
@@ -654,182 +654,182 @@
     "sfx.craft.cooperage": {
       "type": "audio",
       "url": "hideout/cooperage.ogg",
-      "bytes": 44729
+      "bytes": 20057
     },
     "sfx.craft.forge": {
       "type": "audio",
       "url": "hideout/forge.ogg",
-      "bytes": 45821
+      "bytes": 34591
     },
     "sfx.build.hammer-1": {
       "type": "audio",
       "url": "hideout/hammer-1.ogg",
-      "bytes": 14768
+      "bytes": 13695
     },
     "sfx.build.hammer-2": {
       "type": "audio",
       "url": "hideout/hammer-2.ogg",
-      "bytes": 17732
+      "bytes": 14668
     },
     "ui.build.place": {
       "type": "audio",
       "url": "hideout/place-knock.ogg",
-      "bytes": 2044
+      "bytes": 3036
     },
     "sfx.build.plane": {
       "type": "audio",
       "url": "hideout/plane.ogg",
-      "bytes": 14909
+      "bytes": 11948
     },
     "sfx.build.pry": {
       "type": "audio",
       "url": "hideout/pry-down.ogg",
-      "bytes": 19957
+      "bytes": 14185
     },
     "ui.build.refused": {
       "type": "audio",
       "url": "hideout/refused-thud.ogg",
-      "bytes": 2934
+      "bytes": 2816
     },
     "sfx.build.saw": {
       "type": "audio",
       "url": "hideout/saw.ogg",
-      "bytes": 18434
+      "bytes": 21077
     },
     "amb.craft.still": {
       "type": "audio",
       "url": "hideout/still-at-work.ogg",
-      "bytes": 39368
+      "bytes": 47740
     },
     "sfx.craft.still-load": {
       "type": "audio",
       "url": "hideout/still-load.ogg",
-      "bytes": 33342
+      "bytes": 25981
     },
     "sfx.build.stone": {
       "type": "audio",
       "url": "hideout/stone-set.ogg",
-      "bytes": 14552
+      "bytes": 10498
     },
     "amb.build.work": {
       "type": "audio",
       "url": "hideout/work-yard.ogg",
-      "bytes": 57337
+      "bytes": 55953
     },
     "ui.chime.bright": {
       "type": "audio",
       "url": "ui/chime-bright.ogg",
-      "bytes": 20337
+      "bytes": 11173
     },
     "ui.chime.soft": {
       "type": "audio",
       "url": "ui/chime-soft.ogg",
-      "bytes": 18230
+      "bytes": 9298
     },
     "ui.newspaper": {
       "type": "audio",
       "url": "ui/newspaper.ogg",
-      "bytes": 8904
+      "bytes": 6188
     },
     "ui.page": {
       "type": "audio",
       "url": "ui/page.ogg",
-      "bytes": 3518
+      "bytes": 3149
     },
     "ui.stamp": {
       "type": "audio",
       "url": "ui/stamp.ogg",
-      "bytes": 3450
+      "bytes": 3112
     },
     "ui.telegraph": {
       "type": "audio",
       "url": "ui/telegraph.ogg",
-      "bytes": 17958
+      "bytes": 14212
     },
     "sfx.ship.aground": {
       "type": "audio",
       "url": "sandbox/aground.ogg",
-      "bytes": 40850
+      "bytes": 35894
     },
     "voice.ship.aground-crew": {
       "type": "audio",
       "url": "sandbox/aground-crew.ogg",
-      "bytes": 27820
+      "bytes": 25855
     },
     "sfx.poker.chips-1": {
       "type": "audio",
       "url": "sandbox/chips-1.ogg",
-      "bytes": 6230
+      "bytes": 3595
     },
     "sfx.poker.chips-2": {
       "type": "audio",
       "url": "sandbox/chips-2.ogg",
-      "bytes": 6318
+      "bytes": 3674
     },
     "amb.station.clockwork": {
       "type": "audio",
       "url": "sandbox/clockwork.ogg",
-      "bytes": 44779
+      "bytes": 47860
     },
     "sfx.poker.deal-1": {
       "type": "audio",
       "url": "sandbox/deal-1.ogg",
-      "bytes": 3517
+      "bytes": 3258
     },
     "sfx.poker.deal-2": {
       "type": "audio",
       "url": "sandbox/deal-2.ogg",
-      "bytes": 3577
+      "bytes": 3772
     },
     "sfx.station.douse": {
       "type": "audio",
       "url": "sandbox/douse.ogg",
-      "bytes": 19682
+      "bytes": 16226
     },
     "sfx.poker.fold": {
       "type": "audio",
       "url": "sandbox/fold.ogg",
-      "bytes": 7036
+      "bytes": 4289
     },
     "voice.station.greeting": {
       "type": "audio",
       "url": "sandbox/greeting.ogg",
-      "bytes": 11269
+      "bytes": 11529
     },
     "ui.harbor.bell": {
       "type": "audio",
       "url": "sandbox/harbor-bell.ogg",
-      "bytes": 30190
+      "bytes": 15660
     },
     "sfx.poker.knock": {
       "type": "audio",
       "url": "sandbox/knock.ogg",
-      "bytes": 4222
+      "bytes": 3588
     },
     "ui.letter.open": {
       "type": "audio",
       "url": "sandbox/letter-open.ogg",
-      "bytes": 8139
+      "bytes": 9375
     },
     "ui.letter.seal": {
       "type": "audio",
       "url": "sandbox/letter-seal.ogg",
-      "bytes": 12881
+      "bytes": 8406
     },
     "sfx.station.light": {
       "type": "audio",
       "url": "sandbox/light.ogg",
-      "bytes": 20472
+      "bytes": 15448
     },
     "sfx.station.oil-can": {
       "type": "audio",
       "url": "sandbox/oil-can.ogg",
-      "bytes": 15571
+      "bytes": 9832
     },
     "sfx.poker.rake": {
       "type": "audio",
       "url": "sandbox/rake.ogg",
-      "bytes": 19358
+      "bytes": 10311
     },
     "music.saloon.night": {
       "type": "audio",
@@ -839,27 +839,27 @@
     "sfx.poker.show": {
       "type": "audio",
       "url": "sandbox/show.ogg",
-      "bytes": 9676
+      "bytes": 6605
     },
     "sfx.poker.shuffle": {
       "type": "audio",
       "url": "sandbox/shuffle.ogg",
-      "bytes": 19895
+      "bytes": 15686
     },
     "sfx.station.slosh": {
       "type": "audio",
       "url": "sandbox/slosh.ogg",
-      "bytes": 5551
+      "bytes": 4715
     },
     "voice.station.snore": {
       "type": "audio",
       "url": "sandbox/snore.ogg",
-      "bytes": 62669
+      "bytes": 50327
     },
     "sfx.station.stair": {
       "type": "audio",
       "url": "sandbox/stair.ogg",
-      "bytes": 32177
+      "bytes": 25587
     },
     "music.stinger.rival": {
       "type": "audio",
@@ -869,27 +869,27 @@
     "sfx.station.wind": {
       "type": "audio",
       "url": "sandbox/wind.ogg",
-      "bytes": 35360
+      "bytes": 32148
     },
     "voice.cold.chatter": {
       "type": "audio",
       "url": "winter/chatter.ogg",
-      "bytes": 16902
+      "bytes": 15035
     },
     "amb.winter.frozen-night": {
       "type": "audio",
       "url": "winter/frozen-night.ogg",
-      "bytes": 139091
+      "bytes": 145429
     },
     "amb.winter.gust-1": {
       "type": "audio",
       "url": "winter/gust-1.ogg",
-      "bytes": 25848
+      "bytes": 26045
     },
     "amb.winter.gust-2": {
       "type": "audio",
       "url": "winter/gust-2.ogg",
-      "bytes": 25873
+      "bytes": 26142
     },
     "sfx.ice.break": {
       "type": "audio",
@@ -899,157 +899,157 @@
     "sfx.ice.crack-1": {
       "type": "audio",
       "url": "winter/ice-crack-1.ogg",
-      "bytes": 4426
+      "bytes": 3969
     },
     "sfx.ice.crack-2": {
       "type": "audio",
       "url": "winter/ice-crack-2.ogg",
-      "bytes": 5089
+      "bytes": 4338
     },
     "sfx.ice.groan": {
       "type": "audio",
       "url": "winter/ice-groan.ogg",
-      "bytes": 28895
+      "bytes": 19031
     },
     "sfx.ice.haul": {
       "type": "audio",
       "url": "winter/ice-haul.ogg",
-      "bytes": 15814
+      "bytes": 15557
     },
     "amb.ice.sing-1": {
       "type": "audio",
       "url": "winter/ice-sing-1.ogg",
-      "bytes": 14596
+      "bytes": 19302
     },
     "amb.ice.sing-2": {
       "type": "audio",
       "url": "winter/ice-sing-2.ogg",
-      "bytes": 19964
+      "bytes": 21475
     },
     "sfx.sled.load": {
       "type": "audio",
       "url": "winter/sled-load.ogg",
-      "bytes": 14941
+      "bytes": 12195
     },
     "sfx.sled.runners": {
       "type": "audio",
       "url": "winter/sled-runners.ogg",
-      "bytes": 36125
+      "bytes": 37247
     },
     "sfx.foot.step-ice-1": {
       "type": "audio",
       "url": "winter/step-ice-1.ogg",
-      "bytes": 5144
+      "bytes": 3322
     },
     "sfx.foot.step-ice-2": {
       "type": "audio",
       "url": "winter/step-ice-2.ogg",
-      "bytes": 5173
+      "bytes": 4106
     },
     "sfx.foot.step-squeak-1": {
       "type": "audio",
       "url": "winter/step-squeak-1.ogg",
-      "bytes": 4575
+      "bytes": 4083
     },
     "sfx.foot.step-squeak-2": {
       "type": "audio",
       "url": "winter/step-squeak-2.ogg",
-      "bytes": 4212
+      "bytes": 3750
     },
     "amb.winter.wind": {
       "type": "audio",
       "url": "winter/wind.ogg",
-      "bytes": 102131
+      "bytes": 103740
     },
     "voice.bear.growl": {
       "type": "audio",
       "url": "island/bear-growl.ogg",
-      "bytes": 28401
+      "bytes": 30065
     },
     "voice.bear.huff": {
       "type": "audio",
       "url": "island/bear-huff.ogg",
-      "bytes": 6980
+      "bytes": 7546
     },
     "amb.island.birds": {
       "type": "audio",
       "url": "island/birds.ogg",
-      "bytes": 89470
+      "bytes": 164590
     },
     "sfx.cave.drip-1": {
       "type": "audio",
       "url": "island/cave-drip-1.ogg",
-      "bytes": 22530
+      "bytes": 21485
     },
     "sfx.cave.drip-2": {
       "type": "audio",
       "url": "island/cave-drip-2.ogg",
-      "bytes": 21737
+      "bytes": 21571
     },
     "amb.cave.room": {
       "type": "audio",
       "url": "island/cave-room.ogg",
-      "bytes": 104347
+      "bytes": 104858
     },
     "sfx.cave.surge": {
       "type": "audio",
       "url": "island/cave-surge.ogg",
-      "bytes": 42082
+      "bytes": 46024
     },
     "amb.island.creek": {
       "type": "audio",
       "url": "island/creek.ogg",
-      "bytes": 134286
+      "bytes": 136697
     },
     "sfx.deer.bound": {
       "type": "audio",
       "url": "island/deer-bound.ogg",
-      "bytes": 17544
+      "bytes": 31551
     },
     "voice.deer.snort": {
       "type": "audio",
       "url": "island/deer-snort.ogg",
-      "bytes": 5479
+      "bytes": 5481
     },
     "sfx.salvage.grapple-cast": {
       "type": "audio",
       "url": "island/grapple-cast.ogg",
-      "bytes": 20413
+      "bytes": 19287
     },
     "sfx.salvage.grapple-haul": {
       "type": "audio",
       "url": "island/grapple-haul.ogg",
-      "bytes": 23872
+      "bytes": 25477
     },
     "sfx.dig.spade-1": {
       "type": "audio",
       "url": "island/spade-1.ogg",
-      "bytes": 6143
+      "bytes": 6755
     },
     "sfx.dig.spade-2": {
       "type": "audio",
       "url": "island/spade-2.ogg",
-      "bytes": 6128
+      "bytes": 5835
     },
     "amb.island.surf": {
       "type": "audio",
       "url": "island/surf.ogg",
-      "bytes": 90016
+      "bytes": 91604
     },
     "voice.wolf.howl-1": {
       "type": "audio",
       "url": "island/wolf-howl-1.ogg",
-      "bytes": 52750
+      "bytes": 51970
     },
     "voice.wolf.howl-2": {
       "type": "audio",
       "url": "island/wolf-howl-2.ogg",
-      "bytes": 53388
+      "bytes": 51310
     },
     "sfx.island.woodpecker": {
       "type": "audio",
       "url": "island/woodpecker.ogg",
-      "bytes": 11461
+      "bytes": 28108
     },
     "music.ending.air": {
       "type": "audio",
@@ -1059,22 +1059,22 @@
     "sfx.ice.grind": {
       "type": "audio",
       "url": "winter/hull-grind.ogg",
-      "bytes": 29385
+      "bytes": 28184
     },
     "sfx.bear.crash": {
       "type": "audio",
       "url": "island/bear-crash.ogg",
-      "bytes": 25119
+      "bytes": 36394
     },
     "sfx.slipway.launch": {
       "type": "audio",
       "url": "hideout/launch.ogg",
-      "bytes": 52440
+      "bytes": 50505
     },
     "sfx.salvage.dive": {
       "type": "audio",
       "url": "island/dive.ogg",
-      "bytes": 56806
+      "bytes": 39717
     },
     "music.open-water.day-apostles": {
       "type": "audio",
