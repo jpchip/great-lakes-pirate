@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise scrape with a fast decay, a low sine thunk, a band-passed crumb",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A spade going into the ground: the bite, a crumb of soil, the blade's thunk. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 0.9 seconds.",
+  "prompt": "A spade going into the ground: the bite, a crumb of soil, the blade's thunk. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 0.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

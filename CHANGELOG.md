@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **A calmer mouse look:** dragging the ship's camera turns about 40% less per pixel than before (0.003 rad/pixel instead of 0.005), after a tester found it too flicky. The Camera speed setting, now called Mouse look speed, also scales mouse look on foot and at the oars, which it ignored before; the slider still runs 0.25 to 3 for anyone who wants it quicker.
+
 ### Added
 
 - **La Pointe as a 1900 village:** the village on Madeline Island is rebuilt to a rough 1900 plan, fitted to the ground the harbor already stands on: the American Fur Company warehouse and general store stay, with a town hall, St. Joseph's Church and its burying ground (a fenced cemetery with grave houses and a gate), the Old Mission church, the Angus house and a row of summer cottages along the beach. The Old Mission is now the **Old Mission Inn**, a hotel you can walk into: through the door, the dining room and its stove, and **Stand at the Old Mission Inn's bar** opens La Pointe's saloon. The two piers, the ice road ladder and the walk to the rest of the island are unchanged. Building shapes are estimated, not taken from a map, and the church burns in no fire. `harbors.json` gains an `interior` (door, ceiling, furniture, counters) and a `graves` count, Its iron stove warms the dining room through the winter (the bar is within its reach). `src/sim/harbor-solids.ts` builds the walls, floor, ceiling and fence that both the drawing and the walking use.

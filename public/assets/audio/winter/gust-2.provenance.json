@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Low-passed noise under a swell, a retuned two-pole resonator whistle, band-passed snow hiss",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "A gust of winter wind swelling round you, whistling, with blown snow in it. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 3.6 seconds.",
+  "prompt": "A gust of winter wind swelling round you, whistling, with blown snow in it. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 3.6 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A gust of winter wind swelling round you, whistling, with blown snow in it (variant 2)",
-  "durationS": 3.6,
+  "durationS": 3.56,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "RMS-normalized toward -24 dB (-5.1 dB)",
+    "RMS-normalized toward -24 dB (+12.5 dB)",
     "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "ab8e348973a56805"
+  "inputHash": "e5fd0ad1bc66474e"
 }

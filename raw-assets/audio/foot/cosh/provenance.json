@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A thud and a band-passed noise crack, a low-passed formant grunt, a low thud",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "A heavy leather-and-lead club hitting the back of a head: one dull flat thump, a short pained male exhale 'hnf', then a body crumpling to the ground. Foley, no words. Dry, close. Duration about 1.3 seconds.",
+  "prompt": "A heavy leather-and-lead club hitting the back of a head: one dull flat thump, a short pained male exhale 'hnf', then a body crumpling to the ground. Foley, no words. Dry, close. Duration about 1.3 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

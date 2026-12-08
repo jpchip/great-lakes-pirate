@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized syllables (no words)",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "One short low male hum through closed lips, 'mmm?', rising slightly at the end, like a man thinking something over. A closed-mouth throat sound only, not speech. Dry, close, no background. Duration about 0.7 seconds.",
+  "prompt": "One short low male hum through closed lips, 'mmm?', rising slightly at the end, like a man thinking something over. A closed-mouth throat sound only, not speech. Dry, close, no background. Duration about 0.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A guard grown suspicious: a short questioning hum",
-  "durationS": 0.7,
+  "durationS": 0.68,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+9.0 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "bce94663cb921196"
+  "inputHash": "0477818294faed5c"
 }

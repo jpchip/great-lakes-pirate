@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Two band-passed noise bands and a faint warbling tone, their pitch falling through the pass (Doppler)",
-  "date": "2026-11-09",
-  "license": "CC BY 4.0",
+  "reference": "A round shot going by: a rushing, warbling whistle that drops in pitch as it passes. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.0 seconds.",
+  "prompt": "A round shot going by: a rushing, warbling whistle that drops in pitch as it passes. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.0 seconds.",
+  "date": "2026-12-07",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A round shot going by: a rushing, warbling whistle that drops in pitch as it passes",
   "durationS": 2,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+1.3 dB)",
+    "peak-normalized toward -1 dB (+0.7 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "9d00fdef9b9c7c19"
+  "inputHash": "5046d61cd8341392"
 }

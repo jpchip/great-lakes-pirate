@@ -5387,3 +5387,21 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
 .pad-reticle[hidden] {
   display: none;
 }
+
+/* Focused control's tooltip text, for the pad (ui/nav/hint-bar.ts). */
+.pad-hint-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: min(640px, 90vw);
+  padding: 8px 14px;
+  border: 2px solid var(--ink-blue-black);
+  background: var(--paper);
+  color: var(--ink-blue-black);
+  z-index: 60;
+  pointer-events: none;
+}
+.pad-hint-bar[hidden] {
+  display: none;
+}

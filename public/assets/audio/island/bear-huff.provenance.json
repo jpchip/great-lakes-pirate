@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A low falling voice and band-passed breath under a sharp decay, two jaw clicks",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A large bear huffing: a heavy breath forced out of a huge chest, a short dry popping click of the jaw, then a slow breath drawn back in. Animal only, no human voice. Close. Duration about 1.2 seconds.",
+  "prompt": "A large bear huffing: a heavy breath forced out of a huge chest, a short dry popping click of the jaw, then a slow breath drawn back in. Animal only, no human voice. Close. Duration about 1.2 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A bear huffing: breath forced out of a big chest, a pop of the jaw, the air drawn back",
   "durationS": 1.2,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+1.8 dB)",
+    "peak-normalized toward -1 dB (+13.9 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "224683de3f91894c"
+  "inputHash": "12f603103fde4b53"
 }

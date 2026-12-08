@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise knocks with a short resonant ring, 8–11 strikes at about 12 a second",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A woodpecker drumming on a dead trunk: a fast rattle of knocks with a ring. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 4.7 seconds.",
+  "prompt": "A woodpecker drumming on a dead trunk: a fast rattle of knocks with a ring. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 4.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A woodpecker drumming on a dead trunk: a fast rattle of knocks with a ring",
-  "durationS": 4.7,
+  "durationS": 4.68,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+4.8 dB)",
+    "peak-normalized toward -1 dB (+4.6 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "cdb5f505d5359b66"
+  "inputHash": "96aa242d0abf9c24"
 }

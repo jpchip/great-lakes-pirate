@@ -40,7 +40,15 @@ import {
   type StealthInputs,
 } from '../src/gameplay/onfoot/stealth';
 import type { SkyLight } from '../src/sim/law/perception';
-import { dawnView, eyeViews, gemView, noiseView, stealthHud } from '../src/ui/hud/stealth-model';
+import {
+  dawnView,
+  dozeText,
+  dozeViews,
+  eyeViews,
+  gemView,
+  noiseView,
+  stealthHud,
+} from '../src/ui/hud/stealth-model';
 
 const DT = 1 / 60;
 
@@ -486,6 +494,27 @@ describe('guards (plan 08 §5.2)', () => {
     expect(firstAlert(b.events)).toBeUndefined();
   });
 
+  it('one faint lock click does not startle a guard at the edge of earshot', () => {
+    const r = run(FULL_MOON, {
+      guards: [
+        {
+          id: 'w',
+          type: 'npc.watchman',
+          route: { loop: false, points: [{ x: 3, z: 1, waitS: 999, face: Math.PI }] },
+        },
+      ],
+      at: { x: -20, z: 16 },
+    });
+    r.stealth.noise({ kind: 'lock', x: 3 + 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.wait(0.1);
+    expect(guardOf(r, 'w').state).toBe('patrol');
+    // A click right beside him does make him look.
+    r.stealth.noise({ kind: 'lock', x: 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.stealth.noise({ kind: 'lock', x: 3.5, y: 1.5, z: 1, radiusM: 4, source: 'player' });
+    r.wait(0.1);
+    expect(guardOf(r, 'w').state).toBe('suspicious');
+  });
+
   it('a knocked-out guard wakes and reports; a body raises the alarm (exit criterion 5)', () => {
     const r = run(NEW_MOON, { at: { x: -50, z: 30 } });
     r.stealth.knockOut('constable.street', r.inputs.gameSeconds);
@@ -531,6 +560,29 @@ describe('guards (plan 08 §5.2)', () => {
       why: 'body',
     });
     expect(guardOf(k, 'c').state).toBe('search');
+  });
+
+  it('a drunk guard who hears a lock click still passes out on time', () => {
+    const r = run(FULL_MOON, {
+      guards: [
+        {
+          id: 's',
+          type: 'npc.sailor',
+          route: { loop: false, points: [{ x: 12.5, z: 30, waitS: 999, face: Math.PI }] },
+        },
+      ],
+      at: { x: 12, z: 40 },
+    });
+    const t0 = r.inputs.gameSeconds;
+    r.stealth.makeDrunk('s', t0, 600);
+    r.wait(1);
+    r.stealth.noise({ kind: 'lock', x: 12.5, y: 1, z: 31, radiusM: 30, source: 'player' });
+    r.wait(1);
+    expect(guardOf(r, 's').state).toBe('drunk');
+    expect(r.stealth.readout().guards.find((g) => g.id === 's')?.passOutInGameS).toBeGreaterThan(0);
+    r.inputs.gameSeconds = t0 + 700;
+    r.wait(0.1);
+    expect(guardOf(r, 's').state).toBe('unconscious');
   });
 
   it('a drunk guard sees little, then passes out', () => {
@@ -585,6 +637,35 @@ describe('the same route on two nights', () => {
 });
 
 describe('the stealth HUD', () => {
+  it('counts down to a drunk guard passing out', () => {
+    const guard = (id: string, state: 'drunk' | 'patrol', passOutInGameS?: number) => ({
+      id,
+      name: `${id} watch`,
+      type: 'npc.watchman',
+      state,
+      meter: 0,
+      identified: false,
+      x: 0,
+      y: 2,
+      z: 0,
+      ...(passOutInGameS === undefined ? {} : { passOutInGameS }),
+    });
+    const views = dozeViews({
+      light: { level01: 0, ambient01: 0, lamps01: 0, brightest: undefined },
+      exposure01: 0,
+      noiseM: 0,
+      pursued: false,
+      searched: false,
+      captured: false,
+      guards: [guard('a', 'drunk', 960), guard('b', 'drunk', 60), guard('c', 'patrol')],
+    });
+    expect(views.map((v) => v.id)).toEqual(['b', 'a']);
+    expect(need(views[1]).text).toBe('Dozing off in 2:40');
+    expect(need(views[0]).label).toBe('B watch: dozing off in 0:10');
+    expect(dozeText(0)).toBe('Nodding off…');
+    expect(dozeText(5)).toBe('Dozing off in 0:01');
+  });
+
   it('words for the gem and the ring', () => {
     expect(gemView(0.02).words).toBe('Hidden');
     expect(gemView(0.9).level).toBe('exposed');

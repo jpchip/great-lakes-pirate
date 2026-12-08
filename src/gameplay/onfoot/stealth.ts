@@ -223,6 +223,10 @@ export const KNOWN_FACE_TIER = 2;
 const INNOCENT_CAP = SUSPICIOUS * 0.85;
 /** A noise alone never makes a guard sure: it brings them to look. */
 const NOISE_CAP = 0.85;
+/** A lock click is a tick, not a bang: one faint click mustn't startle a guard by itself. */
+const LOCK_NOISE_BASE = 0.05;
+/** A shout or whistle must be heard at least this clearly to bring a guard running. */
+const RECRUIT_MIN_STRENGTH = 0.15;
 /** A body is noticed inside this share of the seeing range. */
 const BODY_CLOSENESS = 0.15;
 /** Game seconds an unconscious guard is out (plan 08 §5.2: wakes after a while). */
@@ -252,6 +256,8 @@ export interface GuardReadout {
   x: number;
   y: number;
   z: number;
+  /** Drunk: game seconds till he passes out. */
+  passOutInGameS?: number;
 }
 
 export interface StealthReadout {
@@ -571,6 +577,8 @@ export function createStealth(
         // Another guard's alarm: come and help (after the tier's delay).
         if (g.state === 'alerted' || g.state === 'search' || g.state === 'fetch') return;
         if (g.type.witness === 'sailor') return;
+        // Heard only at the very edge: not enough to come running.
+        if (strength < RECRUIT_MIN_STRENGTH) return;
         g.recruit = { at, inS: scaling.recruitDelayS * (1 - 0.5 * strength) };
         return;
       case 'gunshot':
@@ -599,14 +607,23 @@ export function createStealth(
         }
         const suspect = lastInputs?.suspect ?? true;
         if (!suspect && e.kind === 'footstep') return;
-        g.meter = Math.min(NOISE_CAP, Math.max(g.meter, 0) + 0.25 + 0.6 * strength);
+        g.meter = Math.min(
+          NOISE_CAP,
+          Math.max(g.meter, 0) + (e.kind === 'lock' ? LOCK_NOISE_BASE : 0.25) + 0.6 * strength,
+        );
         g.stimulus = at;
         if (g.state === 'search') {
           g.searchAt = at;
           goTo(g, at);
           return;
         }
-        if (g.meter >= SUSPICIOUS && g.state !== 'suspicious' && g.state !== 'fetch') {
+        // A drunk watch hears it but stays drunk: turning suspicious would cancel his pass-out.
+        if (
+          g.meter >= SUSPICIOUS &&
+          g.state !== 'suspicious' &&
+          g.state !== 'fetch' &&
+          g.state !== 'drunk'
+        ) {
           setState(g, 'suspicious');
         }
       }
@@ -1196,6 +1213,7 @@ export function createStealth(
           x: g.body.position.x,
           y: g.body.position.y + (isDown(g.state) ? 0.6 : g.params.standHeight + 0.35),
           z: g.body.position.z,
+          ...(g.state === 'drunk' ? { passOutInGameS: Math.max(0, g.untilGame - nowGame) } : {}),
         })),
         pursued: guards.some((g) => g.state === 'alerted' && g.type.pursues),
         searched: guards.some((g) => g.state === 'search'),

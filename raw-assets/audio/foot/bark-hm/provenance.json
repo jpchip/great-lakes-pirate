@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized syllables (no words)",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "One short low male hum through closed lips, 'mmm?', rising slightly at the end, like a man thinking something over. A closed-mouth throat sound only, not speech. Dry, close, no background. Duration about 0.7 seconds.",
+  "prompt": "One short low male hum through closed lips, 'mmm?', rising slightly at the end, like a man thinking something over. A closed-mouth throat sound only, not speech. Dry, close, no background. Duration about 0.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

@@ -1,18 +1,20 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise under a slow wander, short falling chirps for bubbles, crossfaded loop",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A creek over stones: the water wash and bubbles popping on top. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 18.5 seconds.",
+  "prompt": "A creek over stones: the water wash and bubbles popping on top. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 18.5 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A creek over stones (20 s, looped): the water wash and bubbles popping on top",
-  "durationS": 18.5,
+  "durationS": 18.48,
   "pipeline": [
     "decoded to mono 48000 Hz",
-    "RMS-normalized toward -24 dB (-6.1 dB)",
+    "RMS-normalized toward -24 dB (-3.0 dB)",
     "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "71d66a49bc52d806"
+  "inputHash": "ad537af16ad5068d"
 }

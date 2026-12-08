@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise at a formant under a sharp decay, a little voiced tone",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "A deer's alarm snort: one sharp forceful blast of air through the nose, a rough 'phfff!' with a short voiced puff on the end. An animal sound, no human voice. Dry, outdoors. Duration about 0.9 seconds.",
+  "prompt": "A deer's alarm snort: one sharp forceful blast of air through the nose, a rough 'phfff!' with a short voiced puff on the end. An animal sound, no human voice. Dry, outdoors. Duration about 0.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A deer snorting: a sharp breath through the nose, a rough voiced puff",
-  "durationS": 0.9,
+  "durationS": 0.88,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+7.5 dB)",
+    "peak-normalized toward -1 dB (+2.1 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "983d72dc1273c560"
+  "inputHash": "e5ef582d1dc51fa8"
 }

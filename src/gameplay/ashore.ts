@@ -174,6 +174,8 @@ export interface AshoreDeps {
   /** Cast away from a lost ship (decision 2), you've reached dry land. */
   castawayLanded?(): void;
   look: PointerLook;
+  /** Multiplier on mouse look on foot and at the oars (the Camera speed setting); default 1. */
+  mouseLookScale?: (() => number) | undefined;
   /** The controller's right stick as pixels of look for a frame (core/input.ts `look`). */
   padLook?: ((frameSeconds: number) => { dx: number; dy: number }) | undefined;
   /**
@@ -2308,8 +2310,9 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       }
       const mouse = deps.look.consume();
       const stick = deps.padLook?.(frameSeconds) ?? { dx: 0, dy: 0 };
-      const dx = mouse.dx + stick.dx;
-      const dy = mouse.dy + stick.dy;
+      const scale = deps.mouseLookScale?.() ?? 1;
+      const dx = mouse.dx * scale + stick.dx;
+      const dy = mouse.dy * scale + stick.dy;
       const cam = inBoat ? rowCamera : walkCamera;
       cam.look(dx, dy);
       const p = character.position;

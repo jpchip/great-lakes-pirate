@@ -1,18 +1,20 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Additive sine phrases with pitch sweeps, placed at random over a loop, a little room reverb",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "Songbirds in a birch wood in spring and summer: a few singers, phrases and trills, long quiet between. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 22.5 seconds.",
+  "prompt": "Songbirds in a birch wood in spring and summer: a few singers, phrases and trills, long quiet between. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 22.5 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Songbirds in a birch wood in spring and summer (24 s, looped): a few singers, phrases and trills, long quiet between",
-  "durationS": 22.5,
+  "durationS": 22.48,
   "pipeline": [
     "decoded to mono 48000 Hz",
-    "RMS-normalized toward -24 dB (+4.6 dB)",
+    "RMS-normalized toward -24 dB (+16.1 dB)",
     "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "4142162a1317a7e5"
+  "inputHash": "99982a3d2e7e38e4"
 }

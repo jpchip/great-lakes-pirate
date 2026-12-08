@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized syllables (no words)",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "One short, tired male exhale with a falling pitch: a low 'hhhaah' sigh-grunt through the nose and open mouth, going down in pitch and fading. Not speech. Dry, close, no background. Duration about 0.9 seconds.",
+  "prompt": "One short, tired male exhale with a falling pitch: a low 'hhhaah' sigh-grunt through the nose and open mouth, going down in pitch and fading. Not speech. Dry, close, no background. Duration about 0.9 seconds.",
+  "date": "2026-12-07",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A guard letting it go: a falling grunt",
-  "durationS": 0.9,
+  "durationS": 0.88,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+9.7 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "8d91f677e9cbbb10"
+  "inputHash": "7fb92c8f8c152b0a"
 }

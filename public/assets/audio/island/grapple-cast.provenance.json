@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise hum with a slow whirr, a decaying band-passed splash",
-  "date": "2026-11-21",
-  "license": "CC BY 4.0",
+  "reference": "The grapple going down: the line whirring out over the rail, the splash at its end. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "prompt": "The grapple going down: the line whirring out over the rail, the splash at its end. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The grapple going down: the line whirring out over the rail, the splash at its end (3 s)",
   "durationS": 3,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+2.4 dB)",
+    "peak-normalized toward -1 dB (+5.5 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "e30a2064b69c9c87"
+  "inputHash": "6a41b9b443f75d09"
 }

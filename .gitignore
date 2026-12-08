@@ -20,3 +20,6 @@ bench/island/last-run.json
 bench/island/last-run-*.json
 bench/hideout/last-run.json
 bench/hideout/last-run-*.json
+# Local secrets written by `elevenlabs onboard`
+/.env
+tools/audio/.cache/

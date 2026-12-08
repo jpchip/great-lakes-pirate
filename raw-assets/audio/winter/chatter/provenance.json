@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise clicks and short sine pings at 12–16 a second, a gated band-passed breath",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "Teeth chattering rapidly in the cold: fast, uneven bursts of hard small clicks, with a shaky shuddering breath between bursts. No words, no voice beyond breath. Close, dry. Duration about 1.9 seconds.",
+  "prompt": "Teeth chattering rapidly in the cold: fast, uneven bursts of hard small clicks, with a shaky shuddering breath between bursts. No words, no voice beyond breath. Close, dry. Duration about 1.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

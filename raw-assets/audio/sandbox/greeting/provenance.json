@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized syllables in a low voice, a little reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "A short warm male throat sound: a friendly rising-then-falling 'hmm-hm!' hum with a slight chuckle, like an older man acknowledging someone. Closed or half-open mouth, no words. Dry, close, no background. Duration about 1.9 seconds.",
+  "prompt": "A short warm male throat sound: a friendly rising-then-falling 'hmm-hm!' hum with a slight chuckle, like an older man acknowledging someone. Closed or half-open mouth, no words. Dry, close, no background. Duration about 1.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

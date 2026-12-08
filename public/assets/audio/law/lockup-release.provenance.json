@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Clicks and a clang for the lock, band-passed noise for the bolt, a long stick-slip creak, a stone-room reverb",
-  "date": "2026-11-07",
-  "license": "CC BY 4.0",
+  "reference": "Let out of the lockup: the key turned, the bolt drawn, the door creaking open. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 4.0 seconds.",
+  "prompt": "Let out of the lockup: the key turned, the bolt drawn, the door creaking open. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 4.0 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Let out of the lockup: the key turned, the bolt drawn, the door creaking open",
-  "durationS": 3.964,
+  "durationS": 4,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -3 dB (+3.0 dB)",
+    "peak-normalized toward -3 dB (-3.8 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "432705b784f6b803"
+  "inputHash": "a7ecbcb6659611c5"
 }

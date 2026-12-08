@@ -1,18 +1,20 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Low-passed noise rumble with value-noise flutter, band-passed noise whir at a tooth rate, noise clicks with damped sines, struck-plate clinks, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "The lamp's clockwork turning the lens: the escapement's tick and tock, the gear train's whir, the lens carriage rumbling round, a chain link over its sprocket. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 6.0 seconds.",
+  "prompt": "The lamp's clockwork turning the lens: the escapement's tick and tock, the gear train's whir, the lens carriage rumbling round, a chain link over its sprocket. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 6.0 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The lamp's clockwork turning the lens (6 s, looped): the escapement's tick and tock, the gear train's whir, the lens carriage rumbling round, a chain link over its sprocket",
   "durationS": 6,
   "pipeline": [
     "decoded to mono 48000 Hz",
-    "RMS-normalized toward -24 dB (-1.6 dB)",
+    "RMS-normalized toward -24 dB (+18.1 dB)",
     "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "efc9ebeb2e5560c6"
+  "inputHash": "8d9d04e90cd9f53a"
 }

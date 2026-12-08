@@ -22,7 +22,7 @@
 // the same samples.
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SAMPLE_RATE, type SoundHints } from './lib/audio.ts';
@@ -262,6 +262,14 @@ function writeSound(
 ): void {
   if (ONLY && category !== ONLY) return;
   const dir = join(RAW, category, hints.name);
+  const provPath = join(dir, 'provenance.json');
+  if (existsSync(provPath)) {
+    const prov = JSON.parse(readFileSync(provPath, 'utf8')) as { source?: string };
+    if (prov.source && prov.source !== 'procedural') {
+      console.log(`synth: skip ${category}/${hints.name} (${prov.source} source)`);
+      return;
+    }
+  }
   mkdirSync(dir, { recursive: true });
   const p = peak(samples);
   const scaled = p > 0.9 ? samples.map((s) => (s / p) * 0.9) : samples;

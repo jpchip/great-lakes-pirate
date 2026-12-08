@@ -32,6 +32,8 @@
     "assets:hull": "node tools/assets/build-hull.ts",
     "audio": "node tools/audio/build.ts",
     "audio:synth": "node tools/audio/synth.ts",
+    "audio:eleven": "node --env-file-if-exists=.env tools/audio/elevenlabs/generate.ts",
+    "audio:review": "node tools/audio/elevenlabs/review.ts",
     "bench:combat": "vitest run --config bench/combat/vitest.config.ts",
     "district:bake": "vitest run --config tools/district/vitest.config.ts",
     "bench:docks": "playwright test --config bench/docks/playwright.config.ts",
@@ -49,6 +51,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.81.0",
     "@eslint/js": "10.0.1",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",

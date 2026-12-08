@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise gated at 13 Hz on the way in, smooth on the way out",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "A man shivering in freezing water: sharp irregular jerky inhales through clenched teeth, then a shaky exhale, with a faint 'ssst-ssst' of breath. Breath sounds only, no voice words. Close, dry. Duration about 1.7 seconds.",
+  "prompt": "A man shivering in freezing water: sharp irregular jerky inhales through clenched teeth, then a shaky exhale, with a faint 'ssst-ssst' of breath. Breath sounds only, no voice words. Close, dry. Duration about 1.7 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

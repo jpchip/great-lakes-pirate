@@ -308,7 +308,7 @@ function Camera({ settings, update, bindings }: SettingsMenuProps) {
         onChange={(on) => update((s) => (s.camera.spyglassToggle = on))}
       />
       <label class="menu-row">
-        <span>Camera speed</span>
+        <span>Mouse look speed</span>
         <input
           type="range"
           min="0.25"
@@ -508,6 +508,41 @@ function ControllerControls({
         label="Invert look up and down"
         checked={p.invertY}
         onChange={(on) => update((s) => (s.pad.invertY = on))}
+      />
+      <label class="menu-row">
+        <span>Gunsight speed</span>
+        <input
+          type="range"
+          min="0.4"
+          max="2.5"
+          step="0.05"
+          data-testid="pad-aim-speed"
+          value={p.aimSpeed}
+          onInput={(e) => {
+            const v = Number((e.currentTarget as HTMLInputElement).value);
+            update((s) => (s.pad.aimSpeed = v));
+          }}
+        />
+      </label>
+      <label class="menu-row">
+        <span>Aim assist</span>
+        <select
+          data-testid="pad-aim-assist"
+          value={p.aimAssist}
+          onChange={(e) => {
+            const v = (e.currentTarget as HTMLSelectElement).value as Settings['pad']['aimAssist'];
+            update((s) => (s.pad.aimAssist = v));
+          }}
+        >
+          <option value="off">Off</option>
+          <option value="low">Low</option>
+          <option value="high">High</option>
+        </select>
+      </label>
+      <Toggle
+        label="Vibration"
+        checked={p.vibration}
+        onChange={(on) => update((s) => (s.pad.vibration = on))}
       />
       {KEY_GROUPS.map(([context, title]) => {
         const keys = padBindings.value[context];

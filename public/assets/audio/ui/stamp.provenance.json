@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Sine thuds and band-passed noise",
-  "date": "2026-11-17",
-  "license": "CC BY 4.0",
+  "reference": "A rubber stamp on a contract: the pad through paper onto the desk. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.4 seconds.",
+  "prompt": "A rubber stamp on a contract: the pad through paper onto the desk. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.4 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A rubber stamp on a contract: the pad through paper onto the desk",
-  "durationS": 0.4,
+  "durationS": 0.48,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -3 dB (-2.1 dB)",
+    "peak-normalized toward -3 dB (-5.2 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "706cf4903e4a5b0c"
+  "inputHash": "5db55e7d6f755cbb"
 }
