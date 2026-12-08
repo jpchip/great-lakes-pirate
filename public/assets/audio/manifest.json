@@ -339,7 +339,7 @@
     "voice.port.newsboy": {
       "type": "audio",
       "url": "law/newsboy.ogg",
-      "bytes": 22584
+      "bytes": 18194
     },
     "sfx.combat.splash-ball": {
       "type": "audio",
@@ -894,7 +894,7 @@
     "sfx.ice.break": {
       "type": "audio",
       "url": "winter/ice-break.ogg",
-      "bytes": 14487
+      "bytes": 10887
     },
     "sfx.ice.crack-1": {
       "type": "audio",

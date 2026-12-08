@@ -2,7 +2,7 @@
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
-import { ELEVENLABS_MODEL } from './constants.ts';
+import { ELEVENLABS_MAX_PROMPT_CHARS, ELEVENLABS_MODEL } from './constants.ts';
 import { loadPromptEntries, takeCount, type PromptEntry } from './prompts.ts';
 import { streamToBuffer } from './stream.ts';
 import {
@@ -154,6 +154,13 @@ async function main(): Promise<void> {
   console.log(`elevenlabs: generating ${queue.length} entries…`);
 
   for (const entry of queue) {
+    if (entry.prompt.length > ELEVENLABS_MAX_PROMPT_CHARS) {
+      console.error(
+        `  ${entry.id}: prompt is ${entry.prompt.length} chars (max ${ELEVENLABS_MAX_PROMPT_CHARS}); shorten the > line in GENERATION-PROMPTS.md`,
+      );
+      process.exitCode = 1;
+      continue;
+    }
     try {
       console.log(`  ${entry.id} …`);
       await generateEntry(client, entry);

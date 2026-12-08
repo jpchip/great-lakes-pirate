@@ -749,10 +749,13 @@
       }
     },
     "law/newsboy": {
-      "status": "redo",
+      "status": "accepted",
       "takes": 3,
-      "generatedAt": "2026-12-07T13:39:40.898Z",
-      "prompt": "A young boy of about twelve calling out in the street in a clear, high, carrying voice, 'Pa-per! Pa-per!', stretching and rising on the second syllable, like a newspaper seller, outdoors with a little distance. Period accent, no music. Duration about 3.0 seconds."
+      "generatedAt": "2026-12-08T19:12:23.505Z",
+      "prompt": "Voice only, no other sounds. Preteen boy shouts the words Paper Paper twice like an 1890s US newsboy: first call at once, one second gap, second call lower and tired. High nasal chest voice, light outdoor street slap-back, not a dry studio. Great Lakes accent, not British. About 3.0 seconds, then silence.",
+      "choices": {
+        "newsboy": 1
+      }
     },
     "law/rifle": {
       "status": "kept",
@@ -1091,10 +1094,13 @@
       }
     },
     "winter/ice-break": {
-      "status": "redo",
+      "status": "accepted",
       "takes": 3,
-      "generatedAt": "2026-12-07T13:41:17.671Z",
-      "prompt": "The ice giving way: a great crack, the plates breaking up and knocking, shards tinkling, the plunge. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.9 seconds."
+      "generatedAt": "2026-12-08T19:12:31.757Z",
+      "prompt": "Thick Great Lakes ice collapses under weight: loud crack at 0s, ice plates grind and knock from 0.2s, brief shard tinkle, plunge and muffled splash from 1.2s. Not thin underfoot snap (0.6s) or long groan. Open winter air, faint echo. No voices, boats, or music. About 1.9 seconds.",
+      "choices": {
+        "ice-break": 1
+      }
     },
     "winter/ice-crack": {
       "status": "accepted",

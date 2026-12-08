@@ -7,6 +7,7 @@ Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One e
 **Voice-like prompts (updated):** ElevenLabs reads the prompt literally, so a description of the *situation* (a guard raising the alarm) gets you a man *saying* it. The prompts for barks, shouts, grunts and breaths now describe only the raw sound: the vowel, the pitch movement, the force, and what *not* to do (not a word, not speech). If a take still says a word, shorten the duration, remove any word-like text from the prompt, and add terms like 'cough', 'bark', 'grunt' or 'closed mouth'. Crowd shouts (cheers, boarding fight, crew calls) and the newsboy are the exceptions: real words are fine there.
 
 - **Where:** [ElevenLabs Sound Effects](https://elevenlabs.io/sound-effects) takes a text prompt plus an optional duration (0.5 to 30 s) and a prompt-influence setting; use a **paid plan** (see the licensing notes in the inventory). Turn on its **loop** option for loops. The same prompts work in most text-to-SFX tools.
+- **ElevenLabs length:** the API rejects prompts over **450 characters** (only the `> ` line is sent). Keep that line dense; put extra notes in the italic line below the prompt.
 - **Length:** each entry gives the current clip length. Set the duration to about that, then trim in an editor. Anything marked *cut short at runtime* is played as a blast of 0.9 to 7 s, so it needs a clean sustained middle at least as long as the current clip.
 - **Variants:** generate 3 to 6 takes of each and keep the best two (or however many variants exist). Name them to match (`step-wood-1`, `step-wood-2`).
 - **Format:** any format works; the pipeline converts to mono 48 kHz Opus. Export WAV or FLAC if you can.
@@ -489,9 +490,9 @@ Files: `lockup-release` · current length 4.0 s · was: *Let out of the lockup: 
 ### `law/newsboy`
 Files: `newsboy` · current length 3.0 s · was: *A paper boy crying the new edition down the street: 'Pa-per! Pa-per!'*
 
-> A young boy of about twelve calling out in the street in a clear, high, carrying voice, 'Pa-per! Pa-per!', stretching and rising on the second syllable, like a newspaper seller, outdoors with a little distance. Period accent, no music. Duration about 3.0 seconds.
+> Voice only, no other sounds. Preteen boy shouts the words Paper Paper twice like an 1890s US newsboy: first call at once, one second gap, second call lower and tired. High nasal chest voice, light outdoor street slap-back, not a dry studio. Great Lakes accent, not British. About 3.0 seconds, then silence.
 
-*Notes: This one needs the words.*
+*Notes: Must say Paper Paper (real words). No paper rustle, crowd, or music. If extra speech or SFX appear, regenerate.*
 
 ### `law/rifle`
 Files: `rifle` · current length 1.6 s · was: *A deputy's rifle shot, with a short slap back off the water*
@@ -709,7 +710,9 @@ Files: `hull-grind` · current length 5.0 s · was: *A hull forcing through lake
 ### `winter/ice-break`
 Files: `ice-break` · current length 1.9 s · was: *The ice giving way: a great crack, the plates breaking up and knocking, shards tinkling, the plunge*
 
-> The ice giving way: a great crack, the plates breaking up and knocking, shards tinkling, the plunge. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.9 seconds.
+> Thick Great Lakes ice collapses under weight: loud crack at 0s, ice plates grind and knock from 0.2s, brief shard tinkle, plunge and muffled splash from 1.2s. Not thin underfoot snap (0.6s) or long groan. Open winter air, faint echo. No voices, boats, or music. About 1.9 seconds.
+
+*Notes: One-shot fall-through-ice sequence ending in water, not a single crack or wind.*
 
 ### `winter/ice-crack`
 Files: `ice-crack-1`, `ice-crack-2` · current length 0.6 s · was: *Thin lake ice cracking underfoot: the snap, the sheet settling, the crack running off as a falling 'pew'*
