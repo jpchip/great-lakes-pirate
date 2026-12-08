@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A 2.85 kHz tone chopped at 41 Hz by the pea, band-passed air noise, a little reverb",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "A constable's pea whistle: two long shrill blasts. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.4 seconds.",
+  "prompt": "A constable's pea whistle: two long shrill blasts. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.4 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A constable's pea whistle: two long shrill blasts",
-  "durationS": 2.433,
+  "durationS": 2.4,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (-2.9 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "91bc8709d54698be"
+  "inputHash": "afa08a787975974d"
 }

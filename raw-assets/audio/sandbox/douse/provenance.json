@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Noise clicks, gated low-passed noise flame and puff, damped sine glass partials, slowing ticks, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "The lamp put out: the wick screwed down, the flame guttering out with a puff, the glass ticking, the clockwork running down. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.4 seconds.",
+  "prompt": "The lamp put out: the wick screwed down, the flame guttering out with a puff, the glass ticking, the clockwork running down. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.4 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

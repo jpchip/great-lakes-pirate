@@ -26,10 +26,30 @@ for one-shots, `fadeOutS` (a longer fade for clips cut mid-sound).
 Unchanged sounds are skipped (the sidecar keeps a hash of the inputs); `--force` rebuilds all,
 and a folder path rebuilds just that one: `npm run audio -- raw-assets/audio/sailing/luff`.
 
+## Regenerating with ElevenLabs
+
+Prompts for sounds that are still procedural live in
+`public/assets/audio/GENERATION-PROMPTS.md`. The ElevenLabs workflow keeps generated takes
+out of git and does not block on review:
+
+1. `npx @elevenlabs/cli onboard init` once (writes `ELEVENLABS_API_KEY` to `.env`).
+2. `npm run audio:eleven` — batch-generates takes under `tools/audio/.cache/elevenlabs/` and
+   records progress in `tools/audio/elevenlabs/state.json` (skips `accepted` / `kept` entries).
+   Use `npm run audio:eleven -- --dry-run` to estimate duration, `--only foot/bars` for one
+   entry, or `--redo foot/bars` to regenerate after marking redo in the review UI.
+3. `npm run audio:review` — local page at `http://127.0.0.1:3847/` to compare current `.ogg`
+   files with new takes and **Apply** / **Keep current** / **Regenerate**. Apply copies the
+   chosen take into `raw-assets/audio/`, updates provenance, runs `build.ts` for that folder,
+   and updates `CREDITS.md`.
+
+Musical stingers and beds in the prompts file are skipped (use the Music API separately).
+`npm run audio:synth` does not overwrite folders whose provenance `source` is not `procedural`.
+
 ## Adding a sound
 
-1. Only **CC0, CC BY 4.0 or public-domain** sources (plan 15 §3.2): no NC, ND, or packs that
-   forbid redistributing the raw files. The build refuses any other license.
+1. Only allowed licenses (plan 15 §3.2; see `ALLOWED_AUDIO_LICENSES` in `lib/audio.ts`): **CC0,
+   CC BY 4.0, public domain**, or **ElevenLabs paid-plan** sounds accepted through
+   `tools/audio/elevenlabs/`. No NC, ND, or packs that forbid redistributing the raw files.
 2. Make the folder with the three files above. `provenance.json` uses `source: "cc0"`, the pack
    or page as `tool` and `reference`, the author (and the original author if it was re-uploaded),
    the download date, the license, and `originalFile` (the name inside the pack).

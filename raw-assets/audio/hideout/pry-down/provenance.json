@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "A struck-plate clang, stick-slip knocks, a wobbling rising sine squeal, noise cracks and sine thuds",
-  "date": "2026-11-17",
-  "license": "CC BY 4.0",
+  "reference": "A piece taken down: the bar bites, the boards groan, a nail squeals out, the boards clatter onto the pile. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.1 seconds.",
+  "prompt": "A piece taken down: the bar bites, the boards groan, a nail squeals out, the boards clatter onto the pile. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.1 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

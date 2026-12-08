@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise drag, a formant grunt (no words), a decaying noise pour and drips, sine thuds",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "A man hauling himself out of freezing water onto ice: wet heavy cloth dragging, one strained effort grunt 'unh!', water pouring off, a hand and a knee slapping down on ice. Effort grunt only, no words. Close, dry. Duration about 2.1 seconds.",
+  "prompt": "A man hauling himself out of freezing water onto ice: wet heavy cloth dragging, one strained effort grunt 'unh!', water pouring off, a hand and a knee slapping down on ice. Effort grunt only, no words. Close, dry. Duration about 2.1 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Hauling out over the edge of the ice: wet wool dragged up, a grunt, the water pouring off, a knee and a hand down",
-  "durationS": 2.088,
+  "durationS": 2.08,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+8.4 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "3abd41581e14726d"
+  "inputHash": "030eb0cfc4ea6764"
 }

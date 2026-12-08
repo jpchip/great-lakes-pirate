@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise snaps, a low sine thud, a dispersive falling sine chirp, noise ticks, a little reverb",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "Thin lake ice cracking underfoot: the snap, the sheet settling, the crack running off as a falling 'pew'. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 0.6 seconds.",
+  "prompt": "Thin lake ice cracking underfoot: the snap, the sheet settling, the crack running off as a falling 'pew'. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Generate 4 takes and keep 2. Duration about 0.6 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Thin lake ice cracking underfoot: the snap, the sheet settling, the crack running off as a falling \"pew\" (variant 1)",
-  "durationS": 0.594,
+  "durationS": 0.6,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+1.0 dB)",
+    "peak-normalized toward -1 dB (+3.5 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "d6fc15c011981884"
+  "inputHash": "b26477b01795f349"
 }

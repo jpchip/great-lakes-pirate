@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Short damped high sines and band-passed noise rasps at random",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "A pick and a tension wrench at work in a lock: small scrapes and ticks. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.4 seconds.",
+  "prompt": "A pick and a tension wrench at work in a lock: small scrapes and ticks. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.4 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A pick and a tension wrench at work in a lock: small scrapes and ticks",
-  "durationS": 1.4,
+  "durationS": 1.36,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+10.0 dB)",
+    "peak-normalized toward -1 dB (+3.5 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "fd9d0e5baabe94b3"
+  "inputHash": "dd578ef250ea403c"
 }

@@ -1,10 +1,12 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant synthesis: a band-limited pulse train through three moving resonances on a boy's pitch, a street slap-back",
-  "date": "2026-11-07",
-  "license": "CC BY 4.0",
+  "reference": "Voice only, no other sounds. Preteen boy shouts the words Paper Paper twice like an 1890s US newsboy: first call at once, one second gap, second call lower and tired. High nasal chest voice, light outdoor street slap-back, not a dry studio. Great Lakes accent, not British. About 3.0 seconds, then silence.",
+  "prompt": "Voice only, no other sounds. Preteen boy shouts the words Paper Paper twice like an 1890s US newsboy: first call at once, one second gap, second call lower and tired. High nasal chest voice, light outdoor street slap-back, not a dry studio. Great Lakes accent, not British. About 3.0 seconds, then silence.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
   "attribution": "Great Lakes Pirate contributors",
   "modifications": []
 }

@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise ratchet clicks in crank strokes, a stick-slip creak, low noise, a struck-plate clang, reverb",
-  "date": "2026-11-19",
-  "license": "CC BY 4.0",
+  "reference": "The keeper winding the clockwork: the crank's ratchet, the drum taking up the weight, the iron groaning. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. Duration about 4.1 seconds.",
+  "prompt": "The keeper winding the clockwork: the crank's ratchet, the drum taking up the weight, the iron groaning. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. Duration about 4.1 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The keeper winding the clockwork: the crank's ratchet, the drum taking up the weight, the iron groaning",
-  "durationS": 4.068,
+  "durationS": 4.08,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+7.9 dB)",
+    "peak-normalized toward -1 dB (-3.4 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "c2a06b70f9767962"
+  "inputHash": "87a2cb6d9328410a"
 }

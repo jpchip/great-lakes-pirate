@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "The lock click, a wooden thud and a short struck-plate clang",
-  "date": "2026-11-15",
-  "license": "CC BY 4.0",
+  "reference": "A lock giving: the bolt drawn and the hasp dropping. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.8 seconds.",
+  "prompt": "A lock giving: the bolt drawn and the hasp dropping. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 0.8 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "A lock giving: the bolt drawn and the hasp dropping",
   "durationS": 0.8,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+0.5 dB)",
+    "peak-normalized toward -1 dB (+3.2 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "6c7c98694dc99783"
+  "inputHash": "3c6ddf83cc9e5608"
 }

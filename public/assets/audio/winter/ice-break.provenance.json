@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Band-passed noise cracks, sine thuds, a falling chirp, short high pings, low-passed noise plunge and wash",
-  "date": "2026-11-20",
-  "license": "CC BY 4.0",
+  "reference": "Thick Great Lakes ice collapses under weight: loud crack at 0s, ice plates grind and knock from 0.2s, brief shard tinkle, plunge and muffled splash from 1.2s. Not thin underfoot snap (0.6s) or long groan. Open winter air, faint echo. No voices, boats, or music. About 1.9 seconds.",
+  "prompt": "Thick Great Lakes ice collapses under weight: loud crack at 0s, ice plates grind and knock from 0.2s, brief shard tinkle, plunge and muffled splash from 1.2s. Not thin underfoot snap (0.6s) or long groan. Open winter air, faint echo. No voices, boats, or music. About 1.9 seconds.",
+  "date": "2026-12-08",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "The ice giving way: a great crack, the plates breaking up and knocking, shards tinkling, the plunge",
-  "durationS": 1.929,
+  "durationS": 1.88,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (+2.1 dB)",
+    "peak-normalized toward -1 dB (-2.2 dB)",
     "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "ac070103025bad42"
+  "inputHash": "9d31ed8eca3bc157"
 }

@@ -1,19 +1,21 @@
 {
-  "source": "procedural",
-  "tool": "tools/audio/synth.ts (tools/audio/lib/synth.ts)",
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
   "author": "Great Lakes Pirate contributors",
-  "reference": "Formant-synthesized shouts in a dozen voices, a little reverb",
-  "date": "2026-11-09",
-  "license": "CC BY 4.0",
+  "reference": "A small crowd of five or six rough men cheering outdoors: three loud ragged shouts of 'HURRAH!' in a row, uneven and overlapping, hoarse and enthusiastic, with a little open-air distance. A crowd cheer, not a single voice. Duration about 2.8 seconds.",
+  "prompt": "A small crowd of five or six rough men cheering outdoors: three loud ragged shouts of 'HURRAH!' in a row, uneven and overlapping, hoarse and enthusiastic, with a little open-air distance. A crowd cheer, not a single voice. Duration about 2.8 seconds.",
+  "date": "2026-12-07",
+  "license": "ElevenLabs paid plan (owned)",
   "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
   "modifications": [],
   "description": "Your crew's cheer: three ragged huzzahs",
-  "durationS": 2.752,
+  "durationS": 2.76,
   "pipeline": [
     "decoded to mono 48000 Hz",
     "edge fades",
-    "peak-normalized toward -1 dB (-0.1 dB)",
+    "peak-normalized toward -1 dB (+0.7 dB)",
     "Opus 48 kbps mono in Ogg (ffmpeg libopus)"
   ],
-  "inputHash": "687a26a18764ffda"
+  "inputHash": "b308edce6bf1bb03"
 }
