@@ -6,7 +6,6 @@ import { ELEVENLABS_MAX_PROMPT_CHARS, ELEVENLABS_MODEL } from './constants.ts';
 import { loadPromptEntries, takeCount, type PromptEntry } from './prompts.ts';
 import { streamToBuffer } from './stream.ts';
 import {
-  cacheDirForEntry,
   ensureCacheDir,
   entrySummary,
   loadState,
@@ -82,8 +81,9 @@ async function runPool<T>(items: (() => Promise<T>)[], limit: number): Promise<T
   async function worker(): Promise<void> {
     for (;;) {
       const idx = i++;
-      if (idx >= items.length) return;
-      results[idx] = await items[idx]!();
+      const job = items[idx];
+      if (!job) return;
+      results[idx] = await job();
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
@@ -111,15 +111,16 @@ async function main(): Promise<void> {
   let state = loadState();
 
   if (redo) {
-    if (!state.entries[redo]) {
+    const entry = state.entries[redo];
+    if (!entry) {
       console.error(`elevenlabs: unknown id ${redo}`);
       process.exit(1);
     }
-    state.entries[redo]!.status = 'redo';
+    entry.status = 'redo';
     saveState(state);
   }
 
-  let queue = prompts.filter((p) => {
+  const queue = prompts.filter((p) => {
     if (only && p.id !== only) return false;
     const st = state.entries[p.id];
     if (!st) return true;
