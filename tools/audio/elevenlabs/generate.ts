@@ -5,13 +5,7 @@ import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import { ELEVENLABS_MAX_PROMPT_CHARS, ELEVENLABS_MODEL } from './constants.ts';
 import { loadPromptEntries, takeCount, type PromptEntry } from './prompts.ts';
 import { streamToBuffer } from './stream.ts';
-import {
-  ensureCacheDir,
-  entrySummary,
-  loadState,
-  saveState,
-  shouldGenerate,
-} from './state.ts';
+import { ensureCacheDir, entrySummary, loadState, saveState, shouldGenerate } from './state.ts';
 
 const CONCURRENCY = 2;
 const MAX_RETRIES = 5;
