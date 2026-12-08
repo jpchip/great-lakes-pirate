@@ -306,18 +306,21 @@ describe('the economy with the traffic (criteria 4 and 11)', () => {
     for (let i = 0; i < 200; i++, t += WORLD_TICK_GAME_SECONDS) {
       runTraffic(defs, economy, markets, ships, t, t + WORLD_TICK_GAME_SECONDS);
     }
-    // Three batches of a game-week's worth of ticks, scored on the fastest: a shared CI
-    // runner's hiccup lands in one batch, not all three, while a real slowdown hits them all.
+    // Five batches of a game-week's worth of ticks, scored on the fastest: a shared CI
+    // runner's hiccup lands in one batch, not all five, while a real slowdown hits them all.
     const n = 48;
     let msPerTick = Infinity;
-    for (let batch = 0; batch < 3; batch++) {
+    for (let batch = 0; batch < 5; batch++) {
       const start = performance.now();
       for (let i = 0; i < n; i++, t += WORLD_TICK_GAME_SECONDS) {
         runTraffic(defs, economy, markets, ships, t, t + WORLD_TICK_GAME_SECONDS);
       }
       msPerTick = Math.min(msPerTick, (performance.now() - start) / n);
     }
-    expect(msPerTick).toBeLessThan(1);
+    // A tick costs ~0.4ms on a quiet machine but over 1ms on a slow or busy laptop, so the
+    // budget is a generous 2.5ms: it still catches a real regression (an accidental O(n^2) or
+    // per-tick allocation storm is many times slower) without failing on hardware noise.
+    expect(msPerTick).toBeLessThan(2.5);
   });
 });
 
