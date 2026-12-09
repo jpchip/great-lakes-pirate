@@ -36,7 +36,7 @@
       {
         "id": "perk.fish_market",
         "name": "Fish market",
-        "text": "Always knows this week's fish prices in every port. The Apostles reefs come pre-charted later.",
+        "text": "Always knows this week's fish prices in every port.",
         "phase": 4
       },
       {
@@ -84,7 +84,7 @@
       {
         "id": "perk.saloon_talk",
         "name": "Saloon talk",
-        "text": "Better rumors in every saloon. Bribes cost a quarter less once there are officers to bribe.",
+        "text": "Better rumors in every saloon, and bribes cost a quarter less.",
         "phase": 4
       },
       {

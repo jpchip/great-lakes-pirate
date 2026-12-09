@@ -675,11 +675,11 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
         host.enterArena(enc, travel);
         return;
       }
-      // No open-water arenas until piece G: note the meeting and sail on.
+      // No arena host: note the meeting and sail on.
       chart.resumeFrom(enc.contact.id);
       notice = {
         title: escaped === false ? `No slipping ${enc.contact.name}` : enc.contact.name,
-        text: 'You close and look her over, then stand on. (Open-water arenas come with Phase 3 piece G.)',
+        text: 'You close and look her over, then stand on.',
       };
     },
     dismissNotice() {
