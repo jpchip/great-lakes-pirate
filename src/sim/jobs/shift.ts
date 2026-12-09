@@ -392,8 +392,9 @@ export function springCount(
     const suspicion = bump(hand, defs.rules.lost.foundSuspicion);
     const entry = (byJob[l.job] ??= { suspicion: { from: suspicion.from, to: suspicion.to } });
     entry.suspicion.to = hand.suspicion;
-    if (w && hand.suspicion >= defs.rules.suspicion.reportAt) {
-      entry.queueReport ??= queue(defs, hand, w, t, dawnHour);
+    if (w && hand.suspicion >= defs.rules.suspicion.reportAt && !entry.queueReport) {
+      const q = queue(defs, hand, w, t, dawnHour);
+      if (q) entry.queueReport = q;
     }
   }
   return { found, byJob };

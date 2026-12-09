@@ -383,7 +383,7 @@ describe('skimming and suspicion', () => {
     ch.crimeId = 'crime.pilfering';
     ch.reportId = 'r1';
     const hm = manifest([[9, 9]]);
-    let hush: { reportId?: string } | undefined;
+    let hush: { reportId?: string | undefined } | undefined;
     for (let i = 1; i <= 8 && !hush; i++)
       hush = shift(calm, 'job.hollister', dayOf(i), hm, honest(hm)).hush;
     expect(hush?.reportId).toBe('r1');
