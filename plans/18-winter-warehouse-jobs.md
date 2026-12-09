@@ -1,6 +1,6 @@
 # 18 — Winter Warehouse Jobs
 
-Status: DRAFT v0.3 (concept approved by Jared; mild winters still offer work and the jobs ship before 1.0, decided 2026-12-09; first-draft numbers flagged ⚑; nothing built)
+Status: DRAFT v0.4 (concept approved by Jared; mild winters still offer work and the jobs ship before 1.0, decided 2026-12-09; first-draft numbers flagged ⚑; nothing built)
 Parent: [00-master-plan.md](00-master-plan.md)
 Inputs:
 - README "What you'll do" table, Winter row: "…warehouse jobs…" (promised, not built)
@@ -92,7 +92,7 @@ Existing marks reused (`data/districts.json` targets, `data/districts/*.json`):
 3. **Put one by (the skim).** Each line has a toggle, "Write it one short and set the crate aside": at most 1 per shift at Bayfield and 2 at Duluth ⚑. Skimming from a line that really was short (and that you caught) halves its suspicion.
 4. **The latch is not on the sheet.** It is earned on foot in the carry stage (step 6), once you know the rounds (§6).
 5. **Sign the sheet.** The result shows wage, bonus, Standing and the foreman's word. If you skimmed, the recount roll follows (§7.2). Time then passes to 18:00 through `passWorldTime`.
-6. **The carry stage (piece E; core, decided 2026-12-09, and the only way to set the latch).** The foreman sets you 4 crates ⚑ to carry from a `job.pickup.*` mark to a `job.stack.*` mark. It reuses the crate in arms and carry speeds from `loot_tables.json` and `crate-mesh.ts`, flagged as work: no `ItemStolen`, no `takeStock`, no `loot` conduct inside working hours. +$0.50 a crate ⚑ and double toward knowledge. **Setting the latch:** once you know the rounds, the last stack leaves you by the side door. Hold F there to slip the bolt (a second or two, out of the watchman's sight, or he sees you and the shift ends with a warning and no bonus). The door then stays unlocked that night. A port-screen shift (no walking) never sets it.
+6. **The carry stage (piece E; core, decided 2026-12-09, and the only way to set the latch).** The foreman sets you 4 crates ⚑ to carry from a `job.pickup.*` mark to a `job.stack.*` mark. It reuses the crate in arms and carry speeds from `loot_tables.json` and `crate-mesh.ts`, flagged as work: no `ItemStolen`, no `takeStock`, no `loot` conduct inside working hours. +$0.50 a crate ⚑ and double toward knowledge. **Setting the latch:** once you know the rounds, the last stack leaves you by the side door. Hold F there to slip the bolt (a second or two, out of the watchman's sight, or he sees you and the shift ends with a warning and no bonus). The door then stays unlocked that night. A port-screen shift (no walking) never sets it. After a perfect sheet the foreman lets you skip the carry for that shift: full wage, but no latch and no extra knowledge that night. The Fisherman background earns +$1 a shift at Hollister's.
 
 ### 5.3 Wages and Standing (first draft ⚑)
 
@@ -149,7 +149,7 @@ Knowledge is per job (all its buildings) and per winter.
 | Each honest shift | −5 |
 | Catching the teamster's error | −5 |
 
-Suspicion resets with the next winter. Being barred does not.
+Suspicion resets with the next winter. Being barred is for the run and does not reset.
 
 ### 7.2 The recount
 
@@ -171,7 +171,7 @@ After a shift with a skim, roll p = suspicion ÷ 200 ⚑ (30% at 60). On a hit y
   - **It lands at ice-out.** Heat 20 makes the region Suspicious (tier 1) as the lake opens. Until then the Harbor tab shows "1 report not yet in."
   - Committed after ice-out (the spring count), `reportAt` is the next dawn.
 - **Naming you for a burglary.** If a burglary or sabotage of the employer happens while employed and suspicion after the bump is 60 or more, the foreman is added as a second witness to that crime, also reporting at ice-out. Pilfering plus burglary is 45: tier 1, near tier 2 (60). ⚑
-- **Firing.** Barred from that job for the rest of this winter and the next ⚑. `addGrudge(company, 10)` and Standing −10 with the company. Knowledge lost. A logbook line and a saloon rumor.
+- **Firing.** **Barred from that job for the rest of the run** (decided 2026-12-09). `addGrudge(company, 10)` and Standing −10 with the company. Knowledge lost. A logbook line and a saloon rumor.
 - **Ways out before ice-out:**
   - **Redemption.** If honest shifts bring suspicion below 30, the foreman "lets it go" (`interceptReport`). About six honest shifts from 60.
   - **Make it good.** At the Warehouse tab with a report queued, pay 3× ⚑ the market value of what you skimmed (the Saloon Keeper's bribe discount applies): `interceptReport` and −30 suspicion, once per winter. Not available after firing.
@@ -184,7 +184,7 @@ After a shift with a skim, roll p = suspicion ÷ 200 ⚑ (30% at 60). On a hit y
 
 Per job: `id`, `port`, `district`, optional `employer`, `foreman`, `buildings[]`, `mark` (the foreman's shop mark), `doorForLatch`, optional `cacheMark`, `pickupMark`, `stackMark`, `wageCents`, `skimPerShift`, and a `manifest` block (`tables[]`, `lines` range, `billed` range, `offChance`).
 
-File-level blocks: `hours` (7, 12, 18), `bonusCents`, `raise`, `standing`, `knowledge`, `suspicion` (every number in §7.1), `lost`, `consequences` (crime id, grudge and Standing on firing, make-it-good multiplier and drop, barred winters, refusal tier and grudge), `batchWageMul` (0.75), and an optional `mildWinter` window. All values in §5–7 live here, validated in `data-validation.test.ts` against the districts, marks, doors, companies and loot tables.
+File-level blocks: `hours` (7, 12, 18), `bonusCents`, `raise`, `standing`, `knowledge`, `suspicion` (every number in §7.1), `lost`, `consequences` (crime id, grudge and Standing on firing, make-it-good multiplier and drop, refusal tier and grudge), `batchWageMul` (0.75), and an optional `mildWinter` window. All values in §5–7 live here, validated in `data-validation.test.ts` against the districts, marks, doors, companies and loot tables.
 
 ### 8.2 Changes to existing data
 
@@ -222,10 +222,10 @@ A `jobs` slice added to `worldStateSchema` as `.optional()`, like every recent s
 - `winter` (the year the records are for);
 - `hands` by job id: shifts, honest, skims, carried, `lastDay`, suspicion, skims this stocking, `rounds`, `stock`, `latchNight`, queued `crimeId` and `reportId`, hushed, fired, earned cents;
 - `lost[]`: job, good, qty, owner, time, claim-by;
-- `barred`: job → last barred winter;
+- `barred`: the job ids you are barred from, for the run;
 - `totals`.
 
-A new winter clears `hands` and keeps `barred`, `totals` and still-claimable `lost`. Manifests, the window and container contents are seeded and not saved. Law reports live in the law slice. A shift happens in port, a safe state (16 §4.3). The latch writes the existing `districts[*].doors` record, and new mark kinds only widen enums.
+A new winter clears `hands` and keeps `barred` (for good), `totals` and still-claimable `lost`. Manifests, the window and container contents are seeded and not saved. Law reports live in the law slice. A shift happens in port, a safe state (16 §4.3). The latch writes the existing `districts[*].doors` record, and new mark kinds only widen enums.
 
 ## 11. Events, HUD, journal, ledger, papers
 
@@ -293,13 +293,14 @@ A new winter clears `hands` and keeps `barred`, `totals` and still-claimable `lo
 
 1. ~~Mild winters~~ Decided: they still offer work (§4).
 2. **Wages:** $7 Bayfield, $9 Duluth, $8 flour, bonuses $1/$2, raise +$1 after 4 honest shifts ⚑. Right against a $20–60 voyage?
-3. **Standing cap of 40:** should an honest winter be enough to open company-tier contracts in spring?
-4. **Heat:** pilfering 20 (tier 1 at ice-out) and +25 for the foreman naming you for a burglary. Should a greedy winter reach tier 2?
-5. **Barring:** the rest of this winter and the next, or for the run?
+3. ~~Standing cap~~ Decided: yes, an honest winter opens company-tier contracts in spring.
+4. ~~Heat~~ Decided: a greedy winter can reach tier 2, but only with a burglary on top of the pilfering report.
+5. ~~Barring~~ Decided: for the run.
 6. ~~The latch~~ Decided: earned in the carry stage by slipping the bolt on foot (§5.2, §6).
 7. ~~Scheduling~~ Decided: ship before 1.0 (§13).
-8. **Hiring while Wanted:** refuse at tier 2+ in the region, or hire anyone and just watch closer?
-9. **Perks:** a Fisherman +$1 at Hollister's? The Saloon Keeper's discount on make it good (assumed yes)?
+8. ~~Hiring while Wanted~~ Decided: refuse at tier 2 or higher.
+9. ~~Perks~~ Decided: the Fisherman earns +$1 at Hollister's, and the Saloon Keeper's discount applies to make it good.
+10. **Carry-stage length:** 4 crates, 1–2 real minutes a shift. After a perfect sheet the stage is skippable for that shift (no latch that night). Is that enough, or is the stage too long over 14–20 shifts?
 
 ## 17. Housekeeping found along the way
 
@@ -308,6 +309,7 @@ A new winter clears `hands` and keeps `barred`, `totals` and still-claimable `lo
 - Zenith Flour & Feed has no company in `factions.json`, so the flour-house job carries no grudge.
 
 ## Changelog
+- v0.4 (2026-12-09): Jared's calls: being fired bars you for the run; the other leans accepted (company-tier opens after an honest winter, tier 2 only with a burglary, refuse hire at tier 2, Fisherman perk and Saloon Keeper discount, skippable carry stage after a perfect sheet).
 - v0.3 (2026-12-09): Jared's call: the latch is earned in the on-foot carry stage, not a checkbox. Piece E is core and now sets the latch.
 - v0.2 (2026-12-09): Jared's calls: mild winters still offer work (Dec 20–Mar 31 fallback), and the jobs ship before 1.0.
 - v0.1 (2026-12-09): Initial plan: purpose and non-goals, the jobs and their marks, the winter window and laying up, the shift and tally sheet, wages and Standing, inside-man knowledge, skimming, suspicion and the report delayed to ice-out, data, module layout, save slice (no version bump), hooks, tests, pieces A–H, risks, cut list, open questions.
