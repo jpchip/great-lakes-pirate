@@ -56,6 +56,15 @@
     "standing": 3
   },
   {
+    "id": "crime.pilfering",
+    "name": "Pilfering",
+    "heat": 20,
+    "phase": 10,
+    "standing": 5,
+    "grudge": 10,
+    "notes": "A warehouse hand's skimming, on the foreman's word (plan 18 §7.4). Queued at 'Docked' or on firing, with reportAt at the port's ice-out; one witness, the foreman."
+  },
+  {
     "id": "crime.burglary",
     "name": "Burglary",
     "heat": 25,
