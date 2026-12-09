@@ -1,0 +1,92 @@
+{
+  "hours": { "startFrom": 7, "startUntil": 12, "endAt": 18, "locksAt": 19 },
+  "pay": {
+    "perfectCents": 100,
+    "teamsterCents": 200,
+    "wrongLineCents": 100,
+    "raise": { "afterHonest": 4, "cents": 100 },
+    "carryCrateCents": 50
+  },
+  "standing": { "company": 2, "port": 1, "portEvery": 2, "companyCap": 40 },
+  "knowledge": { "rounds": 2, "stock": 3, "carriedWeight": 2, "expireDays": 1 },
+  "suspicion": {
+    "words": [
+      { "word": "trusted", "min": 0, "text": "Trusted" },
+      { "word": "counting", "min": 30, "text": "He's counting behind you" },
+      { "word": "docked", "min": 60, "text": "Docked" },
+      { "word": "letGo", "min": 100, "text": "Let go" }
+    ],
+    "skim": 15,
+    "furtherSkim": 10,
+    "smallLine": { "billedAtMost": 3, "add": 10 },
+    "shortMul": 0.5,
+    "countingMul": 1.5,
+    "dockedWageMul": 0.75,
+    "burglary": 25,
+    "latchExtra": 15,
+    "honestDrop": 5,
+    "teamsterDrop": 5,
+    "recountDivisor": 200,
+    "reportAt": 60,
+    "fireAt": 100,
+    "hushBelow": 30,
+    "namesYouAt": 60
+  },
+  "lost": { "heat": 0.4, "claimDays": 4, "foundSuspicion": 20 },
+  "consequences": {
+    "crime": "crime.pilfering",
+    "witnessKind": "freightAgent",
+    "fire": { "grudge": 10, "standing": -10 },
+    "makeGood": { "mul": 3, "drop": 30 },
+    "refuse": { "wantedTier": 2, "grudge": 50, "feudStages": ["refused"] }
+  },
+  "batchWageMul": 0.75,
+  "mildWinter": { "from": { "month": 11, "day": 20 }, "to": { "month": 2, "day": 31 } },
+  "jobs": [
+    {
+      "id": "job.hollister",
+      "name": "Hollister's warehouse",
+      "port": "port.bayfield",
+      "district": "district.bayfield",
+      "employer": "company.hollister_fish",
+      "foreman": { "name": "Mr. Aho" },
+      "buildings": ["hollister_warehouse", "packing_house"],
+      "posts": ["post.hollister_warehouse", "post.packing_house"],
+      "mark": "shop.hollister_foreman",
+      "doorForLatch": "hollister_warehouse.door0",
+      "cacheMark": "job.cache.hollister",
+      "wageCents": 700,
+      "skimPerShift": 1,
+      "perk": { "background": "background.fisherman", "cents": 100 },
+      "manifest": {
+        "tables": ["loot.fish_warehouse", "loot.packing_floor"],
+        "lines": [3, 5],
+        "billed": [3, 12],
+        "offChance": 0.3,
+        "off": [1, 2]
+      }
+    },
+    {
+      "id": "job.freight_house",
+      "name": "the Northern Range freight house",
+      "port": "port.duluth",
+      "district": "district.duluth",
+      "employer": "company.northern_range",
+      "foreman": { "name": "Mr. Brandt" },
+      "buildings": ["freight_house"],
+      "posts": ["post.freight_house"],
+      "mark": "shop.freight_foreman",
+      "doorForLatch": "freight_house.door3",
+      "cacheMark": "job.cache.freight_house",
+      "wageCents": 900,
+      "skimPerShift": 2,
+      "manifest": {
+        "tables": ["loot.freight_shed"],
+        "lines": [3, 5],
+        "billed": [3, 12],
+        "offChance": 0.3,
+        "off": [1, 2]
+      }
+    }
+  ]
+}

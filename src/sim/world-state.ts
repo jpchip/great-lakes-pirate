@@ -2,6 +2,7 @@ import { COSMETIC_KINDS } from '../../data/schemas/cosmetics';
 import { wrecksSchema } from './wrecks';
 import { wreckingStateSchema } from './wrecking';
 import { pokerStateSchema } from './poker/state';
+import { jobsStateSchema } from './jobs/state';
 import { z } from 'zod';
 import { lawShipsSchema } from './law/patrol';
 import { RUMOR_KINDS } from '../../data/schemas/rumors';
@@ -669,6 +670,12 @@ export const worldStateSchema = z.object({
    * won and the tallies. Absent until the first hand, so no version bump.
    */
   poker: pokerStateSchema.optional(),
+  /**
+   * Winter warehouse jobs (plan 18 §10; piece A): shifts worked, the foreman's suspicion,
+   * lost crates and the jobs you're barred from. Absent until the first shift, so no
+   * version bump.
+   */
+  jobs: jobsStateSchema.optional(),
   knowledge: knowledgeSchema,
   /**
    * The Captain's First Week checklist (plan 12 §3, Phase 4 piece C). Only a run made in

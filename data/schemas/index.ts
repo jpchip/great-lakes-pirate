@@ -36,6 +36,7 @@ import {
   wantedTiersFileSchema,
 } from './law';
 import { jailFileSchema } from './jail';
+import { jobsFileSchema } from './jobs';
 import { lighthousesFileSchema } from './lighthouses';
 import { lightStationsFileSchema } from './light_stations';
 import { marketsFileSchema } from './markets';
@@ -104,6 +105,7 @@ export const dataFileSchemas: Readonly<Record<string, z.ZodType>> = {
   'npc_types.json': npcTypesFileSchema,
   'pois.json': poisFileSchema,
   'poker.json': pokerFileSchema,
+  'jobs.json': jobsFileSchema,
   'portraits.json': portraitsFileSchema,
   'ports.json': portsFileSchema,
   'recipes.json': recipesFileSchema,
