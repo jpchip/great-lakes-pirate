@@ -171,7 +171,7 @@ export function UpgradeTable({
                     title={u.refusal ?? 'Fit it'}
                     onClick={() => setMessage(actions.fit(u.id, place) ?? `${u.name} fitted.`)}
                   >
-                    {u.refusal === 'No free slot' ? 'No slot' : 'Fit'}
+                    Fit
                   </button>
                 )}
               </td>

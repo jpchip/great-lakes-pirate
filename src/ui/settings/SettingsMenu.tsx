@@ -363,7 +363,7 @@ function Sound({ audio, settings, update }: SettingsMenuProps) {
   if (!audio) {
     return (
       <div class="menu-section">
-        <p class="menu-note">This browser has no Web Audio, so the game runs silent.</p>
+        <p class="menu-note">This browser can't play the game's sound.</p>
       </div>
     );
   }

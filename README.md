@@ -1,45 +1,47 @@
 # Great Lakes Pirate
 
-**The Caribbean had Blackbeard. Lake Superior had “Roaring” Dan Seavey—and now it has you.**
+A pirate game set on western Lake Superior in 1900.
 
-It’s spring 1900. Ore freighters choke the Duluth ship canal. Lighthouses sweep the Apostle Islands. The revenue cutter _Morrill_ prowls the lanes while Hollister Fish & Packing counts every crate in the warehouse. You’re nobody—yet—with a small schooner, a ledger that looks honest, and a knack for being somewhere else when the sun comes up.
+It’s spring 1900. Ore freighters choke the Duluth ship canal. Lighthouses sweep the Apostle Islands. The revenue cutter _Morrill_ prowls the lanes while Hollister Fish & Packing counts every crate in the warehouse. You start with a small schooner, a ledger that looks honest, and a knack for being somewhere else when the sun comes up.
 
-By day you haul grain, lumber, and fish like any captain trying to eat. By night you slip through the docks district: steal cargo, fence goods, sabotage a rival’s rigging, vanish before the watch bell. At sea you chase fall gales for the richest runs, duck patrols, intimidate steamers into surrender, or explore sea caves and wrecks the charts don’t bother to name. Build hideouts on remote islands—grid by grid—stash contraband, craft, customize. Grow **Fame** so fences and contacts open up; grow **Wanted** and the lake gets smaller, meaner, and more personal.
+By day you haul grain, lumber, and fish like any captain trying to eat. By night you slip through the docks district: steal cargo, fence goods, sabotage a rival’s rigging, vanish before the watch bell. At sea you chase fall gales for the richest runs, duck patrols, intimidate steamers into surrender, or explore sea caves and wrecks the charts don’t bother to name. Build hideouts on remote islands, grid by grid, stash contraband, craft, customize. Grow **Fame** so fences and contacts open up; grow **Wanted** and the lake gets smaller, meaner, and more personal.
 
-This is an **open sandbox**: no scripted hero’s journey. Go fully legit (harder margins, no heat), go full outlaw, or live in the grey between. Violence pays—but it brings heat you may not survive. Permadeath is real. The lakes are real. The tall tales are yours to write.
+This is an **open sandbox**: no scripted hero’s journey. Go fully legit (harder margins, no heat), go full outlaw, or live in the grey between. Violence pays, but it brings heat you may not survive. Death is permanent: one save, no reloads.
 
-_Sid Meier’s Pirates!_ meets _Sea of Thieves_ meets a grid base-builder—set on western Lake Superior instead of the Spanish Main, with a stealth layer in the port at night and seasons that can freeze the lake solid under your keel.
+Inspired by _Sid Meier’s Pirates!_ and _Sea of Thieves_, with grid base-building, set on western Lake Superior instead of the Spanish Main. Ports have a stealth layer at night, and the lake can freeze in winter.
 
 ---
 
 ## What you’ll do
 
-| Rhythm               | What happens                                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Day (port)**       | Trade, contracts, upgrades, rumors, harbor fees—the respectable face                                    |
-| **Night (docks)**    | Stealth, theft, fencing, sabotage—the shadow face                                                       |
-| **At sea**           | Arcade sailing with wind and weather, chart travel across open water, ambushes, exploration, evasion    |
-| **Ashore (islands)** | Walk forests and cliffs, poach, raid lighthouses, discover secrets, expand hideouts                     |
-| **Winter**           | Risky ice sailing, smuggling on frozen routes, warehouse jobs, hideout projects—or skip ahead to spring |
+| Rhythm               | What happens                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Day (port)**       | Trade, contracts, upgrades, rumors, harbor fees, the respectable face                                    |
+| **Night (docks)**    | Stealth, theft, fencing, sabotage, the shadow face                                                       |
+| **At sea**           | Arcade sailing with wind and weather, chart travel across open water, ambushes, exploration, evasion     |
+| **Ashore (islands)** | Walk forests and cliffs, poach, raid lighthouses, discover secrets, expand hideouts                      |
+| **Winter**           | Risky ice sailing, smuggling on frozen routes, warehouse jobs, hideout projects, or skip ahead to spring |
 
-The whole game is set on western Lake Superior. The other Great Lakes may come after 1.0 as expansion packs. Real geography compressed into a believable playground, grounded in 1900 industry (ore, grain, lumber, fishing, brownstone quarries) with legend layered on top—moon-cussing wrecks, venison poaching, whiskey-fueled hijacks—without turning real communities into targets.
+The whole game is set on western Lake Superior. The other Great Lakes may come after 1.0 as expansion packs. Real geography compressed into a believable playground, grounded in 1900 industry (ore, grain, lumber, fishing, brownstone quarries) with legend layered on top, moon-cussing wrecks, venison poaching, whiskey-fueled hijacks, without turning real communities into targets.
 
 ---
 
 ## Design pillars
 
-1. **Big lakes, real feel** — Hybrid scale: detailed coasts and islands, abstracted open-water crossings with random encounters.
-2. **Two faces** — Honest trader by day, pirate by night; your mix is your story.
-3. **Consequences** — Separate **Fame** and **Wanted**; optional violence; regional heat; jail, bail, jailbreak, and high-stakes capture.
-4. **Hideouts are yours** — Multiple grid-based bases for storage, crafting, and customization.
-5. **Discovery** — Apostles sea caves, wrecks, shoals, and secrets worth leaving the shipping lanes.
-6. **Grounded history, tall-tale tone** — Real ports and lighthouses; fictional companies where needed; inspired by Seavey’s era, not a biography sim.
+1. **Big lakes, real feel**: Hybrid scale: detailed coasts and islands, abstracted open-water crossings with random encounters.
+2. **Two faces**: Honest trader by day, pirate by night; your mix is your story.
+3. **Consequences**: Separate **Fame** and **Wanted**; optional violence; regional heat; jail, bail, jailbreak, and high-stakes capture.
+4. **Hideouts are yours**: Multiple grid-based bases for storage, crafting, and customization.
+5. **Discovery**: Apostles sea caves, wrecks, shoals, and secrets worth leaving the shipping lanes.
+6. **Grounded history, tall-tale tone**: Real ports and lighthouses; fictional companies where needed; inspired by Seavey’s era, not a biography sim.
 
 ---
 
 ## Project status
 
-**Phase 9 (Seasons & Secrets) is built, as version 0.9.0, the Beta.** The year turns: from December the bays freeze, a winter is milder or harder by the run's seed, a frozen-in port holds its ships until ice-out, and the ice breaks up in spring. Walk out on the ice (it cracks and gives way if it's thin), haul a sled of cargo down the ice road from Bayfield to La Pointe, and watch your warmth in the wind. Every one of the 22 Apostles can be landed on and walked, with fish camps, farms, trappers' cabins, quarries and their people; go into the sea caves of Devils Island, Sand Island and the mainland cliffs, or an ice cave in winter. Hunt deer for venison (contraband), keep clear of the bears and wolves, and run traplines. Grapple old cargo up from the lake's wrecks, hang a false light to wreck a passing steamer, run down six saloon legends from their clues to a dig, and sit in at poker night with a card up your sleeve. Copycat rivals take to the lake once you're known, Hollister feuds with you over his fish dock, the papers give you a nickname, and a run can end on a farm, behind a saloon bar or with a deputy's badge, kept in the Hall of Captains. Five more hideout sites (Hermit, Devils, Outer, Minnesota Point and the North Shore) bring every background to its own, and four new stations (sail loft, smokehouse, powder room, cartography table) join the workshop. Duluth's waterfront can be walked and burgled, the revenue cutter's hail says what heaving to would cost, and the islands and the winter can be heard. Phases 0–8 are done (the hideouts and grid building came in 0.8.0); Phase 10 (polish and release, ending at 1.0) comes next. See the [changelog](CHANGELOG.md) for everything, and its known limitations. The region is **western Lake Superior**: Duluth, Superior, Two Harbors, Ashland, Bayfield, Washburn, La Pointe, Siskiwit Bay and the Apostle Islands, with the Red Cliff Ojibwe community as a trading partner (Bad River's landing comes later).
+**Version 0.9.0 (Beta): Phase 9, Seasons & Secrets, is built.** It adds winter and ice, all 22 Apostles walkable, sea caves, wrecking, legends, poker, rivals, feuds, newspapers and endings. Phases 0–8 are done; Phase 10 (polish and release, ending at 1.0) is next. See the [changelog](CHANGELOG.md) for details and known limitations.
+
+The region is **western Lake Superior**: Duluth, Superior, Two Harbors, Ashland, Bayfield, Washburn, La Pointe, Siskiwit Bay and the Apostle Islands, with the Red Cliff Ojibwe community as a trading partner (Bad River's landing comes later).
 
 **MVP scope:** arcade sailing with weather, hybrid travel (detailed coasts plus chart travel), trading, Fame/Wanted with the revenue cutter and lighthouses, freighter piracy, one docks district (Bayfield, whose lockup holds every MVP prisoner), one fully walkable island, two hideouts with grid building (Stockton Island and the Siskiwit camp), and the season from the May 1900 start through freeze-up.
 
@@ -100,7 +102,7 @@ Historical inspiration: [`references/dan_seavey.md`](references/dan_seavey.md) (
 
 ## Tech
 
-A browser game for **desktop** (current Chrome, Edge, Firefox and Safari; WebGL2 minimum), mouse and keyboard only. Open source, not sold, with no backend. Details in [01](plans/01-tech-architecture.md).
+A browser game for **desktop** (current Chrome, Edge, Firefox and Safari; WebGL2 minimum), keyboard and mouse, or a controller. Open source, not sold, with no backend. Details in [01](plans/01-tech-architecture.md).
 
 | Area               | Choice                                                                                                                                        |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -117,7 +119,7 @@ A browser game for **desktop** (current Chrome, Edge, Firefox and Safari; WebGL2
 
 **Performance target:** 60 fps on the Medium preset, 30 fps floor on Low, on a Ryzen 7 7730U laptop with integrated Radeon graphics on Linux.
 
-**Builds run locally for now.** CI covers lint, typecheck, tests, build and smoke tests. Hosting (a static site on a DigitalOcean droplet with an optional itch.io mirror) comes later and stays unlisted until Beta.
+**Builds run locally for now.** CI covers lint, typecheck, tests, build and smoke tests. Hosting (a static site on a DigitalOcean droplet with an optional itch.io mirror) comes later and stays unlisted for now.
 
 ---
 
@@ -154,7 +156,3 @@ Layout follows [plan 01 §6](plans/01-tech-architecture.md). Save migrations liv
 | Original game assets (art, audio, media made for the project) | [CC BY 4.0](LICENSE-ASSETS) |
 
 Reference material under [`references/`](references/) and any third-party or AI-generated assets may use other terms; those are recorded in [`CREDITS.md`](CREDITS.md) as the asset pipeline grows.
-
----
-
-_Fair winds—or foul, if that’s how you like your profit._

@@ -161,7 +161,6 @@ function Title({
             onClick={resume}
           >
             Continue
-            <Hint>Your run</Hint>
           </button>
         )}
         <button
@@ -171,7 +170,6 @@ function Title({
           onClick={() => go(saved ? 'replace' : 'create')}
         >
           New run
-          <Hint>A new captain</Hint>
         </button>
         <button
           type="button"
@@ -180,7 +178,6 @@ function Title({
           onClick={() => go('tutorial')}
         >
           Tutorial
-          <Hint>Lessons</Hint>
         </button>
         <button
           type="button"
@@ -189,7 +186,6 @@ function Title({
           onClick={() => go('hall')}
         >
           Hall of Captains
-          <Hint>Past runs</Hint>
         </button>
         {!saved && importRun && <ImportRun importRun={importRun} />}
         <button
