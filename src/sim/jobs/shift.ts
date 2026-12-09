@@ -77,7 +77,7 @@ export interface StandingDelta {
   delta: number;
 }
 export interface FireEffects {
-  company?: string;
+  company?: string | undefined;
   grudge: number;
   standing: StandingDelta[];
 }
@@ -105,14 +105,14 @@ export interface ShiftEffects {
   payCents: number;
   standing: StandingDelta[];
   suspicion: SuspicionChange;
-  word?: { from: SuspicionWord; to: SuspicionWord };
+  word?: { from: SuspicionWord; to: SuspicionWord } | undefined;
   learned: ('rounds' | 'stock')[];
   lost: LostCrate[];
-  recount?: { chance: number; caught: boolean };
-  fired?: FireEffects;
-  queueReport?: ReportQueue;
+  recount?: { chance: number; caught: boolean } | undefined;
+  fired?: FireEffects | undefined;
+  queueReport?: ReportQueue | undefined;
   /** Redemption: intercept this report (it may not have an id yet if gameplay hasn't noted it). */
-  hush?: { reportId?: string };
+  hush?: { reportId?: string | undefined } | undefined;
   /** Game seconds the shift ends. */
   endAt: number;
   score: TallyScore;
@@ -313,8 +313,8 @@ export function onEmployerCrime(
 ): {
   suspicion: SuspicionChange;
   namesYou: boolean;
-  queueReport?: ReportQueue;
-  fired?: FireEffects;
+  queueReport?: ReportQueue | undefined;
+  fired?: FireEffects | undefined;
 } {
   const rules = defs.rules;
   const hand = handOf(state, jobId);
@@ -337,7 +337,7 @@ export function makeGood(
   valueCents: number,
   discount: number,
 ):
-  | { ok: true; costCents: number; hush: { reportId?: string } }
+  | { ok: true; costCents: number; hush: { reportId?: string | undefined } }
   | { ok: false; reason: 'none' | 'used' | 'fired' } {
   const hand = handOf(state, jobId);
   if (hand.fired) return { ok: false, reason: 'fired' };
@@ -367,7 +367,7 @@ export function knows(
   rules: JobsRules,
   w: JobWindow,
   t: number,
-): { rounds: boolean; stock: boolean; latch?: number } {
+): { rounds: boolean; stock: boolean; latch?: number | undefined } {
   if (!hand || hand.fired || t >= knowledgeUntil(rules, w)) return { rounds: false, stock: false };
   return { rounds: hand.rounds, stock: hand.stock, latch: hand.latchNight };
 }
