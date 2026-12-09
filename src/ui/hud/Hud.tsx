@@ -237,11 +237,11 @@ function Eye({ eye }: { eye: EyeSnapshot }) {
   );
 }
 
-/** "Chart locked: you are being pursued" (plan 13 §4.3), on the HUD and the chart. */
+/** "Pursued: no chart until you shake them" (plan 13 §4.3), on the HUD and the chart. */
 export function ChartLockedBanner() {
   return (
     <div class="chart-locked" data-testid="chart-locked" role="alert">
-      Chart locked: you are being pursued
+      Pursued: no chart until you shake them
     </div>
   );
 }

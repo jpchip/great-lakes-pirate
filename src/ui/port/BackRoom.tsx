@@ -52,7 +52,7 @@ function GunRow({
           title={gun.refusal ?? 'Mount it on her'}
           onClick={() => setMessage(actions.buyGun?.(gun.id) ?? `${gun.name} mounted.`)}
         >
-          {gun.refusal ? 'No' : 'Buy'}
+          Buy
         </button>
       </td>
     </tr>
