@@ -1,6 +1,6 @@
 # 18 — Winter Warehouse Jobs
 
-Status: DRAFT v0.1 (concept approved by Jared; first-draft numbers flagged ⚑; nothing built)
+Status: DRAFT v0.2 (concept approved by Jared; mild winters still offer work and the jobs ship before 1.0, decided 2026-12-09; first-draft numbers flagged ⚑; nothing built)
 Parent: [00-master-plan.md](00-master-plan.md)
 Inputs:
 - README "What you'll do" table, Winter row: "…warehouse jobs…" (promised, not built)
@@ -70,7 +70,7 @@ Existing marks reused (`data/districts.json` targets, `data/districts/*.json`):
 ## 4. Winter-only gating and laying up
 
 - **Window.** A job is open while `gameIce.harborClosed(port)` holds, from freeze-up to ice-out. The ice is a pure function of seed and date, so nothing is saved for it. The season key is the winter's year.
-- **Mild winters.** Bayfield's harbor shelter is 0.82, and `closeAndOpen` may return no `closeAt` in a mild winter. ⚑ Proposed fallback: if the harbor never closes, the job runs Dec 20 to Mar 31 anyway ("navigation's done for the season"). Open question 1.
+- **Mild winters (decided 2026-12-09: they still offer work).** Bayfield's harbor shelter is 0.82, and `closeAndOpen` may return no `closeAt` in a mild winter. When the harbor never closes, the job runs Dec 20 to Mar 31 anyway ("navigation's done for the season"), and the report in §7.4 lands on Mar 31 instead of at ice-out. The dates live in `jobs.json` `mildWinter`.
 - **Getting there.** You must be at the port: the ship frozen in at its dock, or on foot over the Bayfield–La Pointe ice road.
 - **Shift hours.** Shifts start 7:00–12:00 and end at 18:00 the same game day. One shift per job per game day. The warehouse locks at 19:00, so the night after a shift is the inside man's night.
 - **Laying up.** The Harbor tab's frozen block (`src/ui/port/Harbor.tsx`) gains a line when the port has an open job ("Hollister's foreman is taking on hands for the winter") and a link to the Warehouse tab. It also gains **Work the winter through** beside **Lay up until the ice goes out**: it batch-works the remaining weeks honestly at 75% ⚑ of the wage, with no tally bonuses and no knowledge, then does what `layUp` does today. Laying up with lost crates still hidden warns that "the spring count will find them" (§7.3).
@@ -266,7 +266,7 @@ A new winter clears `hands` and keeps `barred`, `totals` and still-claimable `lo
 | **G: more jobs** | transit and flour house (and transfer if wanted): data and marks | D | Data validation; each works a shift in e2e |
 | **H: balance and playtest** | harness bot for a winter of shifts; Jared's playtest script | F | §5.3 and §7 numbers confirmed or retuned; ⚑ cleared |
 
-These would ship as 0.10.x pieces inside Phase 10's polish scope since they keep a README promise, or move after 1.0 (open question 7).
+**Decided 2026-12-09: ship before 1.0.** These ship as 0.10.x pieces inside Phase 10's polish scope, since they keep a README promise.
 
 ## 14. Risks
 
@@ -291,13 +291,13 @@ These would ship as 0.10.x pieces inside Phase 10's polish scope since they keep
 
 ## 16. Open questions for Jared
 
-1. **Mild winters:** jobs only while the harbor is really frozen in, or the Dec 20–Mar 31 fallback?
+1. ~~Mild winters~~ Decided: they still offer work (§4).
 2. **Wages:** $7 Bayfield, $9 Duluth, $8 flour, bonuses $1/$2, raise +$1 after 4 honest shifts ⚑. Right against a $20–60 voyage?
 3. **Standing cap of 40:** should an honest winter be enough to open company-tier contracts in spring?
 4. **Heat:** pilfering 20 (tier 1 at ice-out) and +25 for the foreman naming you for a burglary. Should a greedy winter reach tier 2?
 5. **Barring:** the rest of this winter and the next, or for the run?
 6. **The latch:** keep it (strong, one checkbox), or require the carry stage to set it?
-7. **Scheduling:** ship in Phase 10 as 0.10.x, or move to the 00 §7.2 after-1.0 list and soften the README row until then?
+7. ~~Scheduling~~ Decided: ship before 1.0 (§13).
 8. **Hiring while Wanted:** refuse at tier 2+ in the region, or hire anyone and just watch closer?
 9. **Perks:** a Fisherman +$1 at Hollister's? The Saloon Keeper's discount on make it good (assumed yes)?
 
@@ -308,4 +308,5 @@ These would ship as 0.10.x pieces inside Phase 10's polish scope since they keep
 - Zenith Flour & Feed has no company in `factions.json`, so the flour-house job carries no grudge.
 
 ## Changelog
+- v0.2 (2026-12-09): Jared's calls: mild winters still offer work (Dec 20–Mar 31 fallback), and the jobs ship before 1.0.
 - v0.1 (2026-12-09): Initial plan: purpose and non-goals, the jobs and their marks, the winter window and laying up, the shift and tally sheet, wages and Standing, inside-man knowledge, skimming, suspicion and the report delayed to ice-out, data, module layout, save slice (no version bump), hooks, tests, pieces A–H, risks, cut list, open questions.
