@@ -55,6 +55,7 @@ import type { BackRoomSnapshot } from './back-room-model';
 import { yardSnapshot, type YardSnapshot } from './shipyard-model';
 import type { HarborSnapshot, LedgerLawSnapshot } from './harbor-model';
 import type { PapersSnapshot } from './papers-model';
+import type { WarehouseSnapshot, WinterWorkSnapshot } from './warehouse-model';
 
 /**
  * What the port screen and the ledger show (plan 05 §12, plan 13 §5; Phase 4 piece B),
@@ -71,6 +72,7 @@ export type PortTab =
   | 'saloon'
   | 'backRoom'
   | 'cards'
+  | 'warehouse'
   | 'papers'
   | 'harbor'
   | 'ledger';
@@ -280,6 +282,8 @@ export interface PortSnapshot {
   /** The card table after supper (Phase 9 piece C), and the saloon's line about it. */
   cards?: CardTableSnapshot | undefined;
   cardsHint?: string | undefined;
+  /** The foreman's tab while a winter job is open here (plan 18; piece B). */
+  warehouse?: WarehouseSnapshot | undefined;
   /** The port is flying the storm signal (plan 04 §5.4): the flag by day, the light at night. */
   stormSignal?: 'flag' | 'light' | undefined;
   /**
@@ -350,6 +354,8 @@ export interface LedgerHoldRow {
 
 export interface LedgerSnapshot {
   dateText: string;
+  /** Winter work done, once any has been (plan 18). */
+  winterWork?: WinterWorkSnapshot | undefined;
   /** On-board cash, cents; set when the journal opens at sea. */
   purseCents?: number | undefined;
   /** Stashed hideout cash, cents; journal only when non-zero. */

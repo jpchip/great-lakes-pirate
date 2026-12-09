@@ -5405,3 +5405,67 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
 .pad-hint-bar[hidden] {
   display: none;
 }
+
+/* The warehouse tally sheet (plan 18 §5): a bill of lading to count against. */
+.port-warehouse {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.warehouse-job {
+  color: var(--ink-press);
+  background: var(--paper-buff);
+  border: 1px solid var(--rule);
+  padding: 12px 16px;
+}
+
+.warehouse-job .port-dim {
+  color: var(--ink-faded);
+}
+
+.tally-lines {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tally-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px dotted var(--rule);
+}
+
+.tally-floor {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.tally-stack {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 60px;
+  gap: 2px;
+}
+
+.tally-crate {
+  width: 12px;
+  height: 10px;
+  background: var(--ink-faded);
+  border: 1px solid var(--ink-press);
+}
+
+.tally-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.warehouse-result {
+  margin: 8px 0;
+  padding-left: 18px;
+}

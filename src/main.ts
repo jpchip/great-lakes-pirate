@@ -55,6 +55,8 @@ import { npcParade } from './gameplay/npc-ships';
 import { attachEconomy } from './gameplay/economy';
 import { attachPorts, type PortControl } from './gameplay/port';
 import { attachBackRoom } from './gameplay/back-room';
+import { attachJobs } from './gameplay/jobs';
+import { gameJobs } from './sim/jobs/defs';
 import { attachPoker } from './gameplay/poker';
 import { fameTier, gameLaw, wantedTier } from './sim/law/defs';
 import { identifyInFlightReports } from './sim/law/law';
@@ -2105,11 +2107,47 @@ async function boot(): Promise<void> {
     };
     (window as unknown as { __glpPoker: typeof hook }).__glpPoker = hook;
   }
+  // Winter warehouse jobs (plan 18; Phase 10 piece B): honest work while the harbor's frozen.
+  const jobs = attachJobs({
+    ctx,
+    seed: trafficSeed,
+    ice: gameIce.ice,
+    regionOf: (port) => portLaw.regionOf(port),
+    passTime: (seconds) => {
+      passWorldTime(seconds);
+      ctx.weather.tick(state.environment.clock.gameSeconds, shipPose(), ctx.sea);
+    },
+    save: () => void saveControls.saveNow(),
+    notice: (text) => noticeRef.current?.(text),
+  });
+  if (import.meta.env.DEV || params.has('debug')) {
+    // `__glpJobs.manifest('job.hollister')` reads this week's bill; `.window(job)` the dates;
+    // `.work(job, 'honest')` signs a correct sheet; `.state()` reads the save's slice.
+    const hook = {
+      state: () => jobs.state,
+      window: (job: string) => jobs.window(job),
+      manifest: (job: string) => jobs.manifest(job),
+      refusal: (job: string) => jobs.refusal(job),
+      snapshot: (port: string) => jobs.snapshot(port),
+      work: (job: string, how: 'honest' | 'billed' = 'honest') => {
+        const def = gameJobs().byId.get(job);
+        if (!def) return 'No such job.';
+        const entries = jobs
+          .manifest(job)
+          .lines.map((l) => ({ count: how === 'billed' ? l.billed : l.actual }));
+        return jobs.work(def.port, job, entries);
+      },
+      purse: () => ctx.state.player.purse,
+      standing: (id: string) => ctx.state.player.standing?.[id] ?? 0,
+    };
+    (window as unknown as { __glpJobs: typeof hook }).__glpJobs = hook;
+  }
   const ports = attachPorts({
     ctx,
     economy,
     journal: () => discovery.journal(),
     poker,
+    jobs,
     law: portLaw,
     papers,
     events: sandboxEvents,

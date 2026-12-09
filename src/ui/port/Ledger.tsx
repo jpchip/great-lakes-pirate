@@ -8,6 +8,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { formatCents } from '../../sim/economy/knowledge';
 import { Money } from './Money';
+import type { WinterWorkSnapshot } from './warehouse-model';
 import {
   CONTRACT_OUTCOME_WORD,
   type LedgerContractRow,
@@ -454,6 +455,28 @@ function ByGood({ ledger }: { ledger: LedgerSnapshot }) {
 }
 
 /** Fame and Wanted (plan 13 §12; Phase 5 piece E), at the top of the Standing page. */
+/** Winter work done at the warehouses (plan 18 §11): shifts, wages and the foreman's word. */
+function WinterWork({ w }: { w: WinterWorkSnapshot }) {
+  return (
+    <section class="ledger-winter-work" data-testid="ledger-winter-work">
+      <h3>Winter work</h3>
+      <ul class="ledger-list">
+        {w.rows.map((r) => (
+          <li key={r.job} data-testid="ledger-winter-row">
+            <strong>{r.name}</strong>: {r.shifts} shift{r.shifts === 1 ? '' : 's'} ({r.honest}{' '}
+            honest), {r.earnedText} earned. {r.word}.
+            {r.open ? '' : ' The work is over for the season.'}
+          </li>
+        ))}
+      </ul>
+      <p class="port-dim">
+        {w.totals.shifts} shift{w.totals.shifts === 1 ? '' : 's'} in all, {w.totals.earnedText}{' '}
+        earned.
+      </p>
+    </section>
+  );
+}
+
 function LawPage({ law }: { law: LedgerLawSnapshot }) {
   return (
     <div class="ledger-law" data-testid="ledger-law">
@@ -551,6 +574,7 @@ export function Ledger({ ledger, here }: { ledger: LedgerSnapshot; here?: string
           <Empty text="No rumors heard yet." />
         ))}
       {tab === 'standing' && ledger.law && <LawPage law={ledger.law} />}
+      {tab === 'standing' && ledger.winterWork && <WinterWork w={ledger.winterWork} />}
       {tab === 'standing' && <Standing ledger={ledger} />}
       {tab === 'ambitions' && ambitions && (
         <AmbitionsPage ambitions={ambitions.ambitions} actions={ambitions.actions} />
