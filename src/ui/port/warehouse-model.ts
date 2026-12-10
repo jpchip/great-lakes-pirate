@@ -168,8 +168,8 @@ export function shiftResultLines(e: ShiftEffects): string[] {
   for (const l of e.learned) {
     lines.push(
       l === 'rounds'
-        ? "You've learned the watchman's rounds."
-        : "You've learned where the good stock is kept.",
+        ? "You've learned the watchman's rounds: he now shows on your night-time marker, even before he notices you."
+        : "You've learned where the good stock is kept: at night, the boxes here tell you what's inside.",
     );
   }
   return lines;
