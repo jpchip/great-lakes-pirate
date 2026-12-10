@@ -1516,7 +1516,8 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       { ...at, y: c.position.y },
       {
         fires: fires(),
-        stoves: district || inBoat ? [] : (deps.stoves?.() ?? []),
+        stoves:
+          district || inBoat ? [] : [...(deps.stoves?.() ?? []), ...(deps.island?.stoves() ?? [])],
         indoors,
         inHideout,
       },

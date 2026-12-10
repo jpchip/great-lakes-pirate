@@ -252,6 +252,7 @@ import { createFalseLights, type FalseLightView } from './render/wrecking/false-
 import { createWreckHulls, type WreckHullView } from './render/salvage/wreck-hulls';
 import { MARKS } from './sim/wrecking';
 import { pierPort } from './sim/harbors';
+import { counterPoints } from './sim/harbor-solids';
 import { attachLawShips } from './gameplay/law-ships';
 import { attachTargets } from './gameplay/targets';
 import { attachCollisions } from './gameplay/collisions';
@@ -4315,6 +4316,12 @@ async function boot(): Promise<void> {
       if (!refused) ui.setPortTab('market');
       return refused;
     },
+    // A counter inside La Pointe's Old Mission Inn: its saloon (or market) tab.
+    shop: (port, tab, title) => {
+      const refused = ports.openShop(port, tab, title);
+      if (!refused) ui.setPortTab(tab);
+      return refused;
+    },
     // La Pointe from its own dock, walked to over the ice road: its screen without the ship's
     // business (no shipyard or freight, no casting off).
     portOnFoot: (port, title) => {
@@ -6035,6 +6042,23 @@ async function boot(): Promise<void> {
           landing: landingOf(i.id),
         })),
       landing: landingOf,
+      /** A named harbor building (La Pointe's Old Mission Inn) in zone meters, with its counters. */
+      building: (name: string) => {
+        for (const l of harborLayouts) {
+          const b = l.buildings.find((k) => k.name === name);
+          if (!b) continue;
+          return {
+            x: b.x,
+            z: b.z,
+            facing: b.facing,
+            widthM: b.widthM,
+            depthM: b.depthM,
+            floorM: b.floorM,
+            counters: counterPoints(b),
+          };
+        }
+        return undefined;
+      },
       async land(id: string, k = 0): Promise<string | undefined> {
         const island = zoneIslands().placed.find((i) => i.id === id);
         // No landings of its own (the standard and minor islands): piece R's beach.

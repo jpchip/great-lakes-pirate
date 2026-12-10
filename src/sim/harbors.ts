@@ -3,6 +3,7 @@ import {
   harborsFileSchema,
   type BuildingKind,
   type HarborDef,
+  type InteriorDef,
   type PierDef,
 } from '../../data/schemas/harbors';
 import type { Zone, ZoneFrame } from '../core/coords';
@@ -83,6 +84,10 @@ export interface PlacedBuilding {
   footM: number;
   /** A per-building number 0–1 for paint and which windows are lit. */
   seed: number;
+  /** Set when you can walk in (the Old Mission Inn). */
+  interior?: InteriorDef;
+  /** A cemetery's grave houses. */
+  graves?: number;
 }
 
 export interface HarborLayout {
@@ -264,18 +269,19 @@ export function layoutHarbor(
   };
 
   def.buildings.forEach((b, k) => {
-    buildings.push(
-      place(
-        b.kind,
-        b.name,
-        footprintPoint(fp, b.alongM, b.inlandM),
-        facingSea + (b.yawDeg * Math.PI) / 180,
-        b.widthM,
-        b.depthM,
-        b.heightM,
-        hash01(k, def.town.seed, 7),
-      ),
+    const placed = place(
+      b.kind,
+      b.name,
+      footprintPoint(fp, b.alongM, b.inlandM),
+      facingSea + (b.yawDeg * Math.PI) / 180,
+      b.widthM,
+      b.depthM,
+      b.heightM,
+      hash01(k, def.town.seed, 7),
     );
+    if (b.interior) placed.interior = b.interior;
+    if (b.graves > 0) placed.graves = b.graves;
+    buildings.push(placed);
   });
 
   // The town: houses scattered behind the waterfront on fairly level, dry ground.
