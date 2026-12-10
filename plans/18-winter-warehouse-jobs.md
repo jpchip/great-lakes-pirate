@@ -1,6 +1,6 @@
 # 18 — Winter Warehouse Jobs
 
-Status: DRAFT v0.4 (concept approved by Jared; mild winters still offer work and the jobs ship before 1.0, decided 2026-12-09; first-draft numbers flagged ⚑; nothing built)
+Status: v0.5, pieces A to F built (concept approved by Jared; mild winters still offer work and the jobs ship before 1.0, decided 2026-12-09; first-draft numbers flagged ⚑ until piece H; G and H to do)
 Parent: [00-master-plan.md](00-master-plan.md)
 Inputs:
 - README "What you'll do" table, Winter row: "…warehouse jobs…" (promised, not built)
@@ -309,6 +309,7 @@ A new winter clears `hands` and keeps `barred` (for good), `totals` and still-cl
 - Zenith Flour & Feed has no company in `factions.json`, so the flour-house job carries no grudge.
 
 ## Changelog
+- v0.5 (2026-12-10): pieces A to F built. Piece F: Work the winter through (batch rate, no bonus, no knowledge, not counted for the ambition), `event.foreman_hiring` (rumor at freeze-up), `event.foreman_letter` (when docked), `ambition.winter_hand` (10 honest shifts ⚑), logbook and stats lines, a Help tooltip on the Warehouse tab and the CHANGELOG entry.
 - v0.4 (2026-12-09): Jared's calls: being fired bars you for the run; the other leans accepted (company-tier opens after an honest winter, tier 2 only with a burglary, refuse hire at tier 2, Fisherman perk and Saloon Keeper discount, skippable carry stage after a perfect sheet).
 - v0.3 (2026-12-09): Jared's call: the latch is earned in the on-foot carry stage, not a checkbox. Piece E is core and now sets the latch.
 - v0.2 (2026-12-09): Jared's calls: mild winters still offer work (Dec 20–Mar 31 fallback), and the jobs ship before 1.0.

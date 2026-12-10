@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { counterForEvent } from '../src/sim/character/ambitions';
 import { boltTick, stackCrate, takeUp } from '../src/gameplay/onfoot/shift-carry';
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/events';
@@ -492,5 +493,78 @@ describe('the carry stage and the latch (plan 18 piece E)', () => {
     expect(s.jobs.carry(D)).toBeUndefined();
     expect(s.state.player.purse - before).toBe(50);
     expect(s.hand().carried).toBe(0);
+  });
+});
+
+describe('working the winter through and the foreman’s hooks (plan 18 piece F)', () => {
+  const D = 'port.bayfield';
+
+  it('quotes the weeks left to ice-out and pays the batch rate, with no bonus and no knowledge', () => {
+    const s = setup();
+    const q = s.jobs.winterQuote(D)!;
+    // 10 Jan to 1 Apr: the weeks left, each a game day.
+    expect(q.weeks).toBeGreaterThan(8);
+    expect(q.weeks).toBeLessThan(16);
+    expect(q.cents).toBe(q.weeks * Math.round(700 * 0.75));
+    expect(q.lostHidden).toBe(false);
+    const purse = s.state.player.purse;
+    const msg = s.jobs.workWinter(D)!;
+    expect(msg).toContain(`${q.weeks} weeks`);
+    expect(s.state.player.purse - purse).toBe(q.cents);
+    expect(s.hand().shifts).toBe(q.weeks);
+    expect(s.hand().honest).toBe(q.weeks);
+    expect(s.hand().rounds).toBe(false);
+    expect(s.hand().suspicion).toBe(0);
+    // Nothing left to work through afterwards.
+    expect(s.jobs.winterQuote(D)).toBeUndefined();
+    expect(s.jobs.workWinter(D)).toBeUndefined();
+  });
+
+  it('is never more than 75 percent of the plain wage, and warns of the spring count', () => {
+    const s = setup();
+    s.jobs.work(D, 'job.hollister', s.sheet(true));
+    s.next();
+    const q = s.jobs.winterQuote(D)!;
+    expect(q.lostHidden).toBe(true);
+    expect(q.cents / q.weeks).toBeLessThanOrEqual(700 * 0.75);
+  });
+
+  it('is not offered to a hand who has been let go', () => {
+    const s = setup();
+    s.jobs.work(D, 'job.hollister', s.sheet(false));
+    s.hand().fired = true;
+    expect(s.jobs.winterQuote(D)).toBeUndefined();
+  });
+
+  it('counts batch weeks as shift events marked batch, which the ambition skips', () => {
+    const s = setup();
+    const seen: unknown[] = [];
+    s.ctx.events.on('ShiftWorked', (e) => seen.push(e));
+    s.jobs.workWinter(D);
+    expect(seen).toEqual([expect.objectContaining({ batch: true, honest: true })]);
+    expect(counterForEvent('ShiftWorked', seen[0], 0)).toBeUndefined();
+    expect(counterForEvent('ShiftWorked', { honest: true }, 0)).toBe('winterShifts');
+    expect(counterForEvent('ShiftWorked', { honest: false }, 0)).toBeUndefined();
+  });
+
+  it('writes the logbook line for being taken on', () => {
+    const s = setup();
+    const stats = { n: 0 };
+    s.ctx.events.on('ShiftWorked', () => stats.n++);
+    s.jobs.work(D, 'job.hollister', s.sheet(false));
+    expect(stats.n).toBe(1);
+  });
+
+  it('sends the foreman’s letter when the wage is docked, and announces hiring at freeze-up', () => {
+    const s = setup();
+    s.jobs.work(D, 'job.hollister', s.sheet(false));
+    s.next();
+    s.hand().suspicion = 58;
+    s.jobs.work(D, 'job.hollister', s.sheet(true));
+    expect(s.fired).toContain('event.foreman_letter');
+    const h = setup();
+    h.ctx.events.emit('HarborFrozen', { port: D });
+    h.ctx.events.emit('HarborFrozen', { port: 'port.ashland' });
+    expect(h.fired.filter((f) => f === 'event.foreman_hiring')).toHaveLength(1);
   });
 });

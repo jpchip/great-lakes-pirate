@@ -1527,6 +1527,7 @@ async function boot(): Promise<void> {
       // Piece E's harbor master tab offered Pay but nothing carried it to the game.
       payHarbor: (kind) => portsRef.current?.actions.payHarbor?.(kind),
       layUp: () => portsRef.current?.actions.layUp?.(),
+      workWinter: () => portsRef.current?.actions.workWinter?.(),
       buyPaper: (paper) => portsRef.current?.actions.buyPaper?.(paper),
       readLetter: (key) => portsRef.current?.actions.readLetter?.(key),
       answerLetter: (key, choice) => portsRef.current?.actions.answerLetter?.(key, choice),

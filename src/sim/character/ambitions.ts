@@ -164,7 +164,8 @@ const record = (v: unknown): Record<string, unknown> =>
  * - `PokerPlayed` that won a captain's cargo or contract off him (Phase 9 piece C);
  * - venison sold, fresh or smoked, on the quiet, to a fence or to a smuggler, counted by
  *   the CU (`counterAmount`; Phase 9 piece V);
- * - `IceRoadCrossed`: the ice road walked from one end to the other (piece M).
+ * - `IceRoadCrossed`: the ice road walked from one end to the other (piece M);
+ * - `ShiftWorked`: a winter warehouse shift worked honest (plan 18; not the batch).
  */
 export function counterForEvent(
   type: string,
@@ -185,6 +186,9 @@ export function counterForEvent(
       return undefined;
     case 'IceRoadCrossed':
       return 'iceRoadCrossings';
+    case 'ShiftWorked':
+      // Worked a shift honest: no skim, and not the batch that skips the winter.
+      return p['honest'] === true && p['batch'] !== true ? 'winterShifts' : undefined;
     case 'ShipLaunched':
       return p['from'] === 'slipway' ? 'slipwayLaunches' : undefined;
     case 'PokerPlayed':

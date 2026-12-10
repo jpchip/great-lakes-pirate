@@ -194,6 +194,8 @@ At each new year (and at game start), roll seeded variation: ice-out date, freez
 - **Ice-out** produces drifting **floes** for ~1–2 weeks: a floe field entity on the chart, plus instanced floes in zones.
 
 ### 8.2 Gameplay outputs
+
+> See [plan 18](18-winter-warehouse-jobs.md): a frozen harbor also offers warehouse work (a tally sheet shift, or Work the winter through) beside laying up.
 - `iceAt(pos)` → `{coverage, thickness}` for:
   - **Sailing:** drag, damage and blockage (02 §5.2).
   - **Walkable ice (proposal):** where thickness exceeds a safe threshold, the frozen surface becomes walkable in on-foot mode. That enables the **Bayfield ↔ La Pointe ice road**, walking to islands in winter, and ice-road smuggling (pull a sled with goods). **Thin ice** danger: cracking audio and visual warnings; falling through is deadly in winter (permadeath, with a brief chance to climb out).

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { Help } from './Help';
 import type { PortActions } from './PortScreen';
 import type { TallyLineView, WarehouseJobView, WarehouseSnapshot } from './warehouse-model';
 
@@ -140,7 +141,10 @@ function Job({
   const h = job.hand;
   return (
     <section class="warehouse-job" data-testid="warehouse-job" data-job={job.id}>
-      <h3>{job.name}</h3>
+      <h3>
+        {job.name}{' '}
+        <Help text="Winter work: while the harbor is frozen the foreman pays by the week for a morning's tally, seven till noon, one shift a day. Count the crates and get every line right for a bonus. Crates you pocket go missing; he may notice, and his report reaches the police at ice-out. Let go, you are barred from this job for the run. Honest shifts teach you the watchman's rounds and where the stock is kept, which holds until the ice goes out. A frozen harbor also lets you work the winter through at a lower wage, with no bonuses and nothing learned." />
+      </h3>
       <p class="port-dim">
         {job.foreman} pays {job.wageText}.
       </p>

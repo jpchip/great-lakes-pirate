@@ -34,6 +34,8 @@ export const AMBITION_COUNTERS = [
   'venisonSold',
   // Crossings of the Bayfield–La Pointe ice road on foot, end to end (piece M).
   'iceRoadCrossings',
+  // Honest winter shifts worked at a warehouse, one at a time (plan 18).
+  'winterShifts',
 ] as const;
 export type AmbitionCounter = (typeof AMBITION_COUNTERS)[number];
 

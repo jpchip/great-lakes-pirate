@@ -18,6 +18,7 @@ import {
   type JobWindow,
 } from '../sim/jobs/season';
 import {
+  batchQuote,
   claimLost,
   creditCarry,
   knows,
@@ -29,6 +30,7 @@ import {
   slipLatch as simSlipLatch,
   springCount as simSpringCount,
   workShift,
+  workWinterThrough,
   type FireEffects,
   type HireContext,
   type ShiftRefusal,
@@ -138,6 +140,14 @@ export interface GameJobs {
   carry(district: string): ActiveCarry | undefined;
   /** The carry has ended (stacked, bolt slipped, seen, left): settle it. */
   finishCarry(job: string): void;
+  /**
+   * Working the winter through at a frozen port (plan 18 section 4): what it is worth and
+   * how many weeks, or undefined when there is no job to work through. `lostHidden`: crates
+   * you put by that the spring count would find.
+   */
+  winterQuote(port: string): { weeks: number; cents: number; lostHidden: boolean } | undefined;
+  /** Does it: pay and Standing for every week left. The clock runs on in the caller. */
+  workWinter(port: string): string | undefined;
   /** Skips the carry after a perfect sheet: the day goes by, no latch, nothing learned. */
   skipCarry(job: string): string;
   /** Runs the clock on to the next seven o'clock. */
@@ -349,6 +359,8 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     });
     // Being let go has its own notice.
     if (word !== 'letGo') opts.notice?.(FOREMAN_WORDS[word](job.foreman.name));
+    // Docked: a letter from the foreman waits at the harbor master's.
+    if (word === 'docked') opts.fire?.('event.foreman_letter', job.port);
   };
   const applyFire = (job: JobDef, f: FireEffects, caught: boolean): void => {
     if (f.company && f.grudge > 0) opts.lawApi?.grudge(f.company, f.grudge);
@@ -456,6 +468,20 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     return out;
   };
 
+  /** The job to work through: open, not let go and not refused (only the hour or today's shift is in the way). */
+  const batchJob = (port: string): JobDef | undefined =>
+    openAt(port).find((j) => {
+      const why = refusal(j.id);
+      return why === undefined || why === 'hours' || why === 'worked';
+    });
+  const batchInput = (job: JobDef) => {
+    const { captain } = contractsOf(ctx.state);
+    return {
+      t: now(),
+      window: window(job.id) as JobWindow,
+      companyStanding: job.employer ? standingOf(captain.standing, job.employer) : 0,
+    };
+  };
   const carryView = (id: string): { text: string; skippable: boolean } | undefined => {
     const c = carries.get(id);
     if (!c) return undefined;
@@ -573,6 +599,11 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     lastHour = hour;
     stocktaking();
     expireCarries(gameSeconds);
+  });
+
+  // The harbor freezes: the foreman is taking on hands (a rumor; a mild winter has no freeze-up).
+  const offFrozen = ctx.events.on('HarborFrozen', ({ port }) => {
+    if (jobsAt(defs, port).length > 0) opts.fire?.('event.foreman_hiring', port);
   });
 
   // A burglary or sabotage of the employer's buildings while you work there (plan 18 §7.1).
@@ -793,6 +824,41 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       return undefined;
     },
     finishCarry: (id) => finishCarry(id),
+    winterQuote(port) {
+      const job = batchJob(port);
+      if (!job) return undefined;
+      const q = batchQuote(defs, job.id, handOf(job.id), batchInput(job));
+      if (q.weeks <= 0) return undefined;
+      const lostHidden = !!ctx.state.jobs?.lost.some((l) => l.job === job.id);
+      return { weeks: q.weeks, cents: q.payCents, lostHidden };
+    },
+    workWinter(port) {
+      const job = batchJob(port);
+      const w = job && window(job.id);
+      if (!job || !w) return undefined;
+      const st = (ctx.state.jobs ??= createJobsState(w.winter));
+      syncWinter(st, w.winter, now());
+      const r = workWinterThrough(defs, st, job.id, batchInput(job));
+      if (r.weeks <= 0) return undefined;
+      ctx.state.player.purse += r.payCents;
+      const { captain, contracts } = contractsOf(ctx.state);
+      for (const s of r.standing) adjustStanding(captain.standing, contracts, s.id, s.delta);
+      carries.delete(job.id);
+      ctx.events.emit('ShiftWorked', {
+        job: job.id,
+        port,
+        day: today(),
+        payCents: r.payCents,
+        honest: true,
+        perfect: false,
+        caught: 0,
+        carried: 0,
+        batch: true,
+        weeks: r.weeks,
+      });
+      opts.save?.();
+      return `You work the winter through for ${job.foreman.name}: ${r.weeks} weeks, ${formatCents(r.payCents)}.`;
+    },
     skipCarry(id) {
       const c = carries.get(id);
       const job = jobDef(defs, id);
@@ -885,6 +951,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     },
     dispose() {
       offTick();
+      offFrozen();
       offCrime();
       offFiled();
     },

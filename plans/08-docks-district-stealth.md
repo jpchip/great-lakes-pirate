@@ -611,6 +611,8 @@ Piece E's stretch (§20.4 row E, §20.5), which missed 0.7.0 (§20.8 "Scope that
 
 ## 21. Duluth as built (Phase 9 piece X, 2026-11-20)
 
+> [Plan 18](18-winter-warehouse-jobs.md) adds foreman counters, pickup, stack and cache marks to Bayfield and Duluth, work crates, and the slipped bolt (an unlocked side door for one night).
+
 **Result:** built, from [11 §18](11-exploration-islands-secrets.md)'s piece X (§18.4 criterion 17). It is Duluth's docks district, the second after Bayfield. You go ashore at the merchandise dock from the Twin Ports zone. The layout is a first draft for Jared to review in the district editor.
 
 | Piece | Where | Notes |
