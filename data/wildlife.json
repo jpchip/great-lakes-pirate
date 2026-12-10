@@ -146,7 +146,7 @@
     "noiseM": 600,
     "dressS": 9,
     "woodcraftDressS": 5,
-    "carcass": { "good": "good.venison", "cu": 2, "speed": 0.62, "woodcraftSpeed": 0.8 }
+    "carcass": { "good": "good.venison", "cu": 2, "speed": 1, "woodcraftRunSpeed": 0.8 }
   },
   "sign": {
     "count": 5,

@@ -113,7 +113,7 @@ The "no gathering" decision ([09 §6](09-hideouts-building-crafting.md)) covers 
 | **Fur trapping (winter)** | Place traps at marked trap spots on islands; return days (weeks) later to collect | Legal in season (simplified) | Furs (high value, [05 §3](05-ports-economy-trading.md)) |
 
 - Gunshots are noise events (keepers and fishermen may hear and investigate).
-- Background perk: *Poacher/Trapper* tracks better, trap yields are higher, and carcasses carry faster.
+- Background perk: *Poacher/Trapper* tracks better, trap yields are higher, and a Poacher can run with a carcass.
 
 ---
 
@@ -702,7 +702,7 @@ The character isn't darkened inside a cave. `__glpCaves` lists, rows to, walks, 
 
 **The rifle.** Every captain's ship carries the rifle in its hand mount. With one in your sights within 110 m and 7° of where you face (wider for a close one), F is "Shoot the deer (64 m)". The chance to hit falls from 95% at 25 m to 35% at 110 m. Crouching steadies it ×1.15, moving costs ×0.6, and a running animal ×0.55. Reloading takes 2.5 s. A hit deer drops 70% of the time; otherwise it runs on wounded and is down 35 s later where it stops. The shot is a 600 m noise to the island's keepers and residents, who come to look, and it's heard.
 
-**Dressing and carrying.** Beside a downed deer, hold F for 9 s (5 s with woodcraft) to field-dress it, then lift the carcass onto your shoulders. You walk at 62% (80% with woodcraft), can't crouch, and F only puts it down. At the boat, "Lay the carcass in the boat" puts 2 CU of venison in the hold. Going aboard with it does the same.
+**Dressing and carrying.** Beside a downed deer, hold F for 9 s (5 s with woodcraft) to field-dress it, then lift the carcass onto your shoulders. You walk at your normal pace but can't run (a Poacher with woodcraft can, at 80% of a normal run), can't crouch, and F only puts it down. At the boat, "Lay the carcass in the boat" puts 2 CU of venison in the hold. Going aboard with it does the same.
 
 **Venison.** Venison is contraband as before. Nils Okerlund at Bayfield now takes it at his better rate, and Mr. Carrow and the smugglers buy it as any hot lot. The smokehouse's new recipe turns 3 venison, 1 salt and 1 lumber into 2 CU of **smoked venison** (a new contraband good at $60, which keeps all year, against fresh venison's $25 in fall and winter). **The Venison King** Ambition (sell 50 CU of venison, fresh or smoked, on the quiet, to a fence or a smuggler; $50 and 5 Fame) has a story in the papers.
 

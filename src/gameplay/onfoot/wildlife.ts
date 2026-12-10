@@ -735,8 +735,13 @@ export function createIslandWildlife(opts: WildlifeOptions): IslandWildlife {
     },
     params(base) {
       if (!carrying) return base;
-      const k = opts.woodcraft() ? file.hunt.carcass.woodcraftSpeed : file.hunt.carcass.speed;
-      return { ...base, walkSpeed: base.walkSpeed * k, runSpeed: base.walkSpeed * k * 1.15 };
+      // Everyone walks at `speed` of normal; only the Poacher can run, at `woodcraftRunSpeed`
+      // of a normal run. For anyone else, run is no faster than the walk.
+      const walkSpeed = base.walkSpeed * file.hunt.carcass.speed;
+      const runSpeed = opts.woodcraft()
+        ? Math.max(walkSpeed, base.runSpeed * file.hunt.carcass.woodcraftRunSpeed)
+        : walkSpeed;
+      return { ...base, walkSpeed, runSpeed };
     },
     frame() {
       const st = opts.state();
