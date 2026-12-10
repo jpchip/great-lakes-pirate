@@ -414,6 +414,20 @@
       }
     },
     {
+      "id": "event.hand_let_go",
+      "name": "A hand let go",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 72,
+      "draw": false,
+      "channels": ["rumor"],
+      "rumor": [
+        "they say a hand was let go from a warehouse at {port}: the foreman's count came up short, and he's not one to forget it.",
+        "the foreman at {port} turned a man off the warehouse this week. Crates go missing in the winter, and he counts every one."
+      ]
+    },
+    {
       "id": "event.ice_road_open",
       "name": "The ice road marked",
       "type": "flavor",

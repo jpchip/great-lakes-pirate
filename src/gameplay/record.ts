@@ -1,5 +1,6 @@
 import type { GameContext } from '../modes/context';
 import { gameEconomy } from '../sim/economy/defs';
+import { gameJobs, jobDef } from '../sim/jobs/defs';
 import { formatCents } from '../sim/economy/knowledge';
 import { portInfo } from '../sim/economy/defs';
 import { crimeDef, fameTier, fameTierName, tierDef, type LawDefs } from '../sim/law/defs';
@@ -30,6 +31,9 @@ export function attachRecord(ctx: GameContext, defs: LawDefs): () => void {
   const ev = ctx.events;
   const offs = [
     ev.on('PortVisited', (e) => write(`Made fast at ${port(e.port)}.`)),
+    ev.on('HandLetGo', (e) =>
+      write(`Let go from ${jobDef(gameJobs(), e.job).name} at ${port(e.port)}.`),
+    ),
     ev.on('TradeCompleted', (e) => {
       if (e.side === 'sell') stats().earnedCents += e.totalCents;
       const verb = e.side === 'sell' ? 'Sold' : 'Bought';

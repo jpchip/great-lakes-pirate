@@ -122,7 +122,12 @@ export interface PortControlOptions {
    */
   poker?: GamePoker | undefined;
   /** Winter warehouse jobs (plan 18; piece B): a Warehouse tab while work is open. */
-  jobs?: Pick<GameJobs, 'snapshot' | 'hiring' | 'work' | 'waitForShift' | 'ledger'> | undefined;
+  jobs?:
+    | Pick<
+        GameJobs,
+        'snapshot' | 'hiring' | 'work' | 'waitForShift' | 'ledger' | 'makeGood' | 'fetchLost'
+      >
+    | undefined;
   /** The pier a berth belongs to, from the zone's berths. */
   berthPier(berthId: string): string | undefined;
   /** When "Go ashore" should show on the port screen (built landing only). */
@@ -783,6 +788,20 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         // The day went by behind the screen: arrival notices belong to the arrival.
         notices = [];
         if (economy.defs.markets.has(port)) note(port);
+        refresh();
+        return r;
+      },
+      makeGood(job) {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.makeGood(port, job);
+        refresh();
+        return r;
+      },
+      fetchLost(index) {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.fetchLost(port, index);
         refresh();
         return r;
       },

@@ -31,6 +31,7 @@ import type { DamagePool } from '../../data/schemas/combat';
 import type { HitLocation } from '../sim/combat/hull';
 import type { RunEndCause } from '../sim/run/run-end';
 import type { PokerBeat } from '../sim/poker/table';
+import type { SuspicionWord } from '../../data/schemas/jobs';
 
 /** Events shared across layers. Each system plan adds its own (plan 01 §3.5). */
 export interface GameEvents {
@@ -174,6 +175,26 @@ export interface GameEvents {
     carried: number;
   };
   JobLearned: { job: string; port: string; what: 'rounds' | 'stock' };
+  /** The foreman's word changed (plan 18 §7.1): the suspicion words it moved between. */
+  ForemanSuspicion: {
+    job: string;
+    port: string;
+    from: number;
+    to: number;
+    was: SuspicionWord;
+    word: SuspicionWord;
+    cause: 'shift' | 'crime' | 'springCount' | 'madeGood';
+  };
+  /** Let go from a job (plan 18 §7.4): barred for the run. */
+  HandLetGo: { job: string; port: string; company?: string | undefined; caught: boolean };
+  /** A crate you put by, fetched from the warehouse (plan 18 §7.3). */
+  LostCrateFetched: {
+    job: string;
+    port: string;
+    good: string;
+    qty: number;
+    owner?: string | undefined;
+  };
   /** What was done at the table since your last move, in order (piece J's sounds). */
   PokerBeats: { port: string; beats: readonly PokerBeat[] };
   /**

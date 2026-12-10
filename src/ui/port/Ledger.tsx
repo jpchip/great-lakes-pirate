@@ -465,10 +465,21 @@ function WinterWork({ w }: { w: WinterWorkSnapshot }) {
           <li key={r.job} data-testid="ledger-winter-row">
             <strong>{r.name}</strong>: {r.shifts} shift{r.shifts === 1 ? '' : 's'} ({r.honest}{' '}
             honest), {r.earnedText} earned. {r.word}.
+            {r.fired ? ' Let go: barred from this job.' : ''}
+            {r.report ? ` ${r.report}` : ''}
             {r.open ? '' : ' The work is over for the season.'}
           </li>
         ))}
       </ul>
+      {w.lost.length > 0 && (
+        <ul class="ledger-list" data-testid="ledger-lost-crates">
+          {w.lost.map((l, i) => (
+            <li key={i}>
+              A crate of {l.name} put by at {l.jobName}: fetch it by {l.untilText}.
+            </li>
+          ))}
+        </ul>
+      )}
       <p class="port-dim">
         {w.totals.shifts} shift{w.totals.shifts === 1 ? '' : 's'} in all, {w.totals.earnedText}{' '}
         earned.

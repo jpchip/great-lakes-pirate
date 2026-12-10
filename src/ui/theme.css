@@ -5469,3 +5469,8 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   margin: 8px 0;
   padding-left: 18px;
 }
+
+.tally-skim[aria-pressed='true'] {
+  background: var(--ink-press);
+  color: var(--paper-buff);
+}
