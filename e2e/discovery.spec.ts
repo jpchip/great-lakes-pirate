@@ -104,7 +104,7 @@ test('charts places, opens a lead, fills the journal and sets out a curio', asyn
   await page.getByTestId('ledger-tab-legends').click();
   await expect(page.getByTestId('journal-legend')).toHaveCount(2);
   await expect(page.getByTestId('journal-legends-unheard')).toHaveText(
-    'Three more tales not yet heard. Ask in the saloons.',
+    'Four more tales not yet heard. Ask in the saloons.',
   );
   await shot(page, '3-journal-legends');
   await page.getByTestId('ledger-tab-discoveries').click();
