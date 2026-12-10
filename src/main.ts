@@ -6496,6 +6496,23 @@ async function boot(): Promise<void> {
         console.warn(`Going ashore to ${jumpTo} timed out`);
       })();
     }
+    // `?docked=bayfield` (or `duluth`) ties her up at that port's pier and opens the port screen,
+    // frozen harbor or not: the ice only stops the F dock, which is how you try winter work.
+    const dockedJump = params.get('docked');
+    const dockedKey =
+      dockedJump === 'bayfield' ? 'bayfield_fish' : dockedJump === 'duluth' ? 'duluth_city' : '';
+    if (dockedKey) {
+      void (async () => {
+        for (let tries = 0; tries < 120; tries++) {
+          await new Promise((done) => setTimeout(done, 500));
+          if (!hook.dock(dockedKey)) continue;
+          await new Promise((done) => setTimeout(done, 500));
+          ports.openDocked();
+          return;
+        }
+        console.warn(`Docking at ${dockedKey} timed out`);
+      })();
+    }
     // `?site=devils` (any hideout site's slug; Phase 9 piece W) anchors at the site's anchorage,
     // lands, and walks onto its ground beside the shack: the e2e for each background's start.
     const siteJump = params.get('site');
