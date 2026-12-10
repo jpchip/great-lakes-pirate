@@ -141,12 +141,13 @@ export const wildlifeFileSchema = z.object({
     /** Seconds held to field-dress a deer, and with the Poacher's woodcraft. */
     dressS: pos,
     woodcraftDressS: pos,
-    /** A dressed carcass: what it makes in the hold, its size and how slow it walks you. */
+    /** A dressed carcass: what it makes in the hold, its size, how fast it lets you walk (a share of normal),
+    // and, for the Poacher alone, how fast it lets you run (a share of a normal run). */
     carcass: z.object({
       good: idOf('good'),
       cu: z.number().int().positive(),
       speed: share,
-      woodcraftSpeed: share,
+      woodcraftRunSpeed: share,
     }),
   }),
   /** Deer sign: tracks and droppings laid toward the herd from near where you land. */

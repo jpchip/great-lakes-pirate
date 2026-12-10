@@ -589,7 +589,9 @@ describe('a hunt on the baked terrain', () => {
     w.prompt(me)?.act();
     expect(w.carrying).toEqual({ good: 'good.venison', cu: 2 });
     const base = { walkSpeed: 2, runSpeed: 5 } as Parameters<typeof w.params>[0];
-    expect(w.params(base).walkSpeed).toBeLessThan(2);
+    // Carrying: a normal walk, and no running (unless the Poacher's woodcraft).
+    expect(w.params(base).walkSpeed).toBe(2);
+    expect(w.params(base).runSpeed).toBe(2);
     w.boatPrompt()?.act();
     expect(hold).toEqual([{ good: 'good.venison', qty: 2 }]);
     expect(w.carrying).toBeUndefined();
