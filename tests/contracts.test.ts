@@ -543,8 +543,10 @@ describe('the contracts slice in the save', () => {
 });
 
 describe('harbors frozen in', () => {
-  const noTo = (frozen: string) => (port: string, t: number): number =>
-    port === frozen ? t + 400 * DAY : t;
+  const noTo =
+    (frozen: string) =>
+    (port: string, t: number): number =>
+      port === frozen ? t + 400 * DAY : t;
 
   it('leaves off freight to a destination still iced in at the due time, keeping the rest', () => {
     const w = world();

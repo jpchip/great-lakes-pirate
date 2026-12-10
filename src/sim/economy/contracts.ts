@@ -409,10 +409,7 @@ export function boardOffers(src: BoardSources, port: string): BoardOffer[] {
     // before it's due, because the destination is still iced in.
     if (src.harborOpenFrom) {
       const depart = src.harborOpenFrom(port, gameSeconds);
-      const arrive = src.harborOpenFrom(
-        terms.to,
-        depart + passages(port, terms.to).gameSeconds,
-      );
+      const arrive = src.harborOpenFrom(terms.to, depart + passages(port, terms.to).gameSeconds);
       if (arrive > gameSeconds + terms.allowSeconds) continue;
     }
     const have = governingStanding(d.template, port, standing);
