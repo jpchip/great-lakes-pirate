@@ -65,7 +65,7 @@ describe('legends.json, clues.json and caches.json', () => {
   const fences = new Set((fencesJson as { id: string }[]).map((f) => f.id));
   const tales = (rumorsJson as { legends: { id: string }[] }).legends.map((l) => l.id);
 
-  it('has the six legends, each told in the saloons but the copycat', () => {
+  it('has the seven legends, each told in the saloons but the copycat', () => {
     expect(LEGENDS.map((l) => l.id).sort()).toEqual(
       [
         'legend.copycat_hoard',
@@ -74,6 +74,7 @@ describe('legends.json, clues.json and caches.json', () => {
         'legend.ghost_net',
         'legend.lucerne',
         'legend.quarry_payroll',
+        'legend.townsite_money',
       ].sort(),
     );
     for (const id of tales) {

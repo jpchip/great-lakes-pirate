@@ -233,6 +233,15 @@
         "A fisherman on Outer Island went out one morning and never came back. His nets still come up now and then, with odd things in them.",
         "Nobody fishes the old camp on Outer Island anymore. Not since the nets started coming up full of things no lake ever made."
       ]
+    },
+    {
+      "id": "legend.townsite_money",
+      "name": "The Townsite Money",
+      "ports": ["port.duluth", "port.superior", "port.bayfield"],
+      "lines": [
+        "A land agent who sold lots at Port Wing in '93 wouldn't bank the money after the Panic. They say he buried it by his surveyor's pin on Quarry Point.",
+        "The stone scow Ella Dahl went down off Quarry Point in '98 with her master aboard, the man who sold the Port Wing lots. His money never turned up."
+      ]
     }
   ],
   "priceTalk": {

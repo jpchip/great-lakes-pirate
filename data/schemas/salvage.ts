@@ -47,7 +47,7 @@ export const historicalWreckSchema = z.object({
   /** The journal's line. */
   lore: z.string().min(1),
   /** How sure the record is (R1's ✅ / ❓). */
-  confidence: z.enum(['confirmed', 'verify']),
+  confidence: z.enum(['confirmed', 'verify', 'invented']),
 });
 export type HistoricalWreck = z.infer<typeof historicalWreckSchema>;
 

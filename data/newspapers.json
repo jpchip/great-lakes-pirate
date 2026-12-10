@@ -845,6 +845,18 @@
             "body": "The crew of one of the lake's would-be pirates, beaten at sea this season, have been talking of a hoard their captain kept near his camp among the islands. Fishermen who went to look found only a hole under a spruce stump. Someone was there first, and the papers are not sure whether to call it justice."
           }
         ]
+      },
+      "legend.townsite_money": {
+        "fame": 0,
+        "weight": 3,
+        "anonymous": true,
+        "plain": [
+          {
+            "headline": "DIGGING ON QUARRY POINT",
+            "deck": "Hole Found by the Old Survey Pin Above Port Wing",
+            "body": "Quarrymen at Port Wing report a hole dug beside an old survey pin on Quarry Point and a tarred box left empty in it. Men on the {town} waterfront say a land agent buried his lot money there after the Panic of '93 and was lost in the stone scow Ella Dahl in '98. Whoever dug it up has not come forward."
+          }
+        ]
       }
     }
   },

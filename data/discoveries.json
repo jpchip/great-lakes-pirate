@@ -469,6 +469,35 @@
       "radiusM": 400,
       "hidden": true,
       "text": "A gap in the reef off Eagle's south shore: nine fathoms inside and hidden from the lake. A cutter that watches you go in will lose you among the rocks."
+    },
+    {
+      "id": "poi.quarry_point",
+      "kind": "poi",
+      "name": "The brownstone works, Quarry Point",
+      "at": {
+        "lat": 46.792,
+        "lon": -91.402
+      },
+      "sightM": 3000,
+      "text": "Steam drills, two derricks and gang saws on Quarry Point above Port Wing, working short-handed. The stone goes to Duluth by barge.",
+      "talk": {
+        "ports": ["port.duluth", "port.superior"],
+        "lines": [
+          "The Duluth brothers have a stone works up past Port Wing, on Quarry Point. They barge it across to the finishers."
+        ]
+      }
+    },
+    {
+      "id": "anchorage.flag_river_bar",
+      "kind": "anchorage",
+      "name": "Inside the Flag River bar",
+      "at": {
+        "lat": 46.783,
+        "lon": -91.39
+      },
+      "radiusM": 400,
+      "hidden": true,
+      "text": "No pier yet at the Flag River, and four feet over the bar. Inside it you lie hidden from the lake, and a cutter that watches you go in can't follow."
     }
   ],
   "legends": [
@@ -516,6 +545,15 @@
       },
       "radiusM": 6000,
       "where": "on Outer Island"
+    },
+    {
+      "id": "legend.townsite_money",
+      "at": {
+        "lat": 46.785,
+        "lon": -91.385
+      },
+      "radiusM": 4000,
+      "where": "near Port Wing, at the Flag River"
     }
   ]
 }
