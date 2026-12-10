@@ -57,14 +57,32 @@ function Sheet({
         );
       }}
     >
+      <div class="tally-help" data-testid="tally-help">
+        <p>
+          Count the crates on the floor (each little square is one crate; the stacks are just how
+          they were piled). Set your count to what you counted, then sign the sheet. The bill is
+          what the paper says should be there.
+        </p>
+        {job.skimLimit > 0 && (
+          <p class="port-dim">
+            Or skim: take one crate off the floor for yourself, unrecorded. Your count stays honest,
+            the crate goes missing, and the foreman may notice. You can skim {job.skimLimit} a
+            shift.
+          </p>
+        )}
+      </div>
       <ol class="tally-lines">
         {lines.map((l, i) => (
           <li key={i} class="tally-line" data-testid="tally-line" data-line={i}>
             <span class="tally-good">
-              {l.name} <span class="port-dim">billed {l.billed}</span>
+              {l.name} <span class="port-dim">bill says {l.billed}</span>
             </span>
-            <Stacks line={l} />
+            <span class="tally-floor-box">
+              <span class="tally-label port-dim">On the floor (one square = one crate)</span>
+              <Stacks line={l} />
+            </span>
             <span class="tally-stepper">
+              <span class="tally-label port-dim">Your count:</span>
               <button
                 type="button"
                 class="menu-button"
@@ -106,14 +124,16 @@ function Sheet({
                   class="menu-button tally-skim"
                   data-testid={`tally-skim-${i}`}
                   aria-pressed={skims[i] ? 'true' : 'false'}
-                  aria-label={`Set a crate of ${l.name} aside`}
+                  aria-label={`Skim a crate of ${l.name}: take it for yourself`}
+                  title="Take one crate of this for yourself, unrecorded. Risky: the foreman may notice."
+
                   disabled={!skims[i] && (skimmed >= job.skimLimit || (counts[i] ?? 0) < 1)}
                   onClick={() => {
                     const on = !skims[i];
                     setSkims((s) => s.map((v, j) => (j === i ? on : v)));
                   }}
                 >
-                  Put one by
+                  {skims[i] ? 'Skimming one (undo)' : 'Skim one (risky)'}
                 </button>
               )}
             </span>
@@ -121,7 +141,7 @@ function Sheet({
         ))}
       </ol>
       <button type="submit" class="menu-button primary" data-testid="tally-sign">
-        Sign the sheet
+        Sign the sheet with my count
       </button>
     </form>
   );

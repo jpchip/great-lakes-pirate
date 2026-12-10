@@ -1531,6 +1531,11 @@ async function boot(): Promise<void> {
       castOff: () => portsRef.current?.actions.castOff(),
       goAshore: () => goAshoreRef.current?.(),
       wait: (until) => portsRef.current?.actions.wait?.(until),
+      // The warehouse tab (plan 18): the tally sheet's buttons, which nothing carried to the game.
+      workShift: (job, entries) => portsRef.current?.actions.workShift?.(job, entries),
+      waitForShift: () => portsRef.current?.actions.waitForShift?.(),
+      makeGood: (job) => portsRef.current?.actions.makeGood?.(job),
+      fetchLost: (index) => portsRef.current?.actions.fetchLost?.(index),
       closeJournal: () => portsRef.current?.closeJournal(),
       openDocked: () => {
         if (machine.mode !== 'sailing' || machine.overlayOpen) return;
