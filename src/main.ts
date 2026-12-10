@@ -239,6 +239,7 @@ import { attachEvents, type GameEvents as SandboxEvents } from './gameplay/event
 import { aboutDate, attachIce, ICE_BOW_UPGRADE } from './gameplay/ice';
 import { iceSailingSystem } from './gameplay/ice-sailing';
 import { calendarMs, gameSecondsAt } from './sim/ice/season';
+import { lakeIceFor } from './sim/ice/ice';
 import { snowAt, winterLookAt } from './sim/ice/snow';
 import { auroraAt } from './sim/weather/aurora';
 import type { WinterOverrides } from './render/winter';
@@ -989,7 +990,9 @@ async function boot(): Promise<void> {
   // as the run plays), so the timetables and manifests are the same after a reload.
   const trafficSeed = `run-${state.environment.weather.noiseSeed}`;
   // Freight contracts (plan 05 §5.2, Phase 4 piece F): the boards follow from the same seed.
-  const contracts = attachContracts(ctx, economy, trafficSeed);
+  const contracts = attachContracts(ctx, economy, trafficSeed, undefined, undefined, (port, t) =>
+    lakeIceFor(trafficSeed).harborOpenFrom(port, t),
+  );
   if (import.meta.env.DEV || params.has('debug')) {
     const hook = {
       board: (port: string) => contracts.board(port),

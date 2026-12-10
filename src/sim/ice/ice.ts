@@ -60,6 +60,15 @@ export class LakeIce {
     return closeAt !== undefined && gameSeconds >= closeAt && gameSeconds < (openAt ?? Infinity);
   }
 
+  /**
+   * The earliest game time at or after `gameSeconds` that the port's harbor is open: that
+   * time itself when open, its ice-out when frozen in, Infinity if it has none.
+   */
+  harborOpenFrom(portId: string, gameSeconds: number): number {
+    if (!this.harborClosed(portId, gameSeconds)) return gameSeconds;
+    return this.harborSeason(portId, gameSeconds).openAt ?? Infinity;
+  }
+
   /** The winter a game time falls in (or, in summer, the coming one). */
   winter(gameSeconds: number): Winter {
     return winterAt(this.seed, gameSeconds);

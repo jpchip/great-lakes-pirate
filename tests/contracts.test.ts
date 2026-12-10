@@ -541,3 +541,40 @@ describe('the contracts slice in the save', () => {
     expect(back.player.cargo[0]?.contract).toBe(terms.id);
   });
 });
+
+describe('harbors frozen in', () => {
+  const noTo = (frozen: string) => (port: string, t: number): number =>
+    port === frozen ? t + 400 * DAY : t;
+
+  it('leaves off freight to a destination still iced in at the due time, keeping the rest', () => {
+    const w = world();
+    const at = T1 * DAY;
+    const all = boardOffers(w.src(at), 'port.two_harbors');
+    expect(all.length).toBeGreaterThan(0);
+    const dest = must(all[0]).terms.to;
+    const src = { ...w.src(at), harborOpenFrom: noTo(dest) };
+    const some = boardOffers(src, 'port.two_harbors');
+    expect(some.some((o) => o.terms.to === dest)).toBe(false);
+    const kept = all.filter((o) => o.terms.to !== dest).map((o) => o.terms.id);
+    expect(some.map((o) => o.terms.id)).toEqual(kept);
+    const dropped = must(all.find((o) => o.terms.to === dest)).terms.id;
+    const r = acceptContract(src, w.captain, 1000, 'port.two_harbors', dropped);
+    expect(r).toEqual({ ok: false, reason: 'unknown' });
+  });
+
+  it('keeps an offer when the ice goes out before it is due', () => {
+    const w = world();
+    const at = T1 * DAY;
+    const all = boardOffers(w.src(at), 'port.two_harbors');
+    const o = must(all[0]);
+    const soon = (p: string, t: number): number => (p === o.terms.to ? t + 3600 : t);
+    const kept = boardOffers({ ...w.src(at), harborOpenFrom: soon }, 'port.two_harbors');
+    expect(kept.map((x) => x.terms.id)).toContain(o.terms.id);
+  });
+
+  it('posts nothing from a harbor frozen in for good', () => {
+    const w = world();
+    const src = { ...w.src(T1 * DAY), harborOpenFrom: noTo('port.two_harbors') };
+    expect(boardOffers(src, 'port.two_harbors')).toEqual([]);
+  });
+});
