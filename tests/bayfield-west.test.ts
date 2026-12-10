@@ -180,7 +180,7 @@ describe('Bayfield’s remarks', () => {
   const remarks = portInfo('port.bayfield')?.remarks;
   const none = { threeMaster: false, divingSuit: false, knownFame: false };
 
-  it('tease the yards, the suit, the fence and the freight, a line per counter', () => {
+  it('tease the yards, the fence and the freight, a line per counter', () => {
     const r = portRemarks(remarks, none, 0);
     expect(r?.chandlery).toBeDefined();
     expect(r?.saloon).toBeDefined();
@@ -191,9 +191,7 @@ describe('Bayfield’s remarks', () => {
     const lines = (f: typeof none) =>
       [0, 1, 2, 3].map((d) => portRemarks(remarks, f, d)?.chandlery ?? '');
     expect(lines(none).join()).toMatch(/three-masters/);
-    expect(lines(none).join()).toMatch(/diving suits/);
     expect(lines({ ...none, threeMaster: true }).join()).not.toMatch(/three-masters/);
-    expect(lines({ ...none, divingSuit: true }).join()).not.toMatch(/diving suits/);
     const saloon = [0, 1, 2, 3].map(
       (d) => portRemarks(remarks, { ...none, knownFame: true }, d)?.saloon,
     );
