@@ -21,13 +21,6 @@
     "max": 12
   },
   {
-    "id": "store.provisions",
-    "name": "Provisions",
-    "blurb": "Salt pork, hardtack, flour and coffee: a week's food for the crew.",
-    "priceCents": 250,
-    "max": 8
-  },
-  {
     "id": "store.cosh",
     "name": "Cosh",
     "blurb": "A leather sap filled with shot: puts a man down from behind without killing him.",
