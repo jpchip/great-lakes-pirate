@@ -83,6 +83,16 @@ export const jobsFileSchema = z
       raise: z.object({ afterHonest: int.positive(), cents: nn }),
       carryCrateCents: nn,
     }),
+    /** The on-foot carry stage (plan 18 section 5.2 step 6). */
+    carry: z
+      .object({
+        crates: int.positive(),
+        /** Seconds F is held at the side door to slip the bolt. */
+        boltS: z.number().positive(),
+        /** Walking this far from the side door while the bolt waits ends the stage. */
+        leaveM: z.number().positive(),
+      })
+      .default({ crates: 4, boltS: 1.5, leaveM: 6 }),
     standing: z.object({ company: nn, port: nn, portEvery: int.positive(), companyCap: nn }),
     knowledge: z.object({
       rounds: int.positive(),

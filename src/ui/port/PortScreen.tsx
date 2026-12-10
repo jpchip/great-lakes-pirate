@@ -103,6 +103,7 @@ export interface PortActions {
   /** Winter work (plan 18): sign a tally sheet for a job's week, or run the clock on to seven. */
   workShift?(job: string, entries: readonly TallyEntry[]): string | undefined;
   waitForShift?(): string | undefined;
+  skipCarry?(job: string): string | undefined;
   makeGood?(job: string): string | undefined;
   fetchLost?(index: number): string | undefined;
 }

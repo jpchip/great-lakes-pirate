@@ -1,3 +1,12 @@
+import {
+  boltTick,
+  carryOffer,
+  stackCrate,
+  takeUp,
+  type CarryPlaces,
+  type CarryState,
+} from './shift-carry';
+
 import locksJson from '../../../data/locks.json';
 import lootJson from '../../../data/loot_tables.json';
 import {
@@ -78,6 +87,8 @@ export interface Crate {
    * lifting it is no theft. Stowing it makes it hot and settles the winter's record.
    */
   lost?: { job: string; at: number } | undefined;
+  /** A crate the foreman set you to carry (plan 18 carry stage): work, not loot. */
+  work?: { job: string } | undefined;
 }
 
 /** A crate put by at a winter job, waiting at its cache mark. */
@@ -103,7 +114,9 @@ export type HeistVerb =
   | 'rifle'
   | 'stow'
   | 'putDown'
-  | 'sabotage';
+  | 'sabotage'
+  | 'stack'
+  | 'slipBolt';
 
 export interface HeistOffer {
   verb: HeistVerb;
@@ -175,7 +188,22 @@ export interface HeistHooks {
    * they are. `key` is stable for the crate, so a lifted one isn't offered twice.
    */
   cached?(t: number): readonly CachedCrate[];
+  /**
+   * The carry stage the foreman set, if one is waiting here (plan 18 section 5.2): the state
+   * machine, where its marks are, whether a watchman has eyes on you, and what to call when
+   * it ends so the job settles it.
+   */
+  work?(): WorkCarry | undefined;
   notice?(text: string): void;
+}
+
+export interface WorkCarry {
+  state: CarryState;
+  places: CarryPlaces;
+  /** A watchman who isn't down has his eyes on you now. */
+  seen(): boolean;
+  /** Called when the state reaches `done`. */
+  ended(): void;
 }
 
 export interface HeistOptions {
@@ -204,6 +232,8 @@ export interface HeistContext {
 
 export interface Heist {
   readonly carrying: Crate | undefined;
+  /** The buildings a carry stage works in now: conduct doesn't call them trespass. */
+  workBuildings(): ReadonlySet<string> | undefined;
   /** What F does here, if anything. */
   offer(ctx: HeistContext): HeistOffer | undefined;
   /** How far the held F has got, 0–1, for the HUD's ring (a part-picked lock shows its work). */
@@ -547,6 +577,47 @@ export function createHeist(opts: HeistOptions): Heist {
     const p = ctx.player.position;
     const t = ctx.gameSeconds;
     if (tools?.carrying || ctx.player.swimming) return undefined;
+    const work = hooks.work?.();
+    if (carrying?.work && work) {
+      if (Math.hypot(p.x - work.places.stack.x, p.z - work.places.stack.z) <= HEIST_REACH_M) {
+        return {
+          key: 'work:stack',
+          verb: 'stack',
+          label: 'Stack the crate',
+          ok: true,
+          holdS: 0,
+          done01: 0,
+        };
+      }
+      return {
+        key: 'work:carry',
+        verb: 'putDown',
+        label: 'Take the crate to the stack',
+        ok: false,
+        why: 'Take it to the stack',
+        holdS: 0,
+        done01: 0,
+      };
+    }
+    if (!carrying && work && work.state.phase !== 'done') {
+      const o = carryOffer(
+        work.state,
+        p,
+        work.places,
+        HEIST_REACH_M + (work.state.phase === 'bolt' ? 1.5 : 0),
+        defs.loot.carry.liftS,
+      );
+      if (o) {
+        return {
+          key: `work:${o.kind}`,
+          verb: o.kind === 'takeUp' ? 'lift' : 'slipBolt',
+          label: o.label,
+          ok: true,
+          holdS: o.holdS,
+          done01: 0,
+        };
+      }
+    }
     if (carrying) {
       const stow = near(hooks.stowPoints(), p, STOW_REACH_M);
       return stow
@@ -767,7 +838,38 @@ export function createHeist(opts: HeistOptions): Heist {
         carrying = undefined;
         return;
       }
+      case 'stack': {
+        const work = hooks.work?.();
+        if (!work || !carrying?.work) return;
+        stackCrate(work.state);
+        emit({ type: 'CrateStowed', good: carrying.good, owner: carrying.owner });
+        noiseAt(3, 'crate', p);
+        carrying = undefined;
+        hooks.notice?.(
+          `${work.state.stacked} of ${work.state.plan.crates} crates stacked` +
+            (work.state.phase === 'bolt' ? ': slip the bolt at the side door' : ''),
+        );
+        if (work.state.phase === 'done') work.ended();
+        return;
+      }
+      case 'slipBolt':
+        return;
       case 'lift': {
+        if (o.key === 'work:takeUp') {
+          const work = hooks.work?.();
+          if (!work) return;
+          takeUp(work.state);
+          carrying = {
+            good: work.state.plan.good,
+            owner: work.state.plan.owner,
+            building: work.state.plan.building,
+            since: t,
+            work: { job: work.state.plan.job },
+          };
+          // Work, not theft: only the lift, no ItemStolen and no stock taken.
+          emit({ type: 'CrateLifted', good: carrying.good, building: carrying.building });
+          return;
+        }
         if (o.key.startsWith('cache:')) {
           const crate = cachedHere(t).find((c) => `cache:${c.key}` === o.key);
           if (!crate) return;
@@ -870,6 +972,10 @@ export function createHeist(opts: HeistOptions): Heist {
     get carrying() {
       return carrying;
     },
+    workBuildings() {
+      const w = hooks.work?.();
+      return w && w.state.phase !== 'done' ? new Set([w.state.plan.building]) : undefined;
+    },
     offer(ctx) {
       const o = offerAt(ctx);
       if (!o) return undefined;
@@ -885,6 +991,10 @@ export function createHeist(opts: HeistOptions): Heist {
     hold01(ctx) {
       const o = offerAt(ctx);
       if (!o || o.holdS <= 0) return 0;
+      if (o.verb === 'slipBolt') {
+        const w = hooks.work?.();
+        return w ? Math.min(1, w.state.boltHeldS / w.state.plan.boltS) : 0;
+      }
       if (o.verb === 'pick' || o.verb === 'openBox') return o.done01;
       return holdKey === o.key && holdS >= 0 ? Math.min(1, holdS / o.holdS) : 0;
     },
@@ -895,6 +1005,19 @@ export function createHeist(opts: HeistOptions): Heist {
         return false;
       }
       if (!o.ok) return pressed;
+      if (o.verb === 'slipBolt') {
+        const work = hooks.work?.();
+        if (!work) return false;
+        const r = boltTick(work.state, dt, down, work.seen());
+        if (r === 'slipped') {
+          hooks.notice?.('The bolt slides back');
+          work.ended();
+        } else if (r === 'seen') {
+          hooks.notice?.('A watchman sees you at the bolt');
+          work.ended();
+        }
+        return down || pressed;
+      }
       const picking = o.verb === 'pick' || o.verb === 'openBox';
       if (o.holdS <= 0) {
         if (pressed) act(o, ctx);
@@ -939,6 +1062,11 @@ export function createHeist(opts: HeistOptions): Heist {
       return down || pressed;
     },
     step(ctx) {
+      if (carrying?.work && !hooks.work?.()) {
+        // The shift's day is over: the foreman's crate goes back on his stack.
+        carrying = undefined;
+        hooks.notice?.('The shift is over; you leave the crate');
+      }
       for (const d of doors) d.leaf.disabled = !doorLocked(d, ctx.gameSeconds);
     },
     params(base) {

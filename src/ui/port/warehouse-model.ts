@@ -93,6 +93,8 @@ export interface WarehouseJobView {
   };
   /** Today's signed sheet. */
   result?: string[] | undefined;
+  /** The carry stage the foreman set (plan 18): after a perfect sheet it can be skipped. */
+  carry?: { text: string; skippable: boolean } | undefined;
 }
 
 export interface WarehouseSnapshot {
@@ -190,6 +192,7 @@ export interface JobViewSource {
   untilText(t: number): string;
   report?: string | undefined;
   makeGood?: { costText: string; affordable: boolean } | undefined;
+  carry?: { text: string; skippable: boolean } | undefined;
 }
 
 export function jobView(src: JobViewSource): WarehouseJobView {
@@ -230,6 +233,7 @@ export function jobView(src: JobViewSource): WarehouseJobView {
       untilText: known.length ? src.untilText(knowledgeUntil(rules, w)) : undefined,
     },
     result: src.result,
+    carry: src.carry,
   };
 }
 

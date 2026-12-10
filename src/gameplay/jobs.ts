@@ -19,11 +19,14 @@ import {
 } from '../sim/jobs/season';
 import {
   claimLost,
+  creditCarry,
   knows,
+  latchNightOf,
   makeGood as simMakeGood,
   noteReport,
   onEmployerCrime,
   shiftRefusal,
+  slipLatch as simSlipLatch,
   springCount as simSpringCount,
   workShift,
   type FireEffects,
@@ -61,6 +64,7 @@ import type { GameLaw } from './law';
 import { gameHeist } from './onfoot/heist';
 import { withinHours } from './onfoot/conduct';
 import { DISTRICTS } from './district/ground';
+import { abandon, settle, startCarry, type CarryState } from './onfoot/shift-carry';
 import type { ShopJob } from './onfoot/shops';
 
 /**
@@ -119,8 +123,23 @@ export interface GameJobs {
   snapshot(port: string, only?: string): WarehouseSnapshot | undefined;
   /** The foreman at a counter mark on foot, while his work is open (plan 18 §5.1). */
   counter(markId: string): ShopJob | undefined;
-  /** Works today's shift: the result, or why not. */
-  work(port: string, job: string, entries: readonly TallyEntry[]): string;
+  /**
+   * Works today's shift: the result, or why not. At the foreman's counter on foot (`counter`)
+   * the sheet is paid but the day isn't skipped: the foreman sets the carry stage (plan 18
+   * section 5.2 step 6), which can be skipped after a perfect sheet.
+   */
+  work(
+    port: string,
+    job: string,
+    entries: readonly TallyEntry[],
+    opts?: { counter?: boolean },
+  ): string;
+  /** The carry stage waiting on foot in a district, if the foreman set one. */
+  carry(district: string): ActiveCarry | undefined;
+  /** The carry has ended (stacked, bolt slipped, seen, left): settle it. */
+  finishCarry(job: string): void;
+  /** Skips the carry after a perfect sheet: the day goes by, no latch, nothing learned. */
+  skipCarry(job: string): string;
   /** Runs the clock on to the next seven o'clock. */
   waitForShift(port: string): string | undefined;
   /** Pays to make it good with the foreman: the result. */
@@ -132,6 +151,18 @@ export interface GameJobs {
   ledger(): WinterWorkSnapshot | undefined;
   dispose(): void;
   readonly state: JobsState | undefined;
+}
+
+/** The carry stage the foreman set, with where it is walked. */
+export interface ActiveCarry {
+  job: string;
+  state: CarryState;
+  pickupMark: string;
+  stackMark: string;
+  doorId: string;
+  building: string;
+  /** Guard ids that would see the bolt slipped. */
+  watchmen: string[];
 }
 
 /** A put-by crate at its cache mark (the heist places it from the mark's position). */
@@ -173,6 +204,8 @@ export function attachJobs(opts: JobsOptions): GameJobs {
   const signed = new Map<string, { day: number; lines: string[] }>();
   /** The night a burglary already bumped a job's suspicion (a burglary a night per job). */
   const bumped = new Map<string, number>();
+  /** The carry stage set at the counter: lives until it ends, the shift's day does, or a reload. */
+  const carries = new Map<string, { state: CarryState; perfect: boolean }>();
 
   const window = (job: string): JobWindow | undefined =>
     jobWindow(rules, opts.ice, jobDef(defs, job).port, now());
@@ -423,6 +456,16 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     return out;
   };
 
+  const carryView = (id: string): { text: string; skippable: boolean } | undefined => {
+    const c = carries.get(id);
+    if (!c) return undefined;
+    const left = c.state.plan.crates - c.state.stacked;
+    return {
+      text: `${jobDef(defs, id).foreman.name} has ${left} crate${left === 1 ? '' : 's'} left for you to carry.`,
+      skippable: c.perfect && c.state.stacked === 0,
+    };
+  };
+
   const snapshot = (port: string, only?: string): WarehouseSnapshot | undefined => {
     const open = openAt(port).filter((j) => !only || j.id === only);
     const lost = lostViews(port).filter((l) => !only || l.job === only);
@@ -447,6 +490,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
           untilText: aboutDate,
           report: reportText(job, hand),
           makeGood: makeGoodView(job, hand),
+          carry: carryView(job.id),
         });
       }),
     };
@@ -474,12 +518,61 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     }
     opts.save?.();
   };
+  /** The carry ends: the crates are paid, and the bolt, if slipped, holds tonight. */
+  const finishCarry = (id: string): void => {
+    const c = carries.get(id);
+    const st = ctx.state.jobs;
+    if (!c || !st) return;
+    carries.delete(id);
+    const job = jobDef(defs, id);
+    const done = settle(c.state);
+    const credit = creditCarry(defs, st, id, done);
+    ctx.state.player.purse += credit.payCents;
+    if (done.crates > 0) {
+      opts.notice?.(
+        credit.payCents > 0
+          ? `${job.foreman.name} pays you ${formatCents(credit.payCents)} for the carrying.`
+          : `${job.foreman.name} pays you nothing for the carrying.`,
+      );
+    }
+    for (const what of credit.learned) {
+      ctx.events.emit('JobLearned', { job: id, port: job.port, what });
+      opts.notice?.(
+        what === 'rounds'
+          ? `You know the watchman's rounds at ${job.name} now.`
+          : `You know where the stock is kept at ${job.name} now.`,
+      );
+    }
+    if (done.latch) {
+      const night = latchNightOf(c.state.plan.endAt);
+      if (simSlipLatch(st, id, night)) {
+        const world = ((ctx.state.districts ??= {})[job.district] ??= {
+          containers: {},
+          doors: {},
+        });
+        world.doors[job.doorForLatch] = { how: 'picked', night };
+        opts.notice?.('The bolt is slipped. The side door will be open tonight.');
+      }
+    } else if (c.state.outcome === 'seen') {
+      opts.notice?.(`The watchman saw you at the bolt. ${job.foreman.name} hears of it: no bonus.`);
+    }
+    opts.save?.();
+  };
+  /** A carry runs out with the shift's day. */
+  const expireCarries = (t: number): void => {
+    for (const [id, c] of carries) {
+      if (t < c.state.plan.endAt) continue;
+      abandon(c.state);
+      finishCarry(id);
+    }
+  };
   let lastHour = -1;
   const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => {
     const hour = Math.floor(gameSeconds / 3600);
     if (hour === lastHour) return;
     lastHour = hour;
     stocktaking();
+    expireCarries(gameSeconds);
   });
 
   // A burglary or sabotage of the employer's buildings while you work there (plan 18 §7.1).
@@ -587,7 +680,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       const first = open[0];
       return first ? `The foreman at ${first.name} is taking on hands for the winter.` : undefined;
     },
-    work(port, jobId, entries) {
+    work(port, jobId, entries, workOpts) {
       const job = jobDef(defs, jobId);
       const w = window(jobId);
       if (job.port !== port || !w || !jobOpen(w, now())) return SHIFT_CLOSED;
@@ -611,8 +704,32 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       });
       if (!r.ok) return TALLY_REFUSALS[r.reason];
       const e = r.effects;
-      // The state is committed; now the day goes by, and the pay comes at the end of it.
-      opts.passTime(Math.max(0, e.endAt - t));
+      // The state is committed. At the counter on foot the foreman sets the carry stage and the
+      // day runs on in real time; otherwise the day goes by, and the pay comes at the end of it.
+      const carryPlan =
+        workOpts?.counter && !e.fired && job.pickupMark && job.stackMark
+          ? job.buildings[0]
+          : undefined;
+      if (carryPlan) {
+        const first = job.manifest.tables[0];
+        const table = first ? gameHeist().tables.get(first) : undefined;
+        carries.set(jobId, {
+          perfect: e.score.perfect,
+          state: startCarry({
+            job: jobId,
+            building: carryPlan,
+            good: table?.crates[0]?.good ?? manifest(jobId).lines[0]?.good ?? 'good.salt',
+            owner: job.employer,
+            crates: rules.carry.crates,
+            boltS: rules.carry.boltS,
+            leaveM: rules.carry.leaveM,
+            latchKnown: !!handOf(jobId)?.rounds,
+            endAt: e.endAt,
+          }),
+        });
+      } else {
+        opts.passTime(Math.max(0, e.endAt - t));
+      }
       ctx.state.player.purse += e.payCents;
       const { contracts } = contractsOf(ctx.state);
       for (const s of e.standing) adjustStanding(captain.standing, contracts, s.id, s.delta);
@@ -621,6 +738,14 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         takeFromContainer(job, l.good, t);
       }
       const lines = shiftResultLines(e);
+      if (carryPlan) {
+        lines.push(
+          `${job.foreman.name} has ${rules.carry.crates} crates for you to carry to the stack by the door.` +
+            (handOf(jobId)?.rounds
+              ? ' You know the rounds: you could slip the bolt on your way out.'
+              : ''),
+        );
+      }
       signed.set(jobId, { day, lines });
       ctx.events.emit('ShiftWorked', {
         job: jobId,
@@ -650,6 +775,35 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       applyWord(job, e.suspicion.from, e.suspicion.to, 'shift');
       opts.save?.();
       return lines.join(' ');
+    },
+    carry(district) {
+      for (const [id, c] of carries) {
+        const job = jobDef(defs, id);
+        if (job.district !== district || !job.pickupMark || !job.stackMark) continue;
+        return {
+          job: id,
+          state: c.state,
+          pickupMark: job.pickupMark,
+          stackMark: job.stackMark,
+          doorId: job.doorForLatch,
+          building: c.state.plan.building,
+          watchmen: job.buildings.map((b) => `watchman.${b}`),
+        };
+      }
+      return undefined;
+    },
+    finishCarry: (id) => finishCarry(id),
+    skipCarry(id) {
+      const c = carries.get(id);
+      const job = jobDef(defs, id);
+      if (!c) return 'There is nothing to skip.';
+      if (!c.perfect || c.state.stacked > 0) {
+        return `${job.foreman.name} wants the crates carried.`;
+      }
+      carries.delete(id);
+      opts.passTime(Math.max(0, c.state.plan.endAt - now()));
+      signed.delete(id);
+      return `${job.foreman.name} lets you off the carrying. The day goes by.`;
     },
     waitForShift(port) {
       const open = openAt(port)[0];

@@ -190,6 +190,24 @@ function Job({
           )}
         </>
       )}
+      {job.carry && (
+        <>
+          <p class="menu-note" data-testid="warehouse-carry">
+            {job.carry.text}
+          </p>
+          {job.carry.skippable && (
+            <button
+              type="button"
+              class="menu-button"
+              data-testid="warehouse-skip-carry"
+              title="A perfect sheet earns it: full wage, but no bonus, and nothing learned tonight."
+              onClick={() => setMessage(actions.skipCarry?.(job.id))}
+            >
+              Skip the carrying
+            </button>
+          )}
+        </>
+      )}
       {job.lines && !job.refusal && <Sheet job={job} actions={actions} setMessage={setMessage} />}
     </section>
   );

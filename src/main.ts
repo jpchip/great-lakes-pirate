@@ -1534,6 +1534,7 @@ async function boot(): Promise<void> {
       // The warehouse tab (plan 18): the tally sheet's buttons, which nothing carried to the game.
       workShift: (job, entries) => portsRef.current?.actions.workShift?.(job, entries),
       waitForShift: () => portsRef.current?.actions.waitForShift?.(),
+      skipCarry: (job) => portsRef.current?.actions.skipCarry?.(job),
       makeGood: (job) => portsRef.current?.actions.makeGood?.(job),
       fetchLost: (index) => portsRef.current?.actions.fetchLost?.(index),
       closeJournal: () => portsRef.current?.closeJournal(),
@@ -5164,6 +5165,37 @@ async function boot(): Promise<void> {
                 const mark = landing.model.marks.find((k) => k.id === c.mark);
                 return mark ? [{ ...c, x: mark.x, z: mark.z }] : [];
               }),
+            // The foreman's carry stage (plan 18): crates from the pickup to the stack, then the bolt.
+            work: () => {
+              const c = jobs.carry(landing.def.id);
+              if (!c || c.state.phase === 'done') return undefined;
+              const at = (id: string) => landing.model.marks.find((k) => k.id === id);
+              const pickup = at(c.pickupMark);
+              const stack = at(c.stackMark);
+              if (!pickup || !stack) return undefined;
+              const door = watch.heist?.doors.find((d) => d.id === c.doorId) ?? stack;
+              return {
+                state: c.state,
+                places: {
+                  pickup: { x: pickup.x, z: pickup.z },
+                  stack: { x: stack.x, z: stack.z },
+                  door: { x: door.x, z: door.z },
+                },
+                // A watchman who isn't down has noticed you.
+                seen: () =>
+                  watch
+                    .readout()
+                    .guards.some(
+                      (g) =>
+                        c.watchmen.includes(g.id) &&
+                        g.state !== 'unconscious' &&
+                        g.state !== 'bound' &&
+                        g.state !== 'dead' &&
+                        (g.state !== 'patrol' || g.meter >= 0.25),
+                    ),
+                ended: () => jobs.finishCarry(c.job),
+              };
+            },
             value: (good) =>
               economy.prices(landing.def.port).find((p) => p.good === good)?.buyCents ??
               economy.defs.goods.get(good)?.basePriceCents ??
