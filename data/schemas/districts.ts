@@ -131,7 +131,7 @@ export const portTabSchema = z.enum(['market', 'chandlery', 'ledger', 'contracts
  * What a `shop` mark opens when you walk up to it (piece F): a shop's tab, the saloon's bar,
  * or the saloon's card table after supper (Phase 9 piece C).
  */
-export const shopTabSchema = z.enum([...portTabSchema.options, 'saloon', 'cards']);
+export const shopTabSchema = z.enum([...portTabSchema.options, 'saloon', 'cards', 'jobs']);
 export type ShopTab = z.infer<typeof shopTabSchema>;
 
 /** A building: a rectangle of cells with walls round it and a roof over it. */
@@ -188,6 +188,8 @@ export const districtMarkSchema = z.object({
     'crew',
     'jail',
     'sabotage',
+    // A winter job's pickup, stack and cache marks (plan 18).
+    'job',
   ]),
   x: z.number(),
   z: z.number(),

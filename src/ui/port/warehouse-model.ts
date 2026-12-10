@@ -47,6 +47,7 @@ export interface TallyLineView {
 /** A crate you put by, waiting to be fetched (plan 18 §7.3). */
 export interface LostCrateView {
   index: number;
+  job: string;
   name: string;
   jobName: string;
   untilText: string;
@@ -99,6 +100,17 @@ export interface WarehouseSnapshot {
   lost: LostCrateView[];
 }
 
+/** What a winter hand knows of a job (plan 18 section 6), for the journal. */
+export interface JobKnowledgeView {
+  job: string;
+  title: string;
+  /** "until about April 22": when it stops being worth anything. */
+  untilText: string;
+  watchmen?: string[] | undefined;
+  stock?: string[] | undefined;
+  face?: string | undefined;
+}
+
 export interface WinterWorkSnapshot {
   rows: {
     job: string;
@@ -112,6 +124,8 @@ export interface WinterWorkSnapshot {
     report?: string | undefined;
   }[];
   lost: { name: string; jobName: string; untilText: string }[];
+  /** What you know at each job, while it lasts. */
+  known: JobKnowledgeView[];
   totals: { shifts: number; earnedText: string };
 }
 
@@ -222,6 +236,7 @@ export function jobView(src: JobViewSource): WarehouseJobView {
 export interface WinterWorkExtra {
   report?(job: string): string | undefined;
   dateText?(t: number): string;
+  known?(job: string): JobKnowledgeView | undefined;
 }
 
 export function winterWorkSnapshot(
@@ -255,9 +270,14 @@ export function winterWorkSnapshot(
     jobName: defs.byId.get(l.job)?.name ?? l.job,
     untilText: extra.dateText ? extra.dateText(l.claimBy) : '',
   }));
+  const known = rows.flatMap((r) => {
+    const k = extra.known?.(r.job);
+    return k ? [k] : [];
+  });
   return {
     rows,
     lost,
+    known,
     totals: { shifts: state.totals.shifts, earnedText: formatCents(state.totals.earnedCents) },
   };
 }

@@ -471,6 +471,21 @@ function WinterWork({ w }: { w: WinterWorkSnapshot }) {
           </li>
         ))}
       </ul>
+      {w.known.map((k) => (
+        <div key={k.job} class="ledger-known" data-testid="ledger-known">
+          <h4 class="ledger-subhead">{k.title}</h4>
+          <ul class="ledger-list">
+            {k.watchmen?.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+            {k.stock?.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+            {k.face && <li>{k.face}</li>}
+          </ul>
+          <p class="port-dim">{k.untilText}</p>
+        </div>
+      ))}
       {w.lost.length > 0 && (
         <ul class="ledger-list" data-testid="ledger-lost-crates">
           {w.lost.map((l, i) => (

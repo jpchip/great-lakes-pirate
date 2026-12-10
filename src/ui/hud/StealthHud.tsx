@@ -77,6 +77,7 @@ const EYE_MARK: Record<EyeView['state'], string> = {
   suspicious: '?',
   alerted: '!',
   searching: '…',
+  rounds: '',
 };
 
 /** One guard's eye: it fills with their suspicion; a mark says what they're doing. */

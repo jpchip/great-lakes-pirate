@@ -146,7 +146,10 @@ export function planDistrictWatch(
     base.push({
       id: `watchman.${building.def.id}`,
       type: 'npc.watchman',
-      name: `The ${(building.def.name ?? building.def.id.replace(/_/g, ' ')).toLowerCase()}'s watchman`,
+      // A named watchman (a winter hand learns his name, plan 18), or the building's own.
+      name:
+        nameOf(`watchman.${building.def.id}`) ??
+        `The ${(building.def.name ?? building.def.id.replace(/_/g, ' ')).toLowerCase()}'s watchman`,
       route: { points: beatRound(building, post, nav), loop: true },
     });
   }

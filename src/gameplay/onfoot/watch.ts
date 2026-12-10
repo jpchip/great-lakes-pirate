@@ -94,6 +94,8 @@ export interface WatchConditions {
   wantedTier: number;
   /** Plan 06's recognition: Fame's tier as 0 unknown … 1 legendary. */
   fame01: number;
+  /** Watchmen who know your face from the winter's work (plan 18). */
+  knownFaces?: ReadonlySet<string>;
 }
 
 export interface WatchOptions {
@@ -491,6 +493,7 @@ export function createWatch(opts: WatchOptions): Watch {
         // he's an escaped man to anyone who sees him.
         suspect: forced ?? jailbreak?.suspect() ?? lastConduct.suspect,
         fame01: c.fame01,
+        ...(c.knownFaces ? { knownFaces: c.knownFaces } : {}),
         wantedTier: jailbreak?.inCell ? 0 : c.wantedTier,
         ...(lean ? { lean } : {}),
       });

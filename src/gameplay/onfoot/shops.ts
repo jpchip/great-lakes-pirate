@@ -21,10 +21,14 @@ export const SHOP_TABS: Record<ShopTab, PortTab> = {
   backRoom: 'backRoom',
   saloon: 'saloon',
   cards: 'cards',
+  // The foreman's counter by the warehouse door (plan 18): the Warehouse tab.
+  jobs: 'warehouse',
 };
 
 /** From where you stand to the keeper, across the counter. */
 const BEHIND_COUNTER_M = 2.7;
+/** The foreman stands a step off his mark, between it and the warehouse door. */
+const FOREMAN_STEP_M = 1.5;
 /** The fence sits at the far side of his table from the mark at its middle. */
 const FENCE_SEAT_M = 1.3;
 
@@ -37,6 +41,18 @@ export interface ShopNow {
   fenceName?: string | undefined;
   /** The saloon's card table sits now (after supper, and you're not barred). */
   cardsOpen?: boolean | undefined;
+  /** A winter job's counter at this mark, while the work is open (plan 18). */
+  job?: ShopJob | undefined;
+}
+
+/** The foreman at his counter. */
+export interface ShopJob {
+  id: string;
+  foreman: string;
+  /** The warehouse's name, heading the screen. */
+  title: string;
+  /** Why he'll give you no shift now: shown instead of the offer. */
+  refusal?: string | undefined;
 }
 
 export interface ShopPrompt {
@@ -44,6 +60,8 @@ export interface ShopPrompt {
   tab: PortTab;
   /** The name over the door, heading the screen. */
   title: string;
+  /** The job whose counter it is (plan 18): the screen shows that job alone. */
+  job?: string | undefined;
 }
 
 /** The building a mark stands in. */
@@ -92,6 +110,14 @@ export function shopPrompt(
       return { text: 'See the freight agent', tab, title };
     case 'ledger':
       return { text: 'Read the ledger', tab, title };
+    case 'jobs':
+      if (!now.job) return undefined;
+      return {
+        text: now.job.refusal ?? `Ask ${now.job.foreman} for a week's work`,
+        tab,
+        title: now.job.title,
+        job: now.job.id,
+      };
   }
 }
 
@@ -129,6 +155,11 @@ export function keeperType(mark: DistrictMark): string {
  */
 export function keeperSpot(mark: DistrictMark): { x: number; z: number; heading: number } {
   const a = (mark.headingDeg * Math.PI) / 180;
-  const d = mark.opens === 'backRoom' ? FENCE_SEAT_M : BEHIND_COUNTER_M;
+  const d =
+    mark.opens === 'backRoom'
+      ? FENCE_SEAT_M
+      : mark.opens === 'jobs'
+        ? FOREMAN_STEP_M
+        : BEHIND_COUNTER_M;
   return { x: mark.x + Math.sin(a) * d, z: mark.z - Math.cos(a) * d, heading: a + Math.PI };
 }

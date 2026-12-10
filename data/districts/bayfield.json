@@ -1810,6 +1810,22 @@
     }
   ],
   "marks": [
+    {
+      "id": "shop.hollister_foreman",
+      "kind": "shop",
+      "x": -37,
+      "z": -19.5,
+      "headingDeg": 90,
+      "opens": "jobs"
+    },
+    {
+      "id": "job.cache.hollister",
+      "kind": "job",
+      "x": -19.5,
+      "z": -12.5,
+      "headingDeg": 0,
+      "ref": "hollister_warehouse"
+    },
     { "id": "gangway.fish_pier", "kind": "gangway", "x": -37.5, "z": -56, "headingDeg": 90 },
     { "id": "gangway.city_dock", "kind": "gangway", "x": 83, "z": -44, "headingDeg": 90 },
     {

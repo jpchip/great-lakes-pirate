@@ -13,8 +13,11 @@ import {
   gameHeist,
   nightOf,
   rollContents,
+  stockWords,
+  type ContainerContents,
   type Crate,
   type HeistEvent,
+  type HeistHooks,
 } from '../src/gameplay/onfoot/heist';
 import type { Stealth, StealthEvent } from '../src/gameplay/onfoot/stealth';
 import type { Pockets } from '../src/gameplay/onfoot/tools';
@@ -58,7 +61,13 @@ function load(): { model: DistrictModel; nav: DistrictNav } {
 }
 
 function scene(
-  opts: { at?: number; pockets?: Partial<Pockets>; perks?: string[]; feud?: boolean } = {},
+  opts: {
+    at?: number;
+    pockets?: Partial<Pockets>;
+    perks?: string[];
+    feud?: boolean;
+    hooks?: Partial<HeistHooks>;
+  } = {},
 ) {
   const { model, nav } = load();
   const clock = { t: opts.at ?? NIGHT };
@@ -119,6 +128,7 @@ function scene(
         },
         perk: (id) => (opts.perks ?? []).includes(id),
         canSabotage: (owner) => !!opts.feud && owner === 'company.hollister_fish',
+        ...(opts.hooks ?? {}),
       },
     },
   });
@@ -327,6 +337,48 @@ describe.skipIf(!baked)('locks, loot and carrying in Bayfield', () => {
     // The theft is the warehouse's burglary, found at dawn.
     expect(s.commits.map((c) => c.crime)).toEqual(['crime.burglary']);
     expect(s.commits[0]?.details?.goods).toEqual([{ good, qty: 1 }]);
+  });
+
+  it('a winter hand who knows the stock sees it in the prompt and lifts the dearest first', () => {
+    const s = scene({
+      hooks: { knowsStock: (b) => b === 'hollister_warehouse', value: (g) => g.length },
+    });
+    s.world.doors['hollister_warehouse.door0'] = { how: 'picked', night: nightOf(NIGHT) };
+    const box = s.atMark('loot.0');
+    const c = s.heist.contents(box.mark, NIGHT);
+    const goods = Object.keys(c?.crates ?? {});
+    const dearest = [...goods].sort((a, b) => b.length - a.length)[0];
+    expect(s.prompt()?.label).toContain(stockWords(c as ContainerContents));
+    s.hold(0.8);
+    expect(s.heist.carrying?.good).toBe(dearest);
+  });
+
+  it('takes up a crate put by at the cache at night: no theft, and it stays lost when put down', () => {
+    const cache = {
+      key: 'job.hollister|1|good.salt#0',
+      job: 'job.hollister',
+      at: 1,
+      good: 'good.salt',
+      owner: 'company.hollister_fish',
+      building: 'hollister_warehouse',
+      x: -20,
+      z: -12,
+    };
+    const s = scene({ hooks: { cached: () => [cache] } });
+    s.stand(cache.x, cache.z);
+    expect(s.prompt()?.label).toBe('Take up the salt you put by');
+    s.hold(0.8);
+    expect(s.heist.carrying).toMatchObject({ good: 'good.salt', lost: { job: 'job.hollister' } });
+    expect(s.events.map((e) => e.type)).not.toContain('ItemStolen');
+    expect(s.stock['good.salt']).toBeUndefined();
+    s.step();
+    expect(s.watch.conduct?.reason).toBe('loot');
+    // Not offered a second time.
+    s.stand(-26, -10);
+    s.press();
+    expect(s.heist.dropped[0]?.lost).toMatchObject({ job: 'job.hollister' });
+    s.stand(cache.x, cache.z);
+    expect(s.prompt()?.label ?? '').not.toMatch(/you put by/);
   });
 
   it('a crate put down can be picked up again; into the lake, it is gone', () => {

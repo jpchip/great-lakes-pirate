@@ -148,6 +148,14 @@
   stroke-dasharray: 3 2;
 }
 
+.eye-rounds {
+  opacity: 0.7;
+}
+
+.eye-rounds .eye-fill {
+  fill: none;
+}
+
 .eye-alerted .eye-fill {
   fill: var(--signal-red-bright);
   opacity: 1;

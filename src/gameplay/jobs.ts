@@ -19,6 +19,7 @@ import {
 } from '../sim/jobs/season';
 import {
   claimLost,
+  knows,
   makeGood as simMakeGood,
   noteReport,
   onEmployerCrime,
@@ -29,7 +30,13 @@ import {
   type HireContext,
   type ShiftRefusal,
 } from '../sim/jobs/shift';
-import { createJobsState, syncWinter, type JobHand, type JobsState } from '../sim/jobs/state';
+import {
+  createJobsState,
+  syncWinter,
+  type JobHand,
+  type JobsState,
+  type LostCrate,
+} from '../sim/jobs/state';
 import { makeGoodCents, suspicionWord } from '../sim/jobs/suspicion';
 import { gameLaw, type LawDefs } from '../sim/law/defs';
 import { tierIn } from '../sim/law/law';
@@ -42,6 +49,7 @@ import {
   SHIFT_REFUSALS,
   TALLY_REFUSALS,
   winterWorkSnapshot,
+  type JobKnowledgeView,
   type LostCrateView,
   type WarehouseSnapshot,
   type WinterWorkSnapshot,
@@ -50,6 +58,10 @@ import { contractsOf } from './contracts';
 import type { GameEconomy } from './economy';
 import { aboutDate } from './ice';
 import type { GameLaw } from './law';
+import { gameHeist } from './onfoot/heist';
+import { withinHours } from './onfoot/conduct';
+import { DISTRICTS } from './district/ground';
+import type { ShopJob } from './onfoot/shops';
 
 /**
  * Winter warehouse jobs in the running game (plan 18; Phase 10, pieces B and C). The sim
@@ -88,9 +100,25 @@ export interface GameJobs {
   refusal(job: string): ShiftRefusal | undefined;
   /** This week's bill of lading. */
   manifest(job: string): Manifest;
+  /**
+   * What the winter's work has taught you about a district's guards and stock (plan 18 §6),
+   * for the HUD, stealth and the heist: guard ids whose rounds you know, whose face knows
+   * you, and the buildings whose stock you know.
+   */
+  onFoot(district: string): OnFootKnowledge;
+  /**
+   * Crates you put by that wait at a job's cache mark tonight (plan 18 section 7.3): after the
+   * warehouse locks and before the morning shift. The heist offers them for the night claim.
+   */
+  cached(district: string, t: number): CachedCrateRef[];
+  /** The crate you took up from its cache is stowed aboard: it leaves the list. */
+  claimCached(job: string, at: number, good: string): LostCrate | undefined;
   /** The Harbor tab's line, when there's work. */
   hiring(port: string): string | undefined;
-  snapshot(port: string): WarehouseSnapshot | undefined;
+  /** The Warehouse tab; `only` narrows it to one job (the foreman's counter on foot). */
+  snapshot(port: string, only?: string): WarehouseSnapshot | undefined;
+  /** The foreman at a counter mark on foot, while his work is open (plan 18 §5.1). */
+  counter(markId: string): ShopJob | undefined;
   /** Works today's shift: the result, or why not. */
   work(port: string, job: string, entries: readonly TallyEntry[]): string;
   /** Runs the clock on to the next seven o'clock. */
@@ -105,6 +133,28 @@ export interface GameJobs {
   dispose(): void;
   readonly state: JobsState | undefined;
 }
+
+/** A put-by crate at its cache mark (the heist places it from the mark's position). */
+export interface CachedCrateRef {
+  key: string;
+  job: string;
+  at: number;
+  good: string;
+  owner: string | undefined;
+  building: string;
+  mark: string;
+}
+
+export interface OnFootKnowledge {
+  rounds: ReadonlySet<string>;
+  faces: ReadonlySet<string>;
+  stock: ReadonlySet<string>;
+}
+const NOTHING: OnFootKnowledge = {
+  rounds: new Set(),
+  faces: new Set(),
+  stock: new Set(),
+};
 
 const SHIFT_CLOSED = "There's no work here now.";
 
@@ -153,6 +203,66 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     return shiftRefusal(defs, st ?? createJobsState(winterKey(now())), def, hireContext(def));
   };
   const manifest = (job: string): Manifest => rollManifest(defs, opts.seed, job, today());
+
+  // --- What you know on foot ---
+  const known = new Map<string, { key: string; value: OnFootKnowledge }>();
+  const onFoot = (district: string): OnFootKnowledge => {
+    const st = ctx.state.jobs;
+    if (!st) return NOTHING;
+    const key = `${Math.floor(now() / 3600)}|${st.winter}|${st.totals.shifts}|${st.totals.firings}`;
+    const hit = known.get(district);
+    if (hit?.key === key) return hit.value;
+    const rounds = new Set<string>();
+    const faces = new Set<string>();
+    const stock = new Set<string>();
+    for (const job of defs.jobs) {
+      if (job.district !== district) continue;
+      const hand = handOf(job.id);
+      const w = window(job.id);
+      if (!hand || !w) continue;
+      // The watchman knows your face for the winter, even if you're let go.
+      if (hand.shifts > 0) for (const b of job.buildings) faces.add(`watchman.${b}`);
+      const k = knows(hand, rules, w, now());
+      if (k.rounds) for (const b of job.buildings) rounds.add(`watchman.${b}`);
+      if (k.stock) for (const b of job.buildings) stock.add(b);
+    }
+    const value = { rounds, faces, stock };
+    known.set(district, { key, value });
+    return value;
+  };
+
+  /** What you know at a job, in words, for the journal. */
+  const knowledgeView = (job: JobDef): JobKnowledgeView | undefined => {
+    const hand = handOf(job.id);
+    const w = window(job.id);
+    if (!hand || !w) return undefined;
+    const k = knows(hand, rules, w, now());
+    const face = hand.shifts > 0;
+    if (!k.rounds && !k.stock && !face) return undefined;
+    const district = DISTRICTS.find((d) => d.id === job.district);
+    const watchman = (building: string): string =>
+      district?.watchNames?.[`watchman.${building}`] ??
+      `the ${building.replace(/_/g, ' ')}'s watchman`;
+    const names = job.buildings.map(watchman);
+    const heist = gameHeist();
+    const stock = (district?.targets ?? [])
+      .filter((t) => job.buildings.includes(t.building))
+      .flatMap((t) =>
+        t.containers.map((c) => {
+          const table = heist.tables.get(c.table);
+          return table ? `${t.building.replace(/_/g, ' ')}: ${table.name}` : undefined;
+        }),
+      )
+      .filter((s): s is string => !!s);
+    return {
+      job: job.id,
+      title: `What you know at ${job.name}`,
+      untilText: `This holds until ${aboutDate(knowledgeUntil(rules, w))}.`,
+      ...(k.rounds ? { watchmen: names.map((n) => `${n} walks his rounds: you know them.`) } : {}),
+      ...(k.stock ? { stock } : {}),
+      ...(face ? { face: `${names.join(' and ')} knows your face.` } : {}),
+    };
+  };
 
   // --- The foreman and the law ---
   const foreman = (job: JobDef, at: number): Witness => ({
@@ -222,6 +332,34 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     );
     opts.fire?.('event.hand_let_go', job.port);
   };
+  /** A skimmed crate is gone from the building's container record, as a lifted one is. */
+  const takeFromContainer = (job: JobDef, good: string, t: number): void => {
+    const district = DISTRICTS.find((d) => d.id === job.district);
+    if (!district) return;
+    const heist = gameHeist();
+    const cycleS = heist.loot.restockDays * SECONDS_PER_GAME_DAY;
+    const world = ((ctx.state.districts ??= {})[job.district] ??= { containers: {}, doors: {} });
+    for (const target of district.targets) {
+      if (!job.buildings.includes(target.building)) continue;
+      for (const box of target.containers) {
+        const table = heist.tables.get(box.table);
+        if (!table?.crates.some((c) => c.good === good)) continue;
+        let r = world.containers[box.mark];
+        if (!r || t >= r.restockAt) {
+          r = {
+            taken: {},
+            cash: false,
+            documents: false,
+            opened: false,
+            restockAt: (Math.floor(t / cycleS) + 1) * cycleS,
+          };
+          world.containers[box.mark] = r;
+        }
+        r.taken[good] = (r.taken[good] ?? 0) + 1;
+        return;
+      }
+    }
+  };
   const takeStock = (port: string, good: string, qty: number): void => {
     const s = ctx.state.markets[port]?.[good];
     if (s) s.stock = Math.max(0, s.stock - qty);
@@ -274,6 +412,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
           : undefined;
       out.push({
         index,
+        job: l.job,
         name: goodName(l.good),
         jobName: job.name,
         untilText: aboutDate(l.claimBy),
@@ -284,9 +423,9 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     return out;
   };
 
-  const snapshot = (port: string): WarehouseSnapshot | undefined => {
-    const open = openAt(port);
-    const lost = lostViews(port);
+  const snapshot = (port: string, only?: string): WarehouseSnapshot | undefined => {
+    const open = openAt(port).filter((j) => !only || j.id === only);
+    const lost = lostViews(port).filter((l) => !only || l.job === only);
     if (open.length === 0 && lost.length === 0) return undefined;
     return {
       lost,
@@ -385,6 +524,61 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     refusal,
     manifest,
     snapshot,
+    onFoot,
+    cached(district, t) {
+      const st = ctx.state.jobs;
+      if (!st) return [];
+      const { hour } = dayAndHour(t);
+      const h = rules.hours;
+      if (withinHours(hour, [h.startFrom, h.locksAt])) return [];
+      const seen = new Map<string, number>();
+      const out: CachedCrateRef[] = [];
+      for (const l of st.lost) {
+        const job = defs.byId.get(l.job);
+        if (!job || job.district !== district || !job.cacheMark || t >= l.claimBy) continue;
+        const base = `${l.job}|${l.at}|${l.good}`;
+        const k = seen.get(base) ?? 0;
+        seen.set(base, k + 1);
+        out.push({
+          key: `${base}#${k}`,
+          job: l.job,
+          at: l.at,
+          good: l.good,
+          owner: l.owner,
+          building: job.buildings[0] ?? '',
+          mark: job.cacheMark,
+        });
+      }
+      return out;
+    },
+    claimCached(job, at, good) {
+      const st = ctx.state.jobs;
+      if (!st) return undefined;
+      const i = st.lost.findIndex((l) => l.job === job && l.at === at && l.good === good);
+      const crate = i >= 0 ? claimLost(st, i) : undefined;
+      if (crate) {
+        ctx.events.emit('LostCrateFetched', {
+          job,
+          port: jobDef(defs, job).port,
+          good,
+          qty: crate.qty,
+          owner: crate.owner,
+        });
+        opts.save?.();
+      }
+      return crate;
+    },
+    counter(markId) {
+      const job = defs.jobs.find((j) => j.mark === markId);
+      if (!job || !jobOpen(window(job.id), now())) return undefined;
+      const why = refusal(job.id);
+      return {
+        id: job.id,
+        foreman: job.foreman.name,
+        title: job.name.replace(/^./, (c) => c.toUpperCase()),
+        ...(why ? { refusal: refusedText(job, why) } : {}),
+      };
+    },
     get state() {
       return ctx.state.jobs;
     },
@@ -422,7 +616,10 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       ctx.state.player.purse += e.payCents;
       const { contracts } = contractsOf(ctx.state);
       for (const s of e.standing) adjustStanding(captain.standing, contracts, s.id, s.delta);
-      for (const l of e.lost) takeStock(port, l.good, l.qty);
+      for (const l of e.lost) {
+        takeStock(port, l.good, l.qty);
+        takeFromContainer(job, l.good, t);
+      }
       const lines = shiftResultLines(e);
       signed.set(jobId, { day, lines });
       ctx.events.emit('ShiftWorked', {
@@ -524,6 +721,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         (job) => jobOpen(window(job), now()),
         {
           dateText: aboutDate,
+          known: (job) => knowledgeView(jobDef(defs, job)),
           report: (job) => {
             const hand = handOf(job);
             return reportText(jobDef(defs, job), hand);

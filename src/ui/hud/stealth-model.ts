@@ -29,7 +29,7 @@ export interface NoiseView {
 }
 
 /** What an eye says, by shape and word as well as colour (plan 13). */
-export type EyeState = 'noticed' | 'suspicious' | 'alerted' | 'searching';
+export type EyeState = 'noticed' | 'suspicious' | 'alerted' | 'searching' | 'rounds';
 
 export interface EyeView {
   id: string;
@@ -155,6 +155,9 @@ const BOTTOM_CLEAR_PX = 140;
 /** Eyes show from this much of the meter (a flicker below it isn't news). */
 const SHOW_FROM = 0.04;
 
+/** Guards out of action: no marker, known or not. */
+const DOWN: ReadonlySet<GuardState> = new Set(['unconscious', 'bound', 'dead']);
+
 function eyeState(state: GuardState, meter: number): EyeState | undefined {
   switch (state) {
     case 'alerted':
@@ -180,6 +183,7 @@ const EYE_WORDS: Record<EyeState, string> = {
   suspicious: 'suspicious',
   alerted: 'has seen you',
   searching: 'searching',
+  rounds: 'on his rounds',
 };
 
 /** The eyes over the guards, projected (the view's `project`), nearest first. */
@@ -188,10 +192,13 @@ export function eyeViews(
   player: { x: number; z: number },
   project: (p: { x: number; y: number; z: number }) => Projected,
   vp: Viewport,
+  /** Guards whose rounds you know (plan 18): always on the markers, with their name. */
+  known?: ReadonlySet<string>,
 ): EyeView[] {
   const out: EyeView[] = [];
   for (const g of readout.guards) {
-    const state = eyeState(g.state, g.meter);
+    let state = eyeState(g.state, g.meter);
+    if (!state && known?.has(g.id) && !DOWN.has(g.state)) state = 'rounds';
     if (!state) continue;
     const p = project(g);
     const inside =
@@ -221,7 +228,7 @@ export function eyeViews(
       // Keep clear of the gem and the ring at the bottom centre.
       y = Math.min(cy + dy * s, vp.height - BOTTOM_CLEAR_PX);
     }
-    const fill01 = state === 'alerted' ? 1 : Math.min(1, g.meter);
+    const fill01 = state === 'alerted' ? 1 : state === 'rounds' ? 0 : Math.min(1, g.meter);
     out.push({
       id: g.id,
       name: g.name,
@@ -284,8 +291,9 @@ export function stealthHud(
   project: (p: { x: number; y: number; z: number }) => Projected,
   vp: Viewport,
   gameSeconds: number,
+  known?: ReadonlySet<string>,
 ): StealthHudSnapshot {
-  const eyes = eyeViews(readout, player, project, vp);
+  const eyes = eyeViews(readout, player, project, vp, known);
   const danger = readout.pursued
     ? 'pursued'
     : readout.searched || eyes.some((e) => e.state === 'searching')
