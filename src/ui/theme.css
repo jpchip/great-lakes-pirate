@@ -5454,6 +5454,11 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   gap: 4px;
 }
 
+.tally-head {
+  font-size: 0.8em;
+  border-bottom: 1px solid var(--rule);
+}
+
 .tally-label {
   font-size: 0.8em;
 }

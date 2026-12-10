@@ -6504,18 +6504,27 @@ async function boot(): Promise<void> {
     // `?docked=bayfield` (or `duluth`) ties her up at that port's pier and opens the port screen,
     // frozen harbor or not: the ice only stops the F dock, which is how you try winter work.
     const dockedJump = params.get('docked');
-    const dockedKey =
-      dockedJump === 'bayfield' ? 'bayfield_fish' : dockedJump === 'duluth' ? 'duluth_city' : '';
-    if (dockedKey) {
+    const dockedPier =
+      dockedJump === 'bayfield'
+        ? 'pier.bayfield_fish'
+        : dockedJump === 'duluth'
+          ? 'pier.duluth_city'
+          : undefined;
+    if (dockedPier) {
       void (async () => {
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
         for (let tries = 0; tries < 120; tries++) {
-          await new Promise((done) => setTimeout(done, 500));
-          if (!hook.dock(dockedKey)) continue;
-          await new Promise((done) => setTimeout(done, 500));
-          ports.openDocked();
+          await wait(500);
+          // The same docking the jail release uses: it holds the berth for the next frames.
+          await dockAt(dockedJump === 'duluth' ? 'port.duluth' : 'port.bayfield', dockedPier);
+          if (hazards.state.mooring === 'free') continue;
+          await wait(1500);
+          if (!ports.dockedPort || !ports.openDocked()) {
+            ports.open(ports.dockedPort ?? `port.${dockedJump}`);
+          }
           return;
         }
-        console.warn(`Docking at ${dockedKey} timed out`);
+        console.warn(`Docking at ${dockedPier} timed out`);
       })();
     }
     // `?site=devils` (any hideout site's slug; Phase 9 piece W) anchors at the site's anchorage,
