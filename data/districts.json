@@ -13,6 +13,10 @@
     "skirtM": 40,
     "waterLevelM": 0,
     "gangway": "gangway.fish_pier",
+    "watchNames": {
+      "watchman.hollister_warehouse": "Watchman Dahl",
+      "watchman.packing_house": "Watchman Strand"
+    },
     "targets": [
       {
         "building": "hollister_warehouse",
@@ -129,7 +133,8 @@
       "constable.waterfront": "Patrolman Olson",
       "constable.lake_avenue": "Patrolman Byrne",
       "constable.michigan": "Patrolman Lindquist",
-      "constable.lockup": "Sergeant Hegg"
+      "constable.lockup": "Sergeant Hegg",
+      "watchman.freight_house": "Watchman Ek"
     },
     "targets": [
       {

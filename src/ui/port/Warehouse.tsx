@@ -57,11 +57,21 @@ function Sheet({
         );
       }}
     >
+      <p class="tally-help" data-testid="tally-help">
+        Count the crates on the floor (each square is one) and set each line to what you count.
+        {job.skimLimit > 0 &&
+          ' Pocket a crate if you dare: it goes missing, and the foreman may notice.'}
+      </p>
       <ol class="tally-lines">
+        <li class="tally-line tally-head port-dim" aria-hidden="true">
+          <span>Goods (the bill says)</span>
+          <span>On the floor</span>
+          <span>Your count</span>
+        </li>
         {lines.map((l, i) => (
           <li key={i} class="tally-line" data-testid="tally-line" data-line={i}>
             <span class="tally-good">
-              {l.name} <span class="port-dim">billed {l.billed}</span>
+              {l.name} <span class="port-dim">({l.billed})</span>
             </span>
             <Stacks line={l} />
             <span class="tally-stepper">
@@ -74,20 +84,13 @@ function Sheet({
               >
                 −
               </button>
-              <input
-                type="range"
-                min={0}
-                max={l.max}
-                step={1}
-                value={counts[i] ?? 0}
-                data-testid={`tally-qty-${i}`}
+              <output
+                class="hud-num"
+                data-testid={`tally-count-${i}`}
                 aria-label={`Your count of ${l.name}`}
-                onInput={(e) => set(i, Number((e.currentTarget as HTMLInputElement).value))}
-                onWheel={(e) => {
-                  e.preventDefault();
-                  set(i, (counts[i] ?? 0) + (e.deltaY < 0 ? 1 : -1));
-                }}
-              />
+              >
+                {counts[i] ?? 0}
+              </output>
               <button
                 type="button"
                 class="menu-button"
@@ -97,23 +100,21 @@ function Sheet({
               >
                 +
               </button>
-              <output class="hud-num" data-testid={`tally-count-${i}`}>
-                {counts[i] ?? 0}
-              </output>
               {job.skimLimit > 0 && (
                 <button
                   type="button"
                   class="menu-button tally-skim"
                   data-testid={`tally-skim-${i}`}
                   aria-pressed={skims[i] ? 'true' : 'false'}
-                  aria-label={`Set a crate of ${l.name} aside`}
+                  aria-label={`Pocket a crate of ${l.name}`}
+                  title="Take one crate of this for yourself, unrecorded. Risky: the foreman may notice."
                   disabled={!skims[i] && (skimmed >= job.skimLimit || (counts[i] ?? 0) < 1)}
                   onClick={() => {
                     const on = !skims[i];
                     setSkims((s) => s.map((v, j) => (j === i ? on : v)));
                   }}
                 >
-                  Put one by
+                  {skims[i] ? 'Pocketing (undo)' : 'Pocket one'}
                 </button>
               )}
             </span>

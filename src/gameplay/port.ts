@@ -70,6 +70,8 @@ export interface PortControl {
     tab: PortTab,
     title: string,
     also?: readonly PortTab[],
+    /** A winter job's counter (plan 18): the Warehouse tab shows that job alone. */
+    job?: string,
   ): string | undefined;
   /** The shop whose counter the screen is open at, if it was walked into. */
   readonly openShopTab: PortTab | undefined;
@@ -240,7 +242,14 @@ export function attachPorts(opts: PortControlOptions): PortControl {
   let openPort: string | undefined;
   let journalOpen = false;
   /** Walked into a shop ashore: the one tab the screen shows, and the name over the door. */
-  let shop: { tab: PortTab; title: string; also?: readonly PortTab[] | undefined } | undefined;
+  let shop:
+    | {
+        tab: PortTab;
+        title: string;
+        also?: readonly PortTab[] | undefined;
+        job?: string | undefined;
+      }
+    | undefined;
   /** What happened on arriving at the open port, shown until the screen closes. */
   let notices: string[] = [];
   const contractSources = () => {
@@ -390,16 +399,16 @@ export function attachPorts(opts: PortControlOptions): PortControl {
           ? `${hint} ${shop ? 'They play at the table by the stove.' : "The table's at the back of the saloon: go ashore."}`
           : hint;
     }
-    if (opts.jobs && !shop) {
-      snap.warehouse = opts.jobs.snapshot(port);
+    if (opts.jobs && (!shop || shop.tab === 'warehouse')) {
+      snap.warehouse = opts.jobs.snapshot(port, shop?.job);
       if (snap.warehouse) {
         const at = ['papers', 'harbor', 'ledger']
           .map((t) => snap.tabs.indexOf(t as PortTab))
           .filter((i) => i >= 0);
         snap.tabs.splice(at.length ? Math.min(...at) : snap.tabs.length, 0, 'warehouse');
-        if (snap.harbor) snap.harbor.hiring = opts.jobs.hiring(port);
+        if (snap.harbor && !shop) snap.harbor.hiring = opts.jobs.hiring(port);
       }
-      snap.ledger.winterWork = opts.jobs.ledger();
+      if (!shop) snap.ledger.winterWork = opts.jobs.ledger();
     }
     if (shop) {
       // At a counter ashore: that tab alone (or a village's few, from its dock), and nothing
@@ -450,9 +459,10 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     tab: PortTab,
     title: string,
     also?: readonly PortTab[],
+    job?: string,
   ): string | undefined => {
     if (!portInfo(port) || openPort || journalOpen) return 'Not now';
-    shop = { tab, title, also };
+    shop = { tab, title, also, job };
     const snap = snapshot(port);
     if (snap.tabs.length === 0) {
       shop = undefined;

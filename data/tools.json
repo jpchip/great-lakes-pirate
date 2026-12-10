@@ -122,7 +122,8 @@
       "market": [7, 18],
       "chandlery": [7, 18],
       "contracts": [8, 17],
-      "ledger": [8, 17]
+      "ledger": [8, 17],
+      "jobs": [7, 18]
     }
   },
   "guns": {

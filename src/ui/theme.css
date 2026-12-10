@@ -5439,6 +5439,30 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   border-bottom: 1px dotted var(--rule);
 }
 
+.tally-help {
+  margin: 8px 0;
+  font-size: 0.95em;
+}
+
+.tally-help p {
+  margin: 4px 0;
+}
+
+.tally-floor-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tally-head {
+  font-size: 0.8em;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tally-label {
+  font-size: 0.8em;
+}
+
 .tally-floor {
   display: flex;
   gap: 10px;

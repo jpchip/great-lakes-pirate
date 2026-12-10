@@ -1531,6 +1531,11 @@ async function boot(): Promise<void> {
       castOff: () => portsRef.current?.actions.castOff(),
       goAshore: () => goAshoreRef.current?.(),
       wait: (until) => portsRef.current?.actions.wait?.(until),
+      // The warehouse tab (plan 18): the tally sheet's buttons, which nothing carried to the game.
+      workShift: (job, entries) => portsRef.current?.actions.workShift?.(job, entries),
+      waitForShift: () => portsRef.current?.actions.waitForShift?.(),
+      makeGood: (job) => portsRef.current?.actions.makeGood?.(job),
+      fetchLost: (index) => portsRef.current?.actions.fetchLost?.(index),
       closeJournal: () => portsRef.current?.closeJournal(),
       openDocked: () => {
         if (machine.mode !== 'sailing' || machine.overlayOpen) return;
@@ -4551,6 +4556,25 @@ async function boot(): Promise<void> {
   const stowCrate = (crate: Crate, region: string): string | undefined => {
     const cargo = state.player.cargo;
     if (holdFree(cargo, economy.capacity) < 1) return 'The hold is full';
+    if (crate.lost) {
+      // A crate you put by at work (plan 18 §7.3): settled with the foreman's books, and hot,
+      // but only a little (it was never stolen from a locked room).
+      const taken = jobs.claimCached(crate.lost.job, crate.lost.at, crate.good);
+      if (!taken) return 'It is not yours to take';
+      cargo.push({
+        good: crate.good,
+        qty: 1,
+        hot: {
+          region,
+          heat: gameJobs().rules.lost.heat,
+          traceability: economy.defs.goods.get(crate.good)?.traceability ?? 0.5,
+          since: state.environment.clock.gameSeconds,
+          ...(crate.owner ? { owner: crate.owner } : {}),
+        },
+      });
+      economy.syncLoad();
+      return undefined;
+    }
     const same = cargo.find(
       (s) =>
         s.good === crate.good &&
@@ -4753,12 +4777,13 @@ async function boot(): Promise<void> {
         backRoomOpen: backRoom.isOpen(def.port),
         fenceName: backRoom.fenceAt(def.port)?.name,
         cardsOpen: poker.isOpen(def.port),
+        job: jobs.counter(mark.id),
       });
       if (!found) return undefined;
       return {
         text: found.text,
         act: () => {
-          const refused = ports.openShop(def.port, found.tab, found.title);
+          const refused = ports.openShop(def.port, found.tab, found.title, undefined, found.job);
           if (refused) showNotice(refused);
           else ui.setPortTab(found.tab);
         },
@@ -5053,6 +5078,7 @@ async function boot(): Promise<void> {
             rain01: ctx.weather.rainAt(t),
             wantedTier: tierNow(),
             fame01: fameTier(law.defs, state.fame.value) / fameTiers,
+            knownFaces: jobs.onFoot(landing.def.id).faces,
           };
         },
         onCaptured,
@@ -5131,6 +5157,17 @@ async function boot(): Promise<void> {
             // A legend's clue or a note about a cache among them (piece T).
             readClue: (box) => legends.papers(landing.def.id, box),
             perk: (id) => hasPerk(state.player.captain, id),
+            // A winter hand knows what is kept where, and lifts the dearest first (plan 18).
+            knowsStock: (building) => jobs.onFoot(landing.def.id).stock.has(building),
+            cached: (t) =>
+              jobs.cached(landing.def.id, t).flatMap((c) => {
+                const mark = landing.model.marks.find((k) => k.id === c.mark);
+                return mark ? [{ ...c, x: mark.x, z: mark.z }] : [];
+              }),
+            value: (good) =>
+              economy.prices(landing.def.port).find((p) => p.good === good)?.buyCents ??
+              economy.defs.goods.get(good)?.basePriceCents ??
+              0,
             // Phase 9 piece D: Hollister's brine, while the feud is on.
             canSabotage: (owner) =>
               !!owner && FEUDS.some((f) => f.company === owner && feudOpen(state.feuds?.[f.id])),
@@ -6464,6 +6501,32 @@ async function boot(): Promise<void> {
         console.warn(`Going ashore to ${jumpTo} timed out`);
       })();
     }
+    // `?docked=bayfield` (or `duluth`) ties her up at that port's pier and opens the port screen,
+    // frozen harbor or not: the ice only stops the F dock, which is how you try winter work.
+    const dockedJump = params.get('docked');
+    const dockedPier =
+      dockedJump === 'bayfield'
+        ? 'pier.bayfield_fish'
+        : dockedJump === 'duluth'
+          ? 'pier.duluth_city'
+          : undefined;
+    if (dockedPier) {
+      void (async () => {
+        const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+        for (let tries = 0; tries < 120; tries++) {
+          await wait(500);
+          // The same docking the jail release uses: it holds the berth for the next frames.
+          await dockAt(dockedJump === 'duluth' ? 'port.duluth' : 'port.bayfield', dockedPier);
+          if (hazards.state.mooring === 'free') continue;
+          await wait(1500);
+          if (!ports.dockedPort || !ports.openDocked()) {
+            ports.open(ports.dockedPort ?? `port.${dockedJump}`);
+          }
+          return;
+        }
+        console.warn(`Docking at ${dockedPier} timed out`);
+      })();
+    }
     // `?site=devils` (any hideout site's slug; Phase 9 piece W) anchors at the site's anchorage,
     // lands, and walks onto its ground beside the shack: the e2e for each background's start.
     const siteJump = params.get('site');
@@ -7537,7 +7600,14 @@ async function boot(): Promise<void> {
             v.set(q.x, q.y, q.z).project(cam);
             return { x: ((v.x + 1) / 2) * vp.width, y: ((1 - v.y) / 2) * vp.height, behind };
           };
-          const snap = stealthHud(readout, ashore.zoneAt(), project, vp, now);
+          const snap = stealthHud(
+            readout,
+            ashore.zoneAt(),
+            project,
+            vp,
+            now,
+            ashore.district ? jobs.onFoot(ashore.district.def.id).rounds : undefined,
+          );
           const tools = ashore.toolsHud();
           const report = portLaw.report();
           ui.setStealthHud({

@@ -4399,6 +4399,22 @@
     }
   ],
   "marks": [
+    {
+      "id": "shop.freight_foreman",
+      "kind": "shop",
+      "x": -90,
+      "z": 41.5,
+      "headingDeg": 180,
+      "opens": "jobs"
+    },
+    {
+      "id": "job.cache.freight_house",
+      "kind": "job",
+      "x": -79.5,
+      "z": 57.5,
+      "headingDeg": 0,
+      "ref": "freight_house"
+    },
     { "id": "crew.0", "kind": "crew", "x": -131, "z": 83, "headingDeg": 180, "ref": "saloon" },
     { "id": "crew.1", "kind": "crew", "x": -130.5, "z": 86.5, "headingDeg": 0, "ref": "saloon" },
     {

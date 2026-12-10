@@ -298,3 +298,84 @@ describe('the foreman’s word', () => {
     expect(ledger.lost[0]!.untilText).toContain('about');
   });
 });
+
+describe('the inside man on foot (plan 18 piece D)', () => {
+  const D = 'district.bayfield';
+  const honest = (s: ReturnType<typeof setup>): void => {
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(false));
+    s.next();
+  };
+
+  it('learns the face on the first shift, the rounds on the second, the stock on the third', () => {
+    const s = setup();
+    expect(s.jobs.onFoot(D).faces.size).toBe(0);
+    honest(s);
+    expect(s.jobs.onFoot(D).faces.has('watchman.hollister_warehouse')).toBe(true);
+    expect(s.jobs.onFoot(D).rounds.size).toBe(0);
+    honest(s);
+    expect(s.jobs.onFoot(D).rounds.has('watchman.hollister_warehouse')).toBe(true);
+    expect(s.jobs.onFoot(D).stock.size).toBe(0);
+    honest(s);
+    expect(s.jobs.onFoot(D).stock.has('hollister_warehouse')).toBe(true);
+    expect(s.jobs.onFoot('district.duluth').faces.size).toBe(0);
+  });
+
+  it('keeps the face, and loses the rounds, once you are let go', () => {
+    const s = setup();
+    honest(s);
+    honest(s);
+    s.hand().fired = true;
+    s.state.jobs!.totals.firings++;
+    expect(s.jobs.onFoot(D).faces.has('watchman.hollister_warehouse')).toBe(true);
+    expect(s.jobs.onFoot(D).rounds.size).toBe(0);
+  });
+
+  it('puts the foreman at the counter only while the work is open', () => {
+    const s = setup();
+    expect(s.jobs.counter('shop.hollister_foreman')).toMatchObject({
+      id: 'job.hollister',
+      foreman: 'Mr. Aho',
+    });
+    expect(s.jobs.counter('shop.nobody')).toBeUndefined();
+    s.state.environment.clock.gameSeconds = dayStart(1901, 6, 10) + 8 * 3600;
+    expect(s.jobs.counter('shop.hollister_foreman')).toBeUndefined();
+  });
+
+  it('opens the warehouse for one job at its counter', () => {
+    const s = setup();
+    const snap = s.jobs.snapshot('port.bayfield', 'job.hollister');
+    expect(snap?.jobs.map((j) => j.id)).toEqual(['job.hollister']);
+  });
+
+  it('offers a skimmed crate at the cache by night, and claims it once', () => {
+    const s = setup();
+    honest(s);
+    s.hand().suspicion = 10;
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(true));
+    const lost = s.state.jobs!.lost[0];
+    expect(lost).toBeDefined();
+    if (!lost) return;
+    const day = Math.floor(s.state.environment.clock.gameSeconds / SECONDS_PER_GAME_DAY);
+    const noon = day * SECONDS_PER_GAME_DAY + 12 * 3600;
+    const night = day * SECONDS_PER_GAME_DAY + 23 * 3600;
+    expect(s.jobs.cached(D, noon)).toEqual([]);
+    const crates = s.jobs.cached(D, night);
+    expect(crates).toHaveLength(1);
+    expect(crates[0]).toMatchObject({ job: 'job.hollister', mark: 'job.cache.hollister' });
+    expect(s.jobs.cached(D, lost.claimBy + 1)).toEqual([]);
+    expect(s.jobs.claimCached('job.hollister', lost.at, lost.good)).toBeDefined();
+    expect(s.jobs.claimCached('job.hollister', lost.at, lost.good)).toBeUndefined();
+    expect(s.jobs.cached(D, night)).toEqual([]);
+  });
+
+  it('notes the skim in the warehouse container, so the heist sees it gone', () => {
+    const s = setup();
+    honest(s);
+    s.hand().suspicion = 10;
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(true));
+    const taken = Object.values(s.state.districts ?? {}).flatMap((d) =>
+      Object.values(d.containers ?? {}).flatMap((c) => Object.values(c.taken ?? {})),
+    );
+    expect(taken.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
+});

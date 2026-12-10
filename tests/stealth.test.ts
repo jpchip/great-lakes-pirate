@@ -37,6 +37,7 @@ import {
   KNOCKOUT_GAME_S,
   type Stealth,
   type StealthEvent,
+  type GuardState,
   type StealthInputs,
 } from '../src/gameplay/onfoot/stealth';
 import type { SkyLight } from '../src/sim/law/perception';
@@ -404,7 +405,7 @@ describe('guards (plan 08 §5.2)', () => {
   });
 
   it('a close, lit look learns your face, faster the more famous you are', () => {
-    const t = (fame01: number) => {
+    const t = (fame01: number, known = false) => {
       const r = run(FULL_MOON, {
         guards: [
           {
@@ -416,6 +417,7 @@ describe('guards (plan 08 §5.2)', () => {
         at: { x: 3, z: 6 },
       });
       r.inputs.fame01 = fame01;
+      if (known) r.inputs.knownFaces = new Set(['s']);
       let s = 0;
       while (!r.events.some((e) => e.type === 'PlayerIdentified') && s < 30) {
         r.tick();
@@ -427,6 +429,8 @@ describe('guards (plan 08 §5.2)', () => {
     const unknown = t(0);
     expect(famous).toBeLessThan(6);
     expect(unknown).toBeGreaterThan(famous * 2);
+    // A winter hand is known to the guard he works beside, even at Fame 0 (plan 18).
+    expect(t(0, true)).toBeCloseTo(famous, 0);
   });
 
   it('by day in the street nobody minds you; at Wanted tier 2 a known face is trouble', () => {
@@ -720,6 +724,41 @@ describe('the stealth HUD', () => {
       stealthHud(readout, { x: 0, z: 0 }, project, { width: 800, height: 600 }, NIGHT_GAME_S)
         .danger,
     ).toBe('seen');
+  });
+
+  it('shows a guard whose rounds you know, calm, with his name (plan 18)', () => {
+    const base = {
+      light: { level01: 0.2, ambient01: 0.1, lamps01: 0.1, brightest: undefined },
+      exposure01: 0.2,
+      noiseM: 0,
+      pursued: false,
+      searched: false,
+    };
+    const g = (id: string, state: GuardState) => ({
+      id,
+      name: id,
+      type: 'npc.watchman',
+      state,
+      meter: 0,
+      identified: false,
+      x: 0,
+      y: 2,
+      z: 0,
+    });
+    const readout = {
+      ...base,
+      captured: false,
+      guards: [g('dahl', 'patrol'), g('strand', 'unconscious')],
+    };
+    const project = (p: { x: number }) => ({ x: 400 + p.x * 100, y: 300, behind: false });
+    const vp = { width: 800, height: 600 };
+    expect(eyeViews(readout, { x: 0, z: 0 }, project, vp)).toEqual([]);
+    const known = new Set(['dahl', 'strand']);
+    const eyes = eyeViews(readout, { x: 0, z: 0 }, project, vp, known);
+    expect(eyes.map((e) => [e.id, e.state, e.fill01])).toEqual([['dahl', 'rounds', 0]]);
+    expect(stealthHud(readout, { x: 0, z: 0 }, project, vp, NIGHT_GAME_S, known).danger).toBe(
+      'none',
+    );
   });
 
   it('reads a search separately from a witness who will not pursue you', () => {

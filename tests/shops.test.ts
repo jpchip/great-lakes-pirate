@@ -50,7 +50,7 @@ const at = (hour: number, backRoomOpen = false) => ({
 });
 
 describe("Bayfield's counters (the layout's shop marks)", () => {
-  const shops = layout.marks.filter((m) => m.kind === 'shop');
+  const shops = layout.marks.filter((m) => m.kind === 'shop' && m.ref !== undefined);
 
   it('has the bar, the back room, the card table, the chandlery, the store and the harbor office', () => {
     expect(shops.map((m) => m.id).sort()).toEqual([
@@ -103,6 +103,52 @@ describe("Bayfield's counters (the layout's shop marks)", () => {
     const bar = mark('shop.saloon_bar');
     const back = mark('shop.back_room');
     expect(Math.hypot(bar.x - back.x, bar.z - back.z)).toBeGreaterThan(5);
+  });
+});
+
+describe("the foreman's counter (plan 18)", () => {
+  const foreman = mark('shop.hollister_foreman');
+  const job = { id: 'job.hollister', foreman: 'Mr. Aho', title: "Hollister's warehouse" };
+
+  it('stands outside, with no building, in the public wharf', () => {
+    expect(foreman.ref).toBeUndefined();
+    expect(foreman.opens).toBe('jobs');
+    for (const b of layout.buildings) {
+      const x0 = layout.bounds.x0 + b.col * CELL_M;
+      const z0 = layout.bounds.z0 + b.row * CELL_M;
+      const inside =
+        foreman.x > x0 &&
+        foreman.x < x0 + b.cols * CELL_M &&
+        foreman.z > z0 &&
+        foreman.z < z0 + b.rows * CELL_M;
+      expect(inside, b.id).toBe(false);
+    }
+    const k = keeperSpot(foreman);
+    expect(Math.hypot(k.x - foreman.x, k.z - foreman.z)).toBeLessThan(2);
+    expect(keeperType(foreman)).toBe('npc.shopkeeper');
+  });
+
+  it('offers a week’s work by day while the job is open', () => {
+    expect(shopPrompt(layout.buildings, foreman, rules, { ...at(9), job })).toEqual({
+      text: "Ask Mr. Aho for a week's work",
+      tab: 'warehouse',
+      title: "Hollister's warehouse",
+      job: 'job.hollister',
+    });
+  });
+
+  it('shows the refusal instead of the offer, and nothing outside the hours or the season', () => {
+    const refused = { ...job, refusal: 'Mr. Aho has nothing more for you this week.' };
+    expect(shopPrompt(layout.buildings, foreman, rules, { ...at(9), job: refused })?.text).toBe(
+      refused.refusal,
+    );
+    expect(shopPrompt(layout.buildings, foreman, rules, { ...at(19), job })).toBeUndefined();
+    expect(shopPrompt(layout.buildings, foreman, rules, { ...at(6), job })).toBeUndefined();
+    expect(shopPrompt(layout.buildings, foreman, rules, at(9))).toBeUndefined();
+  });
+
+  it('keeps the hours of a shift in tools.json', () => {
+    expect(rules.conduct.hours['jobs']).toEqual([7, 18]);
   });
 });
 

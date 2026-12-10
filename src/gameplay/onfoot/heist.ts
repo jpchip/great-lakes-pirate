@@ -73,6 +73,24 @@ export interface Crate {
   building: string;
   /** Game seconds it was lifted. */
   since: number;
+  /**
+   * A crate you put by at work and are taking away (plan 18 section 7.3): already counted lost, so
+   * lifting it is no theft. Stowing it makes it hot and settles the winter's record.
+   */
+  lost?: { job: string; at: number } | undefined;
+}
+
+/** A crate put by at a winter job, waiting at its cache mark. */
+export interface CachedCrate {
+  key: string;
+  job: string;
+  at: number;
+  good: string;
+  owner: string | undefined;
+  building: string;
+  /** District-local meters. */
+  x: number;
+  z: number;
 }
 
 export type HeistVerb =
@@ -145,6 +163,18 @@ export interface HeistHooks {
   canSabotage?(owner: string | undefined): boolean;
   /** The captain has a perk (the Poacher's boot pick, the Lumberjack's back). */
   perk?(id: string): boolean;
+  /**
+   * A winter hand knows what each box in this building holds (plan 18 section 6): prompts name the
+   * stock, and lifting takes the dearest good first.
+   */
+  knowsStock?(building: string): boolean;
+  /** What a CU of a good is worth, cents, for the dearest-first lift. */
+  value?(good: string): number;
+  /**
+   * Crates you put by that wait at a cache mark now (plan 18 section 7.3), at night: where, and what
+   * they are. `key` is stable for the crate, so a lifted one isn't offered twice.
+   */
+  cached?(t: number): readonly CachedCrate[];
   notice?(text: string): void;
 }
 
@@ -287,6 +317,26 @@ export function rollContents(
   return { crates, cashCents, documents: rng.chance(table.documents) };
 }
 
+/** The good worth most per crate among a box's crates, or undefined when none is left. */
+export function dearestGood(
+  crates: Readonly<Record<string, number>>,
+  value: (good: string) => number,
+): string | undefined {
+  let best: string | undefined;
+  for (const good of Object.keys(crates)) {
+    if (best === undefined || value(good) > value(best)) best = good;
+  }
+  return best;
+}
+
+/** What a box holds, in words: "4 salted fish, 2 salt, $3.50, papers". */
+export function stockWords(c: ContainerContents): string {
+  const parts = Object.entries(c.crates).map(([good, n]) => `${n} ${goodWord(good)}`);
+  if (c.cashCents > 0) parts.push(`$${(c.cashCents / 100).toFixed(2)}`);
+  if (c.documents) parts.push('papers');
+  return parts.join(', ') || 'nothing';
+}
+
 function goodWord(good: string): string {
   return good.replace(/^good\./, '').replace(/_/g, ' ');
 }
@@ -370,6 +420,8 @@ export function createHeist(opts: HeistOptions): Heist {
     opts.extra?.length ? containers.filter((c) => c.live?.() ?? true) : containers;
 
   let carrying: Crate | undefined;
+  /** Cached crates already in your arms or put down: not offered at the cache again. */
+  const claimedHere = new Set<string>();
   const dropped: (Crate & { x: number; y: number; z: number; heading: number })[] = [];
   /** Seconds of picking done on each lock (doors by id, boxes by mark), kept while you're here. */
   const picked = new Map<string, number>();
@@ -479,6 +531,18 @@ export function createHeist(opts: HeistOptions): Heist {
       : { ...base, ok: false, why: 'No lockpicks: try the crowbar' };
   };
 
+  /** The crate a lift takes: the dearest when you know the stock, else the first. */
+  const pickGood = (box: HeistContainer, c: ContainerContents): string | undefined =>
+    hooks.knowsStock?.(box.building) && hooks.value
+      ? dearestGood(c.crates, hooks.value)
+      : Object.keys(c.crates)[0];
+
+  /** The cached crates not yet taken up, placed on the floor. */
+  const cachedHere = (t: number): (CachedCrate & { x: number; y: number; z: number })[] =>
+    (hooks.cached?.(t) ?? [])
+      .filter((c) => !claimedHere.has(c.key))
+      .map((c) => ({ ...c, y: model.floorAt(c.x, c.z) }));
+
   const offerAt = (ctx: HeistContext): (HeistOffer & { key: string }) | undefined => {
     const p = ctx.player.position;
     const t = ctx.gameSeconds;
@@ -515,32 +579,51 @@ export function createHeist(opts: HeistOptions): Heist {
         done01: 0,
       };
     }
+    // A crate you put by at work, waiting at the cache mark.
+    const cached = cachedHere(t);
+    const cache = near(cached, p, HEIST_REACH_M);
+    if (cache) {
+      return {
+        key: `cache:${cache.key}`,
+        verb: 'lift',
+        label: `Take up the ${goodWord(cache.good)} you put by`,
+        ok: true,
+        holdS: defs.loot.carry.liftS,
+        done01: 0,
+      };
+    }
     const box = near(here(), p, HEIST_REACH_M);
     if (box) {
       const c = contents(box, t);
-      if (c.locked)
-        return lockOffer(
+      const known = hooks.knowsStock?.(box.building) ?? false;
+      const inside = known ? ` (${stockWords(c)})` : '';
+      if (c.locked) {
+        const lock = lockOffer(
           `box:${box.mark}`,
           box.lock ?? 1,
           box.table.name.replace(/^the /, ''),
           true,
         );
+        return known ? { ...lock, label: `${lock.label}${inside}` } : lock;
+      }
       if (c.cashCents > 0 || c.documents) {
         return {
           key: `rifle:${box.mark}`,
           verb: 'rifle',
-          label: `Go through ${box.table.name}`,
+          label: `Go through ${box.table.name}${inside}`,
           ok: true,
           holdS: defs.loot.carry.takeS,
           done01: 0,
         };
       }
-      const good = Object.keys(c.crates)[0];
+      const good = pickGood(box, c);
       if (good) {
         return {
           key: `lift:${box.mark}`,
           verb: 'lift',
-          label: `Lift a crate of ${goodWord(good)} (${Object.values(c.crates).reduce((a, b) => a + b, 0)} left)`,
+          label: known
+            ? `Lift a crate of ${goodWord(good)} (${stockWords(c)})`
+            : `Lift a crate of ${goodWord(good)} (${Object.values(c.crates).reduce((a, b) => a + b, 0)} left)`,
           ok: true,
           holdS: defs.loot.carry.liftS,
           done01: 0,
@@ -613,7 +696,7 @@ export function createHeist(opts: HeistOptions): Heist {
       hooks.notice?.(`You take ${[cash, papers].filter(Boolean).join(' and ') || 'nothing'}`);
       return;
     }
-    const good = Object.keys(c.crates)[0];
+    const good = pickGood(box, c);
     if (!good) return;
     r.taken[good] = (r.taken[good] ?? 0) + 1;
     carrying = { good, owner: box.owner, building: box.building, since: t };
@@ -685,6 +768,21 @@ export function createHeist(opts: HeistOptions): Heist {
         return;
       }
       case 'lift': {
+        if (o.key.startsWith('cache:')) {
+          const crate = cachedHere(t).find((c) => `cache:${c.key}` === o.key);
+          if (!crate) return;
+          claimedHere.add(crate.key);
+          carrying = {
+            good: crate.good,
+            owner: crate.owner,
+            building: crate.building,
+            since: t,
+            lost: { job: crate.job, at: crate.at },
+          };
+          // Already counted lost at the skim: no theft, no stock taken, only the lift.
+          emit({ type: 'CrateLifted', good: crate.good, building: crate.building });
+          return;
+        }
         if (o.key.startsWith('dropped:')) {
           const k = Number(o.key.slice(8));
           const crate = dropped[k];
@@ -695,6 +793,7 @@ export function createHeist(opts: HeistOptions): Heist {
             owner: crate.owner,
             building: crate.building,
             since: crate.since,
+            lost: crate.lost,
           };
           return;
         }

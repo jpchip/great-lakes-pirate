@@ -195,6 +195,11 @@ export interface StealthInputs {
   fame01: number;
   /** The region's Wanted tier: from 2, a guard who knows your face raises the alarm. */
   wantedTier: number;
+  /**
+   * Guards who know your face as well as if you were legend (plan 18: a winter hand at the
+   * warehouse he guards).
+   */
+  knownFaces?: ReadonlySet<string>;
   /** Leaning (Q/E): the head's offset from the feet, meters (`lean.ts`). */
   lean?: { x: number; z: number };
   /**
@@ -681,7 +686,13 @@ export function createStealth(
         if (!g.identified) {
           g.recognition = Math.min(
             1,
-            g.recognition + recognitionRate(glimpse, lastLight.level01, inputs.fame01) * dt,
+            g.recognition +
+              recognitionRate(
+                glimpse,
+                lastLight.level01,
+                inputs.knownFaces?.has(g.id) ? 1 : inputs.fame01,
+              ) *
+                dt,
           );
           if (g.recognition >= 1) {
             g.identified = true;

@@ -89,6 +89,7 @@ export const PLACE_SWITCHES = [
   'cutter',
   'npcs',
   'ashore',
+  'docked',
 ] as const;
 
 /** The place switches that put the ship somewhere new (the rest, like `ship`, leave her be). */
@@ -104,6 +105,7 @@ const SHIP_PLACING_SWITCHES = [
   'at',
   'npcs',
   'ashore',
+  'docked',
 ] as const;
 
 /**
