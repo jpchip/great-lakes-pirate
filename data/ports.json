@@ -8,11 +8,6 @@
     "remarks": [
       {
         "at": "chandlery",
-        "unless": "divingSuit",
-        "line": "The hard-hat diving suits come from Duluth and Superior. The yards and chandlers there keep them."
-      },
-      {
-        "at": "chandlery",
         "unless": "threeMaster",
         "line": "Want more hold than a schooner? The yards at Duluth and Superior build three-masters."
       },
