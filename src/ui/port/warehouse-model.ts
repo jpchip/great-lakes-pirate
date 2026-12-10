@@ -7,6 +7,7 @@ import type { JobWindow } from '../../sim/jobs/season';
 import { knowledgeUntil } from '../../sim/jobs/season';
 import type { ShiftEffects, ShiftRefusal } from '../../sim/jobs/shift';
 import { knows } from '../../sim/jobs/shift';
+import type { SuspicionWord } from '../../../data/schemas/jobs';
 import type { JobHand, JobsState } from '../../sim/jobs/state';
 import { suspicionWord, wordText } from '../../sim/jobs/suspicion';
 
@@ -29,7 +30,7 @@ export const SHIFT_REFUSALS: Record<ShiftRefusal, (foreman: string) => string> =
 
 export const TALLY_REFUSALS: Record<TallyRefusal, string> = {
   lines: 'The sheet is not filled in.',
-  tooManySkims: 'You can set nothing aside.',
+  tooManySkims: 'You may set only so many aside in a week.',
   emptyLine: 'There is nothing on that line to set aside.',
 };
 
@@ -42,6 +43,26 @@ export interface TallyLineView {
   /** The most the stepper counts to. */
   max: number;
 }
+
+/** A crate you put by, waiting to be fetched (plan 18 §7.3). */
+export interface LostCrateView {
+  index: number;
+  name: string;
+  jobName: string;
+  untilText: string;
+  canFetch: boolean;
+  why?: string | undefined;
+}
+
+export const goodName = (id: string): string => id.replace(/^good\./, '').replace(/_/g, ' ');
+
+/** The foreman's word, as a notice when it changes. */
+export const FOREMAN_WORDS: Record<SuspicionWord, (foreman: string) => string> = {
+  trusted: (f) => `${f} has stopped counting behind you.`,
+  counting: (f) => `${f} is counting behind you.`,
+  docked: (f) => `${f} docks your wage, and has sent word to the police.`,
+  letGo: (f) => `${f} lets you go.`,
+};
 
 export interface WarehouseJobView {
   id: string;
@@ -56,6 +77,11 @@ export interface WarehouseJobView {
   lines?: TallyLineView[] | undefined;
   /** Bumped every game day, so the sheet resets. */
   day: number;
+  /** How many lines you may set a crate aside from (0 when no shift can be worked). */
+  skimLimit: number;
+  /** The foreman's word to the police, once it's sent. */
+  report?: string | undefined;
+  makeGood?: { costText: string; affordable: boolean } | undefined;
   hand: {
     shifts: number;
     honest: number;
@@ -70,6 +96,7 @@ export interface WarehouseJobView {
 
 export interface WarehouseSnapshot {
   jobs: WarehouseJobView[];
+  lost: LostCrateView[];
 }
 
 export interface WinterWorkSnapshot {
@@ -81,7 +108,10 @@ export interface WinterWorkSnapshot {
     earnedText: string;
     word: string;
     open: boolean;
+    fired: boolean;
+    report?: string | undefined;
   }[];
+  lost: { name: string; jobName: string; untilText: string }[];
   totals: { shifts: number; earnedText: string };
 }
 
@@ -116,7 +146,11 @@ export function shiftResultLines(e: ShiftEffects): string[] {
       : `${s.right} of ${s.right + s.wrong} lines counted right.`,
   );
   if (s.caught > 0) lines.push("You caught the teamster's mistake.");
+  for (const sk of s.skims) lines.push(`You set a crate of ${goodName(sk.good)} aside.`);
+  if (e.recount?.caught)
+    lines.push('The recount is short. The foreman has your crate, and your name.');
   lines.push(`Paid ${formatCents(e.payCents)}.`);
+  if (e.fired) lines.push('You are let go, and will not be taken on here again.');
   for (const l of e.learned) {
     lines.push(
       l === 'rounds'
@@ -140,6 +174,8 @@ export interface JobViewSource {
   seed: string;
   result: string[] | undefined;
   untilText(t: number): string;
+  report?: string | undefined;
+  makeGood?: { costText: string; affordable: boolean } | undefined;
 }
 
 export function jobView(src: JobViewSource): WarehouseJobView {
@@ -157,13 +193,16 @@ export function jobView(src: JobViewSource): WarehouseJobView {
     foreman: job.foreman.name,
     wageText: wageText(job),
     day: src.day,
+    skimLimit: refusal ? 0 : job.skimPerShift,
+    report: src.report,
+    makeGood: src.makeGood,
     refusal: refusal ? SHIFT_REFUSALS[refusal](job.foreman.name) : undefined,
     canWaitForShift: refusal === 'hours' ? true : undefined,
     lines: refusal
       ? undefined
       : src.manifest.lines.map((l, i) => ({
           good: l.good,
-          name: l.good.replace(/^good\./, '').replace(/_/g, ' '),
+          name: goodName(l.good),
           billed: l.billed,
           floor: floorStacks(src.seed, src.manifest, i),
           max: l.billed + m.off[1] + 2,
@@ -180,11 +219,17 @@ export function jobView(src: JobViewSource): WarehouseJobView {
   };
 }
 
+export interface WinterWorkExtra {
+  report?(job: string): string | undefined;
+  dateText?(t: number): string;
+}
+
 export function winterWorkSnapshot(
   state: JobsState | undefined,
   defs: JobsDefs,
   winter: number,
   open: (job: string) => boolean,
+  extra: WinterWorkExtra = {},
 ): WinterWorkSnapshot | undefined {
   if (!state || state.totals.shifts === 0) return undefined;
   const rules = defs.rules;
@@ -200,11 +245,19 @@ export function winterWorkSnapshot(
         earnedText: formatCents(h.earnedCents),
         word: wordText(rules, suspicionWord(rules, h.suspicion)),
         open: open(job.id),
+        fired: h.fired,
+        report: extra.report?.(job.id),
       },
     ];
   });
+  const lost = state.lost.map((l) => ({
+    name: goodName(l.good),
+    jobName: defs.byId.get(l.job)?.name ?? l.job,
+    untilText: extra.dateText ? extra.dateText(l.claimBy) : '',
+  }));
   return {
     rows,
+    lost,
     totals: { shifts: state.totals.shifts, earnedText: formatCents(state.totals.earnedCents) },
   };
 }

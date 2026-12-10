@@ -137,14 +137,37 @@ describe('an honest shift', () => {
     expect(b.state.player.purse - a.state.player.purse).toBe(100);
   });
 
-  it('ignores a skim flag (piece C)', () => {
+  it('sets a crate aside: out of the port stock, no Standing, suspicion up', () => {
     const s = setup();
-    const lines = s.jobs
+    const m = s.jobs.manifest('job.hollister');
+    const line = m.lines[0]!;
+    s.state.markets['port.bayfield'] ??= {};
+    s.state.markets['port.bayfield']![line.good] = { stock: 10 } as never;
+    const lines = m.lines.map((l, i) => ({ count: l.actual, ...(i === 0 ? { skim: true } : {}) }));
+    s.jobs.work('port.bayfield', 'job.hollister', lines);
+    const st = s.state.jobs!;
+    const hand = st.hands['job.hollister']!;
+    expect(hand.skims).toBe(1);
+    expect(hand.suspicion).toBeGreaterThan(0);
+    expect(s.state.markets['port.bayfield']![line.good]!.stock).toBe(9);
+    expect(st.lost).toHaveLength(1);
+    expect(st.lost[0]).toMatchObject({ job: 'job.hollister', owner: 'company.hollister_fish' });
+    expect(s.state.player.standing?.['company.hollister_fish'] ?? 0).toBe(0);
+    expect(s.worked[0]).toMatchObject({ honest: false });
+    expect(s.jobs.snapshot('port.bayfield')!.jobs[0]!.skimLimit).toBe(0);
+  });
+
+  it('allows Duluth two lines aside and Bayfield one', () => {
+    const s = setup();
+    expect(s.jobs.snapshot('port.bayfield')!.jobs[0]!.skimLimit).toBe(1);
+    expect(s.jobs.snapshot('port.duluth')!.jobs[0]!.skimLimit).toBe(2);
+    const all = s.jobs
       .manifest('job.hollister')
       .lines.map((l) => ({ count: l.actual, skim: true }));
-    s.jobs.work('port.bayfield', 'job.hollister', lines);
-    expect(s.state.jobs!.hands['job.hollister']).toMatchObject({ skims: 0, suspicion: 0 });
-    expect(s.state.jobs!.lost).toEqual([]);
+    expect(s.jobs.work('port.bayfield', 'job.hollister', all)).toBe(
+      'You may set only so many aside in a week.',
+    );
+    expect(s.state.jobs).toBeDefined();
   });
 
   it('refuses a wrong sheet length, and a wrong line costs a dollar', () => {

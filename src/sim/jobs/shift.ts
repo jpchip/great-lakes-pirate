@@ -264,6 +264,13 @@ export function workShift(
   }
   if (!fired && hand.suspicion >= sus.fireAt) fired = fireHand(defs, state, jobId);
 
+  // What you set aside, for making it good later.
+  if (!fired || !recount?.caught) {
+    for (const l of lost) {
+      hand.skimmed = { ...hand.skimmed, [l.good]: (hand.skimmed?.[l.good] ?? 0) + l.qty };
+    }
+  }
+
   // The report.
   let queueReport: ReportQueue | undefined;
   let hush: ShiftEffects['hush'];

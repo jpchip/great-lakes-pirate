@@ -35,7 +35,12 @@ function Sheet({
   const lines = job.lines ?? [];
   // The count starts at the bill: fewer presses, and a lazy sheet is docked for it.
   const [counts, setCounts] = useState<number[]>(() => lines.map((l) => l.billed));
-  useEffect(() => setCounts(lines.map((l) => l.billed)), [job.id, job.day]);
+  const [skims, setSkims] = useState<boolean[]>(() => lines.map(() => false));
+  useEffect(() => {
+    setCounts(lines.map((l) => l.billed));
+    setSkims(lines.map(() => false));
+  }, [job.id, job.day]);
+  const skimmed = skims.filter(Boolean).length;
   const set = (i: number, n: number): void =>
     setCounts((c) => c.map((v, j) => (j === i ? Math.max(0, Math.min(lines[i]?.max ?? n, n)) : v)));
   return (
@@ -47,7 +52,7 @@ function Sheet({
         setMessage(
           actions.workShift?.(
             job.id,
-            counts.map((count) => ({ count })),
+            counts.map((count, i) => ({ count, ...(skims[i] ? { skim: true } : {}) })),
           ),
         );
       }}
@@ -95,6 +100,22 @@ function Sheet({
               <output class="hud-num" data-testid={`tally-count-${i}`}>
                 {counts[i] ?? 0}
               </output>
+              {job.skimLimit > 0 && (
+                <button
+                  type="button"
+                  class="menu-button tally-skim"
+                  data-testid={`tally-skim-${i}`}
+                  aria-pressed={skims[i] ? 'true' : 'false'}
+                  aria-label={`Set a crate of ${l.name} aside`}
+                  disabled={!skims[i] && (skimmed >= job.skimLimit || (counts[i] ?? 0) < 1)}
+                  onClick={() => {
+                    const on = !skims[i];
+                    setSkims((s) => s.map((v, j) => (j === i ? on : v)));
+                  }}
+                >
+                  Put one by
+                </button>
+              )}
             </span>
           </li>
         ))}
@@ -128,6 +149,22 @@ function Job({
           : `${h.shifts} shift${h.shifts === 1 ? '' : 's'} worked (${h.honest} honest), ${h.earnedText} earned. The foreman's word: ${h.word}.`}
         {h.knows.length > 0 && ` You know ${h.knows.join(' and ')}, until ${h.untilText}.`}
       </p>
+      {job.report && (
+        <p class="menu-note" data-testid="warehouse-report">
+          {job.report}
+        </p>
+      )}
+      {job.makeGood && (
+        <button
+          type="button"
+          class="menu-button"
+          data-testid="warehouse-make-good"
+          disabled={!job.makeGood.affordable}
+          onClick={() => setMessage(actions.makeGood?.(job.id))}
+        >
+          Make it good ({job.makeGood.costText})
+        </button>
+      )}
       {job.result && (
         <ul class="warehouse-result" data-testid="warehouse-result">
           {job.result.map((l, i) => (
@@ -171,6 +208,29 @@ export function Warehouse({
       {warehouse.jobs.map((j) => (
         <Job key={j.id} job={j} actions={actions} setMessage={setMessage} />
       ))}
+      {warehouse.lost.length > 0 && (
+        <section class="warehouse-job" data-testid="warehouse-lost">
+          <h3>What you put by</h3>
+          <ul>
+            {warehouse.lost.map((l) => (
+              <li key={l.index} data-testid="warehouse-lost-row">
+                A crate of {l.name} at {l.jobName}, to be fetched by {l.untilText}.{' '}
+                <button
+                  type="button"
+                  class="menu-button"
+                  data-testid={`warehouse-fetch-${l.index}`}
+                  disabled={!l.canFetch}
+                  title={l.why}
+                  onClick={() => setMessage(actions.fetchLost?.(l.index))}
+                >
+                  Fetch what you put by
+                </button>
+                {l.why && <span class="port-dim"> {l.why}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { gameLaw, type LawDefs } from '../sim/law/defs';
 import {
   tierIn,
   addHeat,
+  addGrudge,
   addWitness,
   chargeOnArrest,
   commitCrime,
@@ -66,6 +67,8 @@ export interface GameLaw {
    */
   releasePending(crimeId: string, at: number | undefined): LawEvent[];
   intercept(reportId: string): LawEvent | undefined;
+  /** A company's grudge rises (plan 18: a hand let go). */
+  grudge(company: string, amount: number): LawEvent | undefined;
   /** Heat from outside the pipeline (Phase 9 piece I: an inquiry into wrecks near a light). */
   addHeat(region: string, heat: number): LawEvent[];
   /** Lands every report on its way now (the dev panel). */
@@ -194,6 +197,11 @@ export function attachLaw(
     addHeat: (region, heat) => raise(addHeat(defs, ctx.state, region, heat, now())),
     intercept(reportId) {
       const e = interceptReport(world(), reportId);
+      if (e) emitLaw(ctx, e);
+      return e;
+    },
+    grudge(company, amount) {
+      const e = addGrudge(defs, world(), company, amount);
       if (e) emitLaw(ctx, e);
       return e;
     },

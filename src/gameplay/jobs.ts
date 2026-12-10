@@ -1,40 +1,63 @@
-import type { JobDef } from '../../data/schemas/jobs';
+import type { JobDef, SuspicionWord } from '../../data/schemas/jobs';
 import { dayAndHour, SECONDS_PER_GAME_DAY } from '../core/time';
 import type { GameContext } from '../modes/context';
 import { adjustStanding, standingOf } from '../sim/economy/contracts';
+import { holdFree } from '../sim/economy/hold';
 import { formatCents } from '../sim/economy/knowledge';
+import { nightOf } from '../sim/economy/smuggler';
 import { feudOfCompany } from '../sim/events/feuds';
 import { gameJobs, jobDef, jobsAt, type JobsDefs } from '../sim/jobs/defs';
 import { rollManifest, type Manifest, type TallyEntry } from '../sim/jobs/manifest';
 import {
   jobOpen,
   jobWindow,
+  knowledgeUntil,
+  reportAt as reportTime,
   winterKey,
   type HarborSeasonSource,
   type JobWindow,
 } from '../sim/jobs/season';
-import { shiftRefusal, workShift, type HireContext, type ShiftRefusal } from '../sim/jobs/shift';
+import {
+  claimLost,
+  makeGood as simMakeGood,
+  noteReport,
+  onEmployerCrime,
+  shiftRefusal,
+  springCount as simSpringCount,
+  workShift,
+  type FireEffects,
+  type HireContext,
+  type ShiftRefusal,
+} from '../sim/jobs/shift';
 import { createJobsState, syncWinter, type JobHand, type JobsState } from '../sim/jobs/state';
+import { makeGoodCents, suspicionWord } from '../sim/jobs/suspicion';
 import { gameLaw, type LawDefs } from '../sim/law/defs';
 import { tierIn } from '../sim/law/law';
+import type { Witness } from '../sim/law/witness';
 import {
+  FOREMAN_WORDS,
+  goodName,
   jobView,
   shiftResultLines,
   SHIFT_REFUSALS,
   TALLY_REFUSALS,
   winterWorkSnapshot,
+  type LostCrateView,
   type WarehouseSnapshot,
   type WinterWorkSnapshot,
 } from '../ui/port/warehouse-model';
 import { contractsOf } from './contracts';
+import type { GameEconomy } from './economy';
 import { aboutDate } from './ice';
+import type { GameLaw } from './law';
 
 /**
- * Winter warehouse jobs in the running game (plan 18; Phase 10, piece B): the honest shift
- * worked from the port screen's Warehouse tab. The sim (`sim/jobs`) says what a shift is
- * worth and what it teaches; this applies it: the purse and Standing, the clock run on to
- * the end of the shift, the notices and the save. The slice in the save appears with the
- * first shift worked. Skimming, the foreman's report and the rest are piece C's.
+ * Winter warehouse jobs in the running game (plan 18; Phase 10, pieces B and C). The sim
+ * (`sim/jobs`) says what a shift is worth, what it teaches and what skimming costs; this
+ * applies it: the purse and Standing, the clock run on to the end of the shift, the
+ * crates put by (out of the port's stock), the foreman's report to the police (queued at
+ * ice-out), redemption and making it good, being let go, the spring stocktaking and
+ * fetching what you put by. The slice in the save appears with the first shift worked.
  */
 
 export interface JobsOptions {
@@ -50,6 +73,12 @@ export interface JobsOptions {
   notice?(text: string): void;
   defs?: JobsDefs;
   law?: LawDefs;
+  /** The law's pipeline: the foreman's report, redemption, the grudge on firing. */
+  lawApi?: Pick<GameLaw, 'commit' | 'addWitness' | 'intercept' | 'grudge'> | undefined;
+  /** The hold and the markets: crates put by, and what they were worth. */
+  economy?: Pick<GameEconomy, 'defs' | 'capacity' | 'syncLoad' | 'prices'> | undefined;
+  /** Fires a sandbox event (the rumor of a hand let go). */
+  fire?(eventId: string, port: string): void;
 }
 
 export interface GameJobs {
@@ -66,21 +95,37 @@ export interface GameJobs {
   work(port: string, job: string, entries: readonly TallyEntry[]): string;
   /** Runs the clock on to the next seven o'clock. */
   waitForShift(port: string): string | undefined;
+  /** Pays to make it good with the foreman: the result. */
+  makeGood(port: string, job: string): string;
+  /** Fetches a crate you put by, once the work is over: the result. */
+  fetchLost(port: string, index: number): string;
+  /** The spring stocktaking now (the world tick does it; the dev hook and the tests). */
+  springCount(): void;
   ledger(): WinterWorkSnapshot | undefined;
+  dispose(): void;
   readonly state: JobsState | undefined;
+}
+
+const SHIFT_CLOSED = "There's no work here now.";
+
+function refusedText(job: JobDef, why: ShiftRefusal): string {
+  return SHIFT_REFUSALS[why](job.foreman.name);
 }
 
 export function attachJobs(opts: JobsOptions): GameJobs {
   const { ctx } = opts;
   const defs = opts.defs ?? gameJobs();
+  const rules = defs.rules;
   const law = opts.law ?? gameLaw();
   const now = (): number => ctx.state.environment.clock.gameSeconds;
   const today = (): number => dayAndHour(now()).day;
   /** The last sheet signed: shown for the rest of the day, not saved. */
   const signed = new Map<string, { day: number; lines: string[] }>();
+  /** The night a burglary already bumped a job's suspicion (a burglary a night per job). */
+  const bumped = new Map<string, number>();
 
   const window = (job: string): JobWindow | undefined =>
-    jobWindow(defs.rules, opts.ice, jobDef(defs, job).port, now());
+    jobWindow(rules, opts.ice, jobDef(defs, job).port, now());
   const openAt = (port: string): readonly JobDef[] =>
     jobsAt(defs, port).filter((j) => jobOpen(window(j.id), now()));
   /** The hand for this winter, if any: a stale winter's hands are not shown. */
@@ -109,17 +154,150 @@ export function attachJobs(opts: JobsOptions): GameJobs {
   };
   const manifest = (job: string): Manifest => rollManifest(defs, opts.seed, job, today());
 
+  // --- The foreman and the law ---
+  const foreman = (job: JobDef, at: number): Witness => ({
+    id: `foreman.${job.id}`,
+    kind: rules.consequences.witnessKind,
+    name: `${job.foreman.name}, the foreman`,
+    identification: 'person',
+    reportAt: at,
+  });
+  /** A report in the law's hands that hasn't reached the police yet. */
+  const reportLive = (hand: JobHand | undefined): boolean =>
+    !!hand?.reportId && ctx.state.reports.inProgress.some((r) => r.id === hand.reportId);
+  const reportEta = (hand: JobHand | undefined): number | undefined =>
+    ctx.state.reports.inProgress.find((r) => r.id === hand?.reportId)?.eta;
+
+  /** The foreman's word goes to the police: pilfering, one witness, landing at `at`. */
+  const commitPilfering = (job: JobDef, at: number): void => {
+    const region = opts.regionOf(job.port);
+    const st = ctx.state.jobs;
+    if (!region || !st || !opts.lawApi) return;
+    const events = opts.lawApi.commit({
+      crime: rules.consequences.crime,
+      region,
+      port: job.port,
+      witnesses: [foreman(job, at)],
+      ...(job.employer ? { company: job.employer } : {}),
+    });
+    const crime = events.find((e) => e.type === 'CrimeCommitted');
+    const witnessed = events.find((e) => e.type === 'Witnessed');
+    if (crime?.type === 'CrimeCommitted' && witnessed?.type === 'Witnessed') {
+      noteReport(st, job.id, crime.crimeId, witnessed.reportId);
+    }
+  };
+  const applyWord = (
+    job: JobDef,
+    from: number,
+    to: number,
+    cause: 'shift' | 'crime' | 'springCount' | 'madeGood',
+  ): void => {
+    const was: SuspicionWord = suspicionWord(rules, from);
+    const word: SuspicionWord = suspicionWord(rules, to);
+    if (was === word) return;
+    ctx.events.emit('ForemanSuspicion', {
+      job: job.id,
+      port: job.port,
+      from,
+      to,
+      was,
+      word,
+      cause,
+    });
+    // Being let go has its own notice.
+    if (word !== 'letGo') opts.notice?.(FOREMAN_WORDS[word](job.foreman.name));
+  };
+  const applyFire = (job: JobDef, f: FireEffects, caught: boolean): void => {
+    if (f.company && f.grudge > 0) opts.lawApi?.grudge(f.company, f.grudge);
+    ctx.events.emit('HandLetGo', {
+      job: job.id,
+      port: job.port,
+      company: job.employer,
+      caught,
+    });
+    opts.notice?.(
+      caught
+        ? `The recount is short. ${job.foreman.name} lets you go, and keeps your crate.`
+        : `${job.foreman.name} lets you go. You'll not be taken on at ${job.name} again.`,
+    );
+    opts.fire?.('event.hand_let_go', job.port);
+  };
+  const takeStock = (port: string, good: string, qty: number): void => {
+    const s = ctx.state.markets[port]?.[good];
+    if (s) s.stock = Math.max(0, s.stock - qty);
+  };
+  const discount = (): number =>
+    ctx.state.player.captain.background === 'saloon_keeper'
+      ? 1 - law.actors.harborMaster.saloonKeeperDiscount
+      : 1;
+  /** What you set aside is worth at the port's price now. */
+  const skimValueCents = (job: JobDef, hand: JobHand | undefined): number => {
+    let total = 0;
+    const prices = opts.economy?.prices(job.port) ?? [];
+    for (const [good, qty] of Object.entries(hand?.skimmed ?? {})) {
+      const price =
+        prices.find((p) => p.good === good)?.buyCents ??
+        opts.economy?.defs.goods.get(good)?.basePriceCents ??
+        0;
+      total += qty * price;
+    }
+    return total;
+  };
+
+  const makeGoodView = (job: JobDef, hand: JobHand | undefined) => {
+    if (!hand || hand.fired || hand.madeGood || !reportLive(hand)) return undefined;
+    const cost = makeGoodCents(rules, skimValueCents(job, hand), discount());
+    return { costText: formatCents(cost), affordable: ctx.state.player.purse >= cost };
+  };
+  const reportText = (job: JobDef, hand: JobHand | undefined): string | undefined => {
+    const eta = reportEta(hand);
+    if (eta === undefined) return undefined;
+    return `${job.foreman.name} has sent word to the police. It reaches them ${aboutDate(eta)}.`;
+  };
+
+  // --- Crates put by ---
+  const lostViews = (port: string): LostCrateView[] => {
+    const st = ctx.state.jobs;
+    if (!st) return [];
+    const t = now();
+    const out: LostCrateView[] = [];
+    st.lost.forEach((l, index) => {
+      const job = defs.byId.get(l.job);
+      if (!job || job.port !== port || t >= l.claimBy) return;
+      // The work is over when the window it was put by in closed: claimDays before the deadline.
+      const over = t >= l.claimBy - rules.lost.claimDays * SECONDS_PER_GAME_DAY;
+      const full = holdFree(ctx.state.player.cargo, opts.economy?.capacity ?? 0) < l.qty;
+      const why = !over
+        ? "You can't fetch it while the work lasts."
+        : full
+          ? 'No room in the hold.'
+          : undefined;
+      out.push({
+        index,
+        name: goodName(l.good),
+        jobName: job.name,
+        untilText: aboutDate(l.claimBy),
+        canFetch: !why,
+        ...(why ? { why } : {}),
+      });
+    });
+    return out;
+  };
+
   const snapshot = (port: string): WarehouseSnapshot | undefined => {
     const open = openAt(port);
-    if (open.length === 0) return undefined;
+    const lost = lostViews(port);
+    if (open.length === 0 && lost.length === 0) return undefined;
     return {
+      lost,
       jobs: open.map((job) => {
         const w = window(job.id);
         const result = signed.get(job.id);
+        const hand = handOf(job.id);
         return jobView({
           defs,
           job,
-          hand: handOf(job.id),
+          hand,
           window: w as JobWindow,
           t: now(),
           day: today(),
@@ -128,10 +306,78 @@ export function attachJobs(opts: JobsOptions): GameJobs {
           seed: opts.seed,
           result: result && result.day === today() ? result.lines : undefined,
           untilText: aboutDate,
+          report: reportText(job, hand),
+          makeGood: makeGoodView(job, hand),
         });
       }),
     };
   };
+
+  /** Unclaimed crates past their deadline are found in the spring stocktaking. */
+  const stocktaking = (): void => {
+    const st = ctx.state.jobs;
+    const t = now();
+    if (!st || !st.lost.some((l) => l.claimBy <= t)) return;
+    if (st.winter !== winterKey(t)) {
+      // An older winter's hands are gone; its crates just lapse.
+      st.lost = st.lost.filter((l) => l.claimBy > t);
+      return;
+    }
+    const r = simSpringCount(defs, st, t, window, law.actors.dawnHour);
+    for (const l of r.found) {
+      const job = jobDef(defs, l.job);
+      opts.notice?.(`${job.foreman.name}'s spring count turned up the crate you put by.`);
+    }
+    for (const [id, o] of Object.entries(r.byJob)) {
+      const job = jobDef(defs, id);
+      applyWord(job, o.suspicion.from, o.suspicion.to, 'springCount');
+      if (o.queueReport) commitPilfering(job, o.queueReport.reportAt);
+    }
+    opts.save?.();
+  };
+  let lastHour = -1;
+  const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => {
+    const hour = Math.floor(gameSeconds / 3600);
+    if (hour === lastHour) return;
+    lastHour = hour;
+    stocktaking();
+  });
+
+  // A burglary or sabotage of the employer's buildings while you work there (plan 18 §7.1).
+  const offCrime = ctx.events.on('CrimeCommitted', (e) => {
+    if (e.by || !e.company || !e.port) return;
+    if (e.crime !== 'crime.burglary' && e.crime !== 'crime.sabotage') return;
+    const st = ctx.state.jobs;
+    if (!st || st.winter !== winterKey(e.at)) return;
+    const night = nightOf(e.at);
+    for (const job of jobsAt(defs, e.port)) {
+      if (job.employer !== e.company) continue;
+      const hand = st.hands[job.id];
+      const w = jobWindow(rules, opts.ice, job.port, e.at);
+      if (!hand || hand.fired || hand.shifts === 0 || !w) continue;
+      if (!(e.at >= w.from && e.at < knowledgeUntil(rules, w))) continue;
+      if (bumped.get(job.id) === night) continue;
+      bumped.set(job.id, night);
+      const viaLatch = hand.latchNight === night;
+      const at = reportTime(w, e.at, law.actors.dawnHour);
+      const r = onEmployerCrime(defs, st, job.id, viaLatch, e.at, w, law.actors.dawnHour);
+      if (r.namesYou) opts.lawApi?.addWitness(e.crimeId, foreman(job, at));
+      if (r.fired) applyFire(job, r.fired, false);
+      if (r.queueReport) commitPilfering(job, r.queueReport.reportAt);
+      applyWord(job, r.suspicion.from, r.suspicion.to, 'crime');
+      opts.save?.();
+    }
+  });
+  const offFiled = ctx.events.on('ReportFiled', (e) => {
+    const st = ctx.state.jobs;
+    if (!st) return;
+    for (const [id, hand] of Object.entries(st.hands)) {
+      if (hand.reportId && hand.reportId === e.reportId) {
+        opts.notice?.("The foreman's word has gone to the police.");
+        void id;
+      }
+    }
+  });
 
   return {
     window,
@@ -163,8 +409,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         t,
         window: w,
         manifest: manifest(jobId),
-        // Setting a crate aside is piece C's: the sheet is counted as written, and no more.
-        entries: entries.map((e) => ({ count: e.count })),
+        entries,
         carriedCrates: 0,
         background: `background.${ctx.state.player.captain.background}`,
         companyStanding: job.employer ? standingOf(captain.standing, job.employer) : 0,
@@ -177,6 +422,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       ctx.state.player.purse += e.payCents;
       const { contracts } = contractsOf(ctx.state);
       for (const s of e.standing) adjustStanding(captain.standing, contracts, s.id, s.delta);
+      for (const l of e.lost) takeStock(port, l.good, l.qty);
       const lines = shiftResultLines(e);
       signed.set(jobId, { day, lines });
       ctx.events.emit('ShiftWorked', {
@@ -198,6 +444,13 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         );
       }
       opts.notice?.(`${job.foreman.name} pays you ${formatCents(e.payCents)} for the week.`);
+      if (e.fired) applyFire(job, e.fired, !!e.recount?.caught);
+      if (e.queueReport) commitPilfering(job, e.queueReport.reportAt);
+      if (e.hush) {
+        if (e.hush.reportId) opts.lawApi?.intercept(e.hush.reportId);
+        opts.notice?.(`${job.foreman.name} lets it go.`);
+      }
+      applyWord(job, e.suspicion.from, e.suspicion.to, 'shift');
       opts.save?.();
       return lines.join(' ');
     },
@@ -205,21 +458,83 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       const open = openAt(port)[0];
       if (!open) return SHIFT_CLOSED;
       const { day, hour } = dayAndHour(now());
-      const from = defs.rules.hours.startFrom;
+      const from = rules.hours.startFrom;
       const target = (hour < from ? day : day + 1) * SECONDS_PER_GAME_DAY + from * 3600;
       opts.passTime(target - now());
       return undefined;
     },
+    makeGood(port, jobId) {
+      const job = jobDef(defs, jobId);
+      const w = window(jobId);
+      const st = ctx.state.jobs;
+      const hand = handOf(jobId);
+      if (job.port !== port || !st || !hand || !jobOpen(w, now())) return SHIFT_CLOSED;
+      if (hand.fired) return `${job.foreman.name} has let you go: it's too late for that.`;
+      if (hand.madeGood) return `${job.foreman.name} won't be paid twice.`;
+      if (!reportLive(hand)) return `${job.foreman.name} has said nothing to the police.`;
+      const cost = makeGoodCents(rules, skimValueCents(job, hand), discount());
+      if (ctx.state.player.purse < cost) return `You'd want ${formatCents(cost)} to hand.`;
+      const before = hand.suspicion;
+      const r = simMakeGood(defs, st, jobId, skimValueCents(job, hand), discount());
+      if (!r.ok) return `${job.foreman.name} won't have it.`;
+      ctx.state.player.purse -= r.costCents;
+      if (r.hush.reportId) opts.lawApi?.intercept(r.hush.reportId);
+      applyWord(job, before, hand.suspicion, 'madeGood');
+      opts.save?.();
+      return `You pay ${job.foreman.name} ${formatCents(r.costCents)} for what's gone missing, and he lets it go.`;
+    },
+    fetchLost(port, index) {
+      const st = ctx.state.jobs;
+      const view = lostViews(port).find((v) => v.index === index);
+      const l = st?.lost[index];
+      if (!st || !l || !view) return 'There is nothing put by.';
+      if (!view.canFetch) return view.why ?? "It isn't time to fetch it.";
+      const crate = claimLost(st, index);
+      if (!crate) return 'There is nothing put by.';
+      const cargo = ctx.state.player.cargo;
+      const region = opts.regionOf(port);
+      cargo.push({
+        good: crate.good,
+        qty: crate.qty,
+        hot: {
+          region: region ?? port,
+          heat: rules.lost.heat,
+          traceability: opts.economy?.defs.goods.get(crate.good)?.traceability ?? 0.5,
+          since: now(),
+          ...(crate.owner ? { owner: crate.owner } : {}),
+        },
+      });
+      opts.economy?.syncLoad();
+      ctx.events.emit('LostCrateFetched', {
+        job: crate.job,
+        port,
+        good: crate.good,
+        qty: crate.qty,
+        owner: crate.owner,
+      });
+      opts.save?.();
+      return `You fetch the ${goodName(crate.good)} you put by. It is hot, and it is in your hold.`;
+    },
+    springCount: stocktaking,
     ledger() {
-      return winterWorkSnapshot(ctx.state.jobs, defs, winterKey(now()), (job) =>
-        jobOpen(window(job), now()),
+      return winterWorkSnapshot(
+        ctx.state.jobs,
+        defs,
+        winterKey(now()),
+        (job) => jobOpen(window(job), now()),
+        {
+          dateText: aboutDate,
+          report: (job) => {
+            const hand = handOf(job);
+            return reportText(jobDef(defs, job), hand);
+          },
+        },
       );
     },
+    dispose() {
+      offTick();
+      offCrime();
+      offFiled();
+    },
   };
-}
-
-const SHIFT_CLOSED = "There's no work here now.";
-
-function refusedText(job: JobDef, why: ShiftRefusal): string {
-  return SHIFT_REFUSALS[why](job.foreman.name);
 }

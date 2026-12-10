@@ -27,6 +27,8 @@ export const jobHandSchema = z.object({
   madeGood: z.boolean(),
   fired: z.boolean(),
   earnedCents: nn,
+  /** What you've set aside this winter, good to qty (for the price of making it good). */
+  skimmed: z.record(z.string(), nn).optional(),
 });
 export type JobHand = z.infer<typeof jobHandSchema>;
 

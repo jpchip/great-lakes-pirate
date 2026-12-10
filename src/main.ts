@@ -2120,6 +2120,9 @@ async function boot(): Promise<void> {
     },
     save: () => void saveControls.saveNow(),
     notice: (text) => noticeRef.current?.(text),
+    lawApi: law,
+    economy,
+    fire: (id, port) => void sandboxEvents.fire(id, port),
   });
   if (import.meta.env.DEV || params.has('debug')) {
     // `__glpJobs.manifest('job.hollister')` reads this week's bill; `.window(job)` the dates;
@@ -2130,14 +2133,32 @@ async function boot(): Promise<void> {
       manifest: (job: string) => jobs.manifest(job),
       refusal: (job: string) => jobs.refusal(job),
       snapshot: (port: string) => jobs.snapshot(port),
-      work: (job: string, how: 'honest' | 'billed' = 'honest') => {
+      work: (job: string, how: 'honest' | 'billed' | 'skim' = 'honest') => {
         const def = gameJobs().byId.get(job);
         if (!def) return 'No such job.';
-        const entries = jobs
-          .manifest(job)
-          .lines.map((l) => ({ count: how === 'billed' ? l.billed : l.actual }));
+        let left = how === 'skim' ? def.skimPerShift : 0;
+        const entries = jobs.manifest(job).lines.map((l) => {
+          const skim = left > 0;
+          if (skim) left--;
+          return {
+            count: how === 'billed' ? l.billed : l.actual,
+            ...(skim ? { skim: true } : {}),
+          };
+        });
         return jobs.work(def.port, job, entries);
       },
+      /** Sets a hand's suspicion (0–100) to try the words and the report. */
+      setSuspicion: (job: string, n: number) => {
+        const st = jobs.state;
+        const h = st?.hands[job];
+        if (h) h.suspicion = n;
+      },
+      makeGood: (job: string) => jobs.makeGood(gameJobs().byId.get(job)?.port ?? '', job),
+      fetchLost: (index: number) => {
+        const l = jobs.state?.lost[index];
+        return jobs.fetchLost(gameJobs().byId.get(l?.job ?? '')?.port ?? '', index);
+      },
+      springCount: () => jobs.springCount(),
       purse: () => ctx.state.player.purse,
       standing: (id: string) => ctx.state.player.standing?.[id] ?? 0,
     };
