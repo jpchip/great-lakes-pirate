@@ -64,6 +64,8 @@ export function attachContracts(
   seed: string,
   defs: ContractDefs = gameContracts(),
   passages: PassageTable = passageTable(),
+  /** Earliest time a harbor is open (ice): boards leave off freight nothing can dock for. */
+  harborOpenFrom?: (port: string, gameSeconds: number) => number,
 ): GameContracts {
   const now = (): number => ctx.state.environment.clock.gameSeconds;
   const sources = (): BoardSources => {
@@ -77,6 +79,7 @@ export function attachContracts(
       standing: captain.standing,
       gameSeconds: now(),
       shunned: shunned(),
+      harborOpenFrom,
     };
   };
   /**
