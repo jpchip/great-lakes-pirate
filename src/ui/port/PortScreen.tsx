@@ -13,6 +13,8 @@ import { Harbor } from './Harbor';
 import { Help } from './Help';
 import { Ledger, RumorItem } from './Ledger';
 import { Papers } from './Papers';
+import { Warehouse } from './Warehouse';
+import type { TallyEntry } from '../../sim/jobs/manifest';
 import { Fittings, Shipyard, ShipPanel } from './Shipyard';
 import {
   CATEGORY_LABELS,
@@ -98,6 +100,9 @@ export interface PortActions {
    * line. Optional so the screen still works without it.
    */
   wait?(until: LieUntil): string | undefined;
+  /** Winter work (plan 18): sign a tally sheet for a job's week, or run the clock on to seven. */
+  workShift?(job: string, entries: readonly TallyEntry[]): string | undefined;
+  waitForShift?(): string | undefined;
 }
 
 const TAB_LABELS: Record<PortTab, string> = {
@@ -106,6 +111,7 @@ const TAB_LABELS: Record<PortTab, string> = {
   saloon: 'Saloon',
   backRoom: 'Back room',
   cards: 'Card table',
+  warehouse: 'Warehouse',
   papers: 'Papers',
   freight: 'Freight agent',
   shipyard: 'Shipyard',
@@ -1039,6 +1045,9 @@ export function PortScreen({
           {shown === 'cards' && port.cards && (
             <CardTable table={port.cards} actions={actions} setMessage={setMessage} />
           )}
+          {shown === 'warehouse' && port.warehouse && (
+            <Warehouse warehouse={port.warehouse} actions={actions} setMessage={setMessage} />
+          )}
           {shown === 'freight' && (
             <>
               <Freight port={port} actions={actions} setMessage={setMessage} />
@@ -1055,7 +1064,12 @@ export function PortScreen({
             <Papers papers={port.papers} actions={actions} setMessage={setMessage} />
           )}
           {shown === 'harbor' && port.harbor && (
-            <Harbor harbor={port.harbor} actions={actions} setMessage={setMessage} />
+            <Harbor
+              harbor={port.harbor}
+              actions={actions}
+              setMessage={setMessage}
+              setTab={setTab}
+            />
           )}
           {shown === 'ledger' && <Ledger ledger={port.ledger} here={port.port} />}
         </div>

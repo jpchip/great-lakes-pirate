@@ -158,6 +158,22 @@ export interface GameEvents {
     cheated: boolean;
   };
   PokerCheatCaught: { port: string; how: 'licking' | 'swing' };
+  /**
+   * Winter warehouse jobs (plan 18 §11; piece B): a shift worked (pay in cents, whether it
+   * was honest, a perfect sheet, the teamster's errors caught, crates carried), and what
+   * the work taught you of the job.
+   */
+  ShiftWorked: {
+    job: string;
+    port: string;
+    day: number;
+    payCents: number;
+    honest: boolean;
+    perfect: boolean;
+    caught: number;
+    carried: number;
+  };
+  JobLearned: { job: string; port: string; what: 'rounds' | 'stock' };
   /** What was done at the table since your last move, in order (piece J's sounds). */
   PokerBeats: { port: string; beats: readonly PokerBeat[] };
   /**

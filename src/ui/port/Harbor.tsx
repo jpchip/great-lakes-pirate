@@ -1,6 +1,7 @@
 import { formatCents } from '../../sim/economy/knowledge';
 import { WantedIcon } from '../hud/Wanted';
 import type { HarborSnapshot, PosterSnapshot } from './harbor-model';
+import type { PortTab } from './model';
 import type { PortActions } from './PortScreen';
 import type { LetterView } from '../../gameplay/events';
 
@@ -115,10 +116,12 @@ export function Harbor({
   harbor: h,
   actions,
   setMessage,
+  setTab,
 }: {
   harbor: HarborSnapshot;
   actions: PortActions;
   setMessage(m: string | undefined): void;
+  setTab?(tab: PortTab): void;
 }) {
   const q = h.quote;
   return (
@@ -156,6 +159,22 @@ export function Harbor({
           <p class="menu-note" data-testid="harbor-refusal">
             {h.refusalText}
           </p>
+        )}
+        {h.hiring && (
+          <div class="harbor-deal" data-testid="harbor-hiring">
+            <p class="menu-note">{h.hiring}</p>
+            <button
+              type="button"
+              class="menu-button"
+              data-testid="harbor-hiring-link"
+              onClick={() => {
+                setTab?.('warehouse');
+                setMessage(undefined);
+              }}
+            >
+              See the foreman
+            </button>
+          </div>
         )}
         {h.frozenUntil && (
           <div class="harbor-deal" data-testid="harbor-frozen">

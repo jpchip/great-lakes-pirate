@@ -35,6 +35,7 @@ import type { GameFeuds } from './feuds';
 import { yardDiscount } from '../sim/rewards';
 import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
+import type { GameJobs } from './jobs';
 import { papersSnapshot } from '../ui/port/papers-model';
 
 /**
@@ -120,6 +121,8 @@ export interface PortControlOptions {
    * walked up to in the saloon where the district is built (`walkInBackRoom`).
    */
   poker?: GamePoker | undefined;
+  /** Winter warehouse jobs (plan 18; piece B): a Warehouse tab while work is open. */
+  jobs?: Pick<GameJobs, 'snapshot' | 'hiring' | 'work' | 'waitForShift' | 'ledger'> | undefined;
   /** The pier a berth belongs to, from the zone's berths. */
   berthPier(berthId: string): string | undefined;
   /** When "Go ashore" should show on the port screen (built landing only). */
@@ -382,6 +385,17 @@ export function attachPorts(opts: PortControlOptions): PortControl {
           ? `${hint} ${shop ? 'They play at the table by the stove.' : "The table's at the back of the saloon: go ashore."}`
           : hint;
     }
+    if (opts.jobs && !shop) {
+      snap.warehouse = opts.jobs.snapshot(port);
+      if (snap.warehouse) {
+        const at = ['papers', 'harbor', 'ledger']
+          .map((t) => snap.tabs.indexOf(t as PortTab))
+          .filter((i) => i >= 0);
+        snap.tabs.splice(at.length ? Math.min(...at) : snap.tabs.length, 0, 'warehouse');
+        if (snap.harbor) snap.harbor.hiring = opts.jobs.hiring(port);
+      }
+      snap.ledger.winterWork = opts.jobs.ledger();
+    }
     if (shop) {
       // At a counter ashore: that tab alone (or a village's few, from its dock), and nothing
       // of the ship's.
@@ -575,6 +589,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         { cargo: ctx.state.player.cargo, capacity: economy.capacity },
       );
       if (opts.law) ledger.law = opts.law.ledger();
+      if (opts.jobs) ledger.winterWork = opts.jobs.ledger();
       if (opts.journal) ledger.journal = opts.journal();
       ledger.purseCents = ctx.state.player.purse;
       const stashed = stashedCash(ctx.state.hideouts);
@@ -760,6 +775,25 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         close();
         if (walkedIn) return;
         opts.castOff();
+      },
+      workShift(job, entries) {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.work(port, job, entries);
+        // The day went by behind the screen: arrival notices belong to the arrival.
+        notices = [];
+        if (economy.defs.markets.has(port)) note(port);
+        refresh();
+        return r;
+      },
+      waitForShift() {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.waitForShift(port);
+        notices = [];
+        if (economy.defs.markets.has(port)) note(port);
+        refresh();
+        return r;
       },
       wait(until) {
         const port = openPort;
