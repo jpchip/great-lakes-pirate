@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { boltTick, stackCrate, takeUp } from '../src/gameplay/onfoot/shift-carry';
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/events';
 import { Rng } from '../src/core/rng';
@@ -377,5 +378,119 @@ describe('the inside man on foot (plan 18 piece D)', () => {
       Object.values(d.containers ?? {}).flatMap((c) => Object.values(c.taken ?? {})),
     );
     expect(taken.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
+});
+
+describe('the carry stage and the latch (plan 18 piece E)', () => {
+  const counter = (s: ReturnType<typeof setup>): string =>
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(false), { counter: true });
+  const D = 'district.bayfield';
+  const carryAll = (s: ReturnType<typeof setup>): void => {
+    const c = s.jobs.carry(D)!;
+    for (let i = 0; i < c.state.plan.crates; i++) {
+      takeUp(c.state);
+      stackCrate(c.state);
+    }
+  };
+
+  it('pays the sheet at the counter, sets the carry and does not skip the day', () => {
+    const s = setup();
+    const t0 = s.state.environment.clock.gameSeconds;
+    const purse = s.state.player.purse;
+    const text = counter(s);
+    expect(text).toContain('crates for you to carry');
+    expect(s.state.environment.clock.gameSeconds).toBe(t0);
+    expect(s.state.player.purse).toBeGreaterThan(purse);
+    expect(s.jobs.carry(D)).toMatchObject({
+      job: 'job.hollister',
+      pickupMark: 'job.pickup.hollister',
+      stackMark: 'job.stack.hollister',
+      doorId: 'hollister_warehouse.door0',
+    });
+    // A harbor-tab shift never sets a carry.
+    const h = setup();
+    h.jobs.work('port.bayfield', 'job.hollister', h.sheet(false));
+    expect(h.jobs.carry(D)).toBeUndefined();
+  });
+
+  it('pays fifty cents a crate and counts a full carry double toward what you know', () => {
+    const s = setup();
+    counter(s);
+    const before = s.state.player.purse;
+    carryAll(s);
+    s.jobs.finishCarry('job.hollister');
+    expect(s.state.player.purse - before).toBe(4 * 50);
+    expect(s.hand().carried).toBe(1);
+    // Shift 1 plus one carried shift is two points: the rounds.
+    expect(s.hand().rounds).toBe(true);
+    expect(s.jobs.carry(D)).toBeUndefined();
+  });
+
+  it('slips the bolt: the door is unlocked that night only, and no pick is needed', () => {
+    const s = setup();
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(false));
+    s.next();
+    counter(s);
+    expect(s.hand().rounds).toBe(true);
+    const c = s.jobs.carry(D)!;
+    expect(c.state.plan.latchKnown).toBe(true);
+    carryAll(s);
+    expect(c.state.phase).toBe('bolt');
+    expect(boltTick(c.state, 2, true, false)).toBe('slipped');
+    s.jobs.finishCarry('job.hollister');
+    const day = Math.floor(s.state.environment.clock.gameSeconds / SECONDS_PER_GAME_DAY);
+    expect(s.hand().latchNight).toBe(day);
+    expect(s.state.districts?.[D]?.doors['hollister_warehouse.door0']).toEqual({
+      how: 'picked',
+      night: day,
+    });
+  });
+
+  it('is paid nothing and gets no latch when seen at the bolt', () => {
+    const s = setup();
+    s.jobs.work('port.bayfield', 'job.hollister', s.sheet(false));
+    s.next();
+    counter(s);
+    const before = s.state.player.purse;
+    const c = s.jobs.carry(D)!;
+    carryAll(s);
+    expect(boltTick(c.state, 0.5, true, true)).toBe('seen');
+    s.jobs.finishCarry('job.hollister');
+    expect(s.state.player.purse).toBe(before);
+    expect(s.hand().latchNight).toBeUndefined();
+  });
+
+  it('can be skipped only after a perfect sheet, and the day then goes by', () => {
+    const s = setup();
+    counter(s);
+    const snap = s.jobs.snapshot('port.bayfield', 'job.hollister')!.jobs[0]!;
+    expect(snap.carry?.skippable).toBe(true);
+    const text = s.jobs.skipCarry('job.hollister');
+    expect(text).toContain('lets you off');
+    expect(s.jobs.carry(D)).toBeUndefined();
+    const hour = (s.state.environment.clock.gameSeconds % SECONDS_PER_GAME_DAY) / 3600;
+    expect(hour).toBe(18);
+    expect(s.hand().latchNight).toBeUndefined();
+    // A sheet with a wrong line can't skip.
+    const w = setup();
+    const lines = w.jobs.manifest('job.hollister').lines.map((l) => ({ count: l.actual + 1 }));
+    w.jobs.work('port.bayfield', 'job.hollister', lines, { counter: true });
+    expect(w.jobs.snapshot('port.bayfield', 'job.hollister')!.jobs[0]!.carry?.skippable).toBe(
+      false,
+    );
+    expect(w.jobs.skipCarry('job.hollister')).toContain('wants the crates carried');
+  });
+
+  it('lapses with the shift day: crates stacked are paid, no more', () => {
+    const s = setup();
+    counter(s);
+    const c = s.jobs.carry(D)!;
+    takeUp(c.state);
+    stackCrate(c.state);
+    const before = s.state.player.purse;
+    s.tick(c.state.plan.endAt + 3600);
+    expect(s.jobs.carry(D)).toBeUndefined();
+    expect(s.state.player.purse - before).toBe(50);
+    expect(s.hand().carried).toBe(0);
   });
 });

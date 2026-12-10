@@ -7,6 +7,7 @@
     "raise": { "afterHonest": 4, "cents": 100 },
     "carryCrateCents": 50
   },
+  "carry": { "crates": 4, "boltS": 1.5, "leaveM": 6 },
   "standing": { "company": 2, "port": 1, "portEvery": 2, "companyCap": 40 },
   "knowledge": { "rounds": 2, "stock": 3, "carriedWeight": 2, "expireDays": 1 },
   "suspicion": {
@@ -55,6 +56,8 @@
       "mark": "shop.hollister_foreman",
       "doorForLatch": "hollister_warehouse.door0",
       "cacheMark": "job.cache.hollister",
+      "pickupMark": "job.pickup.hollister",
+      "stackMark": "job.stack.hollister",
       "wageCents": 700,
       "skimPerShift": 1,
       "perk": { "background": "background.fisherman", "cents": 100 },
@@ -78,6 +81,8 @@
       "mark": "shop.freight_foreman",
       "doorForLatch": "freight_house.door3",
       "cacheMark": "job.cache.freight_house",
+      "pickupMark": "job.pickup.freight_house",
+      "stackMark": "job.stack.freight_house",
       "wageCents": 900,
       "skimPerShift": 2,
       "manifest": {

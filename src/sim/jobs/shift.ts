@@ -1,4 +1,5 @@
 import { Rng } from '../../core/rng';
+import { dayAndHour } from '../../core/time';
 import type { JobDef, JobsRules, SuspicionWord } from '../../../data/schemas/jobs';
 import type { JobsDefs } from './defs';
 import { jobDef } from './defs';
@@ -229,16 +230,7 @@ export function workShift(
   hand.skims += score.skims.length;
   if (input.carriedCrates > 0) hand.carried++;
   hand.lastDay = hours.day;
-  const points = hand.shifts + hand.carried * (rules.knowledge.carriedWeight - 1);
-  const learned: ('rounds' | 'stock')[] = [];
-  if (!hand.rounds && points >= rules.knowledge.rounds) {
-    hand.rounds = true;
-    learned.push('rounds');
-  }
-  if (!hand.stock && points >= rules.knowledge.stock) {
-    hand.stock = true;
-    learned.push('stock');
-  }
+  const learned = learn(hand, rules);
 
   // Lost crates.
   const lost: LostCrate[] = score.skims.map((sk) => ({
@@ -358,6 +350,51 @@ export function makeGood(
     costCents: makeGoodCents(defs.rules, valueCents, discount),
     hush: { reportId: hand.reportId },
   };
+}
+
+/** Marks rounds and stock as learned once the points are there; returns what is new. */
+function learn(hand: JobHand, rules: JobsRules): ('rounds' | 'stock')[] {
+  const points = hand.shifts + hand.carried * (rules.knowledge.carriedWeight - 1);
+  const learned: ('rounds' | 'stock')[] = [];
+  if (!hand.rounds && points >= rules.knowledge.rounds) {
+    hand.rounds = true;
+    learned.push('rounds');
+  }
+  if (!hand.stock && points >= rules.knowledge.stock) {
+    hand.stock = true;
+    learned.push('stock');
+  }
+  return learned;
+}
+
+export interface CarryCredit {
+  payCents: number;
+  learned: ('rounds' | 'stock')[];
+}
+
+/**
+ * The carry stage settled (plan 18 section 5.2): so much a crate stacked; a full carry (all of
+ * the crates) counts once more toward what you know. Nothing at all for a hand let go.
+ * `paid` is false when you were seen at the bolt: no bonus.
+ */
+export function creditCarry(
+  defs: JobsDefs,
+  state: JobsState,
+  jobId: string,
+  carry: { crates: number; full: boolean; paid: boolean },
+): CarryCredit {
+  const hand = state.hands[jobId];
+  if (!hand || hand.fired) return { payCents: 0, learned: [] };
+  const payCents = carry.paid ? carry.crates * defs.rules.pay.carryCrateCents : 0;
+  hand.earnedCents += payCents;
+  state.totals.earnedCents += payCents;
+  if (carry.full && carry.paid) hand.carried++;
+  return { payCents, learned: carry.full && carry.paid ? learn(hand, defs.rules) : [] };
+}
+
+/** The night a bolt slipped by day or evening holds for: the game day it is slipped on. */
+export function latchNightOf(t: number): number {
+  return dayAndHour(t).day;
 }
 
 /** Slipping the bolt at the side door (piece E calls this): needs the rounds. */

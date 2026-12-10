@@ -127,7 +127,14 @@ export interface PortControlOptions {
   jobs?:
     | Pick<
         GameJobs,
-        'snapshot' | 'hiring' | 'work' | 'waitForShift' | 'ledger' | 'makeGood' | 'fetchLost'
+        | 'snapshot'
+        | 'hiring'
+        | 'work'
+        | 'waitForShift'
+        | 'ledger'
+        | 'makeGood'
+        | 'fetchLost'
+        | 'skipCarry'
       >
     | undefined;
   /** The pier a berth belongs to, from the zone's berths. */
@@ -794,7 +801,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       workShift(job, entries) {
         const port = openPort;
         if (!port || !opts.jobs) return 'The warehouse is shut.';
-        const r = opts.jobs.work(port, job, entries);
+        const r = opts.jobs.work(port, job, entries, { counter: !!shop });
         // The day went by behind the screen: arrival notices belong to the arrival.
         notices = [];
         if (economy.defs.markets.has(port)) note(port);
@@ -812,6 +819,15 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const port = openPort;
         if (!port || !opts.jobs) return 'The warehouse is shut.';
         const r = opts.jobs.fetchLost(port, index);
+        refresh();
+        return r;
+      },
+      skipCarry(job) {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.skipCarry(job);
+        notices = [];
+        if (economy.defs.markets.has(port)) note(port);
         refresh();
         return r;
       },
