@@ -140,6 +140,15 @@ export function zoneJump(zoneId: string, entryId?: string): Record<string, strin
     : { zone: zoneId };
 }
 
+/**
+ * `?zone=zone.siskiwit&spawn=x,z,heading`: afloat just off Quarry Point and the Flag River
+ * mouth at Port Wing, bow toward the shore, for "The Townsite Money" (zone meters, degrees).
+ * Near the zone's west edge, so it sits in the edge fog.
+ */
+export function portWingJump(): Record<string, string> {
+  return { zone: 'zone.siskiwit', spawn: '-1193,1014,135' };
+}
+
 /** `?harbor=<id>,<pier>`: the ship starts off that pier by its order in data/harbors.json. */
 export function harborJump(harborId: string, pier: number): Record<string, string> {
   return { harbor: `${harborId},${pier}` };
@@ -217,6 +226,8 @@ export function createJumpPanel(options: JumpPanelOptions): void {
       button(folder, `Entry: ${short}`, zoneJump(def.id, entry.id));
     }
   }
+
+  button(zones, 'Port Wing, off Quarry Point (Townsite Money)', portWingJump());
 
   const harbors = root.addFolder('Harbors').close();
   for (const harbor of HARBORS) {
