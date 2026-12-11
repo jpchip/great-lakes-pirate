@@ -11,6 +11,9 @@ import { discoveriesFile } from '../src/sim/discovery/discovery';
 import { LEGENDS } from '../src/sim/legends/legends';
 import { salvageFile } from '../src/sim/salvage';
 import { loadZoneTerrain, type LoadedZone } from '../src/sim/terrain/load';
+import { placeZoneCaves } from '../src/sim/caves/caves';
+import { placeZoneIslands } from '../src/sim/islands/on-foot';
+import { placeLegends } from '../src/sim/legends/legends';
 import { manifestFrame } from '../src/sim/terrain/zones';
 
 const dir = join(__dirname, '..', 'public', 'world', 'siskiwit');
@@ -54,5 +57,31 @@ describe.skipIf(!baked)('the Port Wing secret on the Siskiwit Bay bake', () => {
     expect(zone.terrain.depthAt(p.x, p.z)).toBeGreaterThan(2.5);
     const [x = 0, z = 0] = (portWingJump().spawn ?? '').split(',').map(Number);
     expect(zone.terrain.depthAt(x, z)).toBeGreaterThan(2.5);
+  });
+
+  it('sets the quarry works on the pad with its derrick, clear of the dig and the pin', () => {
+    const frame = manifestFrame(zone.manifest);
+    const heightAt = (x: number, z: number): number => zone.terrain.heightAt(x, z);
+    const islands = placeZoneIslands(
+      zone.manifest.zone,
+      zone.manifest.islands ?? [],
+      heightAt,
+      frame,
+    );
+    const caves = placeZoneCaves(zone.manifest.zone, zone.manifest.islands ?? [], islands, frame);
+    const out = placeLegends(zone.manifest.zone, islands, caves, frame, heightAt, []);
+    const spot = out.spots.find((s) => s.legend === 'legend.townsite_money');
+    const pin = out.marks.find((m) => m.clue === 'clue.townsite_pin');
+    const pad = islands.find((i) => i.id === 'legend.townsite_money');
+    if (!spot || !pin || !pad) throw new Error('no Townsite Money pad');
+    expect(pad.pieces.some((p) => p.kind === 'derrick')).toBe(true);
+    // Nothing solid on the dig or the pin: you can stand at both.
+    for (const at of [spot, pin]) {
+      const near = pad.pieces.filter((p) => Math.hypot(p.x - at.x, p.z - at.z) < 2);
+      expect(
+        near.filter((p) => p.kind !== 'dig' && p.kind !== 'mound'),
+        at.name,
+      ).toEqual([]);
+    }
   });
 });
