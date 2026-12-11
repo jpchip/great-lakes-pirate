@@ -22,7 +22,7 @@ import { LESSONS, type LessonId } from '../../sim/tutorial/lessons';
 
 export type MenuChoice =
   | { kind: 'continue' }
-  | { kind: 'new'; setup: NewRunSetup }
+  | { kind: 'new'; setup: NewRunSetup; intro?: boolean }
   /** A tutorial lesson (plan 13 §5.1): a throwaway run of its own; the saved run is left be. */
   | { kind: 'tutorial'; lesson: LessonId };
 
@@ -592,7 +592,7 @@ export function MainMenu({
         {screen === 'create' && (
           <Create
             back={() => setScreen('title')}
-            start={(setup) => choose({ kind: 'new', setup })}
+            start={(setup) => choose({ kind: 'new', setup, intro: true })}
           />
         )}
         {screen === 'settings' && (

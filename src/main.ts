@@ -75,6 +75,7 @@ import {
   siteGeo,
   SITES,
   squatsNoticed,
+  hideoutPlace,
 } from './sim/hideouts/stash';
 import { slipwayHead, withSlipway } from './sim/hideouts/slipway';
 import { CELL_M, findStructure } from './sim/hideouts/structures';
@@ -218,7 +219,7 @@ import {
   hasPerk,
   type BackgroundKey,
 } from './sim/character/backgrounds';
-import { createNewRun, startingPort } from './sim/character/new-run';
+import { createNewRun, startingPort, type IntroView } from './sim/character/new-run';
 import { withSailingPerks } from './sim/character/perks';
 import { attachCaptain } from './gameplay/captain';
 import { attachAmbitions } from './gameplay/ambitions';
@@ -469,6 +470,8 @@ function devNewRun(params: URLSearchParams): MenuChoice | undefined {
       portrait: allPortraits()[0]?.id ?? 'portrait.weathered',
       seed: params.get('seed') ?? randomSeed(),
     },
+    // `?newrun=…&intro` shows the new captain's Introduction; without it the port opens.
+    intro: params.has('intro'),
   };
 }
 
@@ -1496,6 +1499,7 @@ async function boot(): Promise<void> {
   const eventsRef: { current: SandboxEvents | undefined } = { current: undefined };
   /** Puts the tier-5 front page away (piece F); set once the papers are attached. */
   const frontPageRef: { current: (() => void) | undefined } = { current: undefined };
+  const introClosedRef: { current: (() => void) | undefined } = { current: undefined };
   const ui = mountGameUi({
     nav: menuNav,
     // The port screen's tab, heard: the harbor master's bell, the saloon's room (piece J).
@@ -1623,6 +1627,7 @@ async function boot(): Promise<void> {
       : undefined,
     onExport: () => exportRef.current?.() ?? Promise.resolve('Nothing to export yet.'),
     onFrontPageClosed: () => frontPageRef.current?.(),
+    onIntroClosed: () => introClosedRef.current?.(),
     eventScene: {
       choose: (choice) => eventsRef.current?.choose(choice),
       close: () => eventsRef.current?.closeScene(),
@@ -1715,6 +1720,28 @@ async function boot(): Promise<void> {
     input.endTick();
     if (cameraRig) cameraRig.suspended = machine.overlayOpen;
     document.body.dataset['frontPage'] = 'closed';
+  };
+  // A new captain's Introduction (shown at the first docking in place of the port screen).
+  let contextBeforeIntro: InputContext = 'sailing';
+  let introUp = false;
+  const showIntro = (view: IntroView): void => {
+    if (introUp) return;
+    introUp = true;
+    machine.pushOverlay('dialog');
+    contextBeforeIntro = input.context;
+    input.context = 'menu';
+    if (cameraRig) cameraRig.suspended = true;
+    ui.setIntro(view);
+    document.body.dataset['intro'] = 'open';
+  };
+  introClosedRef.current = () => {
+    if (!introUp) return;
+    introUp = false;
+    machine.removeOverlay('dialog');
+    input.context = contextBeforeIntro;
+    input.endTick();
+    if (cameraRig) cameraRig.suspended = machine.overlayOpen;
+    document.body.dataset['intro'] = 'closed';
   };
   // Copycat rivals (Phase 9 piece E), attached once the events are: the papers name them.
   let rivals: GameRivals | undefined = undefined;
@@ -7748,6 +7775,22 @@ async function boot(): Promise<void> {
       h.berthId = berth.id;
       h.mooringS = Number.MAX_SAFE_INTEGER;
       h.from = { ...berth.pose };
+      if (choice?.kind === 'new' && choice.intro && state.player.captain) {
+        const captain = state.player.captain;
+        // No port screen at the first docking: the Introduction opens in its place.
+        ports.quietNextDock((port) =>
+          showIntro({
+            name: captain.name,
+            background: captain.background,
+            portrait: captain.portrait,
+            portName: portInfo(port)?.name ?? port,
+            hideoutPlace:
+              hideoutPlace(backgroundDef(captain.background).hideout) ?? 'their hideout',
+            market: economy.defs.markets.has(port),
+            ashore: ashoreOfferedRef.current(),
+          }),
+        );
+      }
       spawn.x = berth.pose.x;
       spawn.z = berth.pose.z;
       spawn.heading = berth.pose.heading;

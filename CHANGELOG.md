@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **A proper welcome aboard:** a new captain now starts at the starting pier with an Introduction showing their portrait, their past life, their hideout and the port, and the keys to undock, shop and go ashore (these follow your key bindings and pad), instead of the market opening at once. Nothing new is saved.
 - **A calmer mouse look:** dragging the ship's camera turns about 40% less per pixel than before (0.003 rad/pixel instead of 0.005), after a tester found it too flicky. The Camera speed setting, now called Mouse look speed, also scales mouse look on foot and at the oars, which it ignored before; the slider still runs 0.25 to 3 for anyone who wants it quicker.
 
 ### Added

@@ -278,6 +278,20 @@ describe('docking at a port (piece B)', () => {
     expect(ports.openDocked()).toBe(false);
   });
 
+  it('opens no screen at a quiet docking, once, and tells who docked', () => {
+    const { ctx, ports } = setup();
+    const told: string[] = [];
+    ports.quietNextDock((port) => told.push(port));
+    ctx.events.emit('ShipDocked', { shipId: 'ship.player', berthId: 'pier.ashland_ore.north2' });
+    expect(told).toEqual(['port.ashland']);
+    expect(ports.openPort).toBeUndefined();
+    expect(ports.dockedPort).toBe('port.ashland');
+    ctx.events.emit('ShipCastOff', { shipId: 'ship.player', berthId: 'pier.ashland_ore.north2' });
+    ctx.events.emit('ShipDocked', { shipId: 'ship.player', berthId: 'pier.ashland_ore.north2' });
+    expect(told).toHaveLength(1);
+    expect(ports.openPort).toBe('port.ashland');
+  });
+
   it('ignores other ships and piers without a port', () => {
     const { ctx, ports } = setup();
     ctx.events.emit('ShipDocked', { shipId: 'ship.npc', berthId: 'pier.bayfield_city.north' });
