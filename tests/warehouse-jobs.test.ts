@@ -214,7 +214,7 @@ describe('an honest shift', () => {
   it('pays the wage and bonuses, and earns Standing', () => {
     const s = createJobsState(1900);
     const e = shift(s, 'job.hollister', dayOf(1), m, honest(m));
-    expect(e.payCents).toBe(700 + 100 + 200);
+    expect(e.payCents).toBe(600 + 50 + 100);
     expect(e.standing).toEqual([{ id: 'company.hollister_fish', delta: 2 }]);
     const e2 = shift(s, 'job.hollister', dayOf(2), m, honest(m));
     expect(e2.standing).toContainEqual({ id: 'port.bayfield', delta: 1 });
@@ -225,10 +225,10 @@ describe('an honest shift', () => {
     const e = shift(s, 'job.hollister', dayOf(1), m, [{ count: 5 }, { count: 6 }, { count: 8 }], {
       background: 'background.fisherman',
     });
-    expect(e.payCents).toBe(700 - 100 + 100);
+    expect(e.payCents).toBe(600 - 100 + 100);
     for (let i = 2; i <= 4; i++) shift(s, 'job.hollister', dayOf(i), m, honest(m));
     const raised = shift(s, 'job.hollister', dayOf(5), m, honest(m));
-    expect(raised.payCents).toBe(800 + 100 + 200);
+    expect(raised.payCents).toBe(650 + 50 + 100);
   });
 
   it('never pushes company Standing past the cap or takes it away', () => {

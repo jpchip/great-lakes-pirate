@@ -81,7 +81,7 @@ describe('an honest shift', () => {
     s.honest('job.hollister', 'port.bayfield');
     const hand = s.state.jobs!.hands['job.hollister']!;
     expect(hand.shifts).toBe(1);
-    expect(s.state.player.purse - purse).toBe(700 + 100 + (caught ? 200 : 0));
+    expect(s.state.player.purse - purse).toBe(600 + 50 + (caught ? 100 : 0));
     expect(s.state.player.standing?.['company.hollister_fish']).toBe(2);
     const hour = (s.state.environment.clock.gameSeconds % SECONDS_PER_GAME_DAY) / 3600;
     expect(hour).toBe(18);
@@ -90,11 +90,11 @@ describe('an honest shift', () => {
     expect(s.saves()).toBe(1);
   });
 
-  it('works the Duluth freight house at nine dollars', () => {
+  it('works the Duluth freight house at seven dollars', () => {
     const s = setup();
     const purse = s.state.player.purse;
     s.honest('job.freight_house', 'port.duluth');
-    expect(s.state.player.purse - purse).toBeGreaterThanOrEqual(900 + 100);
+    expect(s.state.player.purse - purse).toBeGreaterThanOrEqual(700 + 50);
     expect(s.state.player.standing?.['company.northern_range']).toBe(2);
   });
 
@@ -321,16 +321,16 @@ describe('the port screen', () => {
 });
 
 describe('three jobs at Duluth (plan 18 piece G)', () => {
-  it('pays the transit warehouse nine dollars and the flour house eight, and builds the right Standing', () => {
+  it('pays the transit warehouse seven dollars and the flour house six and a half, and builds the right Standing', () => {
     const s = setup();
     const purse = s.state.player.purse;
     s.honest('job.transit', 'port.duluth');
-    expect(s.state.player.purse - purse).toBeGreaterThanOrEqual(900 + 100);
+    expect(s.state.player.purse - purse).toBeGreaterThanOrEqual(700 + 50);
     expect(s.state.player.standing?.['company.bellwether_transit']).toBe(2);
     const f = setup();
     const before = f.state.player.purse;
     f.honest('job.flour_house', 'port.duluth');
-    expect(f.state.player.purse - before).toBeGreaterThanOrEqual(800 + 100);
+    expect(f.state.player.purse - before).toBeGreaterThanOrEqual(650 + 50);
     // No company: port Standing only (after two honest shifts).
     expect(Object.keys(f.state.player.standing ?? {}).some((k) => k.startsWith('company.'))).toBe(
       false,

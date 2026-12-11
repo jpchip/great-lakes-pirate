@@ -17,6 +17,18 @@ import {
 import { buy, sell, type Trader } from '../src/sim/economy/trade';
 import { Rng } from '../src/core/rng';
 import { gameContracts } from '../src/sim/economy/contracts';
+import { gameJobs, jobDef } from '../src/sim/jobs/defs';
+import {
+  batchWinter,
+  hardWindow,
+  honestWinter,
+  latchWinter,
+  skimWinter,
+} from '../src/sim/jobs/harness';
+import { jobWindow } from '../src/sim/jobs/season';
+
+/** The honest winter's pay band, dollars (plan 18 section 12). */
+const WINTER_BAND = [100, 220] as const;
 
 /**
  * The balance harness, short (plan 17 §3; plan 05 §16.3 criteria 2–4). The long runs are
@@ -226,6 +238,99 @@ describe('the economy soak (criterion 4, short)', () => {
       }
       sim.advance(SECONDS_PER_GAME_DAY);
       expect(marketViolations(sim)).toEqual([]);
+    }
+  });
+});
+
+describe('the winter hand bot (plan 18 section 12, piece H)', () => {
+  const jobs = gameJobs();
+  const mild = jobWindow(
+    jobs.rules,
+    { harborSeason: () => ({}) },
+    'port.duluth',
+    Date.UTC(1900, 11, 25) / 1000,
+  );
+  const goodValue = (good: string): number => gameEconomy().goods.get(good)?.basePriceCents ?? 0;
+  const windows: [string, ReturnType<typeof hardWindow>][] = [
+    ['14 weeks', hardWindow(14)],
+    ['15 (mild)', mild ?? hardWindow(15)],
+    ['20 weeks', hardWindow(20)],
+  ];
+  const ids = jobs.jobs.map((j) => j.id);
+  const dollars = (c: number): number => Math.round(c) / 100;
+
+  it('pays an honest winter inside the band, and the batch well under it', () => {
+    const rows: Record<string, unknown>[] = [];
+    for (const id of ids) {
+      for (const [label, w] of windows) {
+        const bg = jobDef(jobs, id).perk?.background;
+        const honest = honestWinter(jobs, id, w, bg ? { background: bg } : {});
+        const batch = batchWinter(jobs, id, w);
+        rows.push({
+          job: id,
+          winter: label,
+          shifts: honest.shifts,
+          honest: dollars(honest.cents),
+          batch: dollars(batch.cents),
+          batchPct: Math.round((batch.cents / honest.cents) * 100),
+          standing: honest.companyStanding,
+        });
+        expect(dollars(honest.cents), `${id} ${label}`).toBeGreaterThanOrEqual(WINTER_BAND[0]);
+        expect(dollars(honest.cents), `${id} ${label}`).toBeLessThanOrEqual(WINTER_BAND[1]);
+        expect(batch.cents / honest.cents, `${id} ${label}`).toBeLessThanOrEqual(0.75);
+      }
+    }
+    console.table(rows);
+  });
+
+  it('is not repaid by skimming: let go within eight shifts (a quiet foreman takes a few more skims at the one-line jobs), and the take is under an honest winter', () => {
+    const rows: Record<string, unknown>[] = [];
+    for (const id of ids) {
+      const w = hardWindow(20);
+      const honest = honestWinter(jobs, id, w);
+      let fired = 0;
+      let worst = 0;
+      const totals: number[] = [];
+      const N = 60;
+      for (let n = 0; n < N; n++) {
+        const r = skimWinter(jobs, id, w, goodValue, `skim-${id}-${n}`);
+        const base = Object.entries(r.kept).reduce((a, [g, q]) => a + goodValue(g) * q, 0);
+        // What the crates fetch from a fence is a fraction of base price: 60% here.
+        const total = r.payCents + 0.6 * base;
+        worst = Math.max(worst, total);
+        totals.push(total);
+        if (r.toFired !== undefined) fired++;
+        expect(r.toFired ?? 99, `${id} ${n}`).toBeLessThanOrEqual(8);
+      }
+      rows.push({
+        job: id,
+        firedOf: `${fired}/${N}`,
+        meanSkim: dollars(totals.reduce((a, b) => a + b, 0) / N),
+        worstSkim: dollars(worst),
+        honest: dollars(honest.cents),
+      });
+      // The usual skimmer loses to an honest winter; only a lucky draw of dear goods comes close.
+      totals.sort((a, b) => a - b);
+      expect(totals[Math.floor(N * 0.9)] ?? 0, id).toBeLessThan(honest.cents);
+    }
+    console.table(rows);
+  });
+
+  it('bounds a shift, latch and rob loop to four robberies', () => {
+    for (const id of ids) {
+      for (let n = 0; n < 20; n++) {
+        expect(latchWinter(jobs, id, hardWindow(20), `latch-${id}-${n}`), id).toBeLessThanOrEqual(
+          4,
+        );
+      }
+    }
+  });
+
+  it('reaches the Standing cap in a 20-week winter and passes 25 in 14', () => {
+    const cap = jobs.rules.standing.companyCap;
+    for (const id of ids.filter((i) => jobDef(jobs, i).employer)) {
+      expect(honestWinter(jobs, id, hardWindow(20)).companyStanding).toBe(cap);
+      expect(honestWinter(jobs, id, hardWindow(14)).companyStanding).toBeGreaterThanOrEqual(25);
     }
   });
 });

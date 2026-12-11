@@ -1713,6 +1713,22 @@ body[data-mode='chart'] .chart-layer {
   margin-bottom: 12px;
 }
 
+.ledger-winter-work h3 {
+  margin: 14px 0 8px;
+}
+
+.winter-job {
+  margin: 0 0 10px;
+  padding: 6px 0 8px;
+  border-bottom: 1px dotted #b9a888;
+}
+
+.winter-job-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .standing-group h4,
 .ledger-section h4,
 .ledger-subhead {
