@@ -7782,7 +7782,7 @@ async function boot(): Promise<void> {
           showIntro({
             name: captain.name,
             background: captain.background,
-            portrait: captain.portrait,
+            portrait: captain.portrait ?? '',
             portName: portInfo(port)?.name ?? port,
             hideoutPlace:
               hideoutPlace(backgroundDef(captain.background).hideout) ?? 'their hideout',
