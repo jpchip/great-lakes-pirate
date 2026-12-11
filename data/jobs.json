@@ -1,11 +1,11 @@
 {
   "hours": { "startFrom": 7, "startUntil": 12, "endAt": 18, "locksAt": 19 },
   "pay": {
-    "perfectCents": 100,
-    "teamsterCents": 200,
+    "perfectCents": 50,
+    "teamsterCents": 100,
     "wrongLineCents": 100,
-    "raise": { "afterHonest": 4, "cents": 100 },
-    "carryCrateCents": 50
+    "raise": { "afterHonest": 4, "cents": 50 },
+    "carryCrateCents": 25
   },
   "carry": { "crates": 4, "boltS": 1.5, "leaveM": 6 },
   "standing": { "company": 2, "port": 1, "portEvery": 2, "companyCap": 40 },
@@ -58,7 +58,7 @@
       "cacheMark": "job.cache.hollister",
       "pickupMark": "job.pickup.hollister",
       "stackMark": "job.stack.hollister",
-      "wageCents": 700,
+      "wageCents": 600,
       "skimPerShift": 1,
       "perk": { "background": "background.fisherman", "cents": 100 },
       "manifest": {
@@ -83,7 +83,7 @@
       "cacheMark": "job.cache.freight_house",
       "pickupMark": "job.pickup.freight_house",
       "stackMark": "job.stack.freight_house",
-      "wageCents": 900,
+      "wageCents": 700,
       "skimPerShift": 2,
       "manifest": {
         "tables": ["loot.freight_shed"],
@@ -107,7 +107,7 @@
       "cacheMark": "job.cache.transit",
       "pickupMark": "job.pickup.transit",
       "stackMark": "job.stack.transit",
-      "wageCents": 900,
+      "wageCents": 700,
       "skimPerShift": 2,
       "manifest": {
         "tables": ["loot.merchandise"],
@@ -130,7 +130,7 @@
       "cacheMark": "job.cache.flour_house",
       "pickupMark": "job.pickup.flour_house",
       "stackMark": "job.stack.flour_house",
-      "wageCents": 800,
+      "wageCents": 650,
       "skimPerShift": 2,
       "manifest": {
         "tables": ["loot.flour_store"],

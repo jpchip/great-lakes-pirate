@@ -414,13 +414,13 @@ describe('the carry stage and the latch (plan 18 piece E)', () => {
     expect(h.jobs.carry(D)).toBeUndefined();
   });
 
-  it('pays fifty cents a crate and counts a full carry double toward what you know', () => {
+  it('pays a quarter a crate and counts a full carry double toward what you know', () => {
     const s = setup();
     counter(s);
     const before = s.state.player.purse;
     carryAll(s);
     s.jobs.finishCarry('job.hollister');
-    expect(s.state.player.purse - before).toBe(4 * 50);
+    expect(s.state.player.purse - before).toBe(4 * 25);
     expect(s.hand().carried).toBe(1);
     // Shift 1 plus one carried shift is two points: the rounds.
     expect(s.hand().rounds).toBe(true);
@@ -491,7 +491,7 @@ describe('the carry stage and the latch (plan 18 piece E)', () => {
     const before = s.state.player.purse;
     s.tick(c.state.plan.endAt + 3600);
     expect(s.jobs.carry(D)).toBeUndefined();
-    expect(s.state.player.purse - before).toBe(50);
+    expect(s.state.player.purse - before).toBe(25);
     expect(s.hand().carried).toBe(0);
   });
 });
@@ -505,7 +505,7 @@ describe('working the winter through and the foreman’s hooks (plan 18 piece F)
     // 10 Jan to 1 Apr: the weeks left, each a game day.
     expect(q.weeks).toBeGreaterThan(8);
     expect(q.weeks).toBeLessThan(16);
-    expect(q.cents).toBe(q.weeks * Math.round(700 * 0.75));
+    expect(q.cents).toBe(q.weeks * Math.round(600 * 0.75));
     expect(q.lostHidden).toBe(false);
     const purse = s.state.player.purse;
     const msg = s.jobs.workWinter(D)!;
