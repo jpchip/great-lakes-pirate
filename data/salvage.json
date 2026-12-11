@@ -150,7 +150,7 @@
         "lat": 46.7943,
         "lon": -91.392
       },
-      "where": "off Quarry Point",
+      "where": "off the Port Wing Quarry",
       "cargo": [
         {
           "good": "good.brownstone",
@@ -159,10 +159,10 @@
       ],
       "papers": {
         "name": "a tin dispatch box",
-        "text": "A tin dispatch box under the scow's stern: a Port Wing plat, a surveyor's sketch of Quarry Point, and a pencilled line, \"third notch, by the derricks.\"",
+        "text": "A tin dispatch box under the scow's stern: a Port Wing plat, a surveyor's sketch of the quarry, and a pencilled line, \"third notch, by the derricks.\"",
         "lead": "legend.townsite_money"
       },
-      "lore": "The stone scow Ella Dahl, brownstone from Quarry Point for the Duluth finishers, swamped in a northeast blow in November 1898. Her master, a land agent named Gilchrist, was aboard.",
+      "lore": "The stone scow Ella Dahl, brownstone from the Port Wing Quarry for the Duluth finishers, swamped in a northeast blow in November 1898. Her master, a land agent named Gilchrist, was aboard.",
       "confidence": "invented",
       "tale": "legend.townsite_money"
     }

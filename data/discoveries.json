@@ -479,11 +479,11 @@
         "lon": -91.402
       },
       "sightM": 500,
-      "text": "Steam drills, two derricks and gang saws on Quarry Point above Port Wing, working short-handed. The stone goes to Duluth by barge.",
+      "text": "Steam drills, two derricks and gang saws at the Port Wing Quarry, working short-handed. The stone goes to Duluth by barge.",
       "talk": {
         "ports": ["port.duluth", "port.superior"],
         "lines": [
-          "The Duluth brothers have a stone works up past Port Wing, on Quarry Point. They barge it across to the finishers."
+          "The Duluth brothers have a stone works at the Port Wing Quarry. They barge it across to the finishers."
         ]
       }
     }

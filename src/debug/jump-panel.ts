@@ -227,7 +227,7 @@ export function createJumpPanel(options: JumpPanelOptions): void {
     }
   }
 
-  button(zones, 'Port Wing, off Quarry Point (Townsite Money)', portWingJump());
+  button(zones, 'Port Wing Quarry (Townsite Money)', portWingJump());
 
   const harbors = root.addFolder('Harbors').close();
   for (const harbor of HARBORS) {
