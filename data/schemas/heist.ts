@@ -67,8 +67,12 @@ export const lootTablesFileSchema = z
       /** Walking and running with a crate in your arms, as a share of the usual speed. */
       walk: z.number().positive().max(1),
       run: z.number().positive().max(1),
-      /** The Lumberjack's strong back (`perk.strong_back`): this much faster laden. */
-      strongBack: z.object({ perk: z.string(), speed: z.number().positive() }),
+      /** The Lumberjack's strong back (`perk.strong_back`): this much faster laden, walking and running. */
+      strongBack: z.object({
+        perk: z.string(),
+        walk: z.number().positive(),
+        run: z.number().positive(),
+      }),
     }),
   })
   .superRefine((f, ctx) => {
