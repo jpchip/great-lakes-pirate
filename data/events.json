@@ -1128,6 +1128,35 @@
         "deck": "{Rival} Beaten on the Open Lake by Captain {captain}",
         "body": "In an affair the like of which these waters have not seen, the pirate {rival} and his schooner {rivalShip} were run down in {region} by none other than Captain {captain}. Who is to be thanked and who hanged, the authorities have not said."
       }
+    },
+    {
+      "id": "event.foreman_hiring",
+      "name": "The foreman is taking on hands",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 72,
+      "draw": false,
+      "channels": ["rumor"],
+      "rumor": [
+        "they say the foreman at {port} is taking on hands for the winter, seven till noon, a few dollars a week. Easy money, if you can count.",
+        "with the lake shut, the warehouse at {port} wants a man to tally crates through the winter. The pay's honest, and so is the foreman, till he isn't."
+      ]
+    },
+    {
+      "id": "event.foreman_letter",
+      "name": "A word from the foreman",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 96,
+      "draw": false,
+      "channels": ["letter"],
+      "letter": {
+        "from": "The foreman, the warehouse at {port}",
+        "subject": "Your count",
+        "body": "Captain {captain}, \u2014 The count has been short too often since you came on. I have docked your wage, and I have said what I think to the police. If it is a mistake, you know where to find me, and what it will cost to make it good. \u2014 The Foreman"
+      }
     }
   ]
 }

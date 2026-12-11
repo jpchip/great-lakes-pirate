@@ -84,6 +84,7 @@ export interface PortActions {
   payHarbor?(kind: 'fine' | 'bribe'): string | undefined;
   /** Frozen in (piece K): lay her up and let the winter pass until the ice goes out. */
   layUp?(): string | undefined;
+  workWinter?(): string | undefined;
   /** Letters at the harbor master's (Phase 9 piece A): one opened, and one answered. */
   readLetter?(key: string): void;
   answerLetter?(key: string, choice: string): string | undefined;
