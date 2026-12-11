@@ -116,3 +116,54 @@ export function createNewRun(input: NewRunSetup): WorldState {
   recordFishPrices(state, gameEconomy());
   return state;
 }
+
+/** What a new captain's Introduction is built from (read once, at the first docking). */
+export interface IntroView {
+  name: string;
+  background: BackgroundKey;
+  portrait: string;
+  portName: string;
+  /** The hideout's place name ("Stockton Island"), with its preposition ("on", "at"). */
+  hideoutPlace: string;
+  /** The port has a market to open with P. */
+  market: boolean;
+  /** Going ashore (G) is offered at this pier. */
+  ashore: boolean;
+}
+
+/** The key names the Introduction mentions, as the player's bindings and pad give them. */
+export interface IntroKeys {
+  undock: string;
+  port: string;
+  ashore: string;
+  chart: string;
+  journal: string;
+}
+
+const PAST_LIFE: Record<BackgroundKey, { life: string; hideoutPrep: string }> = {
+  deckhand: { life: 'serving before the mast on other men’s schooners', hideoutPrep: 'on' },
+  fisherman: { life: 'fishing the reefs from Sand Island to Outer', hideoutPrep: 'on' },
+  lumberjack: { life: 'driving logs down the Sioux and lumber to the dock', hideoutPrep: 'at' },
+  saloon_keeper: {
+    life: 'slinging drinks for the dockhands of Minnesota Point',
+    hideoutPrep: 'on',
+  },
+  ex_navy: { life: 'laying the guns on the Michigan', hideoutPrep: 'on' },
+  poacher: { life: 'working the traplines of the mainland', hideoutPrep: 'on' },
+};
+
+/** The Introduction's paragraphs (plan: new captain intro). Keys are passed in, so rebinding shows. */
+export function introText(view: IntroView, keys: IntroKeys): string[] {
+  const past = PAST_LIFE[view.background];
+  const options = [
+    `${keys.undock} will cast off`,
+    view.market ? `${keys.port} opens the port` : undefined,
+    view.ashore ? `${keys.ashore} takes you ashore` : undefined,
+  ].filter((o): o is string => !!o);
+  const last = options.pop();
+  const keyLine = `${options.length ? `${options.join(', ')}, and ` : ''}${last}.`;
+  return [
+    `After years of ${past.life}, ${view.name} is ready to make their own fortune! With their new schooner and a safe hideout ${past.hideoutPrep} ${view.hideoutPlace}, they set sail from ${view.portName}. Whether they make their way through trade, exploration, or piracy is up to you!`,
+    `Their ledger (${keys.journal}) has a checklist to get you started, but after that the seas are yours! Docked here, ${keyLine} Use the chart (${keys.chart}) to see the winds and plan your course.`,
+  ];
+}

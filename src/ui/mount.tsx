@@ -3,6 +3,8 @@ import { computed, effect, signal } from '@preact/signals';
 import type { Action } from '../core/input';
 import type { SettingsStore } from '../core/settings';
 import { Hud } from './hud/Hud';
+import { IntroScreen } from './intro/IntroScreen';
+import type { IntroView } from '../sim/character/new-run';
 import { FootHud, type FootHudView } from './hud/FootHud';
 import { StealthHud } from './hud/StealthHud';
 import type { StealthHudSnapshot } from './hud/stealth-model';
@@ -111,6 +113,8 @@ export interface GameUiOptions {
   tutorial?: TutorialActions | undefined;
   /** The tier-5 front page was put down (piece F). */
   onFrontPageClosed?: (() => void) | undefined;
+  /** The new captain's Introduction was dismissed. */
+  onIntroClosed?: (() => void) | undefined;
   /** A sandbox event's scene (Phase 9 piece A): a choice, or putting it away. */
   eventScene?: EventSceneActions | undefined;
 }
@@ -174,6 +178,8 @@ export interface GameUi {
   setEnd(run: LastRun | undefined): void;
   /** The tier-5 full-screen front page (Phase 5 piece F); undefined puts it away. */
   setFrontPage(page: FrontPageModel | undefined): void;
+  /** A new captain's Introduction; undefined puts it away. */
+  setIntro(intro: IntroView | undefined): void;
   /** A sandbox event's scene on paper (Phase 9 piece A); undefined puts it away. */
   setEventScene(scene: EventSceneView | undefined): void;
   /** Show a port screen tab (J in port turns to the ledger). */
@@ -206,6 +212,7 @@ export function mountGameUi({
   onExport,
   onEndMenu = () => window.location.assign(window.location.pathname),
   onFrontPageClosed = () => undefined,
+  onIntroClosed = () => undefined,
   eventScene: sceneActions,
   tutorial: tutorialActions,
   onPortTab,
@@ -216,6 +223,12 @@ export function mountGameUi({
     if (!frontPage.value) return;
     frontPage.value = undefined;
     onFrontPageClosed();
+  };
+  const intro = signal<IntroView | undefined>(undefined);
+  const closeIntro = (): void => {
+    if (!intro.value) return;
+    intro.value = undefined;
+    onIntroClosed();
   };
   const jail = signal<JailSnapshot | undefined>(undefined);
   const ended = signal<LastRun | undefined>(undefined);
@@ -285,7 +298,8 @@ export function mountGameUi({
   const back = (): boolean => {
     // No backing out of the lockup or the end of the run.
     if (jail.value || ended.value) return true;
-    if (frontPage.value) closeFrontPage();
+    if (intro.value) closeIntro();
+    else if (frontPage.value) closeFrontPage();
     else if (eventScene.value && !menuOpen.value) sceneActions?.close();
     else if (menuOpen.value) setMenu(false);
     else if (boarding.value) boardingActions?.close();
@@ -305,7 +319,7 @@ export function mountGameUi({
   nav?.setBack(back);
   // In port, F casts off and J turns to the ledger; J closes the journal (plan 13 §6).
   window.addEventListener('keydown', (e) => {
-    if (menuOpen.value || frontPage.value || eventScene.value || e.repeat) return;
+    if (menuOpen.value || intro.value || frontPage.value || eventScene.value || e.repeat) return;
     const keys = bindings.value.sailing;
     const is = (action: Action): boolean => (keys[action] ?? []).includes(e.code);
     if (smuggler.value && is('Interact')) {
@@ -491,6 +505,7 @@ export function mountGameUi({
           {jail.value && jailActions && !menuOpen.value && (
             <JailScreen jail={jail.value} actions={jailActions} />
           )}
+          {intro.value && !ended.value && <IntroScreen intro={intro.value} close={closeIntro} />}
           {frontPage.value && !ended.value && (
             <MostWantedPage page={frontPage.value} close={closeFrontPage} />
           )}
@@ -604,6 +619,9 @@ export function mountGameUi({
     },
     setPortTab(tab) {
       portTab.value = tab;
+    },
+    setIntro(view) {
+      intro.value = view;
     },
     setFrontPage(page) {
       frontPage.value = page;

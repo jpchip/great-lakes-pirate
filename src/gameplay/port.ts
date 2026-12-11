@@ -55,6 +55,11 @@ export interface PortControl {
   /** Opens the screen of the port the ship is docked at; false if there's none. */
   openDocked(): boolean;
   /**
+   * The next docking of the player's ship opens no port screen; `onDocked` is told the port
+   * instead (a new captain's Introduction). Once only.
+   */
+  quietNextDock(onDocked: (port: string) => void): void;
+  /**
    * Alongside this berth without the arrival (Phase 7 piece A): a run reloaded ashore
    * comes back to a ship still tied up, and P opens the port as if she'd just docked.
    */
@@ -248,6 +253,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
   const { ctx, economy, hazards } = opts;
   const now = (): number => ctx.state.environment.clock.gameSeconds;
   let dockedPort: string | undefined;
+  let quietDock: ((port: string) => void) | undefined;
   let openPort: string | undefined;
   let journalOpen = false;
   /** Walked into a shop ashore: the one tab the screen shows, and the name over the door. */
@@ -506,6 +512,12 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     const pier = opts.berthPier(berthId);
     dockedPort = pier ? pierPort(pier) : undefined;
     if (!dockedPort) return;
+    if (quietDock) {
+      const told = quietDock;
+      quietDock = undefined;
+      told(dockedPort);
+      return;
+    }
     // The harbor master's men meet a wanted ship at the pier (piece E).
     const searched = opts.law?.dockCheck(dockedPort) ?? [];
     open(dockedPort);
@@ -584,6 +596,9 @@ export function attachPorts(opts: PortControlOptions): PortControl {
   };
 
   return {
+    quietNextDock(onDocked) {
+      quietDock = onDocked;
+    },
     get dockedPort() {
       return dockedPort;
     },

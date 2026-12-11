@@ -1107,7 +1107,16 @@ test('creates a captain from the main menu and starts docked at dawn', async ({ 
   await expect(page.getByTestId('background-detail')).toContainText('salted fish');
   await page.getByTestId('create-start').click();
 
-  // Docked at Bayfield's fish dock at dawn: the port screen opens on the first tick.
+  // Docked at Bayfield's fish dock at dawn: the Introduction opens, not the port screen.
+  const intro = page.getByTestId('intro');
+  await expect(intro).toBeVisible({ timeout: 20_000 });
+  await expect(intro).toContainText('Ida Bergquist');
+  await expect(intro).toContainText('Bayfield');
+  await expect(intro).toContainText('Outer Island');
+  await expect(page.getByTestId('port-screen')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0);
+  await page.keyboard.press('KeyP');
   const screen = page.getByTestId('port-screen');
   await expect(screen).toBeVisible({ timeout: 20_000 });
   await expect(screen).toHaveAttribute('data-port', 'port.bayfield');
