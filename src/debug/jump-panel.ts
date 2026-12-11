@@ -146,7 +146,7 @@ export function zoneJump(zoneId: string, entryId?: string): Record<string, strin
  * Near the zone's west edge, so it sits in the edge fog.
  */
 export function portWingJump(): Record<string, string> {
-  return { zone: 'zone.siskiwit', spawn: '-1193,1014,135' };
+  return { zone: 'zone.siskiwit', spawn: '-1182,1040,135' };
 }
 
 /** `?harbor=<id>,<pier>`: the ship starts off that pier by its order in data/harbors.json. */
