@@ -476,7 +476,9 @@ export function createWatch(opts: WatchOptions): Watch {
         hour,
         night: isNight(sky),
         carryingBody: carrying,
-        carryingLoot: heist?.carrying !== undefined,
+        // A crate the foreman set you to carry is work, not loot (plan 18).
+        carryingLoot: heist?.carrying !== undefined && !heist.carrying.work,
+        ...(heist?.workBuildings() ? { workIn: heist.workBuildings() as ReadonlySet<string> } : {}),
         armed: tools?.armed() ?? false,
       });
       const forced = opts.suspect?.({ model, player, hour, carrying });

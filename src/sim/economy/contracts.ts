@@ -383,11 +383,17 @@ export interface BoardSources {
    * offers are left off the board until it fades.
    */
   shunned?: ReadonlySet<string> | undefined;
+  /**
+   * The earliest game time at or after `t` that a port's harbor is open (`t` if open, its
+   * ice-out if frozen in, Infinity if never). Absent: every harbor is always open.
+   */
+  harborOpenFrom?: ((port: string, gameSeconds: number) => number) | undefined;
 }
 
 /**
  * The freight agent's board at a port now: the offers not yet taken, priced for this
- * captain's Standing. Burned companies' offers are left off; ones that need more Standing
+ * captain's Standing. Offers to or from a harbor frozen in past their due time are left
+ * off (nothing can dock there). Burned companies' offers are left off; ones that need more Standing
  * than you have are listed locked, so the board shows what Standing would open.
  */
 export function boardOffers(src: BoardSources, port: string): BoardOffer[] {
@@ -399,6 +405,13 @@ export function boardOffers(src: BoardSources, port: string): BoardOffer[] {
     if (state.taken.includes(d.id) || state.burned.includes(d.template.company)) continue;
     if (src.shunned?.has(d.template.company)) continue;
     const terms = priceDraw(defs, passages, port, d, standing);
+    // A harbor frozen in takes no ship: leave off what can't sail out, or can't be delivered
+    // before it's due, because the destination is still iced in.
+    if (src.harborOpenFrom) {
+      const depart = src.harborOpenFrom(port, gameSeconds);
+      const arrive = src.harborOpenFrom(terms.to, depart + passages(port, terms.to).gameSeconds);
+      if (arrive > gameSeconds + terms.allowSeconds) continue;
+    }
     const have = governingStanding(d.template, port, standing);
     out.push({
       terms,

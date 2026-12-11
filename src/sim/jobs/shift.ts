@@ -1,4 +1,5 @@
 import { Rng } from '../../core/rng';
+import { dayAndHour } from '../../core/time';
 import type { JobDef, JobsRules, SuspicionWord } from '../../../data/schemas/jobs';
 import type { JobsDefs } from './defs';
 import { jobDef } from './defs';
@@ -229,16 +230,7 @@ export function workShift(
   hand.skims += score.skims.length;
   if (input.carriedCrates > 0) hand.carried++;
   hand.lastDay = hours.day;
-  const points = hand.shifts + hand.carried * (rules.knowledge.carriedWeight - 1);
-  const learned: ('rounds' | 'stock')[] = [];
-  if (!hand.rounds && points >= rules.knowledge.rounds) {
-    hand.rounds = true;
-    learned.push('rounds');
-  }
-  if (!hand.stock && points >= rules.knowledge.stock) {
-    hand.stock = true;
-    learned.push('stock');
-  }
+  const learned = learn(hand, rules);
 
   // Lost crates.
   const lost: LostCrate[] = score.skims.map((sk) => ({
@@ -358,6 +350,128 @@ export function makeGood(
     costCents: makeGoodCents(defs.rules, valueCents, discount),
     hush: { reportId: hand.reportId },
   };
+}
+
+export interface BatchInput {
+  t: number;
+  window: JobWindow;
+  companyStanding: number;
+}
+
+export interface BatchEffects {
+  weeks: number;
+  payCents: number;
+  standing: StandingDelta[];
+}
+
+/** The weeks a hand could still work, from today if today's isn't worked yet, to ice-out. */
+export function weeksLeft(
+  rules: JobsRules,
+  hand: JobHand | undefined,
+  t: number,
+  w: JobWindow,
+): number {
+  const { day, hour } = dayAndHour(t);
+  const worked = hand?.lastDay ?? -1;
+  const todayOpen = worked < day && hour < rules.hours.endAt;
+  const first = Math.max(todayOpen ? day : day + 1, worked + 1);
+  const last = dayAndHour(Math.max(w.from, w.to - 1)).day;
+  return Math.max(0, last - first + 1);
+}
+
+/** What working the whole winter through at the batch rate is worth (plan 18 section 4). */
+export function batchQuote(
+  defs: JobsDefs,
+  jobId: string,
+  hand: JobHand | undefined,
+  input: BatchInput,
+): BatchEffects {
+  const rules = defs.rules;
+  const job = jobDef(defs, jobId);
+  const weeks = weeksLeft(rules, hand, input.t, input.window);
+  const each = Math.round(
+    job.wageCents * rules.batchWageMul * wageMul(rules, hand?.suspicion ?? 0),
+  );
+  const standing: StandingDelta[] = [];
+  const s = rules.standing;
+  if (job.employer && weeks > 0) {
+    const room = Math.max(0, s.companyCap - input.companyStanding);
+    const d = Math.min(s.company * weeks, room);
+    if (d > 0) standing.push({ id: job.employer, delta: d });
+  }
+  const honest = hand?.honest ?? 0;
+  const portWeeks = Math.floor((honest + weeks) / s.portEvery) - Math.floor(honest / s.portEvery);
+  if (portWeeks > 0) standing.push({ id: job.port, delta: s.port * portWeeks });
+  return { weeks, payCents: each * weeks, standing };
+}
+
+/**
+ * Works the winter through (plan 18 section 4): every week left at the batch rate. No bonus,
+ * raise or perk, and it doesn't touch suspicion, knowledge or the report. The weeks count as
+ * shifts and honest shifts, and the clock is run on by gameplay.
+ */
+export function workWinterThrough(
+  defs: JobsDefs,
+  state: JobsState,
+  jobId: string,
+  input: BatchInput,
+): BatchEffects {
+  const hand = handOf(state, jobId);
+  const q = batchQuote(defs, jobId, hand, input);
+  if (hand.fired || q.weeks <= 0) return { weeks: 0, payCents: 0, standing: [] };
+  hand.shifts += q.weeks;
+  hand.honest += q.weeks;
+  hand.earnedCents += q.payCents;
+  hand.lastDay = dayAndHour(Math.max(input.window.from, input.window.to - 1)).day;
+  state.totals.shifts += q.weeks;
+  state.totals.honest += q.weeks;
+  state.totals.earnedCents += q.payCents;
+  return q;
+}
+
+/** Marks rounds and stock as learned once the points are there; returns what is new. */
+function learn(hand: JobHand, rules: JobsRules): ('rounds' | 'stock')[] {
+  const points = hand.shifts + hand.carried * (rules.knowledge.carriedWeight - 1);
+  const learned: ('rounds' | 'stock')[] = [];
+  if (!hand.rounds && points >= rules.knowledge.rounds) {
+    hand.rounds = true;
+    learned.push('rounds');
+  }
+  if (!hand.stock && points >= rules.knowledge.stock) {
+    hand.stock = true;
+    learned.push('stock');
+  }
+  return learned;
+}
+
+export interface CarryCredit {
+  payCents: number;
+  learned: ('rounds' | 'stock')[];
+}
+
+/**
+ * The carry stage settled (plan 18 section 5.2): so much a crate stacked; a full carry (all of
+ * the crates) counts once more toward what you know. Nothing at all for a hand let go.
+ * `paid` is false when you were seen at the bolt: no bonus.
+ */
+export function creditCarry(
+  defs: JobsDefs,
+  state: JobsState,
+  jobId: string,
+  carry: { crates: number; full: boolean; paid: boolean },
+): CarryCredit {
+  const hand = state.hands[jobId];
+  if (!hand || hand.fired) return { payCents: 0, learned: [] };
+  const payCents = carry.paid ? carry.crates * defs.rules.pay.carryCrateCents : 0;
+  hand.earnedCents += payCents;
+  state.totals.earnedCents += payCents;
+  if (carry.full && carry.paid) hand.carried++;
+  return { payCents, learned: carry.full && carry.paid ? learn(hand, defs.rules) : [] };
+}
+
+/** The night a bolt slipped by day or evening holds for: the game day it is slipped on. */
+export function latchNightOf(t: number): number {
+  return dayAndHour(t).day;
 }
 
 /** Slipping the bolt at the side door (piece E calls this): needs the rounds. */

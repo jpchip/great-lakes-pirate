@@ -173,6 +173,9 @@ export interface GameEvents {
     perfect: boolean;
     caught: number;
     carried: number;
+    /** Worked the winter through in one go (plan 18 section 4): `weeks` of it. */
+    batch?: boolean;
+    weeks?: number;
   };
   JobLearned: { job: string; port: string; what: 'rounds' | 'stock' };
   /** The foreman's word changed (plan 18 §7.1): the suspicion words it moved between. */

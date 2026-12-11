@@ -4408,6 +4408,22 @@
       "opens": "jobs"
     },
     {
+      "id": "job.pickup.freight_house",
+      "kind": "job",
+      "x": -86,
+      "z": 41,
+      "headingDeg": 0,
+      "ref": "freight_house"
+    },
+    {
+      "id": "job.stack.freight_house",
+      "kind": "job",
+      "x": -83,
+      "z": 51.5,
+      "headingDeg": 0,
+      "ref": "freight_house"
+    },
+    {
       "id": "job.cache.freight_house",
       "kind": "job",
       "x": -79.5,

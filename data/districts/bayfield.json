@@ -1819,6 +1819,22 @@
       "opens": "jobs"
     },
     {
+      "id": "job.pickup.hollister",
+      "kind": "job",
+      "x": -38.5,
+      "z": -23.5,
+      "headingDeg": 0,
+      "ref": "hollister_warehouse"
+    },
+    {
+      "id": "job.stack.hollister",
+      "kind": "job",
+      "x": -21,
+      "z": -16.5,
+      "headingDeg": 0,
+      "ref": "hollister_warehouse"
+    },
+    {
       "id": "job.cache.hollister",
       "kind": "job",
       "x": -19.5,

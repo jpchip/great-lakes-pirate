@@ -34,6 +34,18 @@ export function attachRecord(ctx: GameContext, defs: LawDefs): () => void {
     ev.on('HandLetGo', (e) =>
       write(`Let go from ${jobDef(gameJobs(), e.job).name} at ${port(e.port)}.`),
     ),
+    // A winter hand's pay is earnings; the first shift, or the whole winter at once, is a line.
+    ev.on('ShiftWorked', (e) => {
+      stats().earnedCents += e.payCents;
+      const job = jobDef(gameJobs(), e.job).name;
+      if (e.batch) {
+        write(
+          `Worked the winter through at ${job}: ${e.weeks ?? 0} weeks for ${formatCents(e.payCents)}.`,
+        );
+      } else if ((ctx.state.jobs?.hands[e.job]?.shifts ?? 0) === 1) {
+        write(`Taken on for the winter at ${job}, ${port(e.port)}.`);
+      }
+    }),
     ev.on('TradeCompleted', (e) => {
       if (e.side === 'sell') stats().earnedCents += e.totalCents;
       const verb = e.side === 'sell' ? 'Sold' : 'Bought';
