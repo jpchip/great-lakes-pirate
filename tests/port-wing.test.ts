@@ -79,7 +79,7 @@ describe.skipIf(!baked)('the Port Wing secret on the Siskiwit Bay bake', () => {
     for (const at of [spot, pin]) {
       const near = pad.pieces.filter((p) => Math.hypot(p.x - at.x, p.z - at.z) < 2);
       expect(
-        near.filter((p) => p.kind !== 'dig' && p.kind !== 'mound'),
+        near.filter((p) => p.kind !== 'dig'),
         at.name,
       ).toEqual([]);
     }
