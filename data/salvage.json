@@ -163,7 +163,8 @@
         "lead": "legend.townsite_money"
       },
       "lore": "The stone scow Ella Dahl, brownstone from Quarry Point for the Duluth finishers, swamped in a northeast blow in November 1898. Her master, a land agent named Gilchrist, was aboard.",
-      "confidence": "invented"
+      "confidence": "invented",
+      "tale": "legend.townsite_money"
     }
   ],
   "seeded": {

@@ -478,7 +478,7 @@
         "lat": 46.792,
         "lon": -91.402
       },
-      "sightM": 3000,
+      "sightM": 500,
       "text": "Steam drills, two derricks and gang saws on Quarry Point above Port Wing, working short-handed. The stone goes to Duluth by barge.",
       "talk": {
         "ports": ["port.duluth", "port.superior"],

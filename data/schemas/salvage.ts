@@ -37,6 +37,11 @@ export const historicalWreckSchema = z.object({
   at: geo,
   /** "off Long Island". */
   where: z.string().min(1),
+  /**
+   * Nobody finds her by looking or sounding until this legend's tale has been heard in a
+   * saloon (its lead is open), so her mark isn't on the chart before the rumor.
+   */
+  tale: idOf('legend').optional(),
   /** She lies too deep for the grapple whatever the chart says (a diving suit's, later). */
   deep: z.boolean().optional(),
   /** The keepers know where she lies: a light station's log charts her (piece O). */
