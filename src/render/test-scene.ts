@@ -9,6 +9,7 @@ import { manifestFrame } from '../sim/terrain/zones';
 import { zoneClearings } from '../sim/terrain/clearings';
 import { placeZoneIslands } from '../sim/islands/on-foot';
 import { createPoiView, type PoiView } from './onfoot/poi-view';
+import { placeLegends } from '../sim/legends/legends';
 import { interpolateTransform, type Entity, type GameWorld, type Transform } from '../gameplay/ecs';
 import { sceneSpeed, DEFAULT_COMPRESSION } from '../core/coords';
 import { R_SAILING, type ClockState } from '../core/time';
@@ -308,17 +309,32 @@ export async function createTestScene(
       (x, z) => terrainHeight.heightAt(x, z),
       frame,
     );
-    const clearings = zoneClearings(zone, harborLayouts, placedIslands);
-    const pois = createPoiView(placedIslands, lighting);
-    scene.add(pois.group);
-    // The sea caves (Phase 9 piece S): their rock drawn, the cliff cut away round them, and
-    // the water under their roofs dark and still.
     const placedCaves = placeZoneCaves(
       zone.manifest.zone,
       zone.manifest.islands ?? [],
       placedIslands,
       frame,
     );
+    // The legends' mainland pads that carry a prefab (the Quarry Point works) join the placed
+    // islands, so they're drawn from the water and keep the trees off. Placed on copies: the
+    // dug ground and clue marks on the islands stay out of the sailing view.
+    const withLegends = placedIslands.map((i) => ({
+      ...i,
+      pieces: [...i.pieces],
+      clearings: [...i.clearings],
+    }));
+    placeLegends(zone.manifest.zone, withLegends, placedCaves, frame, (x, z) =>
+      terrainHeight.heightAt(x, z),
+    );
+    for (const pad of withLegends.slice(placedIslands.length)) {
+      const pieces = pad.pieces.filter((p) => p.poi !== 'poi.dig_spot');
+      if (pieces.length) placedIslands.push({ ...pad, pieces });
+    }
+    const clearings = zoneClearings(zone, harborLayouts, placedIslands);
+    const pois = createPoiView(placedIslands, lighting);
+    scene.add(pois.group);
+    // The sea caves (Phase 9 piece S): their rock drawn, the cliff cut away round them, and
+    // the water under their roofs dark and still.
     const caves = createCaveView(placedCaves, lighting);
     scene.add(caves.group);
     setCaveClips(terrainMaterial.uniforms, placedCaves);
