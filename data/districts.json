@@ -134,7 +134,9 @@
       "constable.lake_avenue": "Patrolman Byrne",
       "constable.michigan": "Patrolman Lindquist",
       "constable.lockup": "Sergeant Hegg",
-      "watchman.freight_house": "Watchman Ek"
+      "watchman.freight_house": "Watchman Ek",
+      "watchman.transit_warehouse": "Watchman Pelto",
+      "watchman.flour_house": "Watchman Sandvik"
     },
     "targets": [
       {

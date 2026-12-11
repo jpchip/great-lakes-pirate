@@ -92,6 +92,53 @@
         "offChance": 0.3,
         "off": [1, 2]
       }
+    },
+    {
+      "id": "job.transit",
+      "name": "the Bellwether transit warehouse",
+      "port": "port.duluth",
+      "district": "district.duluth",
+      "employer": "company.bellwether_transit",
+      "foreman": { "name": "Mr. McKay" },
+      "buildings": ["transit_warehouse"],
+      "posts": ["post.transit_warehouse"],
+      "mark": "shop.transit_foreman",
+      "doorForLatch": "transit_warehouse.door2",
+      "cacheMark": "job.cache.transit",
+      "pickupMark": "job.pickup.transit",
+      "stackMark": "job.stack.transit",
+      "wageCents": 900,
+      "skimPerShift": 2,
+      "manifest": {
+        "tables": ["loot.merchandise"],
+        "lines": [3, 5],
+        "billed": [3, 12],
+        "offChance": 0.3,
+        "off": [1, 2]
+      }
+    },
+    {
+      "id": "job.flour_house",
+      "name": "the Zenith flour house",
+      "port": "port.duluth",
+      "district": "district.duluth",
+      "foreman": { "name": "Mr. Nyberg" },
+      "buildings": ["flour_house"],
+      "posts": ["post.flour_house"],
+      "mark": "shop.flour_foreman",
+      "doorForLatch": "flour_house.door1",
+      "cacheMark": "job.cache.flour_house",
+      "pickupMark": "job.pickup.flour_house",
+      "stackMark": "job.stack.flour_house",
+      "wageCents": 800,
+      "skimPerShift": 2,
+      "manifest": {
+        "tables": ["loot.flour_store"],
+        "lines": [2, 4],
+        "billed": [3, 12],
+        "offChance": 0.3,
+        "off": [1, 2]
+      }
     }
   ]
 }

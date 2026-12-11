@@ -4424,6 +4424,70 @@
       "ref": "freight_house"
     },
     {
+      "id": "shop.transit_foreman",
+      "kind": "shop",
+      "x": -68,
+      "z": 41.5,
+      "headingDeg": 180,
+      "opens": "jobs"
+    },
+    {
+      "id": "job.pickup.transit",
+      "kind": "job",
+      "x": -51,
+      "z": 41,
+      "headingDeg": 0,
+      "ref": "transit_warehouse"
+    },
+    {
+      "id": "job.stack.transit",
+      "kind": "job",
+      "x": -57,
+      "z": 58,
+      "headingDeg": 0,
+      "ref": "transit_warehouse"
+    },
+    {
+      "id": "job.cache.transit",
+      "kind": "job",
+      "x": -62,
+      "z": 62.5,
+      "headingDeg": 0,
+      "ref": "transit_warehouse"
+    },
+    {
+      "id": "shop.flour_foreman",
+      "kind": "shop",
+      "x": 12,
+      "z": 41.5,
+      "headingDeg": 180,
+      "opens": "jobs"
+    },
+    {
+      "id": "job.pickup.flour_house",
+      "kind": "job",
+      "x": 24,
+      "z": 41,
+      "headingDeg": 0,
+      "ref": "flour_house"
+    },
+    {
+      "id": "job.stack.flour_house",
+      "kind": "job",
+      "x": 11,
+      "z": 50.5,
+      "headingDeg": 0,
+      "ref": "flour_house"
+    },
+    {
+      "id": "job.cache.flour_house",
+      "kind": "job",
+      "x": 6.5,
+      "z": 56.5,
+      "headingDeg": 0,
+      "ref": "flour_house"
+    },
+    {
       "id": "job.cache.freight_house",
       "kind": "job",
       "x": -79.5,
