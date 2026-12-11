@@ -470,10 +470,13 @@ export function attachJobs(opts: JobsOptions): GameJobs {
 
   /** The job to work through: open, not let go and not refused (only the hour or today's shift is in the way). */
   const batchJob = (port: string): JobDef | undefined =>
-    openAt(port).find((j) => {
-      const why = refusal(j.id);
-      return why === undefined || why === 'hours' || why === 'worked';
-    });
+    // The job you've worked most, else the first (a port can have several).
+    [...openAt(port)]
+      .sort((a, b) => (handOf(b.id)?.shifts ?? 0) - (handOf(a.id)?.shifts ?? 0))
+      .find((j) => {
+        const why = refusal(j.id);
+        return why === undefined || why === 'hours' || why === 'worked' || why === 'busy';
+      });
   const batchInput = (job: JobDef) => {
     const { captain } = contractsOf(ctx.state);
     return {
@@ -709,7 +712,13 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     hiring(port) {
       const open = openAt(port);
       const first = open[0];
-      return first ? `The foreman at ${first.name} is taking on hands for the winter.` : undefined;
+      if (!first) return undefined;
+      if (open.length === 1) {
+        return `The foreman at ${first.name} is taking on hands for the winter.`;
+      }
+      const names = open.map((j) => j.name.replace(/^the /, ''));
+      const last = names.pop();
+      return `The foremen at ${names.join(', ')} and ${last} are taking on hands for the winter.`;
     },
     work(port, jobId, entries, workOpts) {
       const job = jobDef(defs, jobId);

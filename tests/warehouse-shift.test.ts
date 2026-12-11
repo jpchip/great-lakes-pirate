@@ -319,3 +319,51 @@ describe('the port screen', () => {
     expect(sm.harbor?.hiring).toBeUndefined();
   });
 });
+
+describe('three jobs at Duluth (plan 18 piece G)', () => {
+  it('pays the transit warehouse nine dollars and the flour house eight, and builds the right Standing', () => {
+    const s = setup();
+    const purse = s.state.player.purse;
+    s.honest('job.transit', 'port.duluth');
+    expect(s.state.player.purse - purse).toBeGreaterThanOrEqual(900 + 100);
+    expect(s.state.player.standing?.['company.bellwether_transit']).toBe(2);
+    const f = setup();
+    const before = f.state.player.purse;
+    f.honest('job.flour_house', 'port.duluth');
+    expect(f.state.player.purse - before).toBeGreaterThanOrEqual(800 + 100);
+    // No company: port Standing only (after two honest shifts).
+    expect(Object.keys(f.state.player.standing ?? {}).some((k) => k.startsWith('company.'))).toBe(
+      false,
+    );
+  });
+
+  it('allows one shift a day across all the jobs', () => {
+    const s = setup();
+    // At the counter on foot the clock doesn't run: the foreman's day is taken all the same.
+    const lines = s.jobs.manifest('job.freight_house').lines.map((l) => ({ count: l.actual }));
+    s.jobs.work('port.duluth', 'job.freight_house', lines, { counter: true });
+    expect(s.jobs.refusal('job.transit')).toBe('busy');
+    expect(s.jobs.work('port.duluth', 'job.transit', [])).toContain('already worked');
+    nextDay(s);
+    expect(s.jobs.refusal('job.transit')).toBeUndefined();
+  });
+
+  it('names every foreman in the hiring line, and works the winter through at the most-worked job', () => {
+    const s = setup();
+    const line = s.jobs.hiring('port.duluth') ?? '';
+    expect(line).toContain('foremen');
+    expect(line).toContain('Bellwether transit warehouse');
+    expect(line).toContain('Zenith flour house');
+    s.honest('job.flour_house', 'port.duluth');
+    nextDay(s);
+    s.jobs.workWinter('port.duluth');
+    expect(s.state.jobs!.hands['job.flour_house']!.shifts).toBeGreaterThan(1);
+    expect(s.state.jobs!.hands['job.freight_house']).toBeUndefined();
+  });
+
+  it('lets Duluth skim two lines at each job', () => {
+    for (const id of ['job.freight_house', 'job.transit', 'job.flour_house']) {
+      expect(gameJobs().byId.get(id)?.skimPerShift).toBe(2);
+    }
+  });
+});

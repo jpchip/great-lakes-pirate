@@ -119,7 +119,11 @@ describe('jobs data', () => {
 
   it('indexes the jobs by port', () => {
     expect(jobsAt(defs, 'port.bayfield').map((j) => j.id)).toEqual(['job.hollister']);
-    expect(jobsAt(defs, 'port.duluth').map((j) => j.id)).toEqual(['job.freight_house']);
+    expect(jobsAt(defs, 'port.duluth').map((j) => j.id)).toEqual([
+      'job.freight_house',
+      'job.transit',
+      'job.flour_house',
+    ]);
     expect(() => jobDef(defs, 'job.nope')).toThrow();
   });
 });
