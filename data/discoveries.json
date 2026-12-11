@@ -486,18 +486,6 @@
           "The Duluth brothers have a stone works up past Port Wing, on Quarry Point. They barge it across to the finishers."
         ]
       }
-    },
-    {
-      "id": "anchorage.flag_river_bar",
-      "kind": "anchorage",
-      "name": "Inside the Flag River bar",
-      "at": {
-        "lat": 46.783,
-        "lon": -91.39
-      },
-      "radiusM": 400,
-      "hidden": true,
-      "text": "No pier yet at the Flag River, and only shoal water over the bar. Inside it you lie hidden from the lake, and a cutter that watches you go in can't follow."
     }
   ],
   "legends": [

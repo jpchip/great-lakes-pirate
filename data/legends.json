@@ -126,15 +126,18 @@
         "place": "Quarry Point, Port Wing",
         "name": "the ground by the old survey pin",
         "clueFirst": true,
-        "works": { "poi": "poi.quarry", "at": { "lat": 46.792, "lon": -91.402 }, "facingDeg": 0 }
+        "works": {
+          "poi": "poi.quarry",
+          "at": {
+            "lat": 46.792,
+            "lon": -91.402
+          },
+          "facingDeg": 0
+        }
       },
       "cashCents": [90000, 140000],
       "found": "Under the pin, a tarred ammunition box: {cash} in gold eagles, and a Port Wing plat with half the lots marked SOLD.",
-      "told": "No curse on Quarry Point: Gilchrist sold the lots in '93, trusted no bank after the Panic, buried the money by his own survey pin and drowned with the Ella Dahl in '98.",
-      "rewards": {
-        "chart": ["anchorage.flag_river_bar"],
-        "text": "Gilchrist's plat marks the soundings over the Flag River bar."
-      }
+      "told": "No curse on Quarry Point: Gilchrist sold the lots in '93, trusted no bank after the Panic, buried the money by his own survey pin and drowned with the Ella Dahl in '98."
     }
   ]
 }

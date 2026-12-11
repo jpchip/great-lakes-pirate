@@ -7,7 +7,6 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ChartProjection, chartToZone, type Geo } from '../src/core/coords';
 import { portWingJump } from '../src/debug/jump-panel';
-import { discoveriesFile } from '../src/sim/discovery/discovery';
 import { LEGENDS } from '../src/sim/legends/legends';
 import { salvageFile } from '../src/sim/salvage';
 import { loadZoneTerrain, type LoadedZone } from '../src/sim/terrain/load';
@@ -50,11 +49,7 @@ describe.skipIf(!baked)('the Port Wing secret on the Siskiwit Bay bake', () => {
     expect(zone.terrain.depthAt(p.x, p.z)).toBeLessThan(GRAPPLE_M);
   });
 
-  it('keeps the Flag River bar anchorage and the jump spawn in water', () => {
-    const bar = discoveriesFile().places.find((x) => x.id === 'anchorage.flag_river_bar');
-    if (!bar) throw new Error('no bar');
-    const p = at(bar.at);
-    expect(zone.terrain.depthAt(p.x, p.z)).toBeGreaterThan(2.5);
+  it('starts the dev jump in water', () => {
     const [x = 0, z = 0] = (portWingJump().spawn ?? '').split(',').map(Number);
     expect(zone.terrain.depthAt(x, z)).toBeGreaterThan(2.5);
   });
