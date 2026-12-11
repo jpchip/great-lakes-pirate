@@ -303,7 +303,9 @@ export function attachJobs(opts: JobsOptions): GameJobs {
       untilText: `This holds until ${aboutDate(knowledgeUntil(rules, w))}.`,
       ...(k.rounds ? { watchmen: names.map((n) => `${n} walks his rounds: you know them.`) } : {}),
       ...(k.stock ? { stock } : {}),
-      ...(face ? { face: `${names.join(' and ')} knows your face.` } : {}),
+      ...(face
+        ? { face: `${names.join(' and ')} ${names.length > 1 ? 'know' : 'knows'} your face.` }
+        : {}),
     };
   };
 

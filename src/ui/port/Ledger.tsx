@@ -172,8 +172,11 @@ function StandingGroup({
 }
 
 function Standing({ ledger }: { ledger: LedgerSnapshot }) {
-  const ports = ledger.standing.filter((s) => s.kind === 'port');
-  const companies = ledger.standing.filter((s) => s.kind === 'company');
+  // Highest Standing first, then by name, so the ones you've earned lead each list.
+  const byStanding = (a: LedgerStandingRow, b: LedgerStandingRow): number =>
+    b.value - a.value || a.name.localeCompare(b.name);
+  const ports = ledger.standing.filter((s) => s.kind === 'port').sort(byStanding);
+  const companies = ledger.standing.filter((s) => s.kind === 'company').sort(byStanding);
   if (!ports.length && !companies.length) {
     return <Empty text="No standing with any port or company yet." />;
   }
@@ -455,24 +458,29 @@ function ByGood({ ledger }: { ledger: LedgerSnapshot }) {
 }
 
 /** Fame and Wanted (plan 13 §12; Phase 5 piece E), at the top of the Standing page. */
-/** Winter work done at the warehouses (plan 18 §11): shifts, wages and the foreman's word. */
+/** Winter work done at the warehouses (plan 18 §11): one tidy card per job, then what you know. */
 function WinterWork({ w }: { w: WinterWorkSnapshot }) {
+  const plural = (n: number): string => `${n} shift${n === 1 ? '' : 's'}`;
   return (
     <section class="ledger-winter-work" data-testid="ledger-winter-work">
       <h3>Winter work</h3>
-      <ul class="ledger-list">
-        {w.rows.map((r) => (
-          <li key={r.job} data-testid="ledger-winter-row">
-            <strong>{r.name}</strong>: {r.shifts} shift{r.shifts === 1 ? '' : 's'} ({r.honest}{' '}
-            honest), {r.earnedText} earned. {r.word}.
-            {r.fired ? ' Let go: barred from this job.' : ''}
-            {r.report ? ` ${r.report}` : ''}
-            {r.open ? '' : ' The work is over for the season.'}
-          </li>
-        ))}
-      </ul>
+      {w.rows.map((r) => (
+        <div key={r.job} class="winter-job" data-testid="ledger-winter-row">
+          <div class="winter-job-head">
+            <strong>{r.name}</strong>
+            <span class="hud-num">{r.earnedText}</span>
+          </div>
+          <div class="port-dim">
+            {plural(r.shifts)}, {r.honest} honest
+            {r.open ? '' : ' · over for the season'}
+          </div>
+          <div>{r.word}.</div>
+          {r.fired && <div>Let go: barred from this job.</div>}
+          {r.report && <div>{r.report}</div>}
+        </div>
+      ))}
       {w.known.map((k) => (
-        <div key={k.job} class="ledger-known" data-testid="ledger-known">
+        <div key={k.job} class="winter-job" data-testid="ledger-known">
           <h4 class="ledger-subhead">{k.title}</h4>
           <ul class="ledger-list">
             {k.watchmen?.map((n) => (
@@ -483,7 +491,7 @@ function WinterWork({ w }: { w: WinterWorkSnapshot }) {
             ))}
             {k.face && <li>{k.face}</li>}
           </ul>
-          <p class="port-dim">{k.untilText}</p>
+          <div class="port-dim">{k.untilText}</div>
         </div>
       ))}
       {w.lost.length > 0 && (
@@ -495,10 +503,11 @@ function WinterWork({ w }: { w: WinterWorkSnapshot }) {
           ))}
         </ul>
       )}
-      <p class="port-dim">
-        {w.totals.shifts} shift{w.totals.shifts === 1 ? '' : 's'} in all, {w.totals.earnedText}{' '}
-        earned.
-      </p>
+      {w.rows.length > 1 && (
+        <p class="port-dim">
+          {plural(w.totals.shifts)} in all, {w.totals.earnedText} earned.
+        </p>
+      )}
     </section>
   );
 }
@@ -600,8 +609,8 @@ export function Ledger({ ledger, here }: { ledger: LedgerSnapshot; here?: string
           <Empty text="No rumors heard yet." />
         ))}
       {tab === 'standing' && ledger.law && <LawPage law={ledger.law} />}
-      {tab === 'standing' && ledger.winterWork && <WinterWork w={ledger.winterWork} />}
       {tab === 'standing' && <Standing ledger={ledger} />}
+      {tab === 'standing' && ledger.winterWork && <WinterWork w={ledger.winterWork} />}
       {tab === 'ambitions' && ambitions && (
         <AmbitionsPage ambitions={ambitions.ambitions} actions={ambitions.actions} />
       )}
