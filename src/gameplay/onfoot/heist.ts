@@ -1072,11 +1072,11 @@ export function createHeist(opts: HeistOptions): Heist {
     params(base) {
       if (!carrying) return base;
       const c = defs.loot.carry;
-      const strong = has(c.strongBack.perk) ? c.strongBack.speed : 1;
+      const strong = has(c.strongBack.perk) ? c.strongBack : { walk: 1, run: 1 };
       return {
         ...base,
-        walkSpeed: base.walkSpeed * Math.min(1, c.walk * strong),
-        runSpeed: base.runSpeed * Math.min(1, c.run * strong),
+        walkSpeed: base.walkSpeed * Math.min(1, c.walk * strong.walk),
+        runSpeed: base.runSpeed * Math.min(1, c.run * strong.run),
       };
     },
     contents(mark, t) {
