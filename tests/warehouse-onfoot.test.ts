@@ -55,8 +55,7 @@ describe('job marks (data)', () => {
     );
     for (const job of jobs)
       for (const b of job.buildings) {
-        if (b === 'hollister_warehouse' || b === 'packing_house' || b === 'freight_house')
-          expect(names, b).toContain(`watchman.${b}`);
+        expect(names, b).toContain(`watchman.${b}`);
       }
   });
 });

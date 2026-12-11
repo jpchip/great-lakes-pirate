@@ -23,7 +23,7 @@ import {
  */
 
 export type HireRefusal = 'closed' | 'barred' | 'wanted' | 'grudge' | 'burned' | 'feud';
-export type ShiftRefusal = HireRefusal | 'hours' | 'worked' | 'fired';
+export type ShiftRefusal = HireRefusal | 'hours' | 'worked' | 'fired' | 'busy';
 
 export interface HireContext {
   window: JobWindow | undefined;
@@ -70,6 +70,8 @@ export function shiftRefusal(
   const h = shiftHours(defs.rules, ctx.t);
   if (!h.canStart) return 'hours';
   if (hand?.lastDay === h.day) return 'worked';
+  // One shift a day in all: another job's foreman has the day already (plan 18 section 3).
+  if (Object.values(state.hands).some((o) => o.lastDay === h.day)) return 'busy';
   return undefined;
 }
 

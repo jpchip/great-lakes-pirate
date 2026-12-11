@@ -26,6 +26,7 @@ export const SHIFT_REFUSALS: Record<ShiftRefusal, (foreman: string) => string> =
   fired: (f) => `${f} has let you go.`,
   hours: (f) => `${f} takes on hands from seven till noon.`,
   worked: (f) => `${f} has nothing more for you this week.`,
+  busy: (f) => `${f} has no work for a man who's already worked a shift this week.`,
 };
 
 export const TALLY_REFUSALS: Record<TallyRefusal, string> = {
