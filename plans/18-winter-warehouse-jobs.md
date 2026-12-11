@@ -279,7 +279,7 @@ A new winter clears `hands` and keeps `barred` (for good), `totals` and still-cl
 - **Conduct inside warehouses.** Keeping the foreman's mark outside the door avoids touching `conduct.ts` until piece E.
 - **Layout edits** need a navmesh rebake and reachability tests.
 - **A latch loop** (shift, latch, rob, repeat): bounded by +40 suspicion per robbery and the two-day restock; watch in playtest. The bot's latch-and-rob loop reaches 4 robberies at most before the foreman lets you go (suspicion 40, 35, 70, 100).
-- **Skim and switch.** Skim at one Duluth job until fired, then work the others for the weeks left. The bot says a skimmer still earns less than an honest winter, but the barring is per job, not per port; if the playtest shows it matters, refuse hire at a port where a hand was let go this winter (not built; not in Jared's decision on barring).
+- **Skim and switch.** Decided (Jared, 2026-12-11): a firing bars you from that job only, not from other jobs, so working another job after being let go is allowed. The bot shows a skimmer still earns less than an honest winter.
 - **Hollister feud:** gated by refusing hire at `refuses`; check `hollister-feud.test.ts`.
 
 ## 15. Cut list (in order)

@@ -38,7 +38,7 @@ On the frozen Harbor tab, **Work the winter through** should show weeks left and
 ## 7. Questions I want your read on
 - **Pay:** an honest winter is $100 to $200 (about $170 to $195 for 20 weeks). Too much, too little, or fine against a $20 to $60 voyage?
 - **Carry length (plan 18 question 10):** 4 crates a shift over 14 to 20 shifts. Tedious, or about right?
-- **Skim and switch:** get let go at one Duluth job, then work another. Is that a loophole you mind? The fix would be refusing hire at the port after a firing.
+- **Skim and switch:** get let go at one Duluth job, then work another. Jared decided this is allowed (a firing bars only that job).
 - Anything on the Warehouse sheet still unclear?
 
 Known gaps: no Playwright specs, a flour-house burglary does not raise its foreman's suspicion, no hush logbook line, no shift sound, and leaving the landing mid-carry lets it lapse at 18:00.
