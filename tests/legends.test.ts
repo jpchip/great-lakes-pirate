@@ -408,6 +408,15 @@ describe('legends in the game', () => {
     expect(steps.filter((s) => s.done).length).toBe(3);
   });
 
+  it('keeps the Townsite Money dig for the lead: no prompt until the tale or a clue', () => {
+    const spots = spotSet('legend.townsite_money', 'dig');
+    const { legends, discovery } = setup({ spots });
+    expect(legends.prompt({ x: 11, y: 2, z: 10 })).toBeUndefined();
+    legends.giveClue('clue.townsite_letter');
+    expect(discovery.leads.some((l) => l.id === 'legend.townsite_money')).toBe(true);
+    expect(legends.prompt({ x: 11, y: 2, z: 10 })?.text).toMatch(/^Dig /);
+  });
+
   it('reads a mark with F, and digs at the spot with F held, paying out', () => {
     const spots = spotSet('legend.quarry_payroll', 'dig');
     const { legends, state, notices, seen, papers, discovery } = setup({ spots });

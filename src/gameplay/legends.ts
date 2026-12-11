@@ -330,6 +330,14 @@ export function attachLegends(deps: LegendsDeps): GameLegends {
       for (const spot of placed.spots) {
         if (isDone(spot)) continue;
         if (Math.hypot(at.x - spot.x, at.z - spot.z) > LEGEND_RULES.reachM) continue;
+        // A dig kept for a clue isn't offered to someone who's heard nothing of it.
+        const kept = legendDef(spot.legend)?.spot;
+        if (
+          kept?.kind === 'chart' &&
+          kept.clueFirst &&
+          !findLead(deps.discovery.leads, spot.legend)
+        )
+          continue;
         const floor =
           spot.kind === 'cave' && spot.cave
             ? Math.max(spot.y, deps.iceTop?.(spot.cave) ?? -Infinity)

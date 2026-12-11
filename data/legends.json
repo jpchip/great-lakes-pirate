@@ -125,6 +125,7 @@
         },
         "place": "Quarry Point, Port Wing",
         "name": "the ground by the old survey pin",
+        "clueFirst": true,
         "works": { "poi": "poi.quarry", "at": { "lat": 46.792, "lon": -91.402 }, "facingDeg": 0 }
       },
       "cashCents": [90000, 140000],
