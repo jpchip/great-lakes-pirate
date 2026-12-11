@@ -77,6 +77,8 @@ export interface ConductInputs {
   carryingLoot?: boolean;
   /** A drawn tool (cosh, knife) is in hand. */
   armed?: boolean;
+  /** Buildings you are working in for a foreman (plan 18): no trespass there. */
+  workIn?: ReadonlySet<string>;
 }
 
 /** Night for conduct: the guards' own day test (daylight under half). */
@@ -111,7 +113,7 @@ export function conduct(map: ConductMap, i: ConductInputs): Conduct {
       ? 'armed'
       : i.carryingLoot
         ? 'loot'
-        : (areaReason(area, i.hour, i.night) ??
+        : ((area && i.workIn?.has(area.id) ? undefined : areaReason(area, i.hour, i.night)) ??
           (i.crouching || i.gait === 'sneak'
             ? 'skulking'
             : i.night && i.gait === 'run'

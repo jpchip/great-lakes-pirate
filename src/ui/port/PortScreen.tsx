@@ -84,6 +84,7 @@ export interface PortActions {
   payHarbor?(kind: 'fine' | 'bribe'): string | undefined;
   /** Frozen in (piece K): lay her up and let the winter pass until the ice goes out. */
   layUp?(): string | undefined;
+  workWinter?(): string | undefined;
   /** Letters at the harbor master's (Phase 9 piece A): one opened, and one answered. */
   readLetter?(key: string): void;
   answerLetter?(key: string, choice: string): string | undefined;
@@ -103,6 +104,7 @@ export interface PortActions {
   /** Winter work (plan 18): sign a tally sheet for a job's week, or run the clock on to seven. */
   workShift?(job: string, entries: readonly TallyEntry[]): string | undefined;
   waitForShift?(): string | undefined;
+  skipCarry?(job: string): string | undefined;
   makeGood?(job: string): string | undefined;
   fetchLost?(index: number): string | undefined;
 }

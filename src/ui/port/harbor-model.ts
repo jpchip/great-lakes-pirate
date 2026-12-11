@@ -73,6 +73,8 @@ export interface HarborSnapshot {
    * April 21", and she can be laid up here till then. Undefined while the harbor's open.
    */
   frozenUntil?: string | undefined;
+  /** Frozen in with the foreman's work open (plan 18 section 4): work the winter through, then lay up. */
+  workWinter?: { label: string; warn?: string } | undefined;
   /** The foreman is taking on hands (plan 18): a line, and a link to the Warehouse tab. */
   hiring?: string | undefined;
   /**

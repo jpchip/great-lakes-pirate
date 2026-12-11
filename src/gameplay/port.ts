@@ -127,7 +127,16 @@ export interface PortControlOptions {
   jobs?:
     | Pick<
         GameJobs,
-        'snapshot' | 'hiring' | 'work' | 'waitForShift' | 'ledger' | 'makeGood' | 'fetchLost'
+        | 'snapshot'
+        | 'hiring'
+        | 'work'
+        | 'waitForShift'
+        | 'ledger'
+        | 'makeGood'
+        | 'fetchLost'
+        | 'skipCarry'
+        | 'winterQuote'
+        | 'workWinter'
       >
     | undefined;
   /** The pier a berth belongs to, from the zone's berths. */
@@ -324,8 +333,16 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     if (opts.law) {
       snap.harbor = opts.law.harbor(port);
       if (snap.harbor) snap.tabs.splice(snap.tabs.indexOf('ledger'), 0, 'harbor');
-      if (snap.harbor && opts.winter && !shop)
+      if (snap.harbor && opts.winter && !shop) {
         snap.harbor.frozenUntil = opts.winter.frozenUntil(port);
+        const q = snap.harbor.frozenUntil ? opts.jobs?.winterQuote(port) : undefined;
+        if (q) {
+          snap.harbor.workWinter = {
+            label: `Work the winter through (${q.weeks} weeks, about ${formatCents(q.cents)})`,
+            ...(q.lostHidden ? { warn: 'The spring count will find any crate you put by.' } : {}),
+          };
+        }
+      }
       if (snap.harbor && opts.winter?.iceRoad) snap.harbor.iceRoad = opts.winter.iceRoad(port);
       if (snap.harbor && opts.events && !shop) {
         snap.harbor.letters = opts.events.letters();
@@ -766,6 +783,14 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         refresh();
         return r;
       },
+      workWinter() {
+        const port = openPort;
+        if (!port || !opts.winter || !opts.jobs) return 'The harbor master is out.';
+        const worked = opts.jobs.workWinter(port);
+        const r = opts.winter.layUp(port);
+        refresh();
+        return [worked, r].filter(Boolean).join(' ');
+      },
       readLetter(key) {
         opts.events?.readLetter(key);
         refresh();
@@ -794,7 +819,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       workShift(job, entries) {
         const port = openPort;
         if (!port || !opts.jobs) return 'The warehouse is shut.';
-        const r = opts.jobs.work(port, job, entries);
+        const r = opts.jobs.work(port, job, entries, { counter: !!shop });
         // The day went by behind the screen: arrival notices belong to the arrival.
         notices = [];
         if (economy.defs.markets.has(port)) note(port);
@@ -812,6 +837,15 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const port = openPort;
         if (!port || !opts.jobs) return 'The warehouse is shut.';
         const r = opts.jobs.fetchLost(port, index);
+        refresh();
+        return r;
+      },
+      skipCarry(job) {
+        const port = openPort;
+        if (!port || !opts.jobs) return 'The warehouse is shut.';
+        const r = opts.jobs.skipCarry(job);
+        notices = [];
+        if (economy.defs.markets.has(port)) note(port);
         refresh();
         return r;
       },

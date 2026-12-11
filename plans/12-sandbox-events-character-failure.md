@@ -83,6 +83,8 @@ Perks are modest. They shape the early game and playstyle but never decide a run
 ## 4. Ambitions (optional goals) & Voluntary Endings
 
 ### 4.1 Ambitions
+
+> [Plan 18](18-winter-warehouse-jobs.md) adds `ambition.winter_hand` and the events `event.foreman_hiring`, `event.hand_let_go` and `event.foreman_letter`.
 - A catalog of optional goals. The player can **pin up to 3** to track on the HUD and in the journal. Completing one gives a small reward (money, a curio, Fame) plus a newspaper mention.
 - **Logbook marks (decided):** finished goals are not a separate badge tray. Each completed Ambition (and onboarding milestones like the Captain's First Week) earns a **themed mark** in the journal, same ink-and-paper voice as the ledger: a bank draft for wealth, a WANTED clipping for infamy, a freight agent's seal for trade, and so on. The player can clear a mark from the ledger; the deed stays in the daily logbook. Pinned Ambitions on the HUD are unchanged.
 

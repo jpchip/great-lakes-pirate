@@ -144,6 +144,15 @@
       "logbook": "Walked the ice road across the channel, boughs on either hand and the lake gone still under foot."
     },
     {
+      "id": "ambition.winter_hand",
+      "category": "trade",
+      "name": "A winter's hand",
+      "text": "Work ten honest shifts in a warehouse through the winter",
+      "goal": { "kind": "counter", "counter": "winterShifts", "target": 10 },
+      "reward": { "cents": 2500 },
+      "logbook": "Ten honest weeks on the warehouse floor, and every crate counted."
+    },
+    {
       "id": "ambition.two_hideouts",
       "category": "builder",
       "name": "Two hideouts",

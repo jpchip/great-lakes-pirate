@@ -615,6 +615,8 @@ The shipyard, upgrades and repairs are recorded in [plan 10 §17](10-ship-upgrad
 
 ## 22. Phase 4 Piece F: Contracts and Standing (2026-11-02)
 
+> Winter warehouse wages and Standing are set against these ceilings in [plan 18](18-winter-warehouse-jobs.md) §5.3 (piece H confirms the numbers).
+
 **Goal** (§16.4, piece F): `contracts.json` templates and the freight agent's offers by port and season (§5.2), with deposits, deadlines, rush and mail variants and company contracts; Standing per port and company and what it opens in Phase 4; contract cargo marked, and selling it the once-per-company theft raising `ContractStolen`. Plus a contracts bot in the balance harness against the §5.3 target.
 
 **Result:** dock at Duluth, open the **Freight agent** tab, take 13 CU of kerosene for the Gogebic & Lake Shore's ore dock, sail it to Ashland, and the agent pays you and hands the deposit back as you come alongside. Screenshots are in the project files (`contracts/`).

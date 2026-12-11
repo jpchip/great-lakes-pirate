@@ -55,8 +55,7 @@ describe('job marks (data)', () => {
     );
     for (const job of jobs)
       for (const b of job.buildings) {
-        if (b === 'hollister_warehouse' || b === 'packing_house' || b === 'freight_house')
-          expect(names, b).toContain(`watchman.${b}`);
+        expect(names, b).toContain(`watchman.${b}`);
       }
   });
 });
@@ -85,7 +84,13 @@ describe.each(['bayfield', 'duluth'])('%s job marks (baked ground)', (id) => {
     for (const job of jobs.filter((j) => j.district === `district.${id}`)) {
       const counter = model.mark(job.mark);
       const spot = keeperSpot(counter);
-      for (const p of [counter, spot, model.mark(job.cacheMark ?? '')]) {
+      for (const p of [
+        counter,
+        spot,
+        model.mark(job.cacheMark ?? ''),
+        model.mark(job.pickupMark ?? ''),
+        model.mark(job.stackMark ?? ''),
+      ]) {
         const to = { x: p.x, y: model.floorAt(p.x, p.z), z: p.z };
         expect(nav.findPath(from, to).length, `${job.id} ${p.x},${p.z}`).toBeGreaterThan(0);
       }
@@ -104,5 +109,31 @@ describe('stock words', () => {
     expect(stockWords({ crates: {}, cashCents: 0, documents: false, locked: false })).toBe(
       'nothing',
     );
+  });
+});
+
+describe('working in a building for the foreman (conduct)', () => {
+  it('is not trespass while a carry is on, and is otherwise', async () => {
+    const { conduct, rectConductMap } = await import('../src/gameplay/onfoot/conduct');
+    const map = rectConductMap([
+      {
+        id: 'hollister_warehouse',
+        kind: 'private',
+        rect: { minX: 0, maxX: 10, minZ: 0, maxZ: 10 },
+      },
+    ]);
+    const base = {
+      at: { x: 5, z: 5 },
+      gait: 'walk' as const,
+      crouching: false,
+      swimming: false,
+      hour: 9,
+      night: false,
+    };
+    expect(conduct(map, base).reason).toBe('trespass');
+    expect(conduct(map, { ...base, workIn: new Set(['hollister_warehouse']) }).reason).toBe(
+      undefined,
+    );
+    expect(conduct(map, { ...base, workIn: new Set(['saloon']) }).reason).toBe('trespass');
   });
 });

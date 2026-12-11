@@ -190,6 +190,20 @@ export function Harbor({
             >
               Lay up until the ice goes out
             </button>
+            {h.workWinter && (
+              <>
+                <button
+                  type="button"
+                  class="menu-button"
+                  data-testid="harbor-work-winter"
+                  title="The foreman keeps you on all winter at a lower wage: no bonuses, and no new knowledge."
+                  onClick={() => setMessage(actions.workWinter?.())}
+                >
+                  {h.workWinter.label}
+                </button>
+                {h.workWinter.warn && <p class="menu-note">{h.workWinter.warn}</p>}
+              </>
+            )}
           </div>
         )}
         <ul class="harbor-notes">

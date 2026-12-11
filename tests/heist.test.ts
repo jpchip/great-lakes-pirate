@@ -19,6 +19,7 @@ import {
   type HeistEvent,
   type HeistHooks,
 } from '../src/gameplay/onfoot/heist';
+import { startCarry, stackCrate, takeUp } from '../src/gameplay/onfoot/shift-carry';
 import type { Stealth, StealthEvent } from '../src/gameplay/onfoot/stealth';
 import type { Pockets } from '../src/gameplay/onfoot/tools';
 import { createWatch, type Watch } from '../src/gameplay/onfoot/watch';
@@ -379,6 +380,113 @@ describe.skipIf(!baked)('locks, loot and carrying in Bayfield', () => {
     expect(s.heist.dropped[0]?.lost).toMatchObject({ job: 'job.hollister' });
     s.stand(cache.x, cache.z);
     expect(s.prompt()?.label ?? '').not.toMatch(/you put by/);
+  });
+
+  it('the foreman’s crates are work: no theft, no stock taken, no stowing, stacked at the stack', () => {
+    const state = startCarry({
+      job: 'job.hollister',
+      building: 'hollister_warehouse',
+      good: 'good.salt',
+      owner: 'company.hollister_fish',
+      crates: 2,
+      boltS: 1.5,
+      leaveM: 6,
+      latchKnown: true,
+      endAt: NIGHT + 99999,
+    });
+    const ended: string[] = [];
+    let seen = false;
+    const places = {
+      pickup: { x: -38.5, z: -23.5 },
+      stack: { x: -21, z: -16.5 },
+      door: { x: -21, z: -14 },
+    };
+    const s = scene({
+      at: NOON,
+      hooks: {
+        work: () => ({
+          state,
+          places,
+          seen: () => seen,
+          ended: () => ended.push(state.outcome ?? ''),
+        }),
+      },
+    });
+    s.stand(places.pickup.x, places.pickup.z);
+    expect(s.prompt()?.label).toMatch(/^Take up a crate for the foreman/);
+    s.hold(0.8);
+    expect(s.heist.carrying).toMatchObject({ good: 'good.salt', work: { job: 'job.hollister' } });
+    expect(s.events.map((e) => e.type)).not.toContain('ItemStolen');
+    expect(s.stock['good.salt']).toBeUndefined();
+    // Work, not loot: the watch does not call it loot.
+    s.step();
+    expect(s.watch.conduct?.reason).not.toBe('loot');
+    // Away from the stack it cannot be put down or stowed.
+    s.stand(-30, -24);
+    expect(s.prompt()?.label).toBe('Take the crate to the stack');
+    s.press();
+    expect(s.heist.carrying).toBeDefined();
+    expect(s.heist.dropped).toHaveLength(0);
+    s.stand(places.stack.x, places.stack.z);
+    expect(s.prompt()?.label).toBe('Stack the crate');
+    s.press();
+    expect(state.stacked).toBe(1);
+    expect(s.heist.carrying).toBeUndefined();
+    // The second crate, then the bolt.
+    s.stand(places.pickup.x, places.pickup.z);
+    s.hold(0.8);
+    s.stand(places.stack.x, places.stack.z);
+    s.press();
+    expect(state.phase).toBe('bolt');
+    s.stand(places.door.x, places.door.z - 1.2);
+    expect(s.prompt()?.label).toMatch(/^Slip the bolt/);
+    seen = true;
+    s.hold(0.5);
+    expect(state.outcome).toBe('seen');
+    expect(ended).toEqual(['seen']);
+    expect(s.commits).toEqual([]);
+  });
+
+  it('slips the bolt when held out of sight', () => {
+    const state = startCarry({
+      job: 'job.hollister',
+      building: 'hollister_warehouse',
+      good: 'good.salt',
+      owner: undefined,
+      crates: 1,
+      boltS: 1.5,
+      leaveM: 6,
+      latchKnown: true,
+      endAt: NIGHT + 99999,
+    });
+    takeUp(state);
+    stackCrate(state);
+    const ended: string[] = [];
+    const s = scene({
+      at: NOON,
+      hooks: {
+        work: () => ({
+          state,
+          places: { pickup: { x: 0, z: 0 }, stack: { x: -21, z: -16.5 }, door: { x: -21, z: -14 } },
+          seen: () => false,
+          ended: () => ended.push(state.outcome ?? ''),
+        }),
+      },
+    });
+    s.stand(-21, -15);
+    expect(s.heist.hold01({ player: s.player, gameSeconds: NOON })).toBe(0);
+    s.hold(1.0);
+    expect(state.phase).toBe('bolt');
+    s.hold(1.5);
+    expect(state.outcome).toBe('slipped');
+    expect(ended).toEqual(['slipped']);
+  });
+
+  it('a latched door is unlocked that night only', () => {
+    const s = scene();
+    s.world.doors['hollister_warehouse.door0'] = { how: 'picked', night: nightOf(NIGHT) };
+    expect(s.heist.locked('hollister_warehouse.door0', NIGHT)).toBe(false);
+    expect(s.heist.locked('hollister_warehouse.door0', NIGHT + 86400)).toBe(true);
   });
 
   it('a crate put down can be picked up again; into the lake, it is gone', () => {

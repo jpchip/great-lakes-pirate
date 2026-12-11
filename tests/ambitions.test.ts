@@ -65,6 +65,7 @@ const UNPRINTED = new Set([
   'ambition.money_in_the_bank',
   'ambition.a_fortune',
   'ambition.two_hideouts',
+  'ambition.winter_hand',
 ]);
 
 describe('the ambitions catalog', () => {
