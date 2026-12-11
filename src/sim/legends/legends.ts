@@ -325,7 +325,22 @@ export function placeLegends(
         marks.push({ clue: c.id, name: c.source.name, x: mx, y: heightAt(mx, land.z), z: land.z });
       }
       pads.push({ id: def.id, name: s.place, x: land.x, z: land.z });
-      islands.push(padIsland(def.id, s.place, pieces, land.x, land.z));
+      const pad = padIsland(def.id, s.place, pieces, land.x, land.z);
+      // A prefab beside the dig, on its own ground (the Quarry Point works).
+      const worksDef = s.works ? poiDef(s.works.poi) : undefined;
+      const worksAt = s.works ? toZone(s.works.at) : undefined;
+      const worksLand = worksAt ? landNear(worksAt.x, worksAt.z, heightAt, 0.5, 60) : undefined;
+      if (s.works && worksDef && worksLand) {
+        const placed = placePoi(
+          worksDef,
+          { id: `${def.id}_works`, x: worksLand.x, z: worksLand.z, facingDeg: s.works.facingDeg },
+          { x0: 0, z0: 0 },
+          heightAt,
+        );
+        pad.pieces.push(...placed.pieces);
+        pad.marks = placed.marks;
+      }
+      islands.push(pad);
     }
   }
 

@@ -22,6 +22,7 @@ import {
   pickedClean,
   progressOf,
   SALVAGE_RULES,
+  salvageFile,
   seenOnBottom,
   wreckClaim,
   type CastResult,
@@ -106,7 +107,7 @@ export interface SalvageDeps {
   ctx: GameContext;
   law: GameLaw;
   economy: Pick<GameEconomy, 'defs' | 'capacity' | 'syncLoad'>;
-  discovery: Pick<GameDiscovery, 'knows' | 'chart' | 'giveCurio' | 'lead'>;
+  discovery: Pick<GameDiscovery, 'knows' | 'chart' | 'giveCurio' | 'lead' | 'leadMarks'>;
   seed: string;
   /** The loaded zone, when there's one to work in (not an arena). */
   zone(): { id: string; frame: ZoneFrame } | undefined;
@@ -525,7 +526,11 @@ export function attachSalvage(deps: SalvageDeps): GameSalvage {
         if (deps.discovery.knows(s.id)) continue;
         const distM = Math.hypot(s.x - ship.x, s.z - ship.z);
         const depthM = s.deep ? Number.POSITIVE_INFINITY : depthOf(s);
-        if (seenOnBottom(rules, { distM, depthM, hsM, daylight, visibilityM })) {
+        // A wreck kept for a tale isn't seen from afar on the bottom until the tale's been
+        // heard; the lead line's spike right over her still finds her.
+        const tale = salvageFile().historical.find((h) => h.id === s.id)?.tale;
+        const told = !tale || deps.discovery.leadMarks().some((m) => m.id === tale);
+        if (told && seenOnBottom(rules, { distM, depthM, hsM, daylight, visibilityM })) {
           if (deps.discovery.chart(s.id, 'sight')) out.push(s.id);
         } else if (depthSpike(rules, distM) > 0) {
           if (deps.discovery.chart(s.id, 'sounding')) out.push(s.id);

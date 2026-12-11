@@ -140,6 +140,31 @@
       ],
       "lore": "The schooner-barge Antelope, an old sidewheeler cut down to a tow, sprang a leak under the tug's line and went down north of Michigan Island in 1897 with her coal. She lies far deeper than any grapple reaches: a diver's work.",
       "confidence": "verify"
+    },
+    {
+      "id": "wreck.ella_dahl",
+      "name": "Ella Dahl",
+      "classText": "stone scow",
+      "lost": "1898-11-08",
+      "at": {
+        "lat": 46.7943,
+        "lon": -91.392
+      },
+      "where": "off the Port Wing Quarry",
+      "cargo": [
+        {
+          "good": "good.brownstone",
+          "qty": 30
+        }
+      ],
+      "papers": {
+        "name": "a tin dispatch box",
+        "text": "A tin dispatch box under the scow's stern: a Port Wing plat, a surveyor's sketch of the quarry, and a pencilled line, \"third notch, by the derricks.\"",
+        "lead": "legend.townsite_money"
+      },
+      "lore": "The stone scow Ella Dahl, brownstone from the Port Wing Quarry for the Duluth finishers, swamped in a northeast blow in November 1898. Her master, a land agent named Gilchrist, was aboard.",
+      "confidence": "invented",
+      "tale": "legend.townsite_money"
     }
   ],
   "seeded": {

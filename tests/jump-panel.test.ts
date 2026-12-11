@@ -6,6 +6,7 @@ import {
   launchParams,
   lightJump,
   PENDING_JUMP_KEY,
+  portWingJump,
   siteJump,
   storePendingJump,
   zoneJump,
@@ -87,6 +88,14 @@ describe('jump links', () => {
       entry: 'west',
     });
     expect(zoneJump('zone.apostles')).toEqual({ zone: 'zone.apostles' });
+  });
+
+  it('the Port Wing link starts in the Siskiwit zone at a spot inside its bake', () => {
+    const link = portWingJump();
+    expect(link.zone).toBe('zone.siskiwit');
+    const [x, z] = (link.spawn ?? '').split(',').map(Number);
+    expect(Math.abs(x ?? 9e9)).toBeLessThan(1536);
+    expect(Math.abs(z ?? 9e9)).toBeLessThan(1536);
   });
 });
 

@@ -173,5 +173,26 @@
     },
     "text": "A pencilled line on the daymark's leg: \"Sounding gear under the cairn. Mind the shoal.\"",
     "from": "the daymark"
+  },
+  {
+    "id": "clue.townsite_letter",
+    "lead": "legend.townsite_money",
+    "source": {
+      "kind": "document",
+      "district": "district.duluth"
+    },
+    "text": "A land office letter dated June '93: Mr. Gilchrist \"declines to bank the Port Wing lot money in this city, and says he knows a safer place than any vault.\"",
+    "from": "papers in a Duluth desk"
+  },
+  {
+    "id": "clue.townsite_pin",
+    "lead": "legend.townsite_money",
+    "source": {
+      "kind": "pad",
+      "legend": "legend.townsite_money",
+      "name": "the surveyor's pin"
+    },
+    "text": "An iron survey pin, older than the Engineers' stakes of '99, with three file notches, and the ground round it trodden by someone who came back more than once.",
+    "from": "Port Wing Quarry"
   }
 ]

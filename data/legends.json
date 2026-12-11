@@ -112,6 +112,32 @@
       "curio": "curio.nameboard",
       "found": "Dug in above the camp, under a spruce stump, the copycat's hoard: {cash}, and the gilded nameboard he took off his own ship to stay unknown.",
       "told": "Every copycat keeps a hoard near his camp. His crew talks once he's beaten."
+    },
+    {
+      "id": "legend.townsite_money",
+      "name": "The Townsite Money",
+      "spot": {
+        "kind": "chart",
+        "zone": "zone.siskiwit",
+        "at": {
+          "lat": 46.7905,
+          "lon": -91.3985
+        },
+        "place": "Port Wing Quarry",
+        "name": "the ground by the old survey pin",
+        "clueFirst": true,
+        "works": {
+          "poi": "poi.quarry",
+          "at": {
+            "lat": 46.792,
+            "lon": -91.402
+          },
+          "facingDeg": 0
+        }
+      },
+      "cashCents": [90000, 140000],
+      "found": "Under the pin, a tarred ammunition box: {cash} in gold eagles, and a Port Wing plat with half the lots marked SOLD.",
+      "told": "No curse at the Port Wing Quarry: Gilchrist sold the lots in '93, trusted no bank after the Panic, buried the money by his own survey pin and drowned with the Ella Dahl in '98."
     }
   ]
 }

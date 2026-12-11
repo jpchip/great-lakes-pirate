@@ -41,6 +41,10 @@ export const legendSpotSchema = z.discriminatedUnion('kind', [
     /** The pad's own name, for its landing. */
     place: z.string().min(1),
     name: z.string().min(1),
+    /** The dig prompt waits for the lead: the tale heard or a clue found, none by stumbling. */
+    clueFirst: z.boolean().optional(),
+    /** A prefab set on the pad's ground, beside the dig (the Quarry Point works). */
+    works: z.object({ poi: idOf('poi'), at: geoSchema, facingDeg: z.number() }).optional(),
   }),
   /** Searched for at a cave's mark, at the dark of the moon or on the ice. */
   z.object({

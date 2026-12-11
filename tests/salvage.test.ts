@@ -325,6 +325,33 @@ describe('salvage in the game', () => {
     ).toMatch(/Grappled/);
   });
 
+  it('a wreck kept for a tale is found by sounding over her, or by sight once the tale is heard', () => {
+    const g = setup();
+    const ella = must(g.salvage.old.find((w) => w.id === 'wreck.ella_dahl'));
+    // Close, but not over her: she's on the bottom in plain view, yet unseen before the rumor.
+    g.goTo({ lat: ella.at.lat + 0.003, lon: ella.at.lon });
+    expect(g.salvage.look()).not.toContain('wreck.ella_dahl');
+    expect(g.discovery.knows('wreck.ella_dahl')).toBe(false);
+    // The saloon tale opens the lead; then she's seen.
+    g.discovery.lead({
+      id: 'legend.townsite_money',
+      kind: 'legend',
+      title: 'The Townsite Money',
+      where: 'near Port Wing',
+      center: ella.at,
+      radiusM: 4000,
+      clue: { text: 'A tale.', from: 'saloon talk in Duluth' },
+    });
+    expect(g.salvage.look()).toContain('wreck.ella_dahl');
+  });
+
+  it('a wreck kept for a tale is still found by sailing right over her', () => {
+    const g = setup();
+    const ella = must(g.salvage.old.find((w) => w.id === 'wreck.ella_dahl'));
+    g.goTo(ella.at);
+    expect(g.salvage.look()).toContain('wreck.ella_dahl');
+  });
+
   it('takes time: each cast passes the game clock', () => {
     const g = setup();
     g.goTo(must(g.salvage.old.find((w) => w.id === 'wreck.lucerne')).at);
