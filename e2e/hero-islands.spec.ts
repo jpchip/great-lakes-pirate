@@ -45,7 +45,7 @@ const here = (page: Page): Promise<Here> =>
 test('lands on each hero island and walks a little way', async ({ page }) => {
   test.setTimeout(300_000);
   const errors = collectErrors(page);
-  await page.goto('/?renderer=null&debug&play&newrun=deckhand');
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand&weather=calm');
   await page.waitForFunction(() => '__glpIslands' in window);
   await page.keyboard.press('Escape');
   await page.evaluate(() => (window as unknown as Hooks).__glpFoot.hour(10));

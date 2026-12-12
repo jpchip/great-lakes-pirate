@@ -46,6 +46,17 @@ test('a warning shot bangs, splashes and starts the chase; she strikes and is gr
   await page.keyboard.press('KeyW');
   await expect(body).toHaveAttribute('data-audio', 'running');
 
+  // The cue attribute holds only the latest cue, and a quick surrender can overwrite the splash
+  // before a poll sees it: record every value it takes.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __cues: string[] }).__cues = seen;
+    new MutationObserver(() => {
+      const v = document.body.getAttribute('data-combat-cue');
+      if (v && seen[seen.length - 1] !== v) seen.push(v);
+    }).observe(document.body, { attributes: true, attributeFilter: ['data-combat-cue'] });
+  });
+
   const fired = await page.evaluate((id) => {
     const w = window as unknown as Hooks;
     w.__glpCombat.arm('weapon.swivel', 'bow');
@@ -56,7 +67,11 @@ test('a warning shot bangs, splashes and starts the chase; she strikes and is gr
   expect(fired.ok).toBe(true);
   await expect(body).toHaveAttribute('data-chase', '2');
   // The ball falls in the lake a few seconds later.
-  await expect(body).toHaveAttribute('data-combat-cue', 'impact water', { timeout: 20_000 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __cues: string[] }).__cues), {
+      timeout: 20_000,
+    })
+    .toContain('impact water');
 
   // More shots across her bow until her master strikes: her crew calls out.
   await expect
