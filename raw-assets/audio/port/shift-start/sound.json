@@ -1,0 +1,11 @@
+{
+  "id": "sfx.port.shift-start",
+  "name": "shift-start",
+  "description": "The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "port-audio"
+  ],
+  "source": "source.mp3"
+}
