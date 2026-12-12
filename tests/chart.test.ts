@@ -140,6 +140,8 @@ describe('course plotting', () => {
   it('refuses a course to the zone the ship is already in', () => {
     const inApostles = at(46.75, -90.8);
     expect(planCourse(geo, inApostles, [bayfield]).problem).toBe('insideDestination');
+    // Still has legs to time, so the HUD can show an ETA for it.
+    expect(planCourse(geo, inApostles, [bayfield]).legs.length).toBeGreaterThan(0);
   });
 
   it('matches the gazetteer: Duluth to Bayfield is a long half-day sail', () => {

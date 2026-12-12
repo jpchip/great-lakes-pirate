@@ -499,7 +499,9 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           ? durationText(
               remainingSeconds(session.voyage, session.wind, ship) + (session.detourS ?? 0),
             )
-          : course && !course.problem && course.legs.length > 0
+          : course &&
+            (!course.problem || course.problem === 'insideDestination') &&
+            course.legs.length > 0
             ? durationText(estimateSeconds(course, session.wind, ship))
             : undefined;
         const h = hour();

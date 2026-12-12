@@ -1121,7 +1121,8 @@ export class ChartView {
       ctx.lineWidth = 2;
       ctx.stroke();
     });
-    if (lastLeg && !course.problem) this.drawDestination(lastLeg.to, frame.etaLabel);
+    if (lastLeg && (!course.problem || course.problem === 'insideDestination'))
+      this.drawDestination(lastLeg.to, frame.etaLabel);
   }
 
   /** The controller's crosshair, on top of everything the chart draws. */
