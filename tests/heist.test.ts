@@ -447,6 +447,45 @@ describe.skipIf(!baked)('locks, loot and carrying in Bayfield', () => {
     expect(s.commits).toEqual([]);
   });
 
+  it('a finished carry is not trespass until you step out of the warehouse', () => {
+    const state = startCarry({
+      job: 'job.hollister',
+      building: 'hollister_warehouse',
+      good: 'good.salt',
+      owner: undefined,
+      crates: 1,
+      boltS: 1.5,
+      leaveM: 6,
+      latchKnown: false,
+      endAt: NOON + 99999,
+    });
+    const places = {
+      pickup: { x: -38.5, z: -23.5 },
+      stack: { x: -21, z: -16.5 },
+      door: { x: -21, z: -14 },
+    };
+    let live = true;
+    const s = scene({
+      at: NOON,
+      hooks: {
+        work: () =>
+          live ? { state, places, seen: () => false, ended: () => void (live = false) } : undefined,
+      },
+    });
+    s.stand(places.pickup.x, places.pickup.z);
+    s.hold(0.8);
+    s.stand(places.stack.x, places.stack.z);
+    s.press();
+    expect(state.phase).toBe('done');
+    expect(s.heist.workBuildings()?.has('hollister_warehouse')).toBe(true);
+    s.step();
+    expect(s.watch.conduct?.reason).not.toBe('trespass');
+    // Out in the street the grace is over.
+    s.stand(-26, -10);
+    s.step();
+    expect(s.heist.workBuildings()).toBeUndefined();
+  });
+
   it('slips the bolt when held out of sight', () => {
     const state = startCarry({
       job: 'job.hollister',
