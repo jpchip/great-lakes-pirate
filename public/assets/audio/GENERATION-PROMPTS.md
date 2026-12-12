@@ -1,6 +1,6 @@
 # Prompts for the still-synthesized sounds
 
-Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One entry per sound (variants like `step-dirt-1/2` share a prompt). **166 files in 150 entries.**
+Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One entry per sound (variants like `step-dirt-1/2` share a prompt). **166 files in 150 entries, plus 6 new warehouse sounds that have no file yet.**
 
 ## How to use these
 
@@ -760,6 +760,59 @@ Files: `step-squeak-1`, `step-squeak-2` · current length 0.4 s · was: *A foots
 Files: `wind` · current length 16.0 s · was: *Winter wind over the ice and the bare shore: dry and hollow, a moan rising and falling, drifting snow hissing*
 
 > Winter wind over the ice and the bare shore: dry and hollow, a moan rising and falling, drifting snow hissing. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 16.0 seconds.
+
+
+## Warehouse jobs (new, not in the game yet)
+
+These sounds do not exist as files yet. Generating them is the same flow as the others (`npm run audio:eleven -- --only port/shift-start`, then `npm run audio:review` and Apply); Apply creates the raw folder, `sound.json` (from the `Wiring:` line) and the manifest entry. `shift-start` and `shift-end` are the follow-up from the winter warehouse jobs plan ("no shift sound", plan 18 playtest). Nothing plays them until a cue is wired in `src/audio/port-audio.ts` after the 0.10.0 freeze.
+
+### `port/shift-start`
+Files: `shift-start` · current length 3.0 s (target; no file yet) · was: *The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading*
+Wiring: id `sfx.port.shift-start` · oneshot · bus sfx · bundle `port-audio`
+
+> The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.
+
+*Notes: A warehouse shift beginning (foreman rings in the hands at the counter). No voices or footsteps; one small bell only.*
+
+### `port/shift-end`
+Files: `shift-end` · current length 3.5 s (target; no file yet) · was: *The quitting bell at the end of a warehouse shift: a small brass handbell rung in slower, tired strokes, four of them spaced out, the last left to ring and fade away*
+Wiring: id `sfx.port.shift-end` · oneshot · bus sfx · bundle `port-audio`
+
+> The quitting bell at the end of a warehouse shift: a small brass handbell rung in slower, tired strokes, four of them spaced out, the last left to ring and fade away. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.
+
+*Notes: A warehouse shift ending (carry stage paid or the day running out). Deliberately slower and lower-feeling than shift-start so the two are told apart by ear.*
+
+### `port/tally-chalk`
+Files: `tally-chalk` · current length 1.2 s (target; no file yet) · was: *Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke*
+Wiring: id `sfx.port.tally-chalk` · oneshot · bus sfx · bundle `port-audio`
+
+> Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.
+
+*Notes: The foreman counting the stack at the sheet. No voice.*
+
+### `port/recount`
+Files: `recount` · current length 2.5 s (target; no file yet) · was: *A foreman recounting stacked wooden crates: knuckles rapping on crate boards, a lid lifted and dropped back, a crate shoved a few inches across planks, a pencil tapping twice*
+Wiring: id `sfx.port.recount` · oneshot · bus sfx · bundle `port-audio`
+
+> A foreman recounting stacked wooden crates: knuckles rapping on crate boards, a lid lifted and dropped back, a crate shoved a few inches across planks, a pencil tapping twice. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.5 seconds.
+
+*Notes: The recount at the end of a carry, when the count is checked. No voice, no counting aloud.*
+
+### `port/watchman-rounds`
+Files: `watchman-rounds` · current length 3.5 s (target; no file yet) · was: *A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off*
+Wiring: id `sfx.port.watchman-rounds` · oneshot · bus sfx · bundle `port-audio`
+
+> A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.
+
+*Notes: The watchman passing, so a player hiding in the stacks can hear him come and go. No voice, no cough.*
+
+### `port/warehouse-room` (loop)
+Files: `warehouse-room` · current length 12.0 s (target; no file yet) · was: *The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip*
+Wiring: id `amb.port.warehouse-room` · loop · bus ambience · bundle `port-audio`
+
+> The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 12.0 seconds.
+
+*Notes: Room tone while on foot inside a warehouse in winter. No stove crackle, no voices.*
 
 
 ## Musical pieces (use a music generator, not an SFX one)

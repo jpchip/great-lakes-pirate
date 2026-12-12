@@ -42,6 +42,9 @@ out of git and does not block on review:
    chosen take into `raw-assets/audio/`, updates provenance, runs `build.ts` for that folder,
    and updates `CREDITS.md`.
 
+A prompt entry with a `Wiring:` line is for a sound that has no file yet: Apply creates its raw
+folder and `sound.json` from that line (id, kind, bus, bundle), then builds it as usual.
+
 Musical stingers and beds in the prompts file are skipped (use the Music API separately).
 `npm run audio:synth` does not overwrite folders whose provenance `source` is not `procedural`.
 

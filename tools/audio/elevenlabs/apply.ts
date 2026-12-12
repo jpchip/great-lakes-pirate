@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   unlinkSync,
@@ -45,9 +46,31 @@ function removeOtherSources(dir: string, keep: string): void {
   }
 }
 
-function installSource(category: string, file: string, takePath: string, prompt: string): void {
+function installSource(
+  category: string,
+  file: string,
+  takePath: string,
+  prompt: string,
+  entry?: PromptEntry,
+): void {
   const dir = join(RAW_AUDIO, category, file);
-  if (!existsSync(dir)) throw new Error(`missing raw folder ${category}/${file}`);
+  if (!existsSync(dir)) {
+    // A sound that has no file yet: scaffold its folder from the entry's Wiring line.
+    const wiring = entry?.wiring;
+    if (!wiring) throw new Error(`missing raw folder ${category}/${file}`);
+    mkdirSync(dir, { recursive: true });
+    const hints: Record<string, unknown> = {
+      id: wiring.id,
+      name: file,
+      description: entry.prompt.split(/\. [A-Z]/)[0] ?? file,
+      kind: wiring.kind,
+      bus: wiring.bus,
+      ...(wiring.kind === 'loop' ? { loopCrossfadeS: 0 } : {}),
+      bundles: [wiring.bundle],
+      source: 'source.mp3',
+    };
+    writeFileSync(join(dir, 'sound.json'), JSON.stringify(hints, null, 2) + '\n');
+  }
   const destName = 'source.mp3';
   copyFileSync(takePath, join(dir, destName));
   removeOtherSources(dir, destName);
@@ -114,7 +137,7 @@ export function applyEntry(
       continue;
     }
     try {
-      installSource(entry.category, file, takePath, prompt);
+      installSource(entry.category, file, takePath, prompt, entry);
       const dir = join(RAW_AUDIO, entry.category, file);
       if (runBuild(dir)) {
         result.built.push(file);
