@@ -4,7 +4,8 @@ import { wageText } from '../src/ui/port/warehouse-model';
 
 describe('wage line', () => {
   const defs = gameJobs();
-  const job = defs.jobs[0]!;
+  const job = defs.jobs[0];
+  if (!job) throw new Error('no jobs');
   it('shows the base wage until the raise is earned', () => {
     expect(wageText(job)).toBe(`$${(job.wageCents / 100).toFixed(2)} a week`);
   });
