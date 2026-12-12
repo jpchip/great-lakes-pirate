@@ -1,4 +1,5 @@
 import { createWinterView, type WinterFrame } from './winter-view';
+import { createWorkSiteView, type WorkSiteFrame } from './work-site-view';
 import { createWildlifeView, type WildlifeFrameView } from './wildlife-view';
 import * as THREE from 'three';
 import type { DistrictModel } from '../../gameplay/district/district';
@@ -92,6 +93,8 @@ export interface FootFrame {
   /** Crates put down ashore, zone meters. */
   crates?:
     readonly { x: number; y: number; z: number; heading: number; good: string }[] | undefined;
+  /** The foreman's carry: crates left at the pickup and on the stack, zone meters. */
+  work?: WorkSiteFrame | undefined;
   /** The watch, zone meters (Phase 7 piece D's guards). */
   guards?: readonly GuardFrame[] | undefined;
   /** Winter on foot (Phase 9 piece M): the sled, your prints, the ice road. */
@@ -302,6 +305,8 @@ export function createFootView(
   group.add(winter.group);
   const wildlife = createWildlifeView(material);
   group.add(wildlife.group);
+  const workSite = createWorkSiteView(material);
+  group.add(workSite.group);
   const clock = { t: 0 };
 
   const guardGeo = new Map<string, THREE.BufferGeometry>();
@@ -412,6 +417,7 @@ export function createFootView(
       const c = frame.captain;
       wildlife.update(frame.wildlife, c, clock.t);
       placeCrates(frame.crates);
+      workSite.update(frame.work);
       // The crate shows while the carry pose does (swimming and the like drop it).
       const held = c.load && c.carrying && !c.swimming ? crateTint(c.load.good) : undefined;
       const body = figures.captain(captainLook(c.portrait, held));
@@ -472,6 +478,7 @@ export function createFootView(
       loadBox.geometry.dispose();
       figures.dispose();
       winter.dispose();
+      workSite.dispose();
       wildlife.dispose();
       for (const g of guardGeo.values()) g.dispose();
       lanternGeo.dispose();

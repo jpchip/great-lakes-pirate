@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   abandon,
   boltTick,
+  carryHint,
   carryOffer,
+  carrySite,
   leftDoor,
   settle,
   stackCrate,
@@ -98,5 +100,34 @@ describe('the carry stage', () => {
     expect(settle(s)).toEqual({ crates: 1, full: false, paid: true, latch: false });
     // Nothing more happens once it is done.
     expect(carryOffer(s, { x: 0, z: 0 }, places, 3, 0.8)).toBeUndefined();
+  });
+});
+
+describe('the carry site', () => {
+  it('follows the crates from the pickup to the stack and on to the bolt', () => {
+    const s = startCarry(plan());
+    expect(carrySite(s)).toEqual({ atPickup: 4, atStack: 0, next: 'pickup' });
+    expect(carryHint(s)).toMatch(/pickup/);
+    takeUp(s);
+    expect(carrySite(s)).toEqual({ atPickup: 3, atStack: 0, next: 'stack' });
+    expect(carryHint(s)).toMatch(/stack/);
+    stackCrate(s);
+    expect(carrySite(s)).toEqual({ atPickup: 3, atStack: 1, next: 'pickup' });
+    for (let i = 0; i < 3; i++) {
+      takeUp(s);
+      stackCrate(s);
+    }
+    expect(carrySite(s)).toEqual({ atPickup: 0, atStack: 4, next: 'door' });
+    expect(carryHint(s)).toMatch(/bolt/);
+  });
+
+  it('shows nothing once the carry is done', () => {
+    const s = startCarry(plan({ latchKnown: false }));
+    for (let i = 0; i < 4; i++) {
+      takeUp(s);
+      stackCrate(s);
+    }
+    expect(carrySite(s).next).toBeUndefined();
+    expect(carryHint(s)).toBeUndefined();
   });
 });
