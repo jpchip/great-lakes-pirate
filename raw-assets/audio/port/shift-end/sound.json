@@ -1,0 +1,11 @@
+{
+  "id": "sfx.port.shift-end",
+  "name": "shift-end",
+  "description": "The quitting bell at the end of a warehouse shift: a small brass handbell rung in slower, tired strokes, four of them spaced out, the last left to ring and fade away",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "port-audio"
+  ],
+  "source": "source.mp3"
+}

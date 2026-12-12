@@ -49,7 +49,7 @@ import { PLAYER_ID } from '../gameplay/combat';
 import { isLawShip } from '../gameplay/law-at-sea';
 import { TUG_ID } from '../gameplay/law-ships';
 import type { WorkSite } from './harbor-mix';
-import { PORT_AUDIO_BUNDLE, TradeCues } from './port-audio';
+import { PORT_AUDIO_BUNDLE, ShiftCues, TradeCues } from './port-audio';
 import { AudioMixer, placeListener, unlockAudio, type AudioPoint, type AudioState } from './mixer';
 import { MusicDirector, createStreamPlayer, type MusicPlayer } from './music';
 import { SailingSoundscape } from './sailing-audio';
@@ -103,6 +103,7 @@ export interface GameAudio {
   chartCues: ChartCues;
   harbor: HarborWorks;
   trade: TradeCues;
+  shift: ShiftCues;
   law: LawSounds;
   combat: CombatSounds;
   foot: FootSounds;
@@ -238,6 +239,11 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
   const harbor = new HarborWorks(mixer, bank);
   harbor.setSites(options.sites ?? []);
   const trade = new TradeCues(mixer, bank);
+  const shift = new ShiftCues(mixer, bank, trade, () => ({
+    nowS,
+    at: lastPose && { x: lastPose.at.x, z: lastPose.at.z },
+  }));
+  shift.captions = captions;
   const law = new LawSounds(mixer, bank);
   law.captions = captions;
   const combat = new CombatSounds(mixer, bank);
@@ -328,6 +334,13 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
 
   game.events.on('TradeCompleted', ({ totalCents }) => {
     if (running()) trade.paid(totalCents);
+  });
+  game.events.on('ShiftWorked', (e) => {
+    if (running()) shift.signed(e);
+  });
+  // The carry can lapse at 18:00 wherever you are: it is only heard on your feet.
+  game.events.on('ShiftCarryEnded', (e) => {
+    if (running() && outside && !active) shift.carryEnded(e);
   });
   game.events.on('StoresBought', ({ totalCents }) => {
     if (running()) trade.paid(totalCents);
@@ -710,6 +723,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
     chartCues,
     harbor,
     trade,
+    shift,
     law,
     combat,
     foot,

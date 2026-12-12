@@ -1,0 +1,20 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 12.0 seconds.",
+  "prompt": "The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 12.0 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "modifications": [],
+  "description": "The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip",
+  "durationS": 12,
+  "pipeline": [
+    "decoded to mono 48000 Hz",
+    "RMS-normalized toward -24 dB (+12.3 dB)",
+    "Opus 64 kbps mono in Ogg (ffmpeg libopus)"
+  ],
+  "inputHash": "4155db5df9974ff9"
+}

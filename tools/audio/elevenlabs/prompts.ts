@@ -14,12 +14,22 @@ export type PromptEntry = {
   loop: boolean;
   durationS: number;
   prompt: string;
+  /** For a sound with no raw folder yet: how Apply should scaffold its sound.json. */
+  wiring?: Wiring;
+};
+
+export type Wiring = {
+  id: string;
+  kind: 'oneshot' | 'loop';
+  bus: string;
+  bundle: string;
 };
 
 const HEADING = /^### `([^`]+)`(?: \(loop\))?/;
 const FILES_LINE = /^Files: (.+?) · current length /;
 const FILES_LINE_MUSIC = /^current length /;
 const DURATION = /current length (\d+(?:\.\d+)?) s/;
+const WIRING_LINE = /^Wiring: id `([^`]+)` · (oneshot|loop) · bus (\w+) · bundle `([^`]+)`/;
 const PROMPT_LINE = /^> (.+)$/;
 
 const MIN_DUR = 0.5;
@@ -41,6 +51,7 @@ export function parseGenerationPrompts(markdown: string): PromptEntry[] {
         files?: string[];
         durationS?: number;
         prompt?: string;
+        wiring?: Wiring;
       })
     | null = null;
 
@@ -54,6 +65,7 @@ export function parseGenerationPrompts(markdown: string): PromptEntry[] {
       loop: current.loop,
       durationS: clampDuration(current.durationS),
       prompt: current.prompt,
+      ...(current.wiring ? { wiring: current.wiring } : {}),
     });
   };
 
@@ -84,6 +96,17 @@ export function parseGenerationPrompts(markdown: string): PromptEntry[] {
       const dur = DURATION.exec(line);
       if (dur) current.durationS = Number(dur[1]);
       if (!current.files) current.files = [current.stem];
+      continue;
+    }
+
+    const wiringMatch = WIRING_LINE.exec(line);
+    if (wiringMatch) {
+      current.wiring = {
+        id: wiringMatch[1] ?? '',
+        kind: wiringMatch[2] === 'loop' ? 'loop' : 'oneshot',
+        bus: wiringMatch[3] ?? 'sfx',
+        bundle: wiringMatch[4] ?? '',
+      };
       continue;
     }
 

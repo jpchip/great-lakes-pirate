@@ -1,0 +1,21 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.",
+  "prompt": "Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "modifications": [],
+  "description": "Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke",
+  "durationS": 1.2,
+  "pipeline": [
+    "decoded to mono 48000 Hz",
+    "edge fades",
+    "peak-normalized toward -1 dB (+12.3 dB)",
+    "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
+  ],
+  "inputHash": "f206d633d00713ca"
+}

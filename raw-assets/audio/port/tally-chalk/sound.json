@@ -1,0 +1,11 @@
+{
+  "id": "sfx.port.tally-chalk",
+  "name": "tally-chalk",
+  "description": "Chalk on a slate board: four quick downward chalk strokes and a fifth stroke slashed across them, dry scratchy chalk with a tiny tick at the end of each stroke",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "port-audio"
+  ],
+  "source": "source.mp3"
+}

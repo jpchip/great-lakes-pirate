@@ -1,0 +1,21 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "prompt": "A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "modifications": [],
+  "description": "A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off",
+  "durationS": 3.48,
+  "pipeline": [
+    "decoded to mono 48000 Hz",
+    "edge fades",
+    "peak-normalized toward -1 dB (+13.5 dB)",
+    "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
+  ],
+  "inputHash": "930fe4e88f893173"
+}

@@ -1,0 +1,21 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "prompt": "The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "modifications": [],
+  "description": "The foreman's brass hand bell rung to start a warehouse shift: five brisk, even strokes of a small handbell, each ringing a moment, then the last one fading",
+  "durationS": 3,
+  "pipeline": [
+    "decoded to mono 48000 Hz",
+    "edge fades",
+    "peak-normalized toward -1 dB (+0.5 dB)",
+    "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
+  ],
+  "inputHash": "b6aee3b592d8adcf"
+}

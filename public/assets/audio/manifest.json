@@ -1095,6 +1095,36 @@
       "type": "audio",
       "url": "songs/saloon-night-duluth.ogg",
       "bytes": 319109
+    },
+    "sfx.port.shift-start": {
+      "type": "audio",
+      "url": "port/shift-start.ogg",
+      "bytes": 20682
+    },
+    "sfx.port.shift-end": {
+      "type": "audio",
+      "url": "port/shift-end.ogg",
+      "bytes": 22201
+    },
+    "sfx.port.tally-chalk": {
+      "type": "audio",
+      "url": "port/tally-chalk.ogg",
+      "bytes": 9804
+    },
+    "sfx.port.recount": {
+      "type": "audio",
+      "url": "port/recount.ogg",
+      "bytes": 16308
+    },
+    "sfx.port.watchman-rounds": {
+      "type": "audio",
+      "url": "port/watchman-rounds.ogg",
+      "bytes": 23269
+    },
+    "amb.port.warehouse-room": {
+      "type": "audio",
+      "url": "port/warehouse-room.ogg",
+      "bytes": 85944
     }
   },
   "bundles": {
@@ -1167,7 +1197,13 @@
       "ui.trade.coins-pile",
       "ui.ledger.close",
       "ui.ledger.open",
-      "ui.ledger.pen"
+      "ui.ledger.pen",
+      "sfx.port.shift-start",
+      "sfx.port.shift-end",
+      "sfx.port.tally-chalk",
+      "sfx.port.recount",
+      "sfx.port.watchman-rounds",
+      "amb.port.warehouse-room"
     ],
     "law-audio": [
       "sfx.law.gun",

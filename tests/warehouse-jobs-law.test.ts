@@ -414,6 +414,25 @@ describe('the carry stage and the latch (plan 18 piece E)', () => {
     expect(h.jobs.carry(D)).toBeUndefined();
   });
 
+  it('says on the bus whether a shift set the carry, and when the carry ends', () => {
+    const s = setup();
+    const worked: { carry?: boolean }[] = [];
+    const ended: { crates: number; outcome: string }[] = [];
+    s.ctx.events.on('ShiftWorked', (e) => worked.push(e));
+    s.ctx.events.on('ShiftCarryEnded', (e) => ended.push(e));
+    counter(s);
+    expect(worked[0]?.carry).toBe(true);
+    carryAll(s);
+    s.jobs.finishCarry('job.hollister');
+    expect(ended).toHaveLength(1);
+    expect(ended[0]).toMatchObject({ crates: 4, outcome: 'stacked' });
+    const h = setup();
+    const hw: { carry?: boolean }[] = [];
+    h.ctx.events.on('ShiftWorked', (e) => hw.push(e));
+    h.jobs.work('port.bayfield', 'job.hollister', h.sheet(false));
+    expect(hw[0]?.carry).toBe(false);
+  });
+
   it('pays a quarter a crate and counts a full carry double toward what you know', () => {
     const s = setup();
     counter(s);

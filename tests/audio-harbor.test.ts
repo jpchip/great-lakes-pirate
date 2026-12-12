@@ -18,7 +18,14 @@ import {
 } from '../src/audio/harbor-mix';
 import { HarborWorks, HARBOR_SOUND } from '../src/audio/harbor-audio';
 import type { AudioMixer, OneShot } from '../src/audio/mixer';
-import { PILE_CENTS, TradeCues, PORT_SOUND, coinCount } from '../src/audio/port-audio';
+import {
+  PILE_CENTS,
+  ShiftCues,
+  TradeCues,
+  PORT_SOUND,
+  WAREHOUSE_SOUND,
+  coinCount,
+} from '../src/audio/port-audio';
 import { SIGNAL_CAPTIONS, passingCaption } from '../src/audio/ship-whistles';
 import { HARBORS } from '../src/sim/harbors';
 import { peak, seeded } from '../tools/audio/lib/synth';
@@ -265,5 +272,84 @@ describe('harbor synthesis (Phase 4 piece J)', () => {
     };
     expect(window(1.5)).toBeGreaterThan(window(4.6) * 2);
     expect(window(ORE_DUMP.shutS)).toBeGreaterThan(window(4.6));
+  });
+});
+
+describe('the warehouse shift cues (plan 18)', () => {
+  const ids = [
+    ...Object.values(WAREHOUSE_SOUND),
+    ...PORT_SOUND.coins,
+    PORT_SOUND.pile,
+    PORT_SOUND.pen,
+  ];
+  const rig = (): { cues: ShiftCues; shots: OneShot[]; captions: CaptionFeed } => {
+    const { mixer, shots } = fakeMixer();
+    const bank = fakeBank(ids, 1.4);
+    // Name each buffer by its id, to read the order back.
+    for (const id of ids) bank.set(id, { duration: 1.4, id } as unknown as AudioBuffer);
+    const trade = new TradeCues(mixer, bank, seeded(3));
+    const cues = new ShiftCues(mixer, bank, trade, () => ({ nowS: 10, at: { x: 0, z: 0 } }));
+    const captions = new CaptionFeed();
+    cues.captions = captions;
+    return { cues, shots, captions };
+  };
+  const idOf = (s: OneShot): string => (s.buffer as unknown as { id: string }).id;
+
+  it('chalks, pays and rings the day out for an honest sheet at the port screen', () => {
+    const { cues, shots } = rig();
+    cues.signed({ payCents: 800, honest: true });
+    const order = shots.map(idOf);
+    expect(order[0]).toBe(WAREHOUSE_SOUND.chalk);
+    expect(order).not.toContain(WAREHOUSE_SOUND.recount);
+    expect(order).not.toContain(WAREHOUSE_SOUND.shiftStart);
+    const bell = shots.find((s) => idOf(s) === WAREHOUSE_SOUND.shiftEnd);
+    expect(bell?.bus).toBe('sfx');
+    expect(Math.max(...shots.map((s) => s.delay ?? 0))).toBe(bell?.delay);
+    expect(shots.some((s) => s.bus === 'ui')).toBe(true);
+  });
+
+  it('recounts after the chalk and before the coins when you skimmed', () => {
+    const { cues, shots } = rig();
+    cues.signed({ payCents: 800, honest: false });
+    const recount = shots.find((s) => idOf(s) === WAREHOUSE_SOUND.recount);
+    const firstCoin = shots.find((s) => PORT_SOUND.coins.includes(idOf(s) as never));
+    expect(recount?.delay).toBeGreaterThan(0);
+    expect(recount?.delay).toBeLessThan(firstCoin?.delay ?? 0);
+  });
+
+  it('rings the shift in at the counter on foot, and rings the winter batch out', () => {
+    const a = rig();
+    a.cues.signed({ payCents: 800, honest: true, carry: true });
+    expect(a.shots.map(idOf)).toContain(WAREHOUSE_SOUND.shiftStart);
+    expect(a.shots.map(idOf)).not.toContain(WAREHOUSE_SOUND.shiftEnd);
+    const b = rig();
+    b.cues.signed({ payCents: 9000, honest: true, batch: true });
+    expect(b.shots.map(idOf)).not.toContain(WAREHOUSE_SOUND.chalk);
+    expect(b.shots.map(idOf)).toContain(WAREHOUSE_SOUND.shiftEnd);
+  });
+
+  it('recounts the stack when a carry ends with crates, and only rings out when it has none', () => {
+    const a = rig();
+    a.cues.carryEnded({ crates: 4 });
+    expect(a.shots.map(idOf)).toEqual([WAREHOUSE_SOUND.recount, WAREHOUSE_SOUND.shiftEnd]);
+    const b = rig();
+    b.cues.carryEnded({ crates: 0 });
+    expect(b.shots.map(idOf)).toEqual([WAREHOUSE_SOUND.shiftEnd]);
+  });
+
+  it('captions the bell once it has rung', () => {
+    const { cues, captions } = rig();
+    cues.signed({ payCents: 800, honest: true, carry: true });
+    const view = captions.visible(13, { x: 0, z: 0 }, { x: 0, z: -1 });
+    expect(view.map((v) => v.text)).toContain("The foreman's bell: the shift begins");
+  });
+
+  it('starts every cue later by the offset it is given', () => {
+    const a = rig();
+    a.cues['trade'].paid(500);
+    const b = rig();
+    b.cues['trade'].paid(500, 2);
+    expect(b.shots.length).toBe(a.shots.length);
+    expect(b.shots[0]?.delay).toBeCloseTo((a.shots[0]?.delay ?? 0) + 2, 5);
   });
 });

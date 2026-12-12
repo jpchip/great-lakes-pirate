@@ -14,13 +14,15 @@ import {
   tension01,
   tensionGain,
   voiceRate,
+  WATCHMAN_GAP_S,
+  WATCHMAN_REACH_M,
   type BarkId,
   type GuardHeard,
   type PlaceMix,
 } from './foot-mix';
 import { LAW_SOUND } from './law-audio';
 import { PRIORITY, type AudioMixer, type AudioPoint } from './mixer';
-import { PORT_SOUND } from './port-audio';
+import { PORT_SOUND, WAREHOUSE_SOUND } from './port-audio';
 import { SOUND } from './sailing-audio';
 import type { BusId } from './settings';
 import type { Gait } from '../gameplay/onfoot/controller';
@@ -141,9 +143,12 @@ export interface FootFrame {
   frozen01?: number;
   /** The island you're walking, by its id in `islands.json` (piece Y). */
   island?: string | undefined;
+  /** The warehouse-kind building you are inside, by id. */
+  warehouse?: string | undefined;
 }
 
-type BedId = 'docks' | 'forest' | 'crickets' | 'room' | 'tune' | 'nightTune' | 'tension';
+type BedId =
+  'docks' | 'forest' | 'crickets' | 'room' | 'tune' | 'nightTune' | 'tension' | 'warehouse';
 
 interface Bed {
   sound: string;
@@ -163,6 +168,7 @@ const BEDS: Record<BedId, { sound: string; bus: BusId; level: number }> = {
   // "The Late Boat Waltz" by night (Phase 9 piece J), in the stage 1 bundle.
   nightTune: { sound: 'music.saloon.night', bus: 'music', level: 1.6 },
   tension: { sound: FOOT_SOUND.tension, bus: 'music', level: 2 },
+  warehouse: { sound: WAREHOUSE_SOUND.room, bus: 'ambience', level: 1 },
 };
 
 const BED_TAU_S = 0.6;
@@ -188,8 +194,10 @@ export class FootSounds {
       tune: 0,
       nightTune: 0,
       tension: 0,
+      warehouse: 0,
     } as Record<BedId, number>,
     barks: 0,
+    watchman: 0,
   };
   private readonly beds = new Map<BedId, Bed>();
   private frame: FootFrame | undefined;
@@ -200,6 +208,9 @@ export class FootSounds {
   private pickS = 0;
   private lastPick = 0;
   private spottedAtS = -Infinity;
+  /** Watchmen whose steps are in reach now, and when each last passed (the 45 s gap). */
+  private readonly watchmanIn = new Set<string>();
+  private readonly watchmanAt = new Map<string, number>();
 
   constructor(
     private readonly mixer: AudioMixer,
@@ -214,6 +225,8 @@ export class FootSounds {
     if (!active) {
       this.frame = undefined;
       this.wasSwimming = false;
+      this.watchmanIn.clear();
+      this.watchmanAt.clear();
       for (const id of [...this.beds.keys()]) this.dispose(id);
       for (const k of Object.keys(this.levels.beds) as BedId[]) this.levels.beds[k] = 0;
       this.levels.tension = 0;
@@ -521,6 +534,7 @@ export class FootSounds {
       windKn: f.windKn,
       rain01: f.rain01,
       saloon,
+      warehouse: !!f.warehouse,
       swimming: f.swimming,
     });
     this.bed('docks', mix.docks * (1 - (f.frozen01 ?? 0)), mix.docksLowpassHz, dt);
@@ -536,6 +550,39 @@ export class FootSounds {
     this.bed('tune', night ? 0 : tune, mix.saloonLowpassHz, dt, tunes.day);
     this.bed('nightTune', night ? tune : 0, mix.saloonLowpassHz, dt, tunes.night);
     this.bed('tension', tensionGain(tension), 12000, dt);
+    this.bed('warehouse', mix.warehouse, 12000, dt);
+    this.watchmen(f);
+  }
+
+  /** The night watchman going by outside the walls while you stand in a warehouse. */
+  private watchmen(f: FootFrame): void {
+    if (!f.warehouse || !f.inside) {
+      this.watchmanIn.clear();
+      return;
+    }
+    for (const g of f.guards) {
+      if (g.type !== 'npc.watchman' || g.state !== 'patrol') {
+        this.watchmanIn.delete(g.id);
+        continue;
+      }
+      const h = heardAt(Math.hypot(g.x - f.player.x, g.z - f.player.z), WATCHMAN_REACH_M, true);
+      if (!h) {
+        this.watchmanIn.delete(g.id);
+        continue;
+      }
+      const was = this.watchmanIn.has(g.id);
+      this.watchmanIn.add(g.id);
+      if (was || f.nowS - (this.watchmanAt.get(g.id) ?? -Infinity) < WATCHMAN_GAP_S) continue;
+      this.watchmanAt.set(g.id, f.nowS);
+      this.levels.watchman++;
+      this.levels.last = `${WAREHOUSE_SOUND.watchman} (${g.id})`;
+      this.play(WAREHOUSE_SOUND.watchman, 'sfx', 0.75 * h.gain, {
+        lowpassHz: h.lowpassHz,
+        at: { x: g.x, y: g.y + 1, z: g.z },
+        priority: PRIORITY.sfx,
+      });
+      this.caption(`foot.watchman.${g.id}`, `${g.name} passes on his rounds`, g);
+    }
   }
 
   /** True while the stealth layer plays: the open-water music has no place under it. */

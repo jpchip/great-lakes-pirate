@@ -11,7 +11,7 @@ describe('ElevenLabs GENERATION-PROMPTS parser', () => {
   const entries = parseGenerationPrompts(markdown);
 
   it('parses sound-effect entries only (excludes musical section)', () => {
-    expect(entries).toHaveLength(132);
+    expect(entries).toHaveLength(138);
   });
 
   it('parses variant file lists', () => {
@@ -23,6 +23,23 @@ describe('ElevenLabs GENERATION-PROMPTS parser', () => {
     const crickets = entries.find((e) => e.id === 'foot/crickets');
     expect(crickets?.loop).toBe(true);
     expect(crickets?.files).toEqual(['crickets']);
+  });
+
+  it('reads the wiring line of a sound with no file yet', () => {
+    const bell = entries.find((e) => e.id === 'port/shift-start');
+    expect(bell?.wiring).toEqual({
+      id: 'sfx.port.shift-start',
+      kind: 'oneshot',
+      bus: 'sfx',
+      bundle: 'port-audio',
+    });
+    const room = entries.find((e) => e.id === 'port/warehouse-room');
+    expect(room?.loop).toBe(true);
+    expect(room?.wiring?.kind).toBe('loop');
+  });
+
+  it('keeps every prompt within the ElevenLabs length limit', () => {
+    for (const e of entries) expect(e.prompt.length, e.id).toBeLessThanOrEqual(450);
   });
 
   it('clamps duration to the ElevenLabs API range', () => {
