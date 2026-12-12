@@ -2415,6 +2415,16 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
           const q = toZone(c.x, c.z);
           return { x: q.x, y: c.y, z: q.z, heading: headingToZone(c.heading), good: c.good };
         }),
+        work: (() => {
+          const w = watch?.heist?.workSite();
+          if (!w) return undefined;
+          const place = (p: { x: number; y: number; z: number; crates: number }) => ({
+            ...toZone(p.x, p.z),
+            y: p.y,
+            crates: p.crates,
+          });
+          return { good: w.good, pickup: place(w.pickup), stack: place(w.stack) };
+        })(),
         captain: {
           x: at.x,
           y,
@@ -2528,7 +2538,9 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
                     ? 'Get out of the cell, and reach your ship at the city dock before dawn'
                     : 'Reach your ship at the city dock before dawn',
               }
-            : undefined,
+            : watch?.heist?.workSite()
+              ? { oneChance: false, text: watch.heist.workSite()?.hint ?? '' }
+              : undefined,
       };
     },
     record(s) {

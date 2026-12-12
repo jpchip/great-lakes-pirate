@@ -161,3 +161,35 @@ export function settle(s: CarryState): CarrySettlement {
   const paid = s.outcome !== 'seen';
   return { crates: s.stacked, full, paid, latch: s.outcome === 'slipped' };
 }
+
+export interface CarrySite {
+  /** Crates still waiting at the pickup. */
+  atPickup: number;
+  /** Crates on the stack. */
+  atStack: number;
+  next: 'pickup' | 'stack' | 'door' | undefined;
+}
+
+/** What lies at the pickup and the stack, and where you go next. */
+export function carrySite(s: CarryState): CarrySite {
+  if (s.phase === 'done') return { atPickup: 0, atStack: s.stacked, next: undefined };
+  const atPickup = s.phase === 'carrying' ? s.plan.crates - s.stacked - (s.inArms ? 1 : 0) : 0;
+  const next = s.phase === 'bolt' ? 'door' : s.inArms ? 'stack' : 'pickup';
+  return { atPickup, atStack: s.stacked, next };
+}
+
+/** The line that tells you where to go next. */
+export function carryHint(s: CarryState): string | undefined {
+  const site = carrySite(s);
+  const n = s.plan.crates;
+  switch (site.next) {
+    case 'pickup':
+      return `Take a crate up at the pickup (${s.stacked} of ${n} stacked)`;
+    case 'stack':
+      return `Carry the crate to the stack (${s.stacked} of ${n} stacked)`;
+    case 'door':
+      return 'Slip the bolt at the side door, or walk off';
+    default:
+      return undefined;
+  }
+}

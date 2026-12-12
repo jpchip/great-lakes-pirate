@@ -27,6 +27,7 @@ import type { DistrictModel } from '../district/district';
 import type { BoxCollider } from './colliders';
 import type { CharacterState, ControllerParams } from './controller';
 import { withinHours } from './conduct';
+import { carryHint, carrySite } from './shift-carry';
 import type { Stealth } from './stealth';
 import type { OnFootTools, Pockets } from './tools';
 
@@ -230,10 +231,19 @@ export interface HeistContext {
   gameSeconds: number;
 }
 
+export interface WorkSite {
+  good: string;
+  pickup: { x: number; y: number; z: number; crates: number };
+  stack: { x: number; y: number; z: number; crates: number };
+  hint: string;
+}
+
 export interface Heist {
   readonly carrying: Crate | undefined;
   /** The buildings a carry stage works in now: conduct doesn't call them trespass. */
   workBuildings(): ReadonlySet<string> | undefined;
+  /** The foreman's carry, while one is on: what lies at the pickup and the stack, and the next step. */
+  workSite(): WorkSite | undefined;
   /** What F does here, if anything. */
   offer(ctx: HeistContext): HeistOffer | undefined;
   /** How far the held F has got, 0–1, for the HUD's ring (a part-picked lock shows its work). */
@@ -975,6 +985,25 @@ export function createHeist(opts: HeistOptions): Heist {
     workBuildings() {
       const w = hooks.work?.();
       return w && w.state.phase !== 'done' ? new Set([w.state.plan.building]) : undefined;
+    },
+    workSite() {
+      const w = hooks.work?.();
+      if (!w || w.state.phase === 'done') return undefined;
+      const hint = carryHint(w.state);
+      if (!hint) return undefined;
+      const site = carrySite(w.state);
+      const { pickup, stack } = w.places;
+      return {
+        good: w.state.plan.good,
+        pickup: {
+          x: pickup.x,
+          y: model.floorAt(pickup.x, pickup.z),
+          z: pickup.z,
+          crates: site.atPickup,
+        },
+        stack: { x: stack.x, y: model.floorAt(stack.x, stack.z), z: stack.z, crates: site.atStack },
+        hint,
+      };
     },
     offer(ctx) {
       const o = offerAt(ctx);
