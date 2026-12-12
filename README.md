@@ -39,7 +39,7 @@ The whole game is set on western Lake Superior. The other Great Lakes may come a
 
 ## Project status
 
-**Version 0.9.0 (Beta): Phase 9, Seasons & Secrets, is built.** It adds winter and ice, all 22 Apostles walkable, sea caves, wrecking, legends, poker, rivals, feuds, newspapers and endings. Phases 0–8 are done; Phase 10 (polish and release, ending at 1.0) is next. See the [changelog](CHANGELOG.md) for details and known limitations.
+**Version 0.10.0 (Beta): Phase 9, Seasons & Secrets, is built, with winter warehouse work added in 0.10.0.** It adds winter and ice, all 22 Apostles walkable, sea caves, wrecking, legends, poker, rivals, feuds, newspapers and endings. Phases 0–8 are done; Phase 10 (polish and release, ending at 1.0) is next. See the [changelog](CHANGELOG.md) for details and known limitations.
 
 The region is **western Lake Superior**: Duluth, Superior, Two Harbors, Ashland, Bayfield, Washburn, La Pointe, Siskiwit Bay and the Apostle Islands, with the Red Cliff Ojibwe community as a trading partner (Bad River's landing comes later).
 
