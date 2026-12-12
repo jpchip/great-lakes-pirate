@@ -242,6 +242,10 @@ export interface Heist {
   readonly carrying: Crate | undefined;
   /** The buildings a carry stage works in now: conduct doesn't call them trespass. */
   workBuildings(): ReadonlySet<string> | undefined;
+  /** The building you just finished carrying in: still no trespass until you step out of it. */
+  settledBuilding(): string | undefined;
+  /** You are out of it: trespass applies again. */
+  releaseSettled(): void;
   /** The foreman's carry, while one is on: what lies at the pickup and the stack, and the next step. */
   workSite(): WorkSite | undefined;
   /** What F does here, if anything. */
@@ -859,7 +863,10 @@ export function createHeist(opts: HeistOptions): Heist {
           `${work.state.stacked} of ${work.state.plan.crates} crates stacked` +
             (work.state.phase === 'bolt' ? ': slip the bolt at the side door' : ''),
         );
-        if (work.state.phase === 'done') work.ended();
+        if (work.state.phase === 'done') {
+          settledIn = work.state.plan.building;
+          work.ended();
+        }
         return;
       }
       case 'slipBolt':
@@ -978,13 +985,23 @@ export function createHeist(opts: HeistOptions): Heist {
 
   const rng = Rng.fromSeed(`${opts.seed}:heist:${model.layout.id}`);
 
+  /** The building a finished carry leaves you in, until you walk out of it. */
+  let settledIn: string | undefined;
+
   const self: Heist = {
     get carrying() {
       return carrying;
     },
     workBuildings() {
       const w = hooks.work?.();
-      return w && w.state.phase !== 'done' ? new Set([w.state.plan.building]) : undefined;
+      if (w && w.state.phase !== 'done') return new Set([w.state.plan.building]);
+      return settledIn ? new Set([settledIn]) : undefined;
+    },
+    settledBuilding() {
+      return settledIn;
+    },
+    releaseSettled() {
+      settledIn = undefined;
     },
     workSite() {
       const w = hooks.work?.();
@@ -1040,9 +1057,11 @@ export function createHeist(opts: HeistOptions): Heist {
         const r = boltTick(work.state, dt, down, work.seen());
         if (r === 'slipped') {
           hooks.notice?.('The bolt slides back');
+          settledIn = work.state.plan.building;
           work.ended();
         } else if (r === 'seen') {
           hooks.notice?.('A watchman sees you at the bolt');
+          settledIn = work.state.plan.building;
           work.ended();
         }
         return down || pressed;

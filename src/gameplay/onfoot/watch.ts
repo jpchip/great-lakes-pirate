@@ -467,6 +467,9 @@ export function createWatch(opts: WatchOptions): Watch {
         }
       }
       heist?.step({ player, gameSeconds: c.gameSeconds });
+      // A finished carry leaves you in the warehouse: honest work, not trespass, until you step out.
+      const settled = heist?.settledBuilding();
+      if (settled && conductMap.areaAt(p.x, p.z)?.id !== settled) heist?.releaseSettled();
       jailbreak?.step({ player, gameSeconds: c.gameSeconds }, dt);
       lastConduct = judge(conductMap, {
         at: p,
