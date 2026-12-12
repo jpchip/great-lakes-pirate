@@ -1,0 +1,12 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "The quitting bell at the end of a warehouse shift: a small brass handbell rung in slower, tired strokes, four of them spaced out, the last left to ring and fade away. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "prompt": "The quitting bell at the end of a warehouse shift: a small brass handbell rung in slower, tired strokes, four of them spaced out, the last left to ring and fade away. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "attribution": "Great Lakes Pirate contributors",
+  "modifications": []
+}

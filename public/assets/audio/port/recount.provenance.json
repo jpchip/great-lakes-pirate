@@ -1,0 +1,21 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "A foreman recounting stacked wooden crates: knuckles rapping on crate boards, a lid lifted and dropped back, a crate shoved a few inches across planks, a pencil tapping twice. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.5 seconds.",
+  "prompt": "A foreman recounting stacked wooden crates: knuckles rapping on crate boards, a lid lifted and dropped back, a crate shoved a few inches across planks, a pencil tapping twice. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 2.5 seconds.",
+  "date": "2026-12-12",
+  "license": "ElevenLabs paid plan (owned)",
+  "attribution": "Great Lakes Pirate contributors",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "modifications": [],
+  "description": "A foreman recounting stacked wooden crates: knuckles rapping on crate boards, a lid lifted and dropped back, a crate shoved a few inches across planks, a pencil tapping twice",
+  "durationS": 2.48,
+  "pipeline": [
+    "decoded to mono 48000 Hz",
+    "edge fades",
+    "peak-normalized toward -1 dB (-3.6 dB)",
+    "Opus 56 kbps mono in Ogg (ffmpeg libopus)"
+  ],
+  "inputHash": "0599d15af51e3a7a"
+}

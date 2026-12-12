@@ -1,0 +1,11 @@
+{
+  "id": "sfx.port.watchman-rounds",
+  "name": "watchman-rounds",
+  "description": "A night watchman walking his rounds in a plank-floored warehouse: slow heavy boot steps, a lantern bail creaking as it swings, a ring of keys jingling softly, steps fading off",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "port-audio"
+  ],
+  "source": "source.mp3"
+}

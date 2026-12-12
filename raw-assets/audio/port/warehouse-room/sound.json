@@ -1,0 +1,12 @@
+{
+  "id": "amb.port.warehouse-room",
+  "name": "warehouse-room",
+  "description": "The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip",
+  "kind": "loop",
+  "bus": "ambience",
+  "loopCrossfadeS": 0,
+  "bundles": [
+    "port-audio"
+  ],
+  "source": "source.mp3"
+}
