@@ -211,7 +211,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
   const now = (): number => ctx.state.environment.clock.gameSeconds;
   const today = (): number => dayAndHour(now()).day;
   /** The last sheet signed: shown for the rest of the day, not saved. */
-  const signed = new Map<string, { day: number; lines: string[] }>();
+  const signed = new Map<string, { day: number; lines: string[]; carryLine?: string }>();
   /** The night a burglary already bumped a job's suspicion (a burglary a night per job). */
   const bumped = new Map<string, number>();
   /** The carry stage set at the counter: lives until it ends, the shift's day does, or a reload. */
@@ -559,6 +559,19 @@ export function attachJobs(opts: JobsOptions): GameJobs {
     const done = settle(c.state);
     const credit = creditCarry(defs, st, id, done);
     ctx.state.player.purse += credit.payCents;
+    // The sheet's "crates to carry" line is over: say how the carrying went instead.
+    const sheet = signed.get(id);
+    if (sheet?.carryLine) {
+      const at = sheet.lines.indexOf(sheet.carryLine);
+      const after =
+        done.crates === 0
+          ? `You carried no crates for ${job.foreman.name}.`
+          : credit.payCents > 0
+            ? `You carried ${done.crates} of ${rules.carry.crates} crates for ${job.foreman.name}: paid ${formatCents(credit.payCents)}.`
+            : `You carried ${done.crates} of ${rules.carry.crates} crates for ${job.foreman.name}: no pay for it.`;
+      if (at >= 0) sheet.lines.splice(at, 1, after);
+      delete sheet.carryLine;
+    }
     if (done.crates > 0) {
       opts.notice?.(
         credit.payCents > 0
@@ -787,15 +800,16 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         takeFromContainer(job, l.good, t);
       }
       const lines = shiftResultLines(e);
+      let carryLine: string | undefined;
       if (carryPlan) {
-        lines.push(
+        carryLine =
           `${job.foreman.name} has ${rules.carry.crates} crates for you to carry to the stack by the door.` +
-            (handOf(jobId)?.rounds
-              ? ' You know the rounds: you could slip the bolt on your way out.'
-              : ''),
-        );
+          (handOf(jobId)?.rounds
+            ? ' You know the rounds: you could slip the bolt on your way out.'
+            : '');
+        lines.push(carryLine);
       }
-      signed.set(jobId, { day, lines });
+      signed.set(jobId, { day, lines, ...(carryLine ? { carryLine } : {}) });
       ctx.events.emit('ShiftWorked', {
         job: jobId,
         port,
