@@ -149,8 +149,10 @@ export function floorStacks(seed: string, m: Manifest, line: number): number[] {
   return out;
 }
 
-export function wageText(job: JobDef): string {
-  return `${formatCents(job.wageCents)} a week`;
+export function wageText(job: JobDef, raiseCents = 0): string {
+  return raiseCents > 0
+    ? `${formatCents(job.wageCents + raiseCents)} a week (raised)`
+    : `${formatCents(job.wageCents)} a week`;
 }
 
 /** The lines on the result card after a shift. */
@@ -209,7 +211,10 @@ export function jobView(src: JobViewSource): WarehouseJobView {
     id: job.id,
     name: job.name,
     foreman: job.foreman.name,
-    wageText: wageText(job),
+    wageText: wageText(
+      job,
+      (hand?.honest ?? 0) >= rules.pay.raise.afterHonest ? rules.pay.raise.cents : 0,
+    ),
     day: src.day,
     skimLimit: refusal ? 0 : job.skimPerShift,
     report: src.report,
