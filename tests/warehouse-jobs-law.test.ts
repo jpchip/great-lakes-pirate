@@ -446,6 +446,18 @@ describe('the carry stage and the latch (plan 18 piece E)', () => {
     expect(s.jobs.carry(D)).toBeUndefined();
   });
 
+  it('swaps the "crates to carry" line on the sheet for how the carrying went', () => {
+    const s = setup();
+    counter(s);
+    const lines = () => s.jobs.snapshot('port.bayfield', 'job.hollister')!.jobs[0]!.result ?? [];
+    expect(lines().join(' ')).toContain('crates for you to carry');
+    carryAll(s);
+    s.jobs.finishCarry('job.hollister');
+    const after = lines().join(' ');
+    expect(after).not.toContain('crates for you to carry');
+    expect(after).toContain('You carried 4 of 4 crates');
+  });
+
   it('slips the bolt: the door is unlocked that night only, and no pick is needed', () => {
     const s = setup();
     s.jobs.work('port.bayfield', 'job.hollister', s.sheet(false));
