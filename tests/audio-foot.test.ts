@@ -20,13 +20,14 @@ import {
   tension01,
   tensionGain,
   voiceRate,
+  WATCHMAN_GAP_S,
   type PlaceInputs,
   DEFAULT_SALOON_TUNES,
   saloonTunes,
 } from '../src/audio/foot-mix';
 import { LAW_SOUND } from '../src/audio/law-audio';
 import type { AudioMixer, OneShot } from '../src/audio/mixer';
-import { PORT_SOUND } from '../src/audio/port-audio';
+import { PORT_SOUND, WAREHOUSE_SOUND } from '../src/audio/port-audio';
 import { SOUND } from '../src/audio/sailing-audio';
 import { footstepRadiusM, SURFACE_NOISE, type Surface } from '../src/gameplay/onfoot/noise';
 import { peak } from '../tools/audio/lib/synth';
@@ -92,7 +93,13 @@ function fakeBank(): Map<string, AudioBuffer> {
   for (const g of STEP_GROUNDS) {
     for (let v = 1; v <= STEP_VARIANTS; v++) ids.push(stepSoundId(g, v));
   }
-  ids.push(LAW_SOUND.rifle, ...PORT_SOUND.coins, PORT_SOUND.open, ...SOUND.chain);
+  ids.push(
+    ...Object.values(WAREHOUSE_SOUND),
+    LAW_SOUND.rifle,
+    ...PORT_SOUND.coins,
+    PORT_SOUND.open,
+    ...SOUND.chain,
+  );
   return new Map(ids.map((id) => [id, { duration: 1.4, id } as unknown as AudioBuffer]));
 }
 
@@ -771,5 +778,90 @@ describe("each saloon's tunes (plan 15 §25.2)", () => {
     expect(saloonTunes('district.bayfield')).toEqual(DEFAULT_SALOON_TUNES);
     expect(saloonTunes(undefined)).toEqual(DEFAULT_SALOON_TUNES);
     expect(DEFAULT_SALOON_TUNES.day).toBe(FOOT_SOUND.tune);
+  });
+});
+
+describe("the warehouse room and the watchman's rounds (plan 18)", () => {
+  const watchman: FootGuard = {
+    id: 'watchman.hollister',
+    name: 'The watchman',
+    type: 'npc.watchman',
+    state: 'patrol',
+    meter: 0,
+    x: 8,
+    y: 0,
+    z: 0,
+  };
+  const inWarehouse = (over: Partial<FootFrame> = {}): FootFrame =>
+    frame({ inside: true, warehouse: 'hollister_warehouse', guards: [watchman], ...over });
+  const rounds = (shots: OneShot[]): OneShot[] =>
+    shots.filter((s) => idOf(s) === WAREHOUSE_SOUND.watchman);
+
+  it('mixes the room tone only inside a warehouse in a district', () => {
+    const base = {
+      place: 'district' as const,
+      inside: true,
+      sunElevationDeg: 30,
+      month0: 0,
+      windKn: 5,
+      rain01: 0,
+      saloon: undefined,
+      swimming: false,
+    };
+    expect(placeMix({ ...base, warehouse: true }).warehouse).toBeGreaterThan(0);
+    expect(placeMix({ ...base, warehouse: false }).warehouse).toBe(0);
+    expect(placeMix({ ...base, inside: false, warehouse: true }).warehouse).toBe(0);
+    expect(placeMix({ ...base, place: 'island', warehouse: true }).warehouse).toBe(0);
+  });
+
+  it('raises the warehouse bed inside and drops it when you step off your feet', () => {
+    const { foot } = sounds();
+    foot.update(inWarehouse({ guards: [] }), 0.016);
+    expect(foot.levels.beds.warehouse).toBeGreaterThan(0);
+    foot.update(frame(), 0.016);
+    expect(foot.levels.beds.warehouse).toBe(0);
+    foot.update(inWarehouse({ guards: [] }), 0.016);
+    foot.setActive(false);
+    expect(foot.levels.beds.warehouse).toBe(0);
+  });
+
+  it('plays the watchman once as he comes in reach, placed at him and muffled, with a caption', () => {
+    const { foot, shots, captions } = sounds();
+    foot.update(inWarehouse({ nowS: 20 }), 0.016);
+    expect(rounds(shots)).toHaveLength(1);
+    const shot = rounds(shots)[0];
+    expect(shot?.bus).toBe('sfx');
+    expect(shot?.at).toMatchObject({ x: 8, z: 0 });
+    expect(shot?.lowpassHz).toBeLessThan(4000);
+    const view = captions.visible(21, { x: 0, z: 0 }, { x: 0, z: -1 });
+    expect(view[0]?.text).toBe('The watchman passes on his rounds');
+    // Still in reach: no repeat.
+    foot.update(inWarehouse({ nowS: 21 }), 0.016);
+    expect(rounds(shots)).toHaveLength(1);
+  });
+
+  it('keeps a gap before the same watchman passes again', () => {
+    const { foot, shots } = sounds();
+    foot.update(inWarehouse({ nowS: 20 }), 0.016);
+    const gone = { ...watchman, x: 80 };
+    foot.update(inWarehouse({ nowS: 25, guards: [gone] }), 0.016);
+    foot.update(inWarehouse({ nowS: 30 }), 0.016);
+    expect(rounds(shots)).toHaveLength(1);
+    foot.update(inWarehouse({ nowS: 25 + WATCHMAN_GAP_S + 1, guards: [gone] }), 0.016);
+    foot.update(inWarehouse({ nowS: 30 + WATCHMAN_GAP_S + 1 }), 0.016);
+    expect(rounds(shots)).toHaveLength(2);
+  });
+
+  it('is silent outside a warehouse, for other guards, and for a watchman who has noticed you', () => {
+    const a = sounds();
+    a.foot.update(frame({ inside: true, guards: [watchman] }), 0.016);
+    a.foot.update(frame({ guards: [watchman] }), 0.016);
+    expect(rounds(a.shots)).toHaveLength(0);
+    const b = sounds();
+    b.foot.update(inWarehouse({ guards: [{ ...watchman, type: 'npc.constable' }] }), 0.016);
+    expect(rounds(b.shots)).toHaveLength(0);
+    const c = sounds();
+    c.foot.update(inWarehouse({ guards: [{ ...watchman, state: 'alerted' }] }), 0.016);
+    expect(rounds(c.shots)).toHaveLength(0);
   });
 });

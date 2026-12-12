@@ -566,6 +566,13 @@ export function attachJobs(opts: JobsOptions): GameJobs {
           : `${job.foreman.name} pays you nothing for the carrying.`,
       );
     }
+    ctx.events.emit('ShiftCarryEnded', {
+      job: id,
+      port: job.port,
+      crates: done.crates,
+      payCents: credit.payCents,
+      outcome: c.state.outcome ?? 'abandoned',
+    });
     for (const what of credit.learned) {
       ctx.events.emit('JobLearned', { job: id, port: job.port, what });
       opts.notice?.(
@@ -798,6 +805,7 @@ export function attachJobs(opts: JobsOptions): GameJobs {
         perfect: e.score.perfect,
         caught: e.score.caught,
         carried: 0,
+        carry: !!carryPlan,
       });
       for (const what of e.learned) {
         ctx.events.emit('JobLearned', { job: jobId, port, what });

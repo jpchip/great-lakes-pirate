@@ -28,7 +28,7 @@ import {
 import { SANDBOX_AUDIO_BUNDLE, SANDBOX_SOUND } from '../src/audio/sandbox-audio';
 import { WINTER_AUDIO_BUNDLE, WINTER_SOUND } from '../src/audio/winter-audio';
 import { ENDING_AUDIO_BUNDLE, ISLAND_AUDIO_BUNDLE } from '../src/audio/island-audio';
-import { PORT_AUDIO_BUNDLE, PORT_SOUND } from '../src/audio/port-audio';
+import { PORT_AUDIO_BUNDLE, PORT_SOUND, WAREHOUSE_SOUND } from '../src/audio/port-audio';
 import { LAW_AUDIO_BUNDLE, LAW_SOUND, LAW_WHISTLE } from '../src/audio/law-audio';
 import {
   CHASE_STEMS,
@@ -231,6 +231,7 @@ describe('shipped sounds (plan 15 §3.2, §8)', () => {
     ]) {
       expect(port, id).toContain(id);
     }
+    for (const id of Object.values(WAREHOUSE_SOUND)) expect(port, id).toContain(id);
     // Small: they decode up front with the rest.
     const bytes = [...harbor, ...port].reduce((s, id) => s + (manifest.assets[id]?.bytes ?? 0), 0);
     expect(bytes).toBeLessThanOrEqual(512 * 1024);

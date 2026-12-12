@@ -302,6 +302,9 @@ export interface WinterSnapshot {
   road: number | undefined;
 }
 
+/** Building kinds that sound like a warehouse inside: the room tone and the watchman's rounds. */
+const WAREHOUSE_KINDS: ReadonlySet<string> = new Set(['warehouse', 'packingHouse']);
+
 /** What the sounds ashore read of where you are (piece I), zone meters. */
 export interface AshoreSound {
   player: { x: number; y: number; z: number };
@@ -314,6 +317,8 @@ export interface AshoreSound {
   inside: boolean;
   /** The saloon's bar, whether it keeps its hours now, and whether you're in the room. */
   saloon: { x: number; z: number; open: boolean; within: boolean; district?: string } | undefined;
+  /** The warehouse-kind building you are inside, by id (the room tone and the watchman's rounds). */
+  warehouse?: string | undefined;
   guards: GuardReadout[];
   /** F held on a lock with a pick: how far it's got, 0–1. */
   picking: number | undefined;
@@ -2692,6 +2697,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
           };
         }
       }
+      const room = district && underRoof ? district.model.buildingAt(c.x, c.y + 1, c.z) : undefined;
       const prompt = watch?.toolsHud(character)?.prompt;
       return {
         player: { x: at.x, y: c.y, z: at.z },
@@ -2701,6 +2707,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         island: district ? undefined : sceneIsland,
         inside: underRoof,
         saloon,
+        warehouse: room && WAREHOUSE_KINDS.has(room.def.kind) ? room.def.id : undefined,
         guards,
         picking:
           prompt && prompt.label.startsWith('Pick') && prompt.hold01 > 0

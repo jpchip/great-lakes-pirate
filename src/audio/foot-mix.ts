@@ -241,6 +241,8 @@ export interface PlaceInputs {
   rain01: number;
   /** Meters to the saloon's door, and whether it's open; undefined where there is none. */
   saloon: { distanceM: number; open: boolean; within: boolean } | undefined;
+  /** Inside a warehouse-kind building (plan 18 audio). */
+  warehouse?: boolean;
   swimming: boolean;
 }
 
@@ -252,7 +254,14 @@ export interface PlaceMix {
   room: number;
   tune: number;
   saloonLowpassHz: number;
+  /** The warehouse's room tone, 0–1. */
+  warehouse: number;
 }
+
+/** A watchman's step carries this far to you inside a warehouse (halved by the wall), meters. */
+export const WATCHMAN_REACH_M = 36;
+/** Seconds before the same watchman's rounds are heard again. */
+export const WATCHMAN_GAP_S = 45;
 
 /** The saloon's tune and talk reach this far down the street, meters. */
 export const SALOON_REACH_M = 38;
@@ -298,6 +307,7 @@ export function placeMix(i: PlaceInputs): PlaceMix {
     room,
     tune,
     saloonLowpassHz,
+    warehouse: i.place === 'district' && i.inside && i.warehouse ? 0.8 : 0,
   };
 }
 

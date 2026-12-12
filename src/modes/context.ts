@@ -176,6 +176,16 @@ export interface GameEvents {
     /** Worked the winter through in one go (plan 18 section 4): `weeks` of it. */
     batch?: boolean;
     weeks?: number;
+    /** The foreman set the carry stage on foot, so the day runs on (the shift just began). */
+    carry?: boolean;
+  };
+  /** The carry stage ended (plan 18 §5.2): the crates stacked and how it ended. */
+  ShiftCarryEnded: {
+    job: string;
+    port: string;
+    crates: number;
+    payCents: number;
+    outcome: 'stacked' | 'slipped' | 'seen' | 'abandoned';
   };
   JobLearned: { job: string; port: string; what: 'rounds' | 'stock' };
   /** The foreman's word changed (plan 18 §7.1): the suspicion words it moved between. */
