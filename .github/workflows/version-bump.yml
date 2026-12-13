@@ -3,6 +3,7 @@ name: Version bump
 # After a merge to main, bump package.json from the merged PR's Conventional
 # Commits title. While below 1.0 the scheme is 0.<phase>.<patch> (plan 17 §7.1),
 # so feat and fix both bump the patch; phase bumps stay manual (`npm version minor`).
+# It also creates a GitHub Release named vX.Y.Z (tag X.Y.Z) with generated notes.
 # Pushing to main needs RELEASE_TOKEN (see CLAUDE.md / the PR description),
 # because the main ruleset requires pull requests.
 
@@ -85,3 +86,11 @@ jobs:
           git commit -m "chore(release): v$v [skip ci]"
           git tag "$v"
           git push origin HEAD:main "$v"
+
+      - name: Create the GitHub Release
+        if: steps.level.outputs.level != 'none'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          gh release create "$v" --verify-tag --title "v$v" --generate-notes
