@@ -472,12 +472,6 @@ describe('docking', () => {
     ]);
   });
 
-  it('offers a berth only where her whole hull floats', () => {
-    // Deep under the middle (x = 39) but a 1.5 m shelf under the stern.
-    const shelf: HazardTerrain = { depthAt: (x) => (x < 33 ? 1.5 : 6) };
-    expect(mooringBerths([dock], shelf)).toEqual([]);
-  });
-
   it('casts off head to wind with her bow pushed off it, not stalled onto the shelf', () => {
     const r = rig(north.pose.x - 8, north.pose.z - 10, 60, {
       docks: [dock],

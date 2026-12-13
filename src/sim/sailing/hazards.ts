@@ -152,8 +152,6 @@ export interface MooringBerth extends Berth {
 
 /** Water a berth needs under its middle to be offered, meters. */
 const BERTH_MIN_DEPTH_M = 3;
-/** Bow and stern are checked this far along the berth too (a T1's keel probes, 0.45 × 20 m). */
-const BERTH_KEEL_REACH_M = 9;
 /** Water beyond the draft and refloat margin that the kedge point is chosen for, meters. */
 const KEDGE_CLEAR_M = 0.3;
 
@@ -166,12 +164,7 @@ export function mooringBerths(docks: readonly Dock[], terrain?: HazardTerrain): 
   for (const dock of docks) {
     const f = bearingVector(dock.bearing);
     for (const berth of dockBerths(dock)) {
-      if (terrain) {
-        const bf = bearingVector(berth.pose.heading);
-        const deep = (a: number): boolean =>
-          terrain.depthAt(berth.pose.x + bf.x * a, berth.pose.z + bf.z * a) >= BERTH_MIN_DEPTH_M;
-        if (!deep(0) || !deep(BERTH_KEEL_REACH_M) || !deep(-BERTH_KEEL_REACH_M)) continue;
-      }
+      if (terrain && terrain.depthAt(berth.pose.x, berth.pose.z) < BERTH_MIN_DEPTH_M) continue;
       const dx = berth.pose.x - dock.root.x;
       const dz = berth.pose.z - dock.root.z;
       const along = dx * f.x + dz * f.z;

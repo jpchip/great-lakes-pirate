@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
-- **Casting off at Siskiwit and other shoal piers:** a ship could ground the moment she cast off, because only the middle of the berth was checked for depth, and once kedged free she sat on the edge of the shelf and drifted back aground in irons. The water at every berth is now deepened to 3.5 m along her whole length and out past the cast-off, casting off head to wind pushes her bow off the wind, and kedging hauls her out to the deeper water it found (with a little extra under her) and swings her head off the wind as she comes.
+- **Casting off at Siskiwit and other shoal piers:** a ship could ground the moment she cast off, because the water under the stern of the berth was shallow, and once kedged free she sat on the edge of the shelf and drifted back aground in irons. The water at every berth is now deepened to 3.5 m along her whole length and out past the cast-off, casting off head to wind pushes her bow off the wind, and kedging hauls her out to the deeper water it found (with a little extra under her) and swings her head off the wind as she comes.
 - **Kedging gets you off a shelf:** a ship grounded on a flat shallow shelf, as along the North Shore cove, could be kedged the wrong way (astern, onto the beach) or too slowly to get free. Kedging now carries the anchor out to the nearest water deep enough to float her, in any direction, and hauls on it faster (1 knot, up from 0.4).
 
 ## [0.10.0] - 2026-12-12
