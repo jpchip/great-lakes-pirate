@@ -792,6 +792,9 @@ export function SettingsMenu(props: SettingsMenuProps) {
         {tab === 'sound' && <Sound {...props} />}
         {tab === 'controls' && <Controls {...props} />}
         {tab === 'access' && <Access {...props} />}
+        <p class="menu-note menu-version" data-testid="settings-version">
+          Version {__GAME_VERSION__}
+        </p>
         <footer class="menu-footer">
           {props.onExport && <ExportRun exportRun={props.onExport} />}
           {props.onAbandon && <Abandon abandon={props.onAbandon} />}
