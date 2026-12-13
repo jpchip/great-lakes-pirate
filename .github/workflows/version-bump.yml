@@ -73,9 +73,15 @@ jobs:
           set -euo pipefail
           npm version "$LEVEL" --no-git-tag-version
           v="$(node -p "require('./package.json').version")"
+          # Tags have no "v" prefix (0.10.0). If one was hand-made ahead of
+          # package.json, keep bumping the patch until the tag is free.
+          while git rev-parse -q --verify "refs/tags/$v" >/dev/null; do
+            npm version patch --no-git-tag-version >/dev/null
+            v="$(node -p "require('./package.json').version")"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json
           git commit -m "chore(release): v$v [skip ci]"
-          git tag "v$v"
-          git push origin HEAD:main "v$v"
+          git tag "$v"
+          git push origin HEAD:main "$v"
