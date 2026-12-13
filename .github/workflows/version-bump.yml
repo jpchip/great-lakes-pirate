@@ -1,0 +1,81 @@
+name: Version bump
+
+# After a merge to main, bump package.json from the merged PR's Conventional
+# Commits title. While below 1.0 the scheme is 0.<phase>.<patch> (plan 17 §7.1),
+# so feat and fix both bump the patch; phase bumps stay manual (`npm version minor`).
+# Pushing to main needs RELEASE_TOKEN (see CLAUDE.md / the PR description),
+# because the main ruleset requires pull requests.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: version-bump
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  bump:
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Work out the bump
+        id: level
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          texts="$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[0] | select(. != null) | .title + "\n" + (.body // "")' || true)"
+          if [ -z "$texts" ]; then
+            # Direct push: use the commit messages since the last push, minus merge commits.
+            texts="$(git log --no-merges --format='%B' "$BEFORE..$SHA" 2>/dev/null || git log -1 --format='%B' "$SHA")"
+          fi
+          level=none
+          while IFS= read -r line; do
+            if [[ "$line" =~ ^(feat|fix|perf)(\([^\)]*\))?(!)?:\  ]]; then
+              level=patch
+            fi
+          done <<< "$(printf '%b' "$texts" | head -n 1; git log --no-merges --format='%s' "$BEFORE..$SHA" 2>/dev/null || true)"
+          if printf '%b' "$texts" | grep -qE '^(BREAKING CHANGE|BREAKING-CHANGE):|^[a-z]+(\([^)]*\))?!:'; then
+            level=patch
+          fi
+          # At 1.0 and later, use real semver: feat is minor, breaking is major.
+          major="$(node -p "require('./package.json').version.split('.')[0]")"
+          if [ "$major" != "0" ] && [ "$level" != none ]; then
+            if printf '%b' "$texts" | grep -qE '^(BREAKING CHANGE|BREAKING-CHANGE):|^[a-z]+(\([^)]*\))?!:'; then level=major
+            elif printf '%b' "$texts" | head -n 1 | grep -qE '^feat'; then level=minor; fi
+          fi
+          echo "level=$level" >> "$GITHUB_OUTPUT"
+          echo "Bump level: $level"
+
+      - name: Bump, commit, tag and push
+        if: steps.level.outputs.level != 'none'
+        env:
+          LEVEL: ${{ steps.level.outputs.level }}
+        run: |
+          set -euo pipefail
+          npm version "$LEVEL" --no-git-tag-version
+          v="$(node -p "require('./package.json').version")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(release): v$v [skip ci]"
+          git tag "v$v"
+          git push origin HEAD:main "v$v"

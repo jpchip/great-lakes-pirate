@@ -65,6 +65,7 @@ test('settings pause the game, persist, and rebind keys', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('settings-menu')).toBeVisible();
   await expect(body).toHaveAttribute('data-menu', 'open');
+  await expect(page.getByTestId('settings-version')).toContainText(/\d+\.\d+\.\d+/);
   // Paused: the clock stands still.
   const before = await page.getByTestId('hud-clock').textContent();
   await page.waitForTimeout(1500);
