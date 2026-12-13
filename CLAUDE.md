@@ -9,6 +9,8 @@ The `version-bump` workflow reads the merged PR's title (repo history uses merge
 - `fix`, `feat`, `perf` and breaking changes (`type!:` or a `BREAKING CHANGE:` line in the body) bump the **patch** while below 1.0. The version scheme is `0.<phase>.<patch>` ([plan 17 §7.1](plans/17-testing-performance-release.md)), so a phase (minor) bump is a manual release step.
 - `docs`, `chore`, `test`, `ci`, `refactor`, `style`, `build` do not bump.
 
+The `PR title` workflow fails a PR whose title doesn't match; retitle it and the check re-runs.
+
 Do not edit `version` in `package.json` by hand for ordinary changes; the workflow does it.
 
 ## Before opening a PR

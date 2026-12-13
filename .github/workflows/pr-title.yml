@@ -1,0 +1,26 @@
+name: PR title
+
+# PR titles must be Conventional Commits; version-bump.yml reads them.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  semantic-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          if [[ "$TITLE" =~ ^(feat|fix|perf|docs|chore|test|ci|refactor|style|build|revert)(\([^\)]+\))?!?:\ .+ ]]; then
+            echo "OK: $TITLE"
+          else
+            echo "::error::PR title must be a Conventional Commit, e.g. 'fix: stop the saloon tune restarting' or 'feat(chart): show ETA'. Got: $TITLE"
+            exit 1
+          fi
