@@ -693,6 +693,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
         hour,
         ashore: true,
         damping: fogMix(fogVisibilityM, f.windKn).damping,
+        themePlaying: music.current !== undefined || chartMusic.playing,
       },
       frameSeconds,
     );
@@ -709,6 +710,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
       frameSeconds,
       f.place === 'district' || foot.tense ? 'quiet' : mood,
       world.signalHeard,
+      sandbox.tunePlaying,
     );
   };
 
@@ -877,6 +879,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
           hour,
           ashore: false,
           damping: fogMix(fogVisibilityM, state.windKn).damping,
+          themePlaying: music.current !== undefined || chartMusic.playing,
         },
         frameSeconds,
       );
@@ -976,6 +979,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
         frameSeconds,
         combat.chase > 0 ? 'quiet' : mood,
         world.signalHeard || whistles.heard || law.ducking,
+        sandbox.tunePlaying,
       );
     },
     setListener(pose) {

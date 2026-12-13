@@ -102,6 +102,7 @@ const frame = (nowS: number) => ({
   hour: 22,
   ashore: false,
   damping: 0,
+  themePlaying: false,
 });
 
 describe('the rules (Phase 9 piece J)', () => {
@@ -240,6 +241,27 @@ describe('the table records its beats (piece J)', () => {
 });
 
 describe('the playback (piece J)', () => {
+  it('waits for a main theme to end before the saloon tune starts', () => {
+    const { s } = sounds();
+    s.portTab('saloon');
+    s.update({ ...frame(0), themePlaying: true }, 0.1);
+    expect(s.levels.beds.tune).toBe(0);
+    expect(s.levels.beds.room).toBeGreaterThan(0);
+    expect(s.levels.tune).toBe('');
+    expect(s.tunePlaying).toBe(false);
+    s.update({ ...frame(1), themePlaying: false }, 0.1);
+    expect(s.levels.beds.tune).toBeGreaterThan(0);
+    s.portTab('cards');
+    s.update({ ...frame(2), themePlaying: true }, 0.1);
+    expect(s.levels.beds.tune).toBeGreaterThan(0);
+    s.portTab('harbor');
+    s.update(frame(3), 0.1);
+    expect(s.tunePlaying).toBe(false);
+    s.portTab('saloon');
+    s.update({ ...frame(4), themePlaying: true }, 0.1);
+    expect(s.levels.beds.tune).toBe(0);
+  });
+
   it('plays a move at the table as cards and chips', () => {
     const { s, shots } = sounds();
     s.poker([

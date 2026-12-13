@@ -181,6 +181,19 @@ describe('gulls and loons (plan 15 §4.1)', () => {
 describe('open-water music (plan 15 §6)', () => {
   const fair = { sunElevationDeg: 30, fogVisibilityM: 20_000, windKn: 12, rain01: 0, storm01: 0 };
 
+  it('starts no cue while the saloon tune holds the music bus', () => {
+    const day = fakePlayer();
+    const music = new MusicDirector({ players: { day }, random: () => 0, firstWaitS: [5, 5] });
+    music.setActive(true);
+    music.update(10, 'day', false, true);
+    expect(day.plays).toBe(0);
+    expect(music.current).toBeUndefined();
+    music.update(4, 'day', false);
+    expect(day.plays).toBe(0);
+    music.update(1.1, 'day', false);
+    expect(day.plays).toBe(1);
+  });
+
   it('picks the waltz by day, the air at night, and nothing in fog or a storm', () => {
     expect(musicMood(fair)).toBe('day');
     expect(musicMood({ ...fair, sunElevationDeg: -12 })).toBe('night');

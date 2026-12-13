@@ -69,7 +69,8 @@ export class MusicDirector {
     this.start(mood);
   }
 
-  update(dt: number, mood: MusicMood, signalHeard: boolean): void {
+  /** `hold`: another tune (the saloon's) has the music bus, so no new cue starts. */
+  update(dt: number, mood: MusicMood, signalHeard: boolean, hold = false): void {
     if (!this.enabled) return;
     const player = this.current ? this.player : undefined;
     if (player && !player.playing) {
@@ -87,7 +88,7 @@ export class MusicDirector {
       this.ducked = signalHeard;
       this.player?.setLevel(signalHeard ? DUCK_LEVEL : 1, signalHeard ? 0.4 : 2.5);
     }
-    if (this.current) return;
+    if (this.current || hold) return;
     this.waitS -= dt;
     if (this.waitS <= 0 && mood !== 'quiet') this.start(mood);
   }
