@@ -126,9 +126,16 @@ export interface SandboxFrame {
   ashore: boolean;
   /** Fog's damping now, 0–1. */
   damping: number;
+  /** A main theme (open-water cue or chart theme) is playing: the saloon tune waits. */
+  themePlaying: boolean;
 }
 
 export class SandboxSounds {
+  /** The saloon tune is on the music bus (decided on entry, never over a main theme). */
+  private tuneOn = false;
+  get tunePlaying(): boolean {
+    return this.tuneOn;
+  }
   captions: CaptionFeed | undefined;
   /** The latest readout, for the dev panel and the tests. */
   readonly levels = {
@@ -267,11 +274,15 @@ export class SandboxSounds {
     this.bed('snore', SANDBOX_SOUND.snore, snore.gain, snore.lowpassHz, houseAt, dt);
     // At a port screen's saloon or card table (not ashore, where the room has its own beds).
     const saloon = !f.ashore && (this.tab === 'saloon' || this.tab === 'cards');
+    // The saloon tune never plays over a main theme: decided as you come in, and again
+    // until it starts. Once on, it holds the music bus (the MusicDirector waits).
+    if (!saloon) this.tuneOn = false;
+    else if (!this.tuneOn) this.tuneOn = !f.themePlaying;
     const night = saloonNight(f.hour);
     const tune = night ? SANDBOX_SOUND.nightTune : FOOT_SOUND.tune;
-    this.levels.tune = saloon ? tune : '';
+    this.levels.tune = this.tuneOn ? tune : '';
     this.bed('room', FOOT_SOUND.room, saloon ? 0.7 : 0, 12000, undefined, dt);
-    this.bed('tune', tune, saloon ? 0.55 : 0, 9000, undefined, dt);
+    this.bed('tune', tune, this.tuneOn ? 0.55 : 0, 9000, undefined, dt);
   }
 
   /** Off the station and away from the screen: everything stops. */
@@ -279,6 +290,7 @@ export class SandboxSounds {
     for (const id of [...this.beds.keys()]) this.dispose(id);
     for (const k of Object.keys(this.levels.beds) as BedId[]) this.levels.beds[k] = 0;
     this.sloshFrom = undefined;
+    this.tuneOn = false;
   }
 
   /** The dev panel: one of the sounds, once. */
