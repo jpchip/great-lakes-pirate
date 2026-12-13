@@ -141,6 +141,27 @@ describe('grounding', () => {
     expect(r.h.anchor).toBe('up');
   });
 
+  it('kedges off a flat shelf even with the stern to the beach', () => {
+    const shelf: HazardTerrain = {
+      depthAt: (x) => (x < 0 ? 20 : x < 120 ? 0.3 : 0),
+    };
+    const r = rig(30, 0, 270, { terrain: shelf });
+    r.h.aground = true;
+    run(r, 60, wind(0, 0), {}, { anchor: true });
+    expect(kinds(r)).toContain('refloated');
+    expect(r.s.x).toBeLessThan(0);
+    expect(r.h.kedgeSet).toBe(false);
+  });
+
+  it('kedges toward deep water off the beam when it is the only way', () => {
+    const pocket: HazardTerrain = { depthAt: (_x, z) => (z < -40 ? 15 : 0.3) };
+    const r = rig(0, 0, 90, { terrain: pocket });
+    r.h.aground = true;
+    run(r, 60, wind(0, 0), {}, { anchor: true });
+    expect(kinds(r)).toContain('refloated');
+    expect(r.s.z).toBeLessThan(-40);
+  });
+
   it('reads shallow water at under twice the draft', () => {
     const r = rig(0, 0, 90, { terrain: beach });
     run(r, 0.1, wind(0, 0));
