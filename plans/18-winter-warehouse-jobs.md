@@ -215,7 +215,7 @@ Follows poker (`sim/poker` + `gameplay/poker.ts` + `ui/port/CardTable.tsx`).
 | | `model.ts`, `PortScreen.tsx`, `src/gameplay/port.ts` | `'warehouse'` tab; actions `workShift`, `fetchLost`, `makeGood`, `workWinter` |
 | | `Harbor.tsx`, `Ledger.tsx`, journal pages | hiring line and button; a Winter work block; "What you know" |
 | Wiring | `src/main.ts` | `attachJobs` beside `attachPoker`; `workWinter` beside `layUp` |
-| Audio | `src/audio/port-audio.ts` | reuse coin and pen cues; one new cue at most, with a caption |
+| Audio | `src/audio/port-audio.ts` | six new sounds in `WAREHOUSE_SOUND`: shift start and end, tally chalk, recount, watchman's rounds and the warehouse room tone (built) |
 
 ## 10. Save shape (plan 16)
 
