@@ -41,12 +41,31 @@ export interface FogBankView {
 }
 
 const vertexShader = /* glsl */ `
+uniform vec2 uCenter;
+uniform float uSeed;
+
 varying vec3 vWorldPos;
 varying vec3 vNormalW;
 varying float vHeight;
 
+float vhash(float n) {
+  return fract(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+float vnoise1(float x) {
+  float i = floor(x);
+  float f = fract(x);
+  return mix(vhash(i), vhash(i + 1.0), f * f * (3.0 - 2.0 * f));
+}
+
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
+  // The wall's radius wanders with the angle around the bank, so it is no clean circle:
+  // slow lobes and a finer ragged edge, about +-12% in all.
+  float a = atan(position.z, position.x);
+  float lobes = 0.65 * vnoise1(a * 2.2 + uSeed) + 0.35 * vnoise1(a * 6.0 + uSeed * 1.7);
+  float radius = 0.88 + 0.24 * lobes;
+  vec3 shaped = vec3(position.x * radius, position.y, position.z * radius);
+  vec4 world = modelMatrix * vec4(shaped, 1.0);
   vWorldPos = world.xyz;
   vNormalW = normalize(vec3(position.x, 0.0, position.z));
   vHeight = position.y;
@@ -93,15 +112,26 @@ void main() {
   float facing = abs(dot(normalize(vNormalW), toCamera));
   float edge = smoothstep(0.04, 0.5, facing);
 
-  // Well inside the bank the global fog does the work.
-  float outside = smoothstep(0.55 * uWall, 0.95 * uWall, distance(cameraPosition.xz, uCenter));
+  // Well inside the bank the global fog does the work. The wall lets go over a long
+  // stretch, and unevenly (patches of it thin out first), so it never shows as a ring.
+  float clump = 0.65 * vnoise(vWorldPos.xz * 0.0011 + uSeed) + 0.35 * vnoise(vWorldPos.xz * 0.004 + uSeed * 2.0);
+  float inward = distance(cameraPosition.xz, uCenter) / uWall;
+  float outside = smoothstep(0.2 + 0.25 * clump, 1.0 - 0.1 * clump, inward);
+  // Seen from inside, the far wall is a distant haze, not a solid face: it thins as the
+  // camera goes deeper, so crossing the wall brings no sudden ring of fog around you.
+  outside *= mix(0.3, 1.0, smoothstep(0.8, 1.0, inward));
+
+  // Thin where it meets the water, as ground fog is, so the base is no hard line.
+  float base = smoothstep(0.0, 0.22, vHeight);
+  // Ragged rather than uniform: the wall is thicker in some places than others.
+  float body = mix(0.55, 1.0, clump);
 
   float dist = distance(cameraPosition, vWorldPos);
   float haze = 1.0 - exp(-pow(uFogDensity * dist, 2.0));
   // Shaded toward the water, bright at the top, and whiter than the haze behind it.
   vec3 color = uColor * mix(0.66, 1.04, smoothstep(0.0, 0.8, vHeight));
   color = mix(color, uFogColor, 0.5 * haze);
-  float alpha = vertical * edge * outside * uStrength * 0.94;
+  float alpha = vertical * edge * outside * base * body * uStrength * 0.94;
   gl_FragColor = vec4(color, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
