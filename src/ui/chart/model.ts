@@ -282,7 +282,8 @@ export function chartHud(src: ChartHudSources): ChartHudSnapshot {
     const legs = `${course.legs.length} leg${course.legs.length > 1 ? 's' : ''}`;
     const to = course.destinationZone ? ` to ${course.destinationZone.name}` : '';
     statusText = `Course ${nm(course.lengthM)} in ${legs}${to}`;
-    if (!course.problem) eta = etaText(gameSeconds, estimateSeconds(course, wind, ship));
+    if (!course.problem || course.problem === 'insideDestination')
+      eta = etaText(gameSeconds, estimateSeconds(course, wind, ship));
   } else {
     statusText = 'Click the chart to lay a course.';
   }
