@@ -181,6 +181,22 @@ describe('grounding', () => {
   });
 });
 
+describe('kedging in irons', () => {
+  it('hauls clear of the shelf and does not drift back aground', () => {
+    const r = rig(375, 0, 270, { terrain: beach });
+    r.h.aground = true;
+    const w = wind(270, 12);
+    for (let i = 0; i < 60 && !kinds(r).includes('refloated'); i++) {
+      run(r, 1, w, {}, { anchor: true });
+    }
+    expect(kinds(r)).toContain('refloated');
+    expect(r.h.depth).toBeGreaterThanOrEqual(r.h.draft + 0.2 + 0.3 - 1e-6);
+    r.events.length = 0;
+    run(r, 20, w);
+    expect(kinds(r)).not.toContain('grounded');
+  });
+});
+
 describe('rock and pier hits', () => {
   it('bounces off a steep shore with heavy damage instead of sticking', () => {
     const r = rig(70, 0, 90, { speedKn: 6, terrain: cliff });
@@ -454,6 +470,29 @@ describe('docking', () => {
       'dock.long.north3',
       'dock.long.south3',
     ]);
+  });
+
+  it('offers a berth only where her whole hull floats', () => {
+    // Deep under the middle (x = 39) but a 1.5 m shelf under the stern.
+    const shelf: HazardTerrain = { depthAt: (x) => (x < 33 ? 1.5 : 6) };
+    expect(mooringBerths([dock], shelf)).toEqual([]);
+  });
+
+  it('casts off head to wind with her bow pushed off it, not stalled onto the shelf', () => {
+    const r = rig(north.pose.x - 8, north.pose.z - 10, 60, {
+      docks: [dock],
+      terrain: { depthAt: () => 10 },
+    });
+    r.env = { ...r.env, berths: berths };
+    // Wind from dead ahead of the berth's heading (east).
+    const w = wind(90, 12);
+    run(r, 0.1, w, {}, { interact: true });
+    run(r, 5, w);
+    run(r, 0.1, w, {}, { interact: true });
+    run(r, 4, w);
+    expect(r.h.mooring).toBe('free');
+    expect(r.s.inIrons).toBe(false);
+    expect(kinds(r)).not.toContain('grounded');
   });
 
   it('brings a slow ship alongside with F and furls the sails', () => {

@@ -152,6 +152,10 @@ export interface MooringBerth extends Berth {
 
 /** Water a berth needs under its middle to be offered, meters. */
 const BERTH_MIN_DEPTH_M = 3;
+/** Bow and stern are checked this far along the berth too (a T1's keel probes, 0.45 × 20 m). */
+const BERTH_KEEL_REACH_M = 9;
+/** Water beyond the draft and refloat margin that the kedge point is chosen for, meters. */
+const KEDGE_CLEAR_M = 0.3;
 
 /**
  * Every pier's berths with their away directions. With the terrain, berths in water
@@ -162,7 +166,12 @@ export function mooringBerths(docks: readonly Dock[], terrain?: HazardTerrain): 
   for (const dock of docks) {
     const f = bearingVector(dock.bearing);
     for (const berth of dockBerths(dock)) {
-      if (terrain && terrain.depthAt(berth.pose.x, berth.pose.z) < BERTH_MIN_DEPTH_M) continue;
+      if (terrain) {
+        const bf = bearingVector(berth.pose.heading);
+        const deep = (a: number): boolean =>
+          terrain.depthAt(berth.pose.x + bf.x * a, berth.pose.z + bf.z * a) >= BERTH_MIN_DEPTH_M;
+        if (!deep(0) || !deep(BERTH_KEEL_REACH_M) || !deep(-BERTH_KEEL_REACH_M)) continue;
+      }
       const dx = berth.pose.x - dock.root.x;
       const dz = berth.pose.z - dock.root.z;
       const along = dx * f.x + dz * f.z;
@@ -493,7 +502,9 @@ function stayAground(
   if (h.kedging && t) {
     if (!h.kedgeSet) {
       h.kedgeSet = true;
-      if (!findDeepWater(t, s.x, s.z, h.draft + c.rules.refloatMarginM + 0.3, c.lengthM)) {
+      if (
+        !findDeepWater(t, s.x, s.z, h.draft + c.rules.refloatMarginM + KEDGE_CLEAR_M, c.lengthM)
+      ) {
         // No deep water in reach: fall back to the downhill direction, or astern.
         const g = depthGradient(t, s.x, s.z);
         const far = 60;
@@ -523,7 +534,15 @@ function stayAground(
       s.z += (tz / dist) * step;
     }
   }
-  if (keelDepth(s, c, t) >= h.draft + c.rules.refloatMarginM) {
+  // Hauling toward the chosen water: float only once there's room under her, so she
+  // doesn't drift back onto the shelf in irons. At the point, the plain rule applies.
+  const need = h.draft + c.rules.refloatMarginM + (h.kedging && h.kedgeSet ? KEDGE_CLEAR_M : 0);
+  if (h.kedging && s.inIrons) {
+    s.heading = wrapAngle(
+      s.heading - Math.sign(s.windAngle || 1) * c.rules.kedgeSwingDegS * DEG * dt,
+    );
+  }
+  if (keelDepth(s, c, t) >= need) {
     h.aground = false;
     h.kedgeSet = false;
     events.push({ kind: 'refloated' });
@@ -692,6 +711,12 @@ function moor(
     const shove = (c.rules.castOffSideM / c.rules.castOffS) * dt;
     s.x += berth.awayX * shove;
     s.z += berth.awayZ * shove;
+    // Head to wind, the bow is pushed off it so she isn't stalled stern-first onto the shelf.
+    if (s.inIrons) {
+      s.heading = wrapAngle(
+        s.heading - Math.sign(s.windAngle || 1) * c.rules.castOffSwingDegS * DEG * dt,
+      );
+    }
     h.mooringS -= dt;
     if (h.mooringS <= 0) {
       h.mooring = 'free';
