@@ -63,6 +63,10 @@ export interface HazardState {
   aground: boolean;
   /** Hauling off on the kedge anchor this tick (X held while aground). */
   kedging: boolean;
+  /** Where the kedge anchor was carried out to (deep water), once chosen this grounding. */
+  kedgeSet: boolean;
+  kedgeX: number;
+  kedgeZ: number;
   /** Hull at 0: the ship is going down (plan 02 §6.5; abandon ship is a later phase). */
   foundering: boolean;
   /** Seconds left in a knockdown's lurch and recovery; 0 when upright. */
@@ -104,6 +108,9 @@ export function createHazardState(c: HazardClass): HazardState {
     shallow: false,
     aground: false,
     kedging: false,
+    kedgeSet: false,
+    kedgeX: 0,
+    kedgeZ: 0,
     foundering: false,
     knockdown: 0,
     knockdownSide: 1,
@@ -413,6 +420,7 @@ function touchBottom(
   damageHull(h, damage, events);
   s.speed = 0;
   h.aground = true;
+  h.kedgeSet = false;
   events.push({ kind: 'grounded', speedKn: kn, damage, hard });
 }
 
@@ -423,6 +431,44 @@ function keelDepth(s: SailingState, c: HazardClass, t: HazardTerrain | undefined
   let depth = Number.POSITIVE_INFINITY;
   for (let i = 0; i < 3; i++) depth = Math.min(depth, t.depthAt(px[i] as number, pz[i] as number));
   return depth;
+}
+
+const deep = { x: 0, z: 0 };
+
+/**
+ * The nearest water deep enough to float her (needM), found by searching outward in rings
+ * from the ship, so a flat shelf (no slope to follow) still has a way off. A hit must
+ * keep its depth a ship's length further out, so the kedge isn't carried to a pocket.
+ * Writes the spot to `deep`; false when nothing is within 240 m.
+ */
+function findDeepWater(
+  t: HazardTerrain,
+  x: number,
+  z: number,
+  needM: number,
+  lengthM: number,
+): boolean {
+  const bearings = 24;
+  for (let r = 6; r <= 240; r += 6) {
+    let best = -1;
+    for (let i = 0; i < bearings; i++) {
+      const a = (i / bearings) * Math.PI * 2;
+      const dx = Math.cos(a);
+      const dz = Math.sin(a);
+      const d = t.depthAt(x + dx * r, z + dz * r);
+      if (d < needM) continue;
+      // Her whole hull clears the shelf there, and the water goes on beyond.
+      if (t.depthAt(x + dx * (r + lengthM), z + dz * (r + lengthM)) < needM) continue;
+      if (t.depthAt(x + dx * (r - lengthM * 0.5), z + dz * (r - lengthM * 0.5)) < needM) continue;
+      if (d > best) {
+        best = d;
+        deep.x = x + dx * r;
+        deep.z = z + dz * r;
+      }
+    }
+    if (best >= 0) return true;
+  }
+  return false;
 }
 
 /**
@@ -445,19 +491,41 @@ function stayAground(
   s.heading = prev.heading;
   s.speed = 0;
   if (h.kedging && t) {
-    const g = depthGradient(t, s.x, s.z);
-    let dx = -Math.sin(s.heading);
-    let dz = Math.cos(s.heading);
-    if (g.slope > 1e-3) {
-      dx = g.x / g.slope;
-      dz = g.z / g.slope;
+    if (!h.kedgeSet) {
+      h.kedgeSet = true;
+      if (!findDeepWater(t, s.x, s.z, h.draft + c.rules.refloatMarginM + 0.3, c.lengthM)) {
+        // No deep water in reach: fall back to the downhill direction, or astern.
+        const g = depthGradient(t, s.x, s.z);
+        const far = 60;
+        if (g.slope > 1e-3) {
+          h.kedgeX = s.x + (g.x / g.slope) * far;
+          h.kedgeZ = s.z + (g.z / g.slope) * far;
+        } else {
+          h.kedgeX = s.x - Math.sin(s.heading) * far;
+          h.kedgeZ = s.z + Math.cos(s.heading) * far;
+        }
+      } else {
+        h.kedgeX = deep.x;
+        h.kedgeZ = deep.z;
+      }
     }
-    const step = sceneSpeed(knotsToMs(c.rules.kedgeKn), scale.rate, scale.compression) * dt;
-    s.x += dx * step;
-    s.z += dz * step;
+    const tx = h.kedgeX - s.x;
+    const tz = h.kedgeZ - s.z;
+    const dist = Math.hypot(tx, tz);
+    // Arrived and still on the bottom: carry the anchor out again.
+    if (dist < 0.5) h.kedgeSet = false;
+    if (dist > 1e-6) {
+      const step = Math.min(
+        dist,
+        sceneSpeed(knotsToMs(c.rules.kedgeKn), scale.rate, scale.compression) * dt,
+      );
+      s.x += (tx / dist) * step;
+      s.z += (tz / dist) * step;
+    }
   }
   if (keelDepth(s, c, t) >= h.draft + c.rules.refloatMarginM) {
     h.aground = false;
+    h.kedgeSet = false;
     events.push({ kind: 'refloated' });
   }
 }

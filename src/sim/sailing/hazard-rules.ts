@@ -127,7 +127,7 @@ export function defaultHazardRules(): HazardRules {
     groundDamagePerKn: 5,
     groundMinorDamage: 2,
     refloatMarginM: 0.2,
-    kedgeKn: 0.4,
+    kedgeKn: 1,
     rockSlope: 0.35,
     strikeMinKn: 0.5,
     rockDamagePerKn: 10,

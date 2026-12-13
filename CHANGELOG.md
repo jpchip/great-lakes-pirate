@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kedging gets you off a shelf:** a ship grounded on a flat shallow shelf, as along the North Shore cove, could be kedged the wrong way (astern, onto the beach) or too slowly to get free. Kedging now carries the anchor out to the nearest water deep enough to float her, in any direction, and hauls on it faster (1 knot, up from 0.4).
+
 ## [0.10.0] - 2026-12-12
 
 ### Changed
