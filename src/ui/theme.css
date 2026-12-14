@@ -1520,6 +1520,40 @@ body[data-mode='chart'] .chart-layer {
   border-left: 3px solid var(--signal-red);
 }
 
+.port-message.ok {
+  color: var(--lake-teal);
+  border-left-color: var(--lake-teal);
+}
+
+.port-trade-row > td {
+  padding: 0;
+}
+
+.port-trade-row .port-trade {
+  position: static;
+  margin: 0;
+}
+
+.port-trade-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.port-purse-value {
+  animation: port-purse-pulse 0.9s ease-out;
+}
+
+@keyframes port-purse-pulse {
+  from {
+    background: var(--lake-teal);
+    color: var(--paper-ledger);
+  }
+}
+
+:root[data-reduce-motion] .port-purse-value {
+  animation: none;
+}
+
 .port-notices {
   margin: 0 0 8px;
   padding: 4px 8px 4px 24px;
