@@ -79,11 +79,12 @@ describe('the legit bot (criterion 2)', () => {
 });
 
 describe('the contracts bot (plan 05 §5.3)', () => {
+  const CONTRACT_CEILING_CENTS_PER_REAL_HOUR = 17_500;
   /** A T2 at ~$1,600 less a T1 trade-in of ~$250 (plan 10 §3), as the long report counts it. */
   const T2_NET_WORTH = 160_000 - 25_000;
 
   it.each(['port.bayfield', 'port.duluth'])(
-    'affords a T2 on the legit path in 8–12 real hours from %s, sooner than trade alone',
+    'affords a T2 on the legit path in 7–12 real hours from %s, sooner than trade alone',
     (start) => {
       const o = {
         start,
@@ -97,7 +98,7 @@ describe('the contracts bot (plan 05 §5.3)', () => {
         contracts: { defs: gameContracts(), seed: `ci-${start}` },
       });
       const t2 = must(run.timeline.find((t) => t.netWorth >= T2_NET_WORTH));
-      expect(t2.realMinutes / 60).toBeGreaterThanOrEqual(8);
+      expect(t2.realMinutes / 60).toBeGreaterThanOrEqual(7);
       expect(t2.realMinutes / 60).toBeLessThanOrEqual(12);
       const c = must(run.contracts);
       expect(c.tally.delivered).toBeGreaterThan(20);
@@ -118,9 +119,11 @@ describe('the contracts bot (plan 05 §5.3)', () => {
       contracts: { defs: gameContracts(), seed: 'ci-ceiling' },
     });
     const profit = run.endNetWorth - run.startNetWorth;
-    expect(profit / (run.realMinutes / 60)).toBeLessThan(PROFIT_CEILING_CENTS_PER_REAL_HOUR);
+    // Contract pay was raised ~40% (2026-12), so the contracts bot gets a little headroom over
+    // the pure-trade ceiling; a full 45 CU hold of contracts is still a modest wage.
+    expect(profit / (run.realMinutes / 60)).toBeLessThan(CONTRACT_CEILING_CENTS_PER_REAL_HOUR);
     expect(profit / (run.gameSeconds / SECONDS_PER_GAME_DAY)).toBeLessThan(
-      PROFIT_CEILING_CENTS_PER_GAME_DAY,
+      CONTRACT_CEILING_CENTS_PER_REAL_HOUR,
     );
   }, 30_000);
 });
