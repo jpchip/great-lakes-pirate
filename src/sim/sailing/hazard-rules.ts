@@ -116,6 +116,10 @@ export const hazardRulesSchema = z.object({
   castOffKn: z.number().nonnegative(),
   castOffSideM: z.number().nonnegative(),
   castOffS: z.number().positive(),
+  /** Casting off in irons swings the bow off the wind this fast, degrees a second. */
+  castOffSwingDegS: z.number().nonnegative(),
+  /** The same while kedging off in irons. */
+  kedgeSwingDegS: z.number().nonnegative(),
 });
 
 export type HazardRules = z.infer<typeof hazardRulesSchema>;
@@ -172,5 +176,7 @@ export function defaultHazardRules(): HazardRules {
     castOffKn: 1,
     castOffSideM: 3,
     castOffS: 3,
+    castOffSwingDegS: 15,
+    kedgeSwingDegS: 10,
   };
 }

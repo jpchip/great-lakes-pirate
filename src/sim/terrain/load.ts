@@ -1,5 +1,8 @@
 import { decodeGrid } from '../../core/terrain-grid';
-import { flattenUnbaked } from './edits';
+import { layoutHarbors } from '../harbors';
+import { mooringBerths } from '../sailing/hazards';
+import { dredgeBerths, flattenUnbaked } from './edits';
+import { manifestFrame } from './zones';
 import { GridField } from './grid-field';
 import { zoneManifestSchema, type ZoneManifest } from './manifest';
 import { WindMaps, ZoneTerrain } from './zone-terrain';
@@ -195,6 +198,15 @@ export async function loadZoneTerrain(read: FetchBytes): Promise<LoadedZone> {
     height,
     sdfField,
     new WindMaps(shelter, fetchMaps, funnel),
+  );
+  // Deepen the water at every berth (Siskiwit's dock shoals under the stern), after the
+  // berths are picked on the terrain as baked so the shallow inner ones stay dropped.
+  dredgeBerths(
+    height,
+    mooringBerths(
+      layoutHarbors(manifestFrame(manifest), terrain, manifest.zone).flatMap((l) => l.piers),
+      terrain,
+    ),
   );
   return {
     manifest,
