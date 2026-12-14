@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **Naming your captain:** the captain's and schooner's names now start blank, with Generate buttons that pick a period name to suit the likeness you chose (no more bearded Margarets). Names that are blank, too long or have no letters are turned away with a note beside the field.
+
 ### Fixed
 
 - **The eye no longer cries wolf:** "Known to …" showed in red within the first minute of a new run, while the ship lay in harbor with nothing to hide. The eye is now quiet while you lie moored and Clean, neutral at sea when no one has reason to report you, and red with "can name you" and a "!" only when you're Wanted, pursued or under the cutter's glass. Hover it for what being seen or known means.

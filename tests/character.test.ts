@@ -18,6 +18,14 @@ import {
   FIRST_WEEK_STEPS,
 } from '../src/sim/character/first-week';
 import {
+  FEMALE_GIVEN,
+  MALE_GIVEN,
+  SHIP_NAMES,
+  SURNAMES,
+  generateCaptainName,
+  generateShipName,
+} from '../src/sim/character/names';
+import {
   checkSetup,
   createNewRun,
   dawnSeconds,
@@ -380,5 +388,50 @@ describe('the First Week', () => {
     events.emit('VoyageStarted', { legs: 1, lengthM: 1000, destinationZoneId: undefined });
     expect(shown).toEqual([undefined]);
     expect(state.firstWeek).toBeUndefined();
+  });
+});
+
+describe('name generator', () => {
+  const seq = (n: number) => () => {
+    n = (n * 16807) % 2147483647;
+    return n / 2147483647;
+  };
+  it('is deterministic for a given source', () => {
+    expect(generateCaptainName('male', seq(7))).toBe(generateCaptainName('male', seq(7)));
+    expect(generateShipName(seq(3))).toBe(generateShipName(seq(3)));
+  });
+  it('fits the name to the body', () => {
+    for (let i = 1; i < 60; i++) {
+      const f = generateCaptainName('female', seq(i)).split(' ')[0] as string;
+      const m = generateCaptainName('male', seq(i)).split(' ')[0] as string;
+      expect(FEMALE_GIVEN as readonly string[]).toContain(f);
+      expect(MALE_GIVEN as readonly string[]).toContain(m);
+    }
+  });
+  it('every pooled name passes the setup check', () => {
+    const base = {
+      background: 'deckhand',
+      portrait: allPortraits()[0]?.id ?? '',
+      seed: 's',
+    } as const;
+    for (const g of [...MALE_GIVEN, ...FEMALE_GIVEN]) {
+      for (const s of SURNAMES) {
+        expect(checkSetup({ ...base, name: `${g} ${s}`, shipName: 'Hope' }).problems).toEqual([]);
+      }
+    }
+    for (const ship of SHIP_NAMES) {
+      expect(checkSetup({ ...base, name: 'Ida Doyle', shipName: ship }).problems).toEqual([]);
+    }
+  });
+  it('turns away blank, long and letterless names with a reason', () => {
+    const base = {
+      background: 'deckhand',
+      portrait: allPortraits()[0]?.id ?? '',
+      seed: 's',
+    } as const;
+    const r = (name: string, shipName: string) => checkSetup({ ...base, name, shipName }).reasons;
+    expect(r('   ', 'Hope')).toEqual({ name: 'blank' });
+    expect(r('Ida', 'x'.repeat(33))).toEqual({ shipName: 'long' });
+    expect(r('1234 !!', 'Hope')).toEqual({ name: 'chars' });
   });
 });

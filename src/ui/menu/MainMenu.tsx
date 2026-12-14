@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { allPortraits, portraitDef, type BackgroundKey } from '../../sim/character/backgrounds';
-import { checkSetup, NAME_MAX, type NewRunSetup } from '../../sim/character/new-run';
+import {
+  checkSetup,
+  NAME_MAX,
+  type NameIssue,
+  type NewRunSetup,
+} from '../../sim/character/new-run';
+import { generateCaptainName, generateShipName } from '../../sim/character/names';
 import { SettingsMenu } from '../settings/SettingsMenu';
 import type { SettingsControls } from '../settings/controls';
 import { backgroundCards, randomSeed, type SavedRunSummary } from './model';
@@ -94,20 +100,6 @@ type Screen = 'title' | 'create' | 'settings' | 'replace' | 'lastRun' | 'hall' |
 
 /** The renderer isn't up yet, so a preset change never waits for a reload here. */
 const NO_RELOAD_NOTE = signal(false);
-
-const CAPTAIN_NAMES = [
-  'Ole Haugen',
-  'Martin Kelleher',
-  'Ida Bergquist',
-  'Joseph Trudeau',
-  'Anna Lindqvist',
-  'Thomas Garrity',
-  'Nils Ekdahl',
-  'Margaret Doyle',
-];
-const SHIP_NAMES = ['Lizzie Bell', 'Ida May', 'Northern Belle', 'Maggie Ross', 'Hope', 'Kittiwake'];
-
-const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)] as T;
 
 /** The dotted leader and small-caps note after a menu entry, as on a printed bill of fare. */
 function Hint({ children }: { children: string }) {
@@ -373,8 +365,8 @@ function Replace({ saved, go }: { saved: SavedRunSummary; go(screen: Screen): vo
 
 function Create({ back, start }: { back(): void; start(setup: NewRunSetup): void }) {
   const cards = backgroundCards();
-  const [name, setName] = useState(() => pick(CAPTAIN_NAMES));
-  const [shipName, setShipName] = useState(() => pick(SHIP_NAMES));
+  const [name, setName] = useState('');
+  const [shipName, setShipName] = useState('');
   const [background, setBackground] = useState<BackgroundKey>('deckhand');
   const [portrait, setPortrait] = useState(() => allPortraits()[0]?.id ?? '');
   const [seed, setSeed] = useState(() => randomSeed());
@@ -387,6 +379,12 @@ function Create({ back, start }: { back(): void; start(setup: NewRunSetup): void
     setTried(true);
     if (checked.problems.length === 0) start(checked.setup);
   };
+  const problemText = (why: NameIssue | undefined, noun: string): string =>
+    why === 'long'
+      ? `Too long: ${NAME_MAX} letters at most.`
+      : why === 'chars'
+        ? `${noun} needs a name with letters in it.`
+        : `${noun} needs a name.`;
   const text = (set: (v: string) => void) => (e: Event) =>
     set((e.currentTarget as HTMLInputElement).value);
 
@@ -403,22 +401,58 @@ function Create({ back, start }: { back(): void; start(setup: NewRunSetup): void
         <div class="create-names">
           <label class={`menu-row${bad('name') ? ' bad' : ''}`}>
             <span>Captain's name</span>
-            <input
-              data-testid="create-name"
-              value={name}
-              maxLength={NAME_MAX}
-              onInput={text(setName)}
-            />
+            <span class="create-seed">
+              <input
+                data-testid="create-name"
+                value={name}
+                placeholder="Name your captain"
+                maxLength={NAME_MAX}
+                onInput={text(setName)}
+              />
+              <button
+                type="button"
+                class="port-mini"
+                data-testid="create-name-generate"
+                title="A name to suit the likeness"
+                onClick={() =>
+                  setName(generateCaptainName(portraitDef(portrait).body, Math.random))
+                }
+              >
+                Generate
+              </button>
+            </span>
           </label>
+          {bad('name') && (
+            <p class="menu-note bad" data-testid="create-name-problem">
+              {problemText(checked.reasons.name, 'A captain')}
+            </p>
+          )}
           <label class={`menu-row${bad('shipName') ? ' bad' : ''}`}>
             <span>Your schooner</span>
-            <input
-              data-testid="create-ship"
-              value={shipName}
-              maxLength={NAME_MAX}
-              onInput={text(setShipName)}
-            />
+            <span class="create-seed">
+              <input
+                data-testid="create-ship"
+                value={shipName}
+                placeholder="Name your schooner"
+                maxLength={NAME_MAX}
+                onInput={text(setShipName)}
+              />
+              <button
+                type="button"
+                class="port-mini"
+                data-testid="create-ship-generate"
+                title="A schooner's name"
+                onClick={() => setShipName(generateShipName(Math.random))}
+              >
+                Generate
+              </button>
+            </span>
           </label>
+          {bad('shipName') && (
+            <p class="menu-note bad" data-testid="create-ship-problem">
+              {problemText(checked.reasons.shipName, 'A schooner')}
+            </p>
+          )}
           <label class={`menu-row${bad('seed') ? ' bad' : ''}`}>
             <span>Run seed</span>
             <span class="create-seed">
