@@ -190,6 +190,8 @@ export interface HudSources {
   chartOffered?: boolean | undefined;
   /** Standing chips from the mode, e.g. an arena's pursuit lock (Phase 3 piece G). */
   extraStatus?: readonly string[] | undefined;
+  /** Quiet prompts (e.g. "F look her over"): shown only while no notice is up. */
+  hints?: readonly string[] | undefined;
   /** A wreck under the keel (Phase 9 piece U): the lead line reads her hull's relief, meters. */
   depthSpikeM?: number | undefined;
   /** The port the ship lies docked at, by name. */
@@ -240,6 +242,28 @@ export function hazardStatus(h: HazardState): string[] {
   return out;
 }
 
+/** How long the look-over prompt stays up for one approaching ship, seconds. */
+export const LOOK_HINT_S = 8;
+
+/**
+ * Whether F would look a ship over right now: not aground, anchor fully up (F then
+ * grapples or says "Weigh anchor first"), no berth in reach (F docks instead), and a ship
+ * within look range whose card isn't already up. Mirrors the order in sim/sailing/hazards.
+ */
+export function lookOffer(q: {
+  aground: boolean;
+  anchor: 'up' | 'down' | 'weighing' | string;
+  berthInReach: boolean;
+  nearId: string | undefined;
+  nearDistM: number;
+  rangeM: number;
+  cardShipId: string | undefined;
+}): boolean {
+  if (q.aground || q.anchor !== 'up' || q.berthInReach) return false;
+  if (!q.nearId || q.nearDistM > q.rangeM) return false;
+  return q.cardShipId !== q.nearId;
+}
+
 const bands = new WeakMap<SailingClass, { fromDeg: number; toDeg: number }>();
 
 /** Read a snapshot from the sim; undefined when there's no sailing ship to show. */
@@ -268,6 +292,8 @@ export function sampleHud(src: HudSources): HudSnapshot | undefined {
   for (const chip of src.extraStatus ?? []) if (!status.includes(chip)) status.push(chip);
   const notes = src.notice ? [...(src.notices ?? []), src.notice] : (src.notices ?? []);
   for (const n of notes) if (!status.includes(n)) status.push(n);
+  // A hint steps aside for any message, so it never crowds a real one.
+  if (notes.length === 0) for (const h of src.hints ?? []) if (!status.includes(h)) status.push(h);
   return {
     headingDeg: heading,
     windAngleDeg: s.windAngle * DEG,
