@@ -97,6 +97,8 @@ test('the papers name you, the land agent retires you, and the Hall keeps you', 
   await expect(page.getByTestId('hall-detail')).toContainText('Retired to a cabin on Sand Island');
   await page.getByTestId('hall-back').click();
   await page.getByTestId('menu-new-run').click();
+  await page.getByTestId('create-name-generate').click();
+  await page.getByTestId('create-ship-generate').click();
   await page.getByTestId('create-start').click();
   await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded', { timeout: 30_000 });
   await page.goto('/?renderer=null');
