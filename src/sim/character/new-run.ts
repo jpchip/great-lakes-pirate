@@ -27,8 +27,23 @@ export const NAME_MAX = 32;
 
 export type SetupProblem = 'name' | 'shipName' | 'seed' | 'portrait';
 
+/** Why a name is turned away: nothing there, too long, or no letter in it at all. */
+export type NameIssue = 'blank' | 'long' | 'chars';
+
+/** The issue with a (cleaned) name, or undefined when it will do. */
+export function nameIssue(clean: string): NameIssue | undefined {
+  if (!clean) return 'blank';
+  if (clean.length > NAME_MAX) return 'long';
+  if (!/\p{L}/u.test(clean) || /[\p{Cc}\p{Cf}]/u.test(clean)) return 'chars';
+  return undefined;
+}
+
 /** Trims the names; the problems to show beside the fields, empty when it can start. */
-export function checkSetup(setup: NewRunSetup): { setup: NewRunSetup; problems: SetupProblem[] } {
+export function checkSetup(setup: NewRunSetup): {
+  setup: NewRunSetup;
+  problems: SetupProblem[];
+  reasons: { name?: NameIssue; shipName?: NameIssue };
+} {
   const clean: NewRunSetup = {
     ...setup,
     name: setup.name.trim().replace(/\s+/g, ' '),
@@ -36,11 +51,20 @@ export function checkSetup(setup: NewRunSetup): { setup: NewRunSetup; problems: 
     seed: setup.seed.trim(),
   };
   const problems: SetupProblem[] = [];
-  if (!clean.name || clean.name.length > NAME_MAX) problems.push('name');
-  if (!clean.shipName || clean.shipName.length > NAME_MAX) problems.push('shipName');
+  const reasons: { name?: NameIssue; shipName?: NameIssue } = {};
+  const nameWhy = nameIssue(clean.name);
+  if (nameWhy) {
+    problems.push('name');
+    reasons.name = nameWhy;
+  }
+  const shipWhy = nameIssue(clean.shipName);
+  if (shipWhy) {
+    problems.push('shipName');
+    reasons.shipName = shipWhy;
+  }
   if (!clean.seed || clean.seed.length > 64) problems.push('seed');
   if (!allPortraits().some((p) => p.id === clean.portrait)) problems.push('portrait');
-  return { setup: clean, problems };
+  return { setup: clean, problems, reasons };
 }
 
 /**

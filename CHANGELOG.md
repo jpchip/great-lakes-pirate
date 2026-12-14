@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **Naming your captain:** the captain's and schooner's names now start blank, with Generate buttons that pick a period name to suit the likeness you chose (no more bearded Margarets). Names that are blank, too long or have no letters are turned away with a note beside the field.
+
 ### Fixed
 
 - **Casting off at Siskiwit and other shoal piers:** a ship could ground the moment she cast off, because the water under the stern of the berth was shallow, and once kedged free she sat on the edge of the shelf and drifted back aground in irons. The water at every berth is now deepened to 3.5 m along her whole length and out past the cast-off, casting off head to wind pushes her bow off the wind, and kedging hauls her out to the deeper water it found (with a little extra under her) and swings her head off the wind as she comes.
