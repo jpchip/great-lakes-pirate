@@ -755,8 +755,22 @@ test('docks at Bayfield, trades on the port screen, and keeps the ledger', async
     page.getByTestId('market-row-good.kerosene').getByTestId('role-import'),
   ).toHaveAttribute('aria-label', 'wanted here');
 
-  // Shift-click sells all the rope and canvas.
-  await page.getByTestId('sell-good.rope_canvas').click({ modifiers: ['Shift'] });
+  // A plain click on Sell opens the panel right under that row, set to all aboard, and says
+  // what it did afterwards.
+  await page.getByTestId('sell-good.rope_canvas').click();
+  const panel = page.getByTestId('trade-panel');
+  await expect(panel).toBeVisible();
+  await expect(
+    page
+      .getByTestId('market-row-good.rope_canvas')
+      .locator('xpath=following-sibling::tr[1]')
+      .getByTestId('trade-panel'),
+  ).toBeVisible();
+  await expect(page.getByTestId('trade-confirm')).toContainText('Sell');
+  await page.getByTestId('trade-confirm').click();
+  await expect(page.getByTestId('port-message')).toContainText('Sold');
+  await expect(page.getByTestId('port-message')).toHaveClass(/ok/);
+  await expect(panel).toHaveCount(0);
   await expect(page.getByTestId('hold-row')).toHaveCount(0);
   const purse = Number((await page.getByTestId('port-purse').innerText()).replace(/[$,]/g, ''));
   expect(purse).toBeGreaterThan(150);

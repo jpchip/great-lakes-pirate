@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { keyName } from '../keys';
 import { formatCents } from '../../sim/economy/knowledge';
 import { Money } from './Money';
@@ -182,15 +182,20 @@ function TradePanel({
   row,
   side,
   actions,
-  onDone,
+  onTrade,
+  onClose,
 }: {
   row: MarketRow;
   side: TradeSide;
   actions: PortActions;
-  onDone(message: string | undefined): void;
+  onTrade(qty: number): void;
+  onClose(): void;
 }) {
   const max = side === 'buy' ? row.maxBuy : row.held;
-  const [qty, setQty] = useState(1);
+  // A sale starts at everything aboard (the confirm button says how much); a purchase at one.
+  const [qty, setQty] = useState(side === 'sell' ? Math.max(1, max) : 1);
+  const slider = useRef<HTMLInputElement>(null);
+  useEffect(() => slider.current?.focus(), []);
   useEffect(() => setQty((q) => Math.max(1, Math.min(q, max))), [max, row.good, side]);
   if (max <= 0) {
     return (
@@ -207,13 +212,20 @@ function TradePanel({
   }
   const n = Math.max(1, Math.min(qty, max));
   const total = actions.quote(row.good, n, side);
-  const go = (): void => {
-    onDone(side === 'buy' ? actions.buy(row.good, n) : actions.sell(row.good, n));
-  };
+  const go = (): void => onTrade(n);
+  // What a CU aboard cost you against what they pay for the next one.
+  const paid = row.heldPaidCents;
+  const diff = paid === undefined ? undefined : row.sellCents - paid;
   return (
     <div
       class="port-trade"
       data-testid="trade-panel"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
       onWheel={(e) => {
         e.preventDefault();
         setQty(Math.max(1, Math.min(max, n + (e.deltaY < 0 ? 1 : -1))));
@@ -225,6 +237,7 @@ function TradePanel({
         </strong>
         <input
           type="range"
+          ref={slider}
           min={1}
           max={max}
           step={1}
@@ -255,10 +268,21 @@ function TradePanel({
             data-testid="trade-confirm"
             onClick={go}
           >
-            {side === 'buy' ? 'Buy' : 'Sell'}
+            {side === 'buy' ? 'Buy' : `Sell ${n} CU for ${formatCents(total)}`}
+          </button>{' '}
+          <button type="button" class="menu-button" data-testid="trade-cancel" onClick={onClose}>
+            Cancel
           </button>
         </span>
       </div>
+      {side === 'sell' && paid !== undefined && diff !== undefined && (
+        <p class="port-dim port-trade-note" data-testid="trade-basis">
+          Bought at {formatCents(paid)} · they pay {formatCents(row.sellCents)} a CU (
+          {diff < 0 ? '−' : '+'}
+          {formatCents(Math.abs(diff))}).
+          {row.sellCents < row.buyCents && ' The port keeps a cut: it pays less than it asks.'}
+        </p>
+      )}
     </div>
   );
 }
@@ -308,21 +332,31 @@ function Market({
 }: {
   port: PortSnapshot;
   actions: PortActions;
-  setMessage(m: string | undefined): void;
+  setMessage(m: string | undefined, tone?: 'ok'): void;
 }) {
   const [sel, setSel] = useState<Selection | undefined>(undefined);
-  const row = sel && port.market.find((r) => r.good === sel.good);
+  /** Does the trade, says what happened (a refusal in red, a sale or purchase plainly), and closes the panel. */
+  const trade = (r: MarketRow, side: TradeSide, qty: number): void => {
+    const total = actions.quote(r.good, qty, side);
+    const refused = side === 'buy' ? actions.buy(r.good, qty) : actions.sell(r.good, qty);
+    setMessage(
+      refused ??
+        `${side === 'buy' ? 'Bought' : 'Sold'} ${qty} CU of ${r.name.toLowerCase()} for ${formatCents(total)}.`,
+      refused ? undefined : 'ok',
+    );
+    setSel(undefined);
+  };
   const quick = (r: MarketRow, side: TradeSide, e: MouseEvent): void => {
-    // Shift-click trades all it can, ctrl-click one (plan 13 §6); a plain click picks.
+    // Shift-click trades all it can, ctrl-click one (plan 13 §6); a plain click opens the
+    // trade panel under the row, and the same button again closes it.
     if (e.shiftKey || e.ctrlKey) {
       const max = side === 'buy' ? r.maxBuy : r.held;
       const qty = e.ctrlKey ? Math.min(1, max) : max;
-      if (qty > 0)
-        setMessage(side === 'buy' ? actions.buy(r.good, qty) : actions.sell(r.good, qty));
-      setSel({ good: r.good, side });
+      if (qty > 0) trade(r, side, qty);
+      else setSel(undefined);
       return;
     }
-    setSel({ good: r.good, side });
+    setSel(sel?.good === r.good && sel.side === side ? undefined : { good: r.good, side });
   };
   let category = '';
   return (
@@ -441,13 +475,24 @@ function Market({
                   </button>
                 </td>
               </tr>,
+              selected && sel && (
+                <tr class="port-trade-row" key={`trade-${r.good}`}>
+                  <td colSpan={7}>
+                    <TradePanel
+                      key={`${sel.good}-${sel.side}`}
+                      row={r}
+                      side={sel.side}
+                      actions={actions}
+                      onTrade={(qty) => trade(r, sel.side, qty)}
+                      onClose={() => setSel(undefined)}
+                    />
+                  </td>
+                </tr>
+              ),
             ];
           })}
         </tbody>
       </table>
-      {row && sel && (
-        <TradePanel row={row} side={sel.side} actions={actions} onDone={(m) => setMessage(m)} />
-      )}
     </div>
   );
 }
@@ -936,7 +981,10 @@ export function PortScreen({
   tab: PortTab;
   setTab(tab: PortTab): void;
 }) {
-  const [message, setMessage] = useState<string | undefined>(undefined);
+  const [note, setNote] = useState<{ text: string; tone?: 'ok' } | undefined>(undefined);
+  const message = note?.text;
+  const setMessage = (text: string | undefined, tone?: 'ok'): void =>
+    setNote(text ? (tone ? { text, tone } : { text }) : undefined);
   const shown = port.tabs.includes(tab) ? tab : (port.tabs[0] ?? 'ledger');
   return (
     <div class="menu-backdrop" data-testid="port-screen" data-port={port.port}>
@@ -951,7 +999,7 @@ export function PortScreen({
           <h2 data-testid="port-title">{port.shop?.title ?? port.portName}</h2>
           <span class="port-purse">
             {port.dateText} · Purse{' '}
-            <strong class="hud-num" data-testid="port-purse">
+            <strong class="hud-num port-purse-value" key={port.purseCents} data-testid="port-purse">
               {formatCents(port.purseCents)}
             </strong>
             {port.stashedCents ? (
@@ -1019,7 +1067,11 @@ export function PortScreen({
           </ul>
         )}
         {message && (
-          <p class="port-message" role="status" data-testid="port-message">
+          <p
+            class={`port-message${note?.tone === 'ok' ? ' ok' : ''}`}
+            role="status"
+            data-testid="port-message"
+          >
             {message}
           </p>
         )}

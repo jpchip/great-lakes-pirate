@@ -61,7 +61,7 @@ export function firstWeekLines(state: FirstWeekState, c: FirstWeekContext): Firs
   const text: Record<FirstWeekStep, [string, string]> = {
     sell: [
       `Sell your ${c.cargoName.toLowerCase()} in ${c.portName}`,
-      'Dock at a pier and sell on the Market tab.',
+      'Dock at a pier and sell on the Market tab. A port pays a little under its asking price: that cut is how it makes a living, so the profit is in buying where a good is made.',
     ],
     contract: [
       'Take a freight contract to a nearby port',

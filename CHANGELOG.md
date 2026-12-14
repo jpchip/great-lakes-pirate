@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **Selling reads plainly:** a click on a market row's Sell (or Buy) now opens the trade controls right under that row, instead of in a bar at the bottom of the screen. A sale starts at everything aboard, the button says what it will do ("Sell 6 CU for $154.80"), Cancel or Esc closes it, and it closes itself after the trade. Every sale and purchase now says what happened ("Sold 6 CU of rope and canvas for $154.80.") in teal rather than the red used for refusals, and the purse flashes. The sell panel shows what the cargo cost you against what the port pays, and the first-week task now explains that a port pays a little under its asking price.
+
 ### Fixed
 
 - **Casting off at Siskiwit and other shoal piers:** a ship could ground the moment she cast off, because the water under the stern of the berth was shallow, and once kedged free she sat on the edge of the shelf and drifted back aground in irons. The water at every berth is now deepened to 3.5 m along her whole length and out past the cast-off, casting off head to wind pushes her bow off the wind, and kedging hauls her out to the deeper water it found (with a little extra under her) and swings her head off the wind as she comes.
