@@ -37,7 +37,8 @@ import {
   shipObserver,
 } from '../src/sim/law/observers';
 import { IDENTIFICATION_ORDER } from '../src/sim/law/witness';
-import { eyeLabel } from '../src/ui/hud/model';
+import { eyeHint, eyeLabel } from '../src/ui/hud/model';
+import { awarenessChip, type Watcher } from '../src/gameplay/detection';
 
 const DEG = Math.PI / 180;
 
@@ -352,5 +353,53 @@ describe('witnesses for the law core (§2.3)', () => {
       'Watched by Raspberry Island keeper',
     );
     expect(eyeLabel({ level: 'identified', by: 'Morrill' })).toBe('Known to Morrill');
+    expect(eyeLabel({ level: 'identified', by: 'Morrill', risk: true })).toBe(
+      'Known to Morrill: can name you',
+    );
+    expect(eyeLabel({ level: 'spotted', by: 'Morrill', risk: true })).toBe(
+      'Seen by Morrill: can report you',
+    );
+  });
+
+  it('the eye explains what being seen or known means', () => {
+    expect(eyeHint({ level: 'identified', by: 'Ada' })).toContain('Harmless while you keep it');
+    expect(eyeHint({ level: 'identified', by: 'Ada', risk: true })).toContain(
+      'name her to the law',
+    );
+    expect(eyeHint({ level: 'spotted', by: 'Ada' })).toContain("can't make out");
+  });
+
+  describe('the eye only warns when it matters', () => {
+    const watcher = (awareness: Watcher['awareness'], kind = 'crew'): Watcher =>
+      ({
+        awareness,
+        observer: { kind, name: 'Ada' },
+      }) as unknown as Watcher;
+    const calm = { wantedTier: 0, moored: false, pursued: false, full: false };
+
+    it('is quiet in harbor while Clean', () => {
+      expect(awarenessChip(watcher('identified'), { ...calm, moored: true })).toBeUndefined();
+    });
+    it('is neutral at sea while Clean, and hides the empty eye on Minimal', () => {
+      expect(awarenessChip(watcher('identified'), calm)).toEqual({
+        level: 'identified',
+        by: 'Ada',
+        risk: false,
+      });
+      expect(awarenessChip(watcher('watching'), calm)).toBeUndefined();
+      expect(awarenessChip(watcher('watching'), { ...calm, full: true })?.risk).toBe(false);
+    });
+    it('is at risk when Wanted, pursued or the cutter is looking', () => {
+      expect(awarenessChip(watcher('identified'), { ...calm, wantedTier: 2 })?.risk).toBe(true);
+      expect(awarenessChip(watcher('identified'), { ...calm, pursued: true })?.risk).toBe(true);
+      expect(awarenessChip(watcher('identified', 'cutter'), calm)?.risk).toBe(true);
+      expect(
+        awarenessChip(watcher('identified'), { ...calm, moored: true, wantedTier: 1 })?.risk,
+      ).toBe(true);
+    });
+    it('shows nothing when no one is aware', () => {
+      expect(awarenessChip(watcher('unaware'), calm)).toBeUndefined();
+      expect(awarenessChip(undefined, calm)).toBeUndefined();
+    });
   });
 });

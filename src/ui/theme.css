@@ -291,8 +291,17 @@
 }
 
 .hud-eye.identified {
-  border: 2px solid var(--signal-red);
+  border: 2px solid var(--brass-light);
+}
+
+/* Red only when being seen can cost you; the "!" and the heavier border carry it without color. */
+.hud-eye.risk.identified {
+  border: 3px double var(--signal-red);
   color: var(--signal-red-pale);
+}
+
+.hud-eye.risk .eye-risk-mark {
+  font-weight: bold;
 }
 
 .hud-moon {

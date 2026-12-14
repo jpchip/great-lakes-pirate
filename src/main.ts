@@ -7742,7 +7742,13 @@ async function boot(): Promise<void> {
               nights: Math.floor(lantern.nights()),
               dark: lantern.runningDark(),
             },
-            eye: awarenessChip(detection.keenest),
+            eye: awarenessChip(detection.keenest, {
+              wantedTier: portLaw.wanted(law.region())?.tier ?? 0,
+              moored: hazards.state.mooring !== 'free',
+              pursued:
+                pursued || !!arena?.run.pursued || lawAtSea.locked || !!ashoreRef.current?.pursued,
+              full: settings.value.ui.hudDensity === 'full',
+            }),
             wanted: portLaw.wanted(law.region()),
             report: portLaw.report(),
             portName:
