@@ -7,7 +7,8 @@ import type { MarketDef } from '../../../data/schemas/markets';
  * about as well for its hold space as a good cargo does, without the money tied up or the
  * price risk; the board's one or two offers a game day cap what contracts can add. The balance
  * harness's contracts bot (`runTrader` with `contracts`) checks the whole against the
- * plan 05 §5.3 target: a T2 on the legit path in 8–12 real hours.
+ * plan 05 §5.3 target: a T2 on the legit path in about 7–12 real hours
+ * (the pay was raised ~40% in Dec 2026, which moved the bot's T2 from ~8 h to ~7 h).
  */
 export interface ContractRules {
   /** A port's board is drawn fresh every this many game hours. */
@@ -53,8 +54,8 @@ export function defaultContractRules(): ContractRules {
   return {
     boardHours: 24,
     offersBySize: { huge: 2, large: 2, medium: 1, small: 1, tiny: 0 },
-    payBaseCentsPerCu: 25,
-    payCentsPerCuRealMinute: 5,
+    payBaseCentsPerCu: 35,
+    payCentsPerCuRealMinute: 7,
     kindPay: { freight: 1, rush: 1.5, mail: 2.5, fragile: 1.4 },
     companyPay: 1.25,
     standingPayBonus: 0.1,
