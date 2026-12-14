@@ -4,9 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **Naming your captain:** the captain's and schooner's names now start blank, with Generate buttons that pick a period name to suit the likeness you chose (no more bearded Margarets). Names that are blank, too long or have no letters are turned away with a note beside the field.
+
 ### Fixed
 
 - **The "F look her over" prompt:** it now shows only when F will actually look a ship over (not while anchored, aground or with a berth in reach), steps aside whenever a message is up, shows for about 8 seconds per approaching ship, and the separate "H to hail" nag for every passing ship is gone.
+- **The eye no longer cries wolf:** "Known to …" showed in red within the first minute of a new run, while the ship lay in harbor with nothing to hide. The eye is now quiet while you lie moored and Clean, neutral at sea when no one has reason to report you, and red with "can name you" and a "!" only when you're Wanted, pursued or under the cutter's glass. Hover it for what being seen or known means.
 - **Casting off at Siskiwit and other shoal piers:** a ship could ground the moment she cast off, because the water under the stern of the berth was shallow, and once kedged free she sat on the edge of the shelf and drifted back aground in irons. The water at every berth is now deepened to 3.5 m along her whole length and out past the cast-off, casting off head to wind pushes her bow off the wind, and kedging hauls her out to the deeper water it found (with a little extra under her) and swings her head off the wind as she comes.
 - **Kedging gets you off a shelf:** a ship grounded on a flat shallow shelf, as along the North Shore cove, could be kedged the wrong way (astern, onto the beach) or too slowly to get free. Kedging now carries the anchor out to the nearest water deep enough to float her, in any direction, and hauls on it faster (1 knot, up from 0.4).
 

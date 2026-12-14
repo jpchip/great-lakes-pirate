@@ -89,17 +89,33 @@ export interface LanternSnapshot {
 export interface EyeSnapshot {
   level: 'watching' | 'spotted' | 'identified';
   by: string;
+  /** Being seen could cost you now (Wanted, pursued, or the cutter): red, with a mark. */
+  risk?: boolean | undefined;
 }
 
-/** The eye's words: "Watched by…", "Seen by…", "Known to…". */
+/** The eye's words: "Watched by…", "Seen by…", "Known to…", and at risk what that means. */
 export function eyeLabel(eye: EyeSnapshot): string {
   switch (eye.level) {
     case 'watching':
       return `Watched by ${eye.by}`;
     case 'spotted':
-      return `Seen by ${eye.by}`;
+      return eye.risk ? `Seen by ${eye.by}: can report you` : `Seen by ${eye.by}`;
     case 'identified':
-      return `Known to ${eye.by}`;
+      return eye.risk ? `Known to ${eye.by}: can name you` : `Known to ${eye.by}`;
+  }
+}
+
+/** The eye's tooltip and screen-reader sentence: what being seen or known means. */
+export function eyeHint(eye: EyeSnapshot): string {
+  switch (eye.level) {
+    case 'watching':
+      return `${eye.by} is looking your way.`;
+    case 'spotted':
+      return `${eye.by} can see you but can't make out which ship you are.`;
+    case 'identified':
+      return eye.risk
+        ? `${eye.by} has made out your ship and can name her to the law.`
+        : `${eye.by} has made out your ship and could name her if you break the law in sight. Harmless while you keep it.`;
   }
 }
 
