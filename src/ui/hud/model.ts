@@ -1,7 +1,12 @@
 import { calendarDate, dayAndHour } from '../../core/time';
 import type { Entity } from '../../gameplay/ecs';
 import type { HazardState } from '../../sim/sailing/hazards';
-import { SAIL_LEVELS, speedKn } from '../../sim/sailing/controller';
+import {
+  FALL_OFF_CLEAR_DEG,
+  SAIL_LEVELS,
+  speedKn,
+  type SailingState,
+} from '../../sim/sailing/controller';
 import { sampleCurve } from '../../sim/sailing/curve';
 import type { SailingClass } from '../../sim/sailing/ship-class';
 import { CHART_EDGE_FACTOR, offersChart, type ZoneEdge } from '../../sim/terrain/zone-edge';
@@ -31,6 +36,8 @@ export interface HudSnapshot {
   sailOrdered: string;
   sailSet: string;
   inIrons: boolean;
+  /** Which way to put the helm to bear away while stalled head to wind; else undefined. */
+  ironsHint: 'port' | 'starboard' | undefined;
   sweepsOut: boolean;
   /** Manual trim: the sheet now and where it should be, 0 hauled in … 1 eased out. */
   manualTrim: boolean;
@@ -280,6 +287,24 @@ export function lookOffer(q: {
   return q.cardShipId !== q.nearId;
 }
 
+/**
+ * Which way to bear away when she's stopped head to wind with sail set: 'port' when the
+ * wind is on the starboard bow. Quiet while carrying way (a tack), under sweeps, furled,
+ * anchored, moored or aground, and once she's clear of the wedge and drawing.
+ */
+export function ironsHint(
+  s: SailingState,
+  cls: SailingClass,
+  hz?: Pick<HazardState, 'aground' | 'anchor' | 'mooring'>,
+): 'port' | 'starboard' | undefined {
+  if (s.sweepsOut || (s.sailSetting < 0.5 && s.sailLevel === 0)) return undefined;
+  if (hz && (hz.aground || hz.anchor !== 'up' || hz.mooring !== 'free')) return undefined;
+  if (!Number.isFinite(s.windAngle)) return undefined;
+  if (Math.abs(s.speed) >= cls.stallSpeed) return undefined;
+  if (Math.abs(s.windAngle) > cls.noGo + FALL_OFF_CLEAR_DEG * (Math.PI / 180)) return undefined;
+  return s.windAngle > 0 ? 'port' : 'starboard';
+}
+
 const bands = new WeakMap<SailingClass, { fromDeg: number; toDeg: number }>();
 
 /** Read a snapshot from the sim; undefined when there's no sailing ship to show. */
@@ -321,6 +346,7 @@ export function sampleHud(src: HudSources): HudSnapshot | undefined {
     sailOrdered: SAIL_LEVELS[s.sailLevel] ?? 'Furled',
     sailSet: SAIL_LEVELS[Math.round(s.sailSetting)] ?? 'Furled',
     inIrons: s.inIrons,
+    ironsHint: ironsHint(s, cls, hz?.state),
     sweepsOut: s.sweepsOut,
     manualTrim: s.manualTrim,
     trim: s.trim,

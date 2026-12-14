@@ -207,7 +207,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         id: 'tack',
         text: 'Tack: bring her bow through the wind',
-        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Keep some way on or she stalls in irons; if she does, R puts out the sweeps to row her round.',
+        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Keep some way on or she stalls in irons; if she does, bear away from the wind (the chip says which key) or press R to row her round on the sweeps.',
         keys: 'sailing',
         event: { type: 'ShipTacked' },
       },

@@ -14,6 +14,7 @@ import {
   clockLabel,
   dockRefusedNotice,
   lookOffer,
+  ironsHint,
   sampleHud,
   weekLabel,
 } from '../src/ui/hud/model';
@@ -186,5 +187,33 @@ describe('look-over prompt', () => {
     expect(lookOffer({ ...base, nearDistM: 200 })).toBe(false);
     expect(lookOffer({ ...base, nearId: undefined })).toBe(false);
     expect(lookOffer({ ...base, cardShipId: 'npc.1' })).toBe(false);
+  });
+});
+
+describe('ironsHint', () => {
+  const cls = compileSailingClass(sailShipRecord(T1_SCHOONER_ID), defaultHandling());
+  const at = (deg: number, kn: number, sail = 3): ReturnType<typeof createSailingState> => {
+    const s = createSailingState(0, 0, 0);
+    s.sailLevel = sail;
+    s.sailSetting = sail;
+    s.windAngle = (deg * Math.PI) / 180;
+    s.speed = kn * 0.5144;
+    return s;
+  };
+  it('says which way to bear away when stopped head to wind', () => {
+    expect(ironsHint(at(20, 0), cls)).toBe('port');
+    expect(ironsHint(at(-42, 0.1), cls)).toBe('starboard');
+  });
+  it('stays quiet while carrying way, clear of the wedge, furled or moored', () => {
+    expect(ironsHint(at(-42, 4), cls)).toBeUndefined();
+    expect(ironsHint(at(20, 3), cls)).toBeUndefined();
+    expect(ironsHint(at(-55, 0), cls)).toBeUndefined();
+    expect(ironsHint(at(20, 0, 0), cls)).toBeUndefined();
+    expect(
+      ironsHint(at(20, 0), cls, { aground: false, anchor: 'down', mooring: 'free' }),
+    ).toBeUndefined();
+    expect(
+      ironsHint(at(20, 0), cls, { aground: false, anchor: 'up', mooring: 'docked' }),
+    ).toBeUndefined();
   });
 });

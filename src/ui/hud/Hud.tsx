@@ -371,7 +371,20 @@ export function Hud({
               <span class="hud-sail" data-testid="hud-sail">
                 {h.sailSet === h.sailOrdered ? h.sailSet : `${h.sailSet} → ${h.sailOrdered}`}
               </span>
-              {h.inIrons && <span class="hud-chip danger">In irons</span>}
+              {h.ironsHint ? (
+                <span class="hud-chip danger" data-testid="hud-irons">
+                  {h.inIrons ? 'In irons' : 'Head to wind'}: bear away{' '}
+                  <span class="hud-key">
+                    {keyName(h.ironsHint === 'port' ? 'SteerPort' : 'SteerStarboard')}
+                  </span>
+                </span>
+              ) : (
+                h.inIrons && (
+                  <span class="hud-chip danger" data-testid="hud-irons">
+                    In irons
+                  </span>
+                )
+              )}
               {h.sweepsOut && <span class="hud-chip">Sweeps</span>}
               {h.status.map((label) => (
                 <span

@@ -263,6 +263,33 @@ describe('turning and tacking (plan 02 §4)', () => {
     run(s, 20, north(14));
     expect(s.inIrons).toBe(false);
     expect(s.heading).toBeGreaterThan(40 * DEG);
+    // She pays off until the sails draw, not parked just outside the wedge at 0 kn.
+    expect(Math.abs(s.windAngle)).toBeGreaterThan(48 * DEG);
+    expect(s.stalled).toBe(false);
+    expect(speedKn(s)).toBeGreaterThan(2);
+  });
+
+  it('bearing away from irons clears faster than leaving the helm', () => {
+    const until = (steer: number): number => {
+      const s = ship(5, 3);
+      let t = 0;
+      while (Math.abs(s.windAngle) < 50 * DEG || t === 0) {
+        run(s, DT, north(14), { steer });
+        t += DT;
+        if (t > 60) break;
+      }
+      return t;
+    };
+    const away = until(1);
+    expect(away).toBeLessThan(10);
+    expect(away).toBeLessThan(until(0));
+  });
+
+  it('still steers backwards under real sternway out of a stall', () => {
+    const s = ship(90, 0);
+    s.speed = -knotsToMs(1);
+    run(s, 1, north(10), { steer: 1 });
+    expect(s.heading).toBeLessThan(90 * DEG);
   });
 
   it('jibes with little speed loss, uncontrolled in strong wind at Full sail', () => {

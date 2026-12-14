@@ -531,6 +531,7 @@ function stayAground(
   // doesn't drift back onto the shelf in irons. At the point, the plain rule applies.
   const need = h.draft + c.rules.refloatMarginM + (h.kedging && h.kedgeSet ? KEDGE_CLEAR_M : 0);
   if (h.kedging && s.inIrons) {
+    s.stalled = true; // the controller carries the bow on, clear of the wedge
     s.heading = wrapAngle(
       s.heading - Math.sign(s.windAngle || 1) * c.rules.kedgeSwingDegS * DEG * dt,
     );
@@ -706,6 +707,7 @@ function moor(
     s.z += berth.awayZ * shove;
     // Head to wind, the bow is pushed off it so she isn't stalled stern-first onto the shelf.
     if (s.inIrons) {
+      s.stalled = true; // the controller carries the bow on, clear of the wedge
       s.heading = wrapAngle(
         s.heading - Math.sign(s.windAngle || 1) * c.rules.castOffSwingDegS * DEG * dt,
       );
