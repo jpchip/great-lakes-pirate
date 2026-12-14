@@ -1112,9 +1112,15 @@ test('creates a captain from the main menu and starts docked at dawn', async ({ 
   await page.getByTestId('menu-new-run').click();
   await expect(page.getByTestId('character-creation')).toBeVisible();
   await expect(body).toHaveAttribute('data-mode', 'characterCreation');
-  await page.getByTestId('create-name').fill('');
+  await expect(page.getByTestId('create-name')).toHaveValue('');
+  await expect(page.getByTestId('create-ship')).toHaveValue('');
   await page.getByTestId('create-start').click();
   await expect(page.getByTestId('create-problem')).toBeVisible();
+  await expect(page.getByTestId('create-name-problem')).toBeVisible();
+  await page.getByTestId('create-name-generate').click();
+  await expect(page.getByTestId('create-name')).not.toHaveValue('');
+  await page.getByTestId('create-ship-generate').click();
+  await expect(page.getByTestId('create-ship')).not.toHaveValue('');
   await page.getByTestId('create-name').fill('Ida Bergquist');
   await page.getByTestId('create-ship').fill('Kittiwake');
   await page.getByTestId('portrait-woman').click();

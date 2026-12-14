@@ -3,6 +3,7 @@ import { keyName, keyText } from '../keys';
 import type { HudDensity } from '../../core/settings';
 import {
   COMPASS_POINTS,
+  eyeHint,
   eyeLabel,
   STRAIN_SHOW,
   type BarometerSnapshot,
@@ -227,11 +228,23 @@ function Lantern({ lantern, full }: { lantern: LanternSnapshot; full: boolean })
 /** The eye (plan 06 §7.1, plan 13 §4.1): who has the ship in sight, drawn and in words. */
 function Eye({ eye }: { eye: EyeSnapshot }) {
   return (
-    <div class={`hud-chip hud-eye ${eye.level}`} data-testid="hud-eye" role="status">
+    <div
+      class={`hud-chip hud-eye ${eye.level}${eye.risk ? ' risk' : ''}`}
+      data-testid="hud-eye"
+      data-risk={eye.risk ? 'true' : 'false'}
+      role="status"
+      title={eyeHint(eye)}
+      aria-label={`${eyeLabel(eye)}. ${eyeHint(eye)}`}
+    >
       <svg class="hud-eye-icon" viewBox="0 0 16 10" aria-hidden="true">
         <path d="M1 5C4 0.5 12 0.5 15 5C12 9.5 4 9.5 1 5Z" class="eye-lid" />
         {eye.level !== 'watching' && <circle cx="8" cy="5" r="2.3" class="eye-pupil" />}
       </svg>
+      {eye.risk && (
+        <span class="eye-risk-mark" aria-hidden="true">
+          !
+        </span>
+      )}
       {eyeLabel(eye)}
     </div>
   );

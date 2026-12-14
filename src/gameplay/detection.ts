@@ -287,10 +287,33 @@ export function attachDetection(deps: DetectionDeps): Detection {
   };
 }
 
-/** The HUD's eye: who's watching, in words (plan 13: a word and a shape, not color alone). */
+/** What the HUD's eye needs to know to say whether being watched matters (plan 13 §4.1). */
+export interface EyeContext {
+  /** The region's Wanted tier (0 = Clean). */
+  wantedTier: number;
+  /** Lying at a pier or at anchor: everyone in a harbor sees her, so it says nothing. */
+  moored: boolean;
+  /** The law is on her tail. */
+  pursued: boolean;
+  /** Show the empty "Watched by" level even when nothing is at stake (Full HUD). */
+  full: boolean;
+}
+
+/**
+ * The HUD's eye: who's watching, in words (plan 13: a word and a shape, not color alone).
+ * Being seen only costs you when you break the law in sight, so the chip is quiet in
+ * harbor while Clean, neutral at sea while Clean, and marked `risk` when the law could
+ * use it: Wanted, pursued, or the cutter watching.
+ */
 export function awarenessChip(
   w: Watcher | undefined,
-): { level: Exclude<Awareness, 'unaware'>; by: string } | undefined {
+  ctx: EyeContext,
+): { level: Exclude<Awareness, 'unaware'>; by: string; risk: boolean } | undefined {
   if (!w || w.awareness === 'unaware') return undefined;
-  return { level: w.awareness, by: w.observer.name };
+  const risk = ctx.wantedTier >= 1 || ctx.pursued || w.observer.kind === 'cutter';
+  if (!risk) {
+    if (ctx.moored) return undefined;
+    if (w.awareness === 'watching' && !ctx.full) return undefined;
+  }
+  return { level: w.awareness, by: w.observer.name, risk };
 }
