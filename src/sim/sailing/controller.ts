@@ -164,6 +164,9 @@ export function sailFactorAt(c: SailingClass, setting: number): number {
 export const LIGHT_AIR_FULL_KN = 14;
 export const LIGHT_AIR_TO_KN = 18;
 
+/** A stalled ship keeps paying off until her bow is this far, degrees, past the no-go wedge. */
+export const FALL_OFF_CLEAR_DEG = 10;
+
 /**
  * The topsails' extra speed (plan 10 §5.2; Phase 9 piece G): set only at Full, so it grows
  * as the sails go from Half to Full, and it helps in light and moderate airs, not a blow.
@@ -295,9 +298,13 @@ export function stepSailing(
   }
 
   // In irons below steerage way the ship stalls and makes sternway (plan 02 §4).
-  if (!s.inIrons || s.sweepsOut) s.stalled = false;
-  else if (Math.abs(s.speed) < c.stallSpeed) s.stalled = true;
-  if (s.stalled) target = -c.backDrift * s.windFactor;
+  // She stays stalled (and keeps falling off) until the sails draw, a little clear of the
+  // wedge, so she never parks just outside it at 0 kn.
+  const clear = c.noGo + FALL_OFF_CLEAR_DEG * (Math.PI / 180);
+  if (s.sweepsOut || Math.abs(rel) >= clear || (!s.inIrons && s.speed >= c.stallSpeed))
+    s.stalled = false;
+  else if (s.inIrons && Math.abs(s.speed) < c.stallSpeed) s.stalled = true;
+  if (s.stalled && s.inIrons) target = -c.backDrift * s.windFactor;
   if (s.sweepsOut) target = Math.max(target, c.sweepsSpeed);
   s.targetSpeed = target;
 
@@ -310,7 +317,9 @@ export function stepSailing(
   s.rudder = approach(s.rudder, helm, dt / (centering ? c.rudderCenterS : c.rudderRampS));
 
   // The rudder needs water flow; it works backward with sternway (plan 02 §4).
-  let yawRate = sampleCurve(c.turnRate, Math.abs(s.speed)) * s.rudder * (s.speed < 0 ? -1 : 1);
+  // A stalled ship's helm is not reversed, so bearing away adds to her falling off.
+  const astern = s.speed < 0 && !s.stalled;
+  let yawRate = sampleCurve(c.turnRate, Math.abs(s.speed)) * s.rudder * (astern ? -1 : 1);
   if (s.sweepsOut && Math.abs(yawRate) < c.sweepsTurnRate * Math.abs(s.rudder)) {
     yawRate = c.sweepsTurnRate * s.rudder;
   }
