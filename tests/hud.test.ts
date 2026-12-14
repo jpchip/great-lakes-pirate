@@ -13,6 +13,7 @@ import {
   anchorRefusedNotice,
   clockLabel,
   dockRefusedNotice,
+  lookOffer,
   sampleHud,
   weekLabel,
 } from '../src/ui/hud/model';
@@ -111,6 +112,18 @@ describe('sailing HUD model', () => {
       notice: dockRefusedNotice('noBerth'),
     });
     expect(refused?.status).toEqual(['Aground: hold X to kedge', 'Anchored', 'No berth in reach']);
+    // A hint shows only while no notice is up.
+    const withHint = (notices: string[]) =>
+      sampleHud({
+        ship: { sailing: { cls, state }, hazards: { cls: hcls, state: hstate } },
+        terrain: undefined,
+        gameSeconds: 0,
+        draftM: 1.5,
+        notices,
+        hints: ['F look her over · H hail'],
+      })?.status;
+    expect(withHint([])).toContain('F look her over · H hail');
+    expect(withHint(['Found rope'])).not.toContain('F look her over · H hail');
     expect(dockRefusedNotice('tooFast')).toBe('Too fast to dock');
     expect(anchorRefusedNotice('tooDeep')).toBe('Too deep to anchor');
     expect(sampleHud({ ship: {}, terrain: undefined, gameSeconds: 0, draftM: 1 })).toBeUndefined();
@@ -151,5 +164,27 @@ describe('loading screen (Phase 3 piece A)', () => {
       line: 'Out of the fog, north of Bear Island.',
     });
     expect(loadingScreen('Apostle Islands', { kind: 'return' }).title).toBe('Apostle Islands');
+  });
+});
+
+describe('look-over prompt', () => {
+  const base = {
+    aground: false,
+    anchor: 'up',
+    berthInReach: false,
+    nearId: 'npc.1',
+    nearDistM: 100,
+    rangeM: 160,
+    cardShipId: undefined as string | undefined,
+  };
+  it('offers the look only when F would do it', () => {
+    expect(lookOffer(base)).toBe(true);
+    expect(lookOffer({ ...base, aground: true })).toBe(false);
+    expect(lookOffer({ ...base, anchor: 'down' })).toBe(false);
+    expect(lookOffer({ ...base, anchor: 'weighing' })).toBe(false);
+    expect(lookOffer({ ...base, berthInReach: true })).toBe(false);
+    expect(lookOffer({ ...base, nearDistM: 200 })).toBe(false);
+    expect(lookOffer({ ...base, nearId: undefined })).toBe(false);
+    expect(lookOffer({ ...base, cardShipId: 'npc.1' })).toBe(false);
   });
 });

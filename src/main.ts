@@ -144,7 +144,12 @@ import { GameRenderer } from './render/renderer';
 import { createTestScene } from './render/test-scene';
 import { createSailingState } from './sim/sailing/controller';
 import type { ZoneFrame } from './core/coords';
-import { createHazardState, mooringBerths, type MooringBerth } from './sim/sailing/hazards';
+import {
+  berthAt,
+  createHazardState,
+  mooringBerths,
+  type MooringBerth,
+} from './sim/sailing/hazards';
 import { PLAYER_SHIP_IDS, sailShipRecord, T1_SCHOONER_ID } from './sim/sailing/ships';
 import { httpBytes, loadIslandGround, loadZoneTerrain, type LoadedZone } from './sim/terrain/load';
 import type { GridField } from './sim/terrain/grid-field';
@@ -198,7 +203,13 @@ import { advanceWeather, placeFogBank } from './sim/weather/weather';
 import { createSea } from './sim/weather/waves';
 import { BACKGROUNDS, createWorldState, parseWorldState, type WorldState } from './sim/world-state';
 import type { ZoneDef } from '../data/schemas/zones';
-import { anchorRefusedNotice, dockRefusedNotice, sampleHud } from './ui/hud/model';
+import {
+  LOOK_HINT_S,
+  anchorRefusedNotice,
+  dockRefusedNotice,
+  lookOffer,
+  sampleHud,
+} from './ui/hud/model';
 import { NoticeBoard } from './ui/hud/notices';
 import { offersChart } from './sim/terrain/zone-edge';
 import { arenaLoadingScreen, loadingScreen, type Arrival } from './ui/loading/model';
@@ -4157,8 +4168,39 @@ async function boot(): Promise<void> {
       const chip = smuggler.chip(shipPose(), speedKn(sailing.state));
       return chip ? [chip] : [];
     }
-    if (!arena && near.distanceM <= lookRangeM()) return ['F look her over · H hail'];
-    return ['H to hail'];
+    return [];
+  };
+  // The look-over prompt (F look her over · H hail): a quiet hint, up about LOOK_HINT_S per
+  // ship's approach and only when F would really look her over; notices take its place.
+  const hintShown = new Map<string, number>();
+  const lookHints = (): string[] => {
+    if (arena || machine.mode !== 'sailing') return [];
+    const hz = playerShip.hazards;
+    const near = traffic.nearest(shipPose(), HAIL_RANGE_M);
+    if (!near) {
+      hintShown.clear();
+      return [];
+    }
+    if (!hz || smuggler.isSmuggler(near.id) || notices.visible().length > 0) return [];
+    const offered = lookOffer({
+      aground: hz.state.aground,
+      anchor: hz.state.anchor,
+      berthInReach:
+        hz.state.mooring === 'free' &&
+        !!berthAt(sailing.state, hz.cls, {
+          terrain: ctx.terrain,
+          docks: sailingOptions.docks ?? [],
+          berths: sailingOptions.berths ?? [],
+        }),
+      nearId: hz.state.mooring === 'free' ? near.id : undefined,
+      nearDistM: near.distanceM,
+      rangeM: lookRangeM(),
+      cardShipId: card?.shipId,
+    });
+    if (!offered) return [];
+    const first = hintShown.get(near.id) ?? hudSeconds;
+    hintShown.set(near.id, first);
+    return hudSeconds - first > LOOK_HINT_S ? [] : ['F look her over · H hail'];
   };
   /**
    * At a wrecking mark with a false-light rig in the lockers (Phase 9 piece I): F hangs it,
@@ -7731,6 +7773,7 @@ async function boot(): Promise<void> {
               ...trafficChips(),
               ...darkChips(),
             ],
+            hints: lookHints(),
             canGoAshore:
               machine.mode === 'sailing' && !ashore.refusal()
                 ? hazards.state.mooring === 'docked'
