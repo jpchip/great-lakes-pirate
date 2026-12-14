@@ -1,7 +1,7 @@
 {
   "name": "great-lakes-pirate",
   "private": true,
-  "version": "0.10.7",
+  "version": "0.10.8",
   "type": "module",
   "license": "MIT",
   "engines": {
