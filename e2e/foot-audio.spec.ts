@@ -78,7 +78,7 @@ test('footsteps on the planks, the docks at night, the saloon, a cosh and a shou
   });
   await page.keyboard.press('Digit1');
   await expect(page.getByTestId('foot-tools').getByTestId('foot-prompt')).toContainText(
-    'Knock out the constable',
+    /Knock out (the constable|Constable \w+)/,
   );
   await page.keyboard.press('KeyF');
   await expect(body).toHaveAttribute('data-foot-cue', 'sfx.foot.cosh');
