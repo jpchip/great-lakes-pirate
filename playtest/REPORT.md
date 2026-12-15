@@ -167,3 +167,17 @@ Scripts: s44-endings, s45-hideout-crafting, s46-lighthouse, s47-caves, s48-feud,
 ## Still unplayed
 
 Tutorial steps 3 to 8 (needs real helm input), wildlife hunting, making good before the firing, skim-and-switch, the ice-out police heat, combat tutorial, Poker cheating, the lighthouse smash/douse and night keeper, mobile warning, controller remap.
+
+---
+
+# Pass 9 (wildlife, making good, sailing tutorial with the real helm)
+
+Scripts: s50-wildlife, s51-make-good, s52-tutorial-sailing.
+
+- *_Wildlife (220-224 *.png):*_ Stockton Island: the sign is readable, one rifle shot dropped a spawned deer, "Field-dress the deer (hold F)" (about 6 s), "Lift the carcass onto your shoulders" (2 CU), "Lay the carcass in the boat", 2 CU of venison aboard. A bear at 18 m goes threaten then flee. No errors.
+- **Making good:** after a skimming shift the recount can fire you at once (chance = suspicion / 200, 20 to 25% at 40 to 50), and then `makeGood` answers "Mr. Brandt has let you go: it's too late for that." The sheet does say so ("The recount is short. The foreman has your crate, and your name... You are let go"), and the foreman's word still reads "He's counting behind you" just above it, which contradicts the firing line. Shift pay is still paid on the firing shift. A fired player on their first skim has no chance to make good; if that is intended, fine, otherwise make-good could be offered on the sheet in the same shift.
+- *_Sailing tutorial (240-241 *.png), real helm input:*_ step 1 (W, 2 knots) took about 9 s and step 2 (buoy) about 30 s at 6 to 9 kn; both advance cleanly and the "Done: Steer for the first buoy" status shows. Step 3 asks you to tack. I held my heading instead (like a player who stops reading): she ran straight into the Hermit Island shore at about 6 kn, went "Foundering", the player was put in the rowboat, and the tutorial sat on step 3/8 with no sailing ship and no hint (only Restart in the card). Suggest the tutorial either stops the ship short of land (a warning at about 60 m with "bear away, A") or restarts the step on foundering. Steps 4 to 8 not reached.
+
+## Still unplayed
+
+Tutorial steps 3 to 8 completed (the tack, run, furl, sweeps, row, anchor), the combat tutorial beyond step 1, skim-and-switch, ice-out police heat, poker cheating, lighthouse douse at night, mobile warning, controller remap.
