@@ -112,3 +112,16 @@ Scripts: s30-duluth-carry.mjs, s32-duluth-latch.mjs. Setup: dock at Duluth, G as
 - Question 10 in plan 18 (is the carry stage too long?): not judged. Walking was skipped and the clock moved only ~2 minutes of game time per carry; real walking time needs a human.
 - The bribe offer popped up at the stack while the watchman was close; with a crate in arms and working hours it reads as an odd choice to offer.
 - Shift pay on a wrong count is clear, but "1 shift worked (1 honest), $5.00 earned" appears even when two lines were wrong; fine.
+
+---
+
+# Pass 6 (skimming and getting fired, Northern Range freight house, Duluth)
+
+Script: s33-duluth-skim.mjs (sheet on foot at the counter, pocket one on lines 0 and 1 each shift, no carry, next day via `__glpFoot.hour(33)`).
+
+- **Shift 1:** pocketing two crates. "He's counting behind you." Suspicion 40 (once 50), pay $5.00 to $7.50 depending on the lines counted right; notes "You set a crate of dry goods aside."
+- **Shift 2:** suspicion 100, "Let go.", `fired: true`. The firing shift still pays out ($6.00).
+- **After:** the counter says "Mr. Brandt has no more work for you, and won't be taking you on again." (the bar for the run works). A report by the foreman sits in `reports.inProgress` (crime.pilfering, eta about 12 game days), matching plan 18's "1 report not yet in".
+- The put-by crates list "to be fetched by about May 24. You can't fetch it while the work lasts." This is likely the intended "wait until ice-out" rule, but the line reads as a dead end once you have been fired; it could say "after ice-out".
+- Pocketing two crates a shift got me fired in two shifts, inside plan 18's "2 to 3 at Duluth". A skimmer who pockets one a shift would be a better test of the five-shift Bayfield figure.
+- Not tested: making good before the firing (pay 3 times the value), skim-and-switch to another Duluth job, the ice-out police heat.
