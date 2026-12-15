@@ -125,3 +125,28 @@ Script: s33-duluth-skim.mjs (sheet on foot at the counter, pocket one on lines 0
 - The put-by crates list "to be fetched by about May 24. You can't fetch it while the work lasts." This is likely the intended "wait until ice-out" rule, but the line reads as a dead end once you have been fired; it could say "after ice-out".
 - Pocketing two crates a shift got me fired in two shifts, inside plan 18's "2 to 3 at Duluth". A skimmer who pockets one a shift would be a better test of the five-shift Bayfield figure.
 - Not tested: making good before the firing (pay 3 times the value), skim-and-switch to another Duluth job, the ice-out police heat.
+
+---
+
+# Pass 7 (jail, endings, poker, ice road)
+
+Scripts: s40-jail-release, s41-jail-gallows, s42-poker, s43-ice-road. No console or page errors in any of them.
+
+## Jail and endings (130-134 *.png)
+
+- **Tier 3 capture (Apostles, day 1):** the lockup screen is clear: what was taken ($150 and the cargo), the sentence (4 weeks, out the week of June 4), the ship ($35 to get her back), bail $200, the messenger option with a plain reason it's unaffordable, the jailbreak and Serve the sentence.
+- **Serve the sentence:** "TIME SERVED. 16 weeks in the Bayfield lockup, 12 weeks of it working off the ship's fee on the coal dock." A 4-week sentence became 16 weeks because a $35 impound fee with no money costs 12 weeks. The screen explains it, but it is easy to miss that the fee triples your time in. While inside, Lumber at Bayfield went $5.33 to $14.02 (+163%), furs $64 to $95 (+49%): a big swing over 16 weeks, worth checking against the intended seasonal range. Back aboard, docked at Bayfield with purse $0.
+- **Tier 5 (Most Wanted):** "SENTENCED TO HANG", no bail, one chance (jailbreak) or "FACE THE ROPE". Facing it gave the front page ("OLE HAUGEN HANGED AT BAYFIELD"), run summary, logbook download, and main menu; the Hall of Captains lists the entry. Continue is gone from the menu.
+- Small text nits on the end page: "In 1 week on the lake the captain made a name in the trade the respectable call smuggling" appears for a run with 0 crimes and 0 contracts (canned line for a one-week run); "SURVIVED 1 week, 1 season (May 7, 1900 to May 7, 1900)" for a same-day run.
+
+## Poker (140-142 *.png)
+
+Poker night at Washburn: the hint ("a big game at the card table tonight") shows on the Saloon tab; a captain offers a side stake of 10 CU for $221 cash; Five-card draw with bets, calls, folds and the draw all resolve to "Pettibone takes $8.00 with a pair of aces". The purse change matches the log ($650 to $425.50, a $221 side stake plus $3.50). The side stake is accepted by simply pressing Deal with cash selected; consider a confirm for a stake this size.
+
+## Ice road (150-153 *.png)
+
+Bayfield to La Pointe on the ice in February: land, the road is marked and open (463 m, 16 markers, 45 cm), "Put the hand sled down on the ice", the sled picker (Fill with the most valuable, Unload, Stow), hauling, then "Sell the sled's load at La Pointe's trading post". Three CU of rope and canvas fetched $135.18 (about $45 a CU against $25.80 at Bayfield), so a 460 m walk pays about as much as several freight contracts. If that is meant to be a reward for the winter risk it's fine; if not, check the La Pointe price. After the sled is full the prompt still says "Load the sled from the hold (3 of 3 CU)".
+
+## Still unplayed
+
+Making good before the firing, skim-and-switch, the ice-out police heat, tutorial steps 3-8, hideout crafting and curios, rivals and the feud, the lighthouse stations, wildlife and caves, ambitions and Retire/Turn Lawman endings.
