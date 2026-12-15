@@ -3598,6 +3598,32 @@ async function boot(): Promise<void> {
         return true;
       },
       docked: () => ports.dockedPort,
+      /** Water depth (m) under a point of the loaded zone, undefined off the terrain. */
+      depthAt: (x: number, z: number) => {
+        const t = ctx.terrain;
+        return t && t.contains(x, z) ? t.depthAt(x, z) : undefined;
+      },
+      /** Puts the ship at a pose (heading in radians as the sim uses it), afloat and under way. */
+      place: (x: number, z: number, heading: number) => placeShip({ x, z, heading }),
+      /** The ship's pose and her grounding, mooring and kedge state, for watching a regression. */
+      ship: () => ({
+        x: sailing.state.x,
+        z: sailing.state.z,
+        heading: sailing.state.heading,
+        speed: sailing.state.speed,
+        aground: hazards.state.aground,
+        kedging: hazards.state.kedging,
+        mooring: hazards.state.mooring,
+        depth: ctx.terrain?.contains(sailing.state.x, sailing.state.z)
+          ? ctx.terrain.depthAt(sailing.state.x, sailing.state.z)
+          : undefined,
+      }),
+      /** Runs her aground where she lies, as a touch on the shelf would (X then kedges). */
+      ground: () => {
+        sailing.state.speed = 0;
+        hazards.state.aground = true;
+        hazards.state.kedgeSet = false;
+      },
       knowledge: () => state.knowledge.prices,
       stores: () => state.player.stores,
     };
