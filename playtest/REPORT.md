@@ -79,3 +79,36 @@ Tutorials 2-8 steps and the other lessons, contract delivery, kedging on the she
 ## Still unplayed
 
 Contract delivery, kedging on the shelf, hideout building/crafting beyond lesson step 1, skim/firing and Duluth carry stage, ice road, jail/endings, poker, the combat tutorial beyond step 1, full day-time boarding of a bigger ship.
+
+---
+
+# Pass 4 (with the new debug hooks, PR 297)
+
+- **Kedging, North Shore Cove: verified fixed.** Ship placed on the Two Harbors shelf (1.48 m) and run aground; holding X showed "Kedging off" and she floated in about 3 s, ending in 4.4 m. On a 0.43 m flat she took about 12 s and ended in 2.5 m. No errors (kedge-*.png).
+- **Contract delivery: verified.** With seed pt1: pay $12.00 + deposit $4.00 returned = purse +$16.00 exactly; Standing rose with the port, company and Bayfield. `__glpContracts.arrive` takes the full id (`port.washburn`), not the short name, and doesn't check where the ship is (hook only). The open port screen's purse/hold didn't refresh after a hook-called delivery; likely a hook artifact, not a player path.
+- **Hideout (Siskiwit Camp):** Landing ashore, walking to the strongbox ("Open the stash" prompt), stash screen (Storage, Workshop, Slipway, Curios tabs), Esc back on foot, and B into build mode all work; the build UI (categories, materials, concealment breakdown) is clear (90-93 *.png).
+- Scripts and this report are on branch `claude/playtest-scripts` (playtest/).
+
+---
+
+# Pass 5 (Duluth carry stage and the latch, winter, Northern Range freight house)
+
+Scripts: s30-duluth-carry.mjs, s32-duluth-latch.mjs. Setup: dock at Duluth, G ashore, teleportLocal to the foreman at (-90, 43.5), pickup (-86, 42.2), stack (-83, 50.2), side door `freight_house.door3` at (-81, 51). Teleported between marks, so walking time is not measured.
+
+## Worked as designed
+
+- Foreman prompt "Ask Mr. Brandt for a week's work" opens the tally sheet on foot; signing gives the pay ($7 wage less $1 per wrong line, so $5, $4, $6 on my three shifts) and "4 crates for you to carry to the stack by the door".
+- Carry: the pickup offers "Take up a crate for the foreman (4 to carry)" and counts down (3, 2, 1); it needs F **held** (about 3 s), a tap does nothing. Then "Take the crate to the stack", "Stack the crate". Purse rose exactly 25 cents a crate ($1 a shift).
+- Knowledge: rounds learned after shift 1 (full carry), stock after shift 2, with a notice on the sheet ("You know the watchman's rounds and where the stock is kept, until about May 5").
+- Latch: latchNight set on shifts 2 and 3. At 20:00 that night only `door3` is unlocked and the other four doors are locked. (The bolt step happened on its own because my F hold ran on after the last stack; I did not test the "seen by the watchman" failure.)
+- No errors in any run.
+
+## Bug
+
+- **Guard names are lowercased into nonsense.** The prompt at the stack read "Bribe the watchman ek ($5.00)". `guardNoun()` in src/gameplay/onfoot/tools.ts lowercases the whole name, and named guards in data/districts.json are "Watchman Ek", "Patrolman Olson", "Sergeant Hegg" and so on, so every bribe, knock-out and tie-up prompt for a named guard reads "the patrolman olson". Suggested fix: use the name as is when it already has a title and a capitalised surname (or add `the` only to unnamed guards like "night watchman").
+
+## Notes
+
+- Question 10 in plan 18 (is the carry stage too long?): not judged. Walking was skipped and the clock moved only ~2 minutes of game time per carry; real walking time needs a human.
+- The bribe offer popped up at the stack while the watchman was close; with a crate in arms and working hours it reads as an odd choice to offer.
+- Shift pay on a wrong count is clear, but "1 shift worked (1 honest), $5.00 earned" appears even when two lines were wrong; fine.
