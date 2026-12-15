@@ -15,7 +15,16 @@ const noUpperLayers = (...layers) =>
   }));
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', 'raw-assets/', 'playwright-report/', 'test-results/'] },
+  {
+    ignores: [
+      'dist/',
+      'node_modules/',
+      'raw-assets/',
+      'playwright-report/',
+      'test-results/',
+      'playtest/',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
