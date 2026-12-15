@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Named guards read properly:** prompts for a guard the district has named showed a lowercased name ("Bribe the watchman ek"). They now use the name as written ("Bribe Watchman Ek", "Knock out Patrolman Olson"); unnamed guards still read "the night watchman".
 - **Stuck head to wind:** a ship that stalled in irons, or cast off or kedged off head to wind, could stop with her bow just outside the no-go wedge, sails set and 0.0 kn, with nothing on screen to say why, and putting the helm over to bear away swung her back into the wind. A stalled ship now pays off until her sails draw (about 10° clear of the no-go), the helm bears her away as you'd expect while she does, and the HUD says which way to steer ("In irons: bear away (A)"). Sweeps (R) still row her out.
 - **The "F look her over" prompt:** it now shows only when F will actually look a ship over (not while anchored, aground or with a berth in reach), steps aside whenever a message is up, shows for about 8 seconds per approaching ship, and the separate "H to hail" nag for every passing ship is gone.
 - **The eye no longer cries wolf:** "Known to …" showed in red within the first minute of a new run, while the ship lay in harbor with nothing to hide. The eye is now quiet while you lie moored and Clean, neutral at sea when no one has reason to report you, and red with "can name you" and a "!" only when you're Wanted, pursued or under the cutter's glass. Hover it for what being seen or known means.
