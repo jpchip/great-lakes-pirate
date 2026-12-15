@@ -150,3 +150,20 @@ Bayfield to La Pointe on the ice in February: land, the road is marked and open 
 ## Still unplayed
 
 Making good before the firing, skim-and-switch, the ice-out police heat, tutorial steps 3-8, hideout crafting and curios, rivals and the feud, the lighthouse stations, wildlife and caves, ambitions and Retire/Turn Lawman endings.
+
+---
+
+# Pass 8 (endings, hideout crafting, lighthouse, caves, feud, rivals)
+
+Scripts: s44-endings, s45-hideout-crafting, s46-lighthouse, s47-caves, s48-feud, s49-rivals. No console or page errors in any run.
+
+- *_Voluntary endings (160-162 *.png):*_ Retire and Turn Lawman both work end to end. Cast off and re-dock so the letters arrive (a ship already docked when the eligibility is set gets no letter until its next docking). The land agent's letter offers the Peshtigo farm, the Duluth saloon or the Sand Island cabin; choosing the farm gives the front page "MOONLIGHT OLE TAKES UP THE PLOW" and a good epilogue. The marshal's letter and "NOTORIOUS PIRATE PINS ON A MARSHAL'S STAR" front page also read well. Small: the lawman story says the marshal "tried for 1 week to catch the captain" for a one-week run (templated number).
+- *_Hideout crafting (170-173 *.png):*_ workbench (patch kits, crates), cooperage (barrels), re-crating stolen furs, and the still (loaded, "ready in a week", skipped a week, 12 whiskey in the shed) all work and every action posts a plain message ("You worked 1 h at the workbench: 4 × Patch kit."). Curios tab explains room for 5 and what is set out.
+- *_Lighthouse station, Raspberry Island (180-182 *.png):*_ the keeper's talk, the logbook, the oil house ("Take a can of kerosene (4 left)") and the gallery work; the lamp's F prompt is greyed by day with "It burns from dusk", which is clear. Looks greybox: the tower is a flat yellow box. "Suspicious if seen: Trespassing" shows at the gallery while the keeper has welcomed you.
+- *_Caves (190-191 *.png):*_ rowing into Devils Island's first cave and the grotto works (anchor, land, walk to the chamber). The cave's long description line runs under the bottom-right control hints, so the two texts overlap. The stealth gem reads "Exposed" inside an unlit cave, which may be wrong. (A port screen left open behind the hook-driven rowing covered an earlier run; the hooks, not the game.)
+- *_Hollister feud (200-202 *.png):*_ three fish sales at Bayfield trigger the undercut ("Hollister pays you 60%" tag on the market, the "Your fish" letter), two more and he refuses ("Turned away", Sell disabled), robbing his tugs ends it ("won", reward). Letter text reads well.
+- **Copycat rival (210-\*.png):** emerge, talk in the saloon, parley letter ("Come to the saloon at Bayfield"), raid, contact, and defeat leading to a stash lead ("under the cliffs of Bear Island") all work.
+
+## Still unplayed
+
+Tutorial steps 3 to 8 (needs real helm input), wildlife hunting, making good before the firing, skim-and-switch, the ice-out police heat, combat tutorial, Poker cheating, the lighthouse smash/douse and night keeper, mobile warning, controller remap.
