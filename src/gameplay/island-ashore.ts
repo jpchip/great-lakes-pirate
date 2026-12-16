@@ -73,7 +73,7 @@ export interface IslandAshoreDeps {
    */
   salvage?: {
     prompt(at: { x: number; y: number; z: number }): IslandPrompt | undefined;
-    boatPrompt(): IslandPrompt | undefined;
+    boatPrompt(via?: 'boat' | 'gangway'): IslandPrompt | undefined;
     params(base: ControllerParams): ControllerParams;
     readonly load: unknown;
   };
@@ -128,7 +128,7 @@ export interface IslandAshore {
   /** F on foot at (x, y, z): search a cairn, or open the stash at its strongbox. */
   prompt(at: { x: number; y: number; z: number }): IslandPrompt | undefined;
   /** At the rowboat with a load of salvage in your arms: put it in the hold (piece F). */
-  boatPrompt(): IslandPrompt | undefined;
+  boatPrompt(via?: 'boat' | 'gangway'): IslandPrompt | undefined;
   /** The walker's params: slower with a load in your arms (piece F). */
   params(base: ControllerParams): ControllerParams;
   /** Arms full: no crouching. */
@@ -709,7 +709,7 @@ export function attachIslandAshore(deps: IslandAshoreDeps): IslandAshore {
     sceneFor,
     prompt,
     stashPrompt: (at) => deps.hideouts?.prompt(at),
-    boatPrompt: () => deps.salvage?.boatPrompt(),
+    boatPrompt: (via) => deps.salvage?.boatPrompt(via),
     params: (base) => deps.salvage?.params(base) ?? base,
     carrying: () => !!deps.salvage?.load,
     cache(id) {

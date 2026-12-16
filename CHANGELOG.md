@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Salvage at the gangway:** a load of lumber or brownstone carried to your ship at a hideout's pier can now be stowed at the gangway ("Stow the sawn lumber in the hold"). Before, only "Go aboard" was offered and the load vanished when you boarded. If the hold is full you're told so and keep the load; going aboard any other way stows it if there's room, or puts it back on the pile with a note saying so.
+
 ### Changed
 
 - **Better contract pay:** freight contracts now pay about 40% more, so a short rush job is worth more than a few dollars. They still give Standing, and a good trade sale can still beat them.

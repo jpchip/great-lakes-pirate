@@ -1128,6 +1128,8 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     }
     // A carcass over your shoulders comes aboard with you, into the hold (piece V).
     if (wild?.carrying && from !== 'wreck' && !taken) wild.boatPrompt()?.act();
+    // A load of salvage in your arms goes into the hold too, if there's room (else back on the pile).
+    if (from !== 'wreck' && !taken) deps.island?.boatPrompt(inBoat ? 'boat' : 'gangway')?.act();
     wild = undefined;
     hitched = false;
     climb = undefined;
@@ -1319,6 +1321,11 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
           Math.abs(c.position.y - g.y) < 1
         ) {
           if (jailbreak) return { text: 'Go aboard and cast off', act: () => void makeBreak() };
+          // Arms full: into the hold first, then aboard (a heist crate's gangway F is the watch's).
+          const load = district
+            ? undefined
+            : (deps.island?.boatPrompt('gangway') ?? watch?.station?.boatPrompt());
+          if (load) return load;
           return { text: 'Go aboard', act: () => void goAboard() };
         }
       }

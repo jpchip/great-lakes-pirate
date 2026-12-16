@@ -130,7 +130,7 @@ export interface HideoutLife {
   /** Puts `qty` CU of `good` in a hideout's stores: the refusal if they're full. */
   intoStores(hideoutId: string, good: string, qty: number): string | undefined;
   /** At the rowboat with a load: put it in the hold. */
-  boatPrompt(): { text: string; act(): void } | undefined;
+  boatPrompt(via?: 'boat' | 'gangway'): { text: string; act(): void } | undefined;
   /** The walker's params while carrying. */
   params(base: ControllerParams): ControllerParams;
   readonly load: { good: string; qty: number; hideout: string } | undefined;
@@ -396,11 +396,14 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
     deps.changed();
   };
 
-  const stowBoat = (): void => {
+  const stowHold = (via: 'boat' | 'gangway'): void => {
     if (!load) return;
     const { cargo, capacity } = deps.hold();
-    if (holdFree(cargo, capacity) < load.qty) {
-      deps.notice('There is no room in the hold.');
+    const free = holdFree(cargo, capacity);
+    if (free < load.qty) {
+      deps.notice(
+        `No room in the hold for the ${load.name}: ${load.qty} CU wanted, ${free} free. Put it back on the pile or stack it in the stores.`,
+      );
       return;
     }
     addToHold(cargo, { good: load.good, qty: load.qty });
@@ -410,7 +413,11 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
       qty: load.qty,
       to: 'hold',
     });
-    deps.notice(`You lay the ${load.name} in the boat; it goes into the hold.`);
+    deps.notice(
+      via === 'boat'
+        ? `You lay the ${load.name} in the boat; it goes into the hold.`
+        : `You carry the ${load.name} up the gangway and stow it in the hold.`,
+    );
     load = undefined;
     deps.changed();
   };
@@ -485,9 +492,15 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
       deps.changed();
       return undefined;
     },
-    boatPrompt() {
+    boatPrompt(via = 'boat') {
       if (!load) return undefined;
-      return { text: `Put the ${load.name} in the boat`, act: stowBoat };
+      return {
+        text:
+          via === 'boat'
+            ? `Put the ${load.name} in the boat`
+            : `Stow the ${load.name} in the hold (${load.qty} CU)`,
+        act: () => stowHold(via),
+      };
     },
     params(base) {
       if (!load) return base;
@@ -505,7 +518,7 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
       if (load && !deps.standing()) {
         const h = states()[load.hideout];
         if (h) returnSalvage(h, load.qty, now());
-        deps.notice(`You left the ${load.name} on the shore.`);
+        deps.notice(`No room aboard for the ${load.name}: it's back on the pile.`);
         load = undefined;
       }
       // Sailing out of a hideout's anchorage, or casting off its pier, saves (plan 09 §3).
