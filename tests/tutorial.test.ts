@@ -5,6 +5,7 @@ import {
   hearEvent,
   lessonComplete,
   lessonDef,
+  lessonFailure,
   lessonParams,
   LESSONS,
   markLine,
@@ -33,6 +34,7 @@ function probe(over: Partial<TutorialProbe> = {}): TutorialProbe {
       sailLevel: 0,
       sweepsOut: false,
       anchored: false,
+      foundering: false,
     },
     ashore: 'aboard',
     boatBeached: false,
@@ -260,5 +262,14 @@ describe('tutorial lessons (plan 13 §5.1)', () => {
     expect(h.player.cargo.find((s) => s.good === 'good.lumber')?.qty).toBeGreaterThanOrEqual(
       lumber,
     );
+  });
+});
+
+describe('a lesson gone wrong', () => {
+  it('starts over when the ship founders, and not before', () => {
+    const base = probe();
+    expect(lessonFailure(base)).toBeUndefined();
+    const sinking = probe({ ship: { ...base.ship, foundering: true } });
+    expect(lessonFailure(sinking)).toContain('try that again');
   });
 });
