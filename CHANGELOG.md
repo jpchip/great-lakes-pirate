@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Building tutorial keeps to the lesson:** while the hideout lesson is running, the build menu greys out everything that isn't part of the current step (other piece types, materials, Deconstruct, levels, and the Build button until it's time), so new players only see what the lesson asks for. Outside the tutorial the menu is unchanged.
 - **Better contract pay:** freight contracts now pay about 40% more, so a short rush job is worth more than a few dollars. They still give Standing, and a good trade sale can still beat them.
 - **Selling reads plainly:** a click on a market row's Sell (or Buy) now opens the trade controls right under that row, instead of in a bar at the bottom of the screen. A sale starts at everything aboard, the button says what it will do ("Sell 6 CU for $154.80"), Cancel or Esc closes it, and it closes itself after the trade. Every sale and purchase now says what happened ("Sold 6 CU of rope and canvas for $154.80.") in teal rather than the red used for refusals, and the purse flashes. The sell panel shows what the cargo cost you against what the port pays, and the first-week task now explains that a port pays a little under its asking price.
 - **Naming your captain:** the captain's and schooner's names now start blank, with Generate buttons that pick a period name to suit the likeness you chose (no more bearded Margarets). Names that are blank, too long or have no letters are turned away with a note beside the field.

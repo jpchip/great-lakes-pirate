@@ -5477,7 +5477,9 @@ async function boot(): Promise<void> {
   const rayNdc = new Vector2();
   // eslint-disable-next-line prefer-const -- the panel and the mode need each other
   let buildPanel: BuildPanelUi | undefined;
+  let tutorial: GameTutorial | undefined;
   const buildMode = attachBuildMode({
+    allow: () => tutorial?.buildAllow(),
     ctx,
     hideouts,
     ashore,
@@ -7390,7 +7392,6 @@ async function boot(): Promise<void> {
   };
 
   // The tutorial lesson (plan 13 §5.1): its card, its marks and the probe its steps read.
-  let tutorial: GameTutorial | undefined;
   let tutorialTick: ((seconds: number) => void) | undefined;
   let tutorialClock = 0;
   const tutorialMarks = tutorialLesson && scene ? createTutorialMarks() : undefined;

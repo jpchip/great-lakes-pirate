@@ -21,6 +21,8 @@ const KEYS: [string, string][] = [
   ['B / Esc', 'back on foot'],
 ];
 
+const LOCKED = 'Not part of this lesson step';
+
 function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
   return (
     <div class="build-ui" data-testid="build-panel">
@@ -34,6 +36,8 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
             <button
               key={c.id}
               class={c.id === s.category ? 'on' : ''}
+              disabled={!!c.locked}
+              title={c.locked ? LOCKED : undefined}
               onClick={() => a.category(c.id)}
               data-testid={`build-cat-${c.id}`}
             >
@@ -47,10 +51,15 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
             const current = on ? p.variants[s.held?.variant ?? 0] : undefined;
             const any = p.variants.some((v) => v.afford > 0);
             return (
-              <li key={p.id} class={`${on ? 'on' : ''} ${any ? '' : 'short'}`}>
+              <li
+                key={p.id}
+                class={`${on ? 'on' : ''} ${any ? '' : 'short'} ${p.locked ? 'locked' : ''}`}
+              >
                 <button
                   class="build-piece-pick"
                   aria-pressed={on}
+                  disabled={!!p.locked}
+                  title={p.locked ? LOCKED : undefined}
                   onClick={() => a.piece(p.id)}
                   data-testid={`build-piece-${p.id}`}
                 >
@@ -72,7 +81,8 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
                             s.held?.variant === v.index ? 'on' : '',
                             v.afford > 0 ? '' : 'short',
                           ].join(' ')}
-                          title={`${v.cost} · enough for ${v.afford}`}
+                          disabled={!!v.locked}
+                          title={v.locked ? LOCKED : `${v.cost} · enough for ${v.afford}`}
                           onClick={() => a.piece(p.id, v.index)}
                           data-testid={`build-piece-${p.id}-${v.index}`}
                         >
@@ -138,16 +148,18 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
         <button
           class={s.tool === 'remove' ? 'on' : ''}
           onClick={() => a.tool('remove')}
+          disabled={!!s.locks?.remove}
+          title={s.locks?.remove ? LOCKED : undefined}
           data-testid="build-remove"
         >
           Deconstruct
         </button>
         <span class="build-level">
-          <button onClick={() => a.level(-1)} disabled={s.level <= 0}>
+          <button onClick={() => a.level(-1)} disabled={s.level <= 0 || !!s.locks?.level}>
             ▼
           </button>
           Level {s.level + 1} of {s.levels}
-          <button onClick={() => a.level(1)} disabled={s.level >= s.levels - 1}>
+          <button onClick={() => a.level(1)} disabled={s.level >= s.levels - 1 || !!s.locks?.level}>
             ▲
           </button>
         </span>
@@ -206,7 +218,7 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
         )}
         <button
           class="build-go"
-          disabled={s.queue.buildable === 0}
+          disabled={s.queue.buildable === 0 || !!s.locks?.build}
           onClick={a.build}
           data-testid="build-go"
         >

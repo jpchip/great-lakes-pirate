@@ -144,6 +144,35 @@ export function dragPieces(def: StructureDef, start: Piece, end: Piece): Piece[]
 
 // --- The palette ----------------------------------------------------------------------------
 
+/**
+ * A narrowed palette (the tutorial's, plan 13 §5): only these pieces and materials, and only
+ * the tools it names, are live; the rest of the panel is greyed and refuses.
+ */
+export interface BuildAllow {
+  /** Pieces that may be picked, each with the material variants allowed (omitted: all). */
+  pieces: readonly { id: string; variants?: readonly number[] }[];
+  /** Deconstruct (X). */
+  remove?: boolean;
+  /** The Build button and Enter. */
+  build?: boolean;
+  /** Level up and down. */
+  level?: boolean;
+}
+
+/** Whether a piece (and material, when given) is allowed; no narrowing allows everything. */
+export function pieceAllowed(a: BuildAllow | undefined, id: string, variant?: number): boolean {
+  if (!a) return true;
+  const p = a.pieces.find((x) => x.id === id);
+  if (!p) return false;
+  return variant === undefined || !p.variants || p.variants.includes(variant);
+}
+
+/** Whether any piece in the category is allowed. */
+export function categoryAllowed(a: BuildAllow | undefined, cat: StructureCategory): boolean {
+  if (!a) return true;
+  return piecesIn(cat).some((p) => pieceAllowed(a, p.id));
+}
+
 /** The palette's categories in the order it lists them (plan 13 §12), with their names. */
 export const PALETTE_CATEGORIES: readonly { id: StructureCategory; name: string }[] = [
   { id: 'foundation', name: 'Foundations' },

@@ -16,6 +16,7 @@ import {
   TUTORIAL_ZONE,
   type TutorialProbe,
 } from '../src/sim/tutorial/lessons';
+import { categoryAllowed, pieceAllowed } from '../src/sim/hideouts/build-tools';
 import { tutorialWorld } from '../src/sim/tutorial/world';
 import { gameCombat } from '../src/sim/combat/defs';
 import { findStructure } from '../src/sim/hideouts/structures';
@@ -271,5 +272,41 @@ describe('a lesson gone wrong', () => {
     expect(lessonFailure(base)).toBeUndefined();
     const sinking = probe({ ship: { ...base.ship, foundering: true } });
     expect(lessonFailure(sinking)).toContain('try that again');
+  });
+});
+
+describe('the hideout lesson narrows the build palette', () => {
+  const steps = lessonDef('hideout')?.steps ?? [];
+  const allowOf = (id: string) => steps.find((x) => x.id === id)?.build;
+
+  it('allows nothing outside the lesson', () => {
+    expect(pieceAllowed(undefined, 'build.wall')).toBe(true);
+    expect(categoryAllowed(undefined, 'wall')).toBe(true);
+    for (const l of LESSONS.filter((x) => x.id !== 'hideout'))
+      for (const st of l.steps) expect(st.build).toBeUndefined();
+  });
+
+  it('allows only timber foundations on the foundation step', () => {
+    const a = allowOf('foundation');
+    expect(pieceAllowed(a, 'build.foundation', 0)).toBe(true);
+    expect(pieceAllowed(a, 'build.foundation', 1)).toBe(false);
+    expect(pieceAllowed(a, 'build.shelving')).toBe(false);
+    expect(categoryAllowed(a, 'wall')).toBe(false);
+    expect(a?.build).toBeUndefined();
+  });
+
+  it('adds shelving on the storage step, and Build only on the build step', () => {
+    expect(pieceAllowed(allowOf('storage'), 'build.shelving', 0)).toBe(true);
+    expect(categoryAllowed(allowOf('storage'), 'storage')).toBe(true);
+    expect(steps.filter((x) => x.build?.build).map((x) => x.id)).toEqual(['build']);
+  });
+
+  it('names real pieces and materials', () => {
+    for (const st of steps)
+      for (const p of st.build?.pieces ?? []) {
+        const d = findStructure(p.id);
+        expect(d, p.id).toBeTruthy();
+        for (const v of p.variants ?? []) expect(d?.variants[v], `${p.id}/${v}`).toBeTruthy();
+      }
   });
 });
