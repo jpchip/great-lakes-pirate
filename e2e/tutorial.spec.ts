@@ -52,6 +52,8 @@ test('a lesson from the menu leaves the saved run alone, and Lessons goes back t
   await expect(page.getByTestId('tutorial-count')).toHaveText('2/8', { timeout: 30_000 });
   await expect(page.getByTestId('tutorial-mark')).toContainText(/\d+ m, (W|NW|SW)/);
   await expect(page.getByTestId('tutorial-done')).toContainText('Make sail');
+  // An on-screen pointer says which way to the buoy.
+  await expect(page.getByTestId('tutorial-pointer')).toContainText(/this way|buoy/i);
 
   // The pause menu offers the lesson's way out, not the run's.
   await page.keyboard.press('Escape');

@@ -5563,3 +5563,68 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   background: var(--ink-press);
   color: var(--paper-buff);
 }
+
+/* The tutorial's "this way" pointer: an edge arrow, or a label over the mark in view. */
+.tutorial-pointer-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tutorial-pointer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  color: var(--hud-text);
+  text-shadow: 0 1px 2px #000;
+  animation: tutorial-pointer-pulse 1.6s ease-in-out infinite;
+}
+
+.tutorial-pointer.edge {
+  transform: translate(-50%, -50%);
+  padding: 4px 8px;
+  background: var(--enamel);
+  border: 1px solid var(--brass);
+  border-radius: 3px;
+}
+
+.tutorial-pointer.over {
+  transform: translate(-50%, -100%);
+}
+
+.tutorial-pointer-arrow {
+  width: 22px;
+  height: 22px;
+  fill: var(--brass-light);
+}
+
+.tutorial-pointer-caret {
+  width: 12px;
+  height: 8px;
+  fill: var(--brass-light);
+}
+
+.tutorial-pointer-word {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tutorial-pointer-label {
+  font-size: 12px;
+}
+
+@keyframes tutorial-pointer-pulse {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-pointer {
+    animation: none;
+  }
+}
