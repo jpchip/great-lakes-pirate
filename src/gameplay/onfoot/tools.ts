@@ -139,8 +139,12 @@ export interface OnFootTools {
   on(fn: (e: ToolEvent) => void): () => void;
 }
 
-/** A guard's name in a sentence: "the night watchman". */
+/**
+ * A guard's name in a sentence: "the night watchman" for a type, "Watchman Ek" for a guard
+ * the district has named (a capital letter after the first word marks a surname).
+ */
 export function guardNoun(g: Guard): string {
+  if (/\s\p{Lu}/u.test(g.name)) return g.name;
   return g.name.toLowerCase().startsWith('the ') ? g.name : `the ${g.name.toLowerCase()}`;
 }
 

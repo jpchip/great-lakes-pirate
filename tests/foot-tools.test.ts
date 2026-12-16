@@ -10,6 +10,8 @@ import {
   type ConductInputs,
 } from '../src/gameplay/onfoot/conduct';
 import { createCharacter, type CharacterState } from '../src/gameplay/onfoot/controller';
+import { guardNoun } from '../src/gameplay/onfoot/tools';
+import type { Guard } from '../src/gameplay/onfoot/stealth';
 import { createFootLaw, crimeForSighting } from '../src/gameplay/onfoot/foot-law';
 import { gameNpcs, type GuardSpawn } from '../src/gameplay/onfoot/guards';
 import { createStealth, type StealthInputs } from '../src/gameplay/onfoot/stealth';
@@ -709,5 +711,17 @@ describe('stones, the pistol and the rifle (plan 08 §6; piece E part two)', () 
     const ctx = { player, gameSeconds: NIGHT, wantedTier: 0, fame01: 0, light01: 0 };
     expect(tools.offer(ctx)).toBeUndefined();
     expect(tools.armed()).toBe(false);
+  });
+});
+
+describe('guardNoun', () => {
+  const named = (name: string): Guard => ({ name }) as Guard;
+
+  it('lowercases a type behind "the", and leaves a named guard as written', () => {
+    expect(guardNoun(named('Night watchman'))).toBe('the night watchman');
+    expect(guardNoun(named('The Marshal'))).toBe('The Marshal');
+    expect(guardNoun(named('Watchman Ek'))).toBe('Watchman Ek');
+    expect(guardNoun(named('Patrolman Olson'))).toBe('Patrolman Olson');
+    expect(guardNoun(named('Sergeant Hegg'))).toBe('Sergeant Hegg');
   });
 });

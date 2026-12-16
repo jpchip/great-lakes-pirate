@@ -246,7 +246,7 @@ test('in Bayfield the tool belt is in hand: a cosh from behind drops the constab
   await expect.poll(async () => (await tools()).selected).toBe('tool.cosh');
   await expect.poll(async () => (await tools()).conduct).toBe('armed');
   await expect(page.getByTestId('foot-tools').getByTestId('foot-prompt')).toContainText(
-    'Knock out the constable',
+    /Knock out (the constable|Constable \w+)/,
   );
   await page.keyboard.press('KeyF');
   await expect
