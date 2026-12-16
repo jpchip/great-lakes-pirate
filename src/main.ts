@@ -4465,7 +4465,7 @@ async function boot(): Promise<void> {
     hideouts,
     salvage: {
       prompt: (at) => lifeRef.current?.salvagePrompt(at),
-      boatPrompt: () => lifeRef.current?.boatPrompt(),
+      boatPrompt: (via) => lifeRef.current?.boatPrompt(via),
       params: (base) => lifeRef.current?.params(base) ?? base,
       get load() {
         return lifeRef.current?.load;
