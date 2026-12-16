@@ -145,3 +145,26 @@ test('the burglary lesson: crouch, cosh the watchman, and being taken starts it 
   await expect(page.getByTestId('jail-screen')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('the sailing lesson: a ship that founders starts it over, not in the rowboat', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors = collectErrors(page);
+  await page.goto('/?renderer=null&debug&tutorial=sailing');
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'sail', { timeout: 90_000 });
+  for (let i = 0; i < 3; i++) await page.keyboard.press('KeyW');
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'buoy', { timeout: 60_000 });
+  // Holed to nothing, as a run onto the island's shore would.
+  await page.evaluate(() =>
+    (window as unknown as { __glpAbandon: { founder(): boolean } }).__glpAbandon.founder(),
+  );
+  // It says so and reloads the lesson: back at step one, aboard a fresh ship.
+  await expect(
+    page.getByTestId('hud-status').filter({ hasText: 'try that again' }).first(),
+  ).toBeVisible();
+  await expect(body(page)).toHaveAttribute('data-tutorial-step', 'sail', { timeout: 60_000 });
+  await expect(body(page)).toHaveAttribute('data-ashore', 'aboard');
+  await expect(page.getByTestId('jail-screen')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

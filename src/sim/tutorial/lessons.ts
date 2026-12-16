@@ -96,6 +96,8 @@ export interface TutorialProbe {
     /** The sweeps are out (R): the long oars that row her when the wind won't serve. */
     sweepsOut: boolean;
     anchored: boolean;
+    /** Her hull is gone and she is going down. */
+    foundering: boolean;
   };
   /** Where the captain is. */
   ashore: 'aboard' | 'boat' | 'foot';
@@ -173,6 +175,14 @@ const SAILING_MARKS: readonly TutorialMark[] = [
   { id: 'buoy.anchorage', label: 'the anchorage buoy', at: { x: 100, z: -715 }, kind: 'buoy' },
 ];
 
+/**
+ * What ends a lesson badly, with the line to show before it starts over: a ship that founders
+ * (a lesson ship that runs onto the shore) would put you in the rowboat with nothing left to do.
+ */
+export function lessonFailure(p: TutorialProbe): string | undefined {
+  return p.ship.foundering ? "She struck and is going down. Let's try that again." : undefined;
+}
+
 /** The lessons, in the menu's order (each is offered on its own; none needs another). */
 export const LESSONS: readonly Lesson[] = [
   {
@@ -207,7 +217,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         id: 'tack',
         text: 'Tack: bring her bow through the wind',
-        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Keep some way on or she stalls in irons; if she does, bear away from the wind (the chip says which key) or press R to row her round on the sweeps.',
+        hint: 'Hold D to turn up into the wind and keep turning until the wind comes onto the other side. Do it in open water: the island shore will sink her. Keep some way on or she stalls in irons; if she does, bear away from the wind (the chip says which key) or press R to row her round on the sweeps.',
         keys: 'sailing',
         event: { type: 'ShipTacked' },
       },

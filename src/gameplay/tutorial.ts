@@ -3,6 +3,7 @@ import {
   advance,
   hearEvent,
   lessonComplete,
+  lessonFailure,
   lessonDef,
   startProgress,
   tutorialSnapshot,
@@ -40,6 +41,8 @@ export interface TutorialDeps {
   show(snapshot: TutorialSnapshot | undefined): void;
   /** A step done, or the lesson. */
   notice(text: string): void;
+  /** The lesson went wrong past mending (the ship foundered): say so, and start it over. */
+  restart(text: string): void;
 }
 
 export function attachTutorial(deps: TutorialDeps): GameTutorial {
@@ -48,6 +51,7 @@ export function attachTutorial(deps: TutorialDeps): GameTutorial {
   const progress = startProgress(lesson.id);
   let last: TutorialProbe | undefined;
   let shown = '';
+  let failed = false;
   const untap = deps.ctx.events.tap((type, payload) => hearEvent(progress, type, payload));
 
   const publish = (): void => {
@@ -71,6 +75,12 @@ export function attachTutorial(deps: TutorialDeps): GameTutorial {
     update(dtS) {
       progress.elapsedS += dtS;
       last = deps.probe();
+      const failure = failed ? undefined : lessonFailure(last);
+      if (failure) {
+        failed = true;
+        deps.restart(failure);
+        return;
+      }
       const was = lessonComplete(progress);
       const done = advance(progress, last);
       if (done.length > 0) {

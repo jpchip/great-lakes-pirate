@@ -7443,6 +7443,7 @@ async function boot(): Promise<void> {
           sailLevel: sailing.state.sailLevel,
           sweepsOut: sailing.state.sweepsOut,
           anchored: hazards.state.anchor === 'down',
+          foundering: hazards.state.foundering,
         },
         ashore:
           machine.mode === 'onFoot'
@@ -7477,6 +7478,10 @@ async function boot(): Promise<void> {
       probe,
       show: (snapshot) => ui.setTutorial(snapshot),
       notice: (text) => showNotice(text),
+      restart: (text) => {
+        showNotice(text);
+        window.setTimeout(() => goLesson(lesson.id), 3000);
+      },
     });
     const syncMarks = (): void => {
       if (!tutorialMarks) return;
