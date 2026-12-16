@@ -3,24 +3,20 @@
 Scripts: scripts/*.mjs (Playwright against `npm run preview` on :4173). Screenshots: this folder.
 
 ## What I could drive
-
 Front menu, new-captain screen, intro, first-week tracker, Bayfield market (two-step sell sheet), cast-off and sailing, Siskiwit Bay cast-off (regression), saloon tab music state (regression), tug combat with swivel aim, save then Continue.
 No console errors or page errors in any run.
 
 ## Regressions you asked about
-
 - **Siskiwit Bay undock (eb1b6a8): looks fixed.** Docked at the first Siskiwit berth, F, then W: no "Aground", speed climbed to ~6 kn, clear water (siskiwit-*.png).
 - **Saloon music (f849096): state looks right.** At 21:00 in port, `sandboxTune` is "" on Market, Harbor and Papers and `music.saloon.night` only on the Saloon tab, switching back and forth cleanly. I could NOT check overlap with the main theme: the open-water music director isn't exposed on `body` or a hook (and docked `chartMusic` is off). A `data-music` attribute would let a test assert it.
 - **Kedging at North Shore Cove (307c6dd): not verified.** I never got the ship aground there. My sailing from the Two Harbors pier ended pinned against the ore dock or in irons (see below), not on the shelf. The unit tests in tests/hazards.test.ts cover the logic; a real check needs a debug hook to place the ship on the shelf.
 
 ## Possible bugs (need a human or a repro to confirm)
-
 1. **Pinned against a dock with no feedback (Two Harbors, ex-Navy start).** After F and full sail I ended at 0.0 kn against the ore dock, hull bar slightly down, HUD status empty, heading barely responding to A/D for 40+ s. No "aground", "fouled" or "in irons" chip. Could be my headless timing (7 fps), but a stuck-with-no-message state is worth a look (11-pinned-recovery.png, kedge-2-aground.png).
 2. **Debug entry `site=north_shore` opens the Two Harbors port screen over the "Ashore" title card** while you're on foot at the hideout. The normal menu path (ex-Navy) starts aboard and docked with no port screen, so this is likely only the debug path.
 3. **Sail setting isn't restored on Continue.** Saved at HALF-to-FULL, resumed FURLED at 0 kn. Probably by design; flagging in case.
 
 ## Feel notes
-
 - Menu to first screen is good. The new-captain screen reads clearly (background cards, "harder start" tags).
 - The default random captain name and portrait often disagree (female name, bearded man), and the intro says "their" for the captain. Fine, but the first line you read is a bit odd.
 - Selling is two clicks: Sell on the row, then Confirm in a sheet pinned at the bottom of the screen, easy to miss. I read "Sell" as a no-op at first (purse unchanged).
@@ -31,57 +27,46 @@ No console errors or page errors in any run.
 - At low fps the cast-off drift (0.6 kn then 0) before the sails go up feels slow; real fps would tell.
 
 ## Limits
-
 Headless can't judge audio, true frame feel, or input latency (I ran at 7-12 fps). Combat, boarding, chart travel, contracts, tutorials and the rest of the plan remain unplayed; the harness is in place to continue.
 
 ---
-
 # Pass 2 (chart travel, contracts, boarding, tutorial)
 
 ## Worked
-
 - **Chart travel:** `?play&debug&zone=zone.apostles&spawn=-3350,-2450,270`: take-to-chart offered, M opens the chart, plotted Apostles to Twin Ports (33.1 nm, ETA 10 h 47 m), Enter set sail, arrived in zone.twin_ports (zone load 2.5 s, no errors). The chart is lovely (20-22 *.png). Plotting a course across land gives a clear red message ("That course runs aground. Add a waypoint around the land."), and "Sail out to the zone edge to set out" explains why Set sail is greyed.
 - **Contracts:** Freight tab shows the week's board, accepting takes the deposit ($2.50) and loads the cargo with a "(contract)" tag (25-26 *.png). I could not test delivery: `__glpContracts.arrive` returns nothing unless you're in the destination zone; needs a travel run.
 - **Boarding:** warning shots made the tug strike in ~14 s, F/board opened the loot sheet (30-34 *.png), took the cash box, aftermath screen offers Let go / Disable / more, and the law report chip appeared ("crew of the Ella G. to Apostle Islands, 5 h 59 m"). Clean flow, no errors. The unarmed attempt refuses with a clear reason.
 - **Tutorial (sailing):** step 1 advanced on W, 2/8 reached; text and the buoy bearing are clear.
 
 ## Revised finding on the "pinned at Two Harbors" report
-
 I now think it was **in irons**: in both that run and the tutorial, my ship sat at 0.0 kn with sails up, heading near the wind, and **nothing in the HUD says "in irons" / "head to wind"**. A new player will not know why she won't move. Suggest a HUD chip ("Head to wind: bear away") when speed is near 0 with sail set and the bow inside the no-go zone. (Also: the tutorial's own step-2 text should say which way to turn for the buoy.)
 
 ## New feel notes
-
 - Contract pay is small: $5-8 for 5-13 CU across the lake, while the same board's hint says a good sale is worth more than the contract ("Superior pays about $2.44 a CU more for salted fish"). Rush job at $5 for 5 CU looks like a poor deal next to simple trading.
 - Piracy pays small too: tug cash box $7.13 and 6 fresh fish ~$9, against a law report within 6 hours. Maybe intended for a T1 and tug; worth checking against bigger prizes.
 - "Known to <person>" red chip appears in every new run and in the tutorial (Michigan Island keeper). In the tutorial it's noise.
 - Night start in the tug encounter is very dark; target is hard to see (already noted).
 
 ## Still unplayed
-
 Tutorials 2-8 steps and the other lessons, contract delivery, kedging on the shelf, day combat with cutter, hideout/crafting, winter jobs, endings/jail, poker.
 
 ---
-
 # Pass 3 (tutorial lessons, cutter, winter warehouse)
 
 ## Worked
-
 - **Tutorial menu:** all five lessons (sailing, rowboat, combat, hideout, stealth) start from the main menu, load, show the right first step with counts (1/8, 1/6, 1/6, 1/6, 1/7), and Lessons/Leave returns to the menu with no errors (50-51 *.png). Hideout and stealth start on foot.
 - **Cutter hunt, daytime (`encounter=cutter&cutter=hunt&hour=12`):** the Morrill hails with a very clear card that spells out the cost of each choice: heave to (search), run (warning shot then chain at your rigging), and the jail terms (2 weeks, $60 bail, $25 for the ship, $75 confiscated). "Pursued: no chart until you shake them" banner is good (60-62 *.png). No errors.
 - **Winter warehouse (plan 18, Bayfield, Jan 15):** Warehouse tab appears when frozen. Counted 4 lines, one wrong: "3 of 4 right, paid $5.00" (wage $6), clock to 18:00, Hollister standing +2, "Trusted", second shift the same day not offered (70-72 *.png). Matches the plan's script.
 
 ## Notes
-
 - The hail card sits over the top-left HUD (barometer chip, tracker) for the whole chase. It's informative but large; consider shrinking it once you've read it.
 - Warehouse: the stepper starts at what the bill says, not at 0, so a player who signs without counting gets most lines "right" when the bill is honest. That may be fine, but it blunts the counting puzzle. Check against the design intent.
 - Pay: $5-6 a shift against a $150 start; plan 18 expects $6.50-7.50 for an honest shift, I got $5.00 with one line wrong and $1 docked.
 
 ## Still unplayed
-
 Contract delivery, kedging on the shelf, hideout building/crafting beyond lesson step 1, skim/firing and Duluth carry stage, ice road, jail/endings, poker, the combat tutorial beyond step 1, full day-time boarding of a bigger ship.
 
 ---
-
 # Pass 4 (with the new debug hooks, PR 297)
 
 - **Kedging, North Shore Cove: verified fixed.** Ship placed on the Two Harbors shelf (1.48 m) and run aground; holding X showed "Kedging off" and she floated in about 3 s, ending in 4.4 m. On a 0.43 m flat she took about 12 s and ended in 2.5 m. No errors (kedge-*.png).
@@ -90,13 +75,11 @@ Contract delivery, kedging on the shelf, hideout building/crafting beyond lesson
 - Scripts and this report are on branch `claude/playtest-scripts` (playtest/).
 
 ---
-
 # Pass 5 (Duluth carry stage and the latch, winter, Northern Range freight house)
 
 Scripts: s30-duluth-carry.mjs, s32-duluth-latch.mjs. Setup: dock at Duluth, G ashore, teleportLocal to the foreman at (-90, 43.5), pickup (-86, 42.2), stack (-83, 50.2), side door `freight_house.door3` at (-81, 51). Teleported between marks, so walking time is not measured.
 
 ## Worked as designed
-
 - Foreman prompt "Ask Mr. Brandt for a week's work" opens the tally sheet on foot; signing gives the pay ($7 wage less $1 per wrong line, so $5, $4, $6 on my three shifts) and "4 crates for you to carry to the stack by the door".
 - Carry: the pickup offers "Take up a crate for the foreman (4 to carry)" and counts down (3, 2, 1); it needs F **held** (about 3 s), a tap does nothing. Then "Take the crate to the stack", "Stack the crate". Purse rose exactly 25 cents a crate ($1 a shift).
 - Knowledge: rounds learned after shift 1 (full carry), stock after shift 2, with a notice on the sheet ("You know the watchman's rounds and where the stock is kept, until about May 5").
@@ -104,17 +87,14 @@ Scripts: s30-duluth-carry.mjs, s32-duluth-latch.mjs. Setup: dock at Duluth, G as
 - No errors in any run.
 
 ## Bug
-
 - **Guard names are lowercased into nonsense.** The prompt at the stack read "Bribe the watchman ek ($5.00)". `guardNoun()` in src/gameplay/onfoot/tools.ts lowercases the whole name, and named guards in data/districts.json are "Watchman Ek", "Patrolman Olson", "Sergeant Hegg" and so on, so every bribe, knock-out and tie-up prompt for a named guard reads "the patrolman olson". Suggested fix: use the name as is when it already has a title and a capitalised surname (or add `the` only to unnamed guards like "night watchman").
 
 ## Notes
-
 - Question 10 in plan 18 (is the carry stage too long?): not judged. Walking was skipped and the clock moved only ~2 minutes of game time per carry; real walking time needs a human.
 - The bribe offer popped up at the stack while the watchman was close; with a crate in arms and working hours it reads as an odd choice to offer.
 - Shift pay on a wrong count is clear, but "1 shift worked (1 honest), $5.00 earned" appears even when two lines were wrong; fine.
 
 ---
-
 # Pass 6 (skimming and getting fired, Northern Range freight house, Duluth)
 
 Script: s33-duluth-skim.mjs (sheet on foot at the counter, pocket one on lines 0 and 1 each shift, no carry, next day via `__glpFoot.hour(33)`).
@@ -127,57 +107,57 @@ Script: s33-duluth-skim.mjs (sheet on foot at the counter, pocket one on lines 0
 - Not tested: making good before the firing (pay 3 times the value), skim-and-switch to another Duluth job, the ice-out police heat.
 
 ---
-
 # Pass 7 (jail, endings, poker, ice road)
 
 Scripts: s40-jail-release, s41-jail-gallows, s42-poker, s43-ice-road. No console or page errors in any of them.
 
 ## Jail and endings (130-134 *.png)
-
 - **Tier 3 capture (Apostles, day 1):** the lockup screen is clear: what was taken ($150 and the cargo), the sentence (4 weeks, out the week of June 4), the ship ($35 to get her back), bail $200, the messenger option with a plain reason it's unaffordable, the jailbreak and Serve the sentence.
 - **Serve the sentence:** "TIME SERVED. 16 weeks in the Bayfield lockup, 12 weeks of it working off the ship's fee on the coal dock." A 4-week sentence became 16 weeks because a $35 impound fee with no money costs 12 weeks. The screen explains it, but it is easy to miss that the fee triples your time in. While inside, Lumber at Bayfield went $5.33 to $14.02 (+163%), furs $64 to $95 (+49%): a big swing over 16 weeks, worth checking against the intended seasonal range. Back aboard, docked at Bayfield with purse $0.
 - **Tier 5 (Most Wanted):** "SENTENCED TO HANG", no bail, one chance (jailbreak) or "FACE THE ROPE". Facing it gave the front page ("OLE HAUGEN HANGED AT BAYFIELD"), run summary, logbook download, and main menu; the Hall of Captains lists the entry. Continue is gone from the menu.
 - Small text nits on the end page: "In 1 week on the lake the captain made a name in the trade the respectable call smuggling" appears for a run with 0 crimes and 0 contracts (canned line for a one-week run); "SURVIVED 1 week, 1 season (May 7, 1900 to May 7, 1900)" for a same-day run.
 
 ## Poker (140-142 *.png)
-
 Poker night at Washburn: the hint ("a big game at the card table tonight") shows on the Saloon tab; a captain offers a side stake of 10 CU for $221 cash; Five-card draw with bets, calls, folds and the draw all resolve to "Pettibone takes $8.00 with a pair of aces". The purse change matches the log ($650 to $425.50, a $221 side stake plus $3.50). The side stake is accepted by simply pressing Deal with cash selected; consider a confirm for a stake this size.
 
 ## Ice road (150-153 *.png)
-
 Bayfield to La Pointe on the ice in February: land, the road is marked and open (463 m, 16 markers, 45 cm), "Put the hand sled down on the ice", the sled picker (Fill with the most valuable, Unload, Stow), hauling, then "Sell the sled's load at La Pointe's trading post". Three CU of rope and canvas fetched $135.18 (about $45 a CU against $25.80 at Bayfield), so a 460 m walk pays about as much as several freight contracts. If that is meant to be a reward for the winter risk it's fine; if not, check the La Pointe price. After the sled is full the prompt still says "Load the sled from the hold (3 of 3 CU)".
 
 ## Still unplayed
-
 Making good before the firing, skim-and-switch, the ice-out police heat, tutorial steps 3-8, hideout crafting and curios, rivals and the feud, the lighthouse stations, wildlife and caves, ambitions and Retire/Turn Lawman endings.
 
 ---
-
 # Pass 8 (endings, hideout crafting, lighthouse, caves, feud, rivals)
 
 Scripts: s44-endings, s45-hideout-crafting, s46-lighthouse, s47-caves, s48-feud, s49-rivals. No console or page errors in any run.
 
-- *_Voluntary endings (160-162 *.png):*_ Retire and Turn Lawman both work end to end. Cast off and re-dock so the letters arrive (a ship already docked when the eligibility is set gets no letter until its next docking). The land agent's letter offers the Peshtigo farm, the Duluth saloon or the Sand Island cabin; choosing the farm gives the front page "MOONLIGHT OLE TAKES UP THE PLOW" and a good epilogue. The marshal's letter and "NOTORIOUS PIRATE PINS ON A MARSHAL'S STAR" front page also read well. Small: the lawman story says the marshal "tried for 1 week to catch the captain" for a one-week run (templated number).
-- *_Hideout crafting (170-173 *.png):*_ workbench (patch kits, crates), cooperage (barrels), re-crating stolen furs, and the still (loaded, "ready in a week", skipped a week, 12 whiskey in the shed) all work and every action posts a plain message ("You worked 1 h at the workbench: 4 × Patch kit."). Curios tab explains room for 5 and what is set out.
-- *_Lighthouse station, Raspberry Island (180-182 *.png):*_ the keeper's talk, the logbook, the oil house ("Take a can of kerosene (4 left)") and the gallery work; the lamp's F prompt is greyed by day with "It burns from dusk", which is clear. Looks greybox: the tower is a flat yellow box. "Suspicious if seen: Trespassing" shows at the gallery while the keeper has welcomed you.
-- *_Caves (190-191 *.png):*_ rowing into Devils Island's first cave and the grotto works (anchor, land, walk to the chamber). The cave's long description line runs under the bottom-right control hints, so the two texts overlap. The stealth gem reads "Exposed" inside an unlit cave, which may be wrong. (A port screen left open behind the hook-driven rowing covered an earlier run; the hooks, not the game.)
-- *_Hollister feud (200-202 *.png):*_ three fish sales at Bayfield trigger the undercut ("Hollister pays you 60%" tag on the market, the "Your fish" letter), two more and he refuses ("Turned away", Sell disabled), robbing his tugs ends it ("won", reward). Letter text reads well.
-- **Copycat rival (210-\*.png):** emerge, talk in the saloon, parley letter ("Come to the saloon at Bayfield"), raid, contact, and defeat leading to a stash lead ("under the cliffs of Bear Island") all work.
+- **Voluntary endings (160-162 *.png):** Retire and Turn Lawman both work end to end. Cast off and re-dock so the letters arrive (a ship already docked when the eligibility is set gets no letter until its next docking). The land agent's letter offers the Peshtigo farm, the Duluth saloon or the Sand Island cabin; choosing the farm gives the front page "MOONLIGHT OLE TAKES UP THE PLOW" and a good epilogue. The marshal's letter and "NOTORIOUS PIRATE PINS ON A MARSHAL'S STAR" front page also read well. Small: the lawman story says the marshal "tried for 1 week to catch the captain" for a one-week run (templated number).
+- **Hideout crafting (170-173 *.png):** workbench (patch kits, crates), cooperage (barrels), re-crating stolen furs, and the still (loaded, "ready in a week", skipped a week, 12 whiskey in the shed) all work and every action posts a plain message ("You worked 1 h at the workbench: 4 × Patch kit."). Curios tab explains room for 5 and what is set out.
+- **Lighthouse station, Raspberry Island (180-182 *.png):** the keeper's talk, the logbook, the oil house ("Take a can of kerosene (4 left)") and the gallery work; the lamp's F prompt is greyed by day with "It burns from dusk", which is clear. Looks greybox: the tower is a flat yellow box. "Suspicious if seen: Trespassing" shows at the gallery while the keeper has welcomed you.
+- **Caves (190-191 *.png):** rowing into Devils Island's first cave and the grotto works (anchor, land, walk to the chamber). The cave's long description line runs under the bottom-right control hints, so the two texts overlap. The stealth gem reads "Exposed" inside an unlit cave, which may be wrong. (A port screen left open behind the hook-driven rowing covered an earlier run; the hooks, not the game.)
+- **Hollister feud (200-202 *.png):** three fish sales at Bayfield trigger the undercut ("Hollister pays you 60%" tag on the market, the "Your fish" letter), two more and he refuses ("Turned away", Sell disabled), robbing his tugs ends it ("won", reward). Letter text reads well.
+- **Copycat rival (210-*.png):** emerge, talk in the saloon, parley letter ("Come to the saloon at Bayfield"), raid, contact, and defeat leading to a stash lead ("under the cliffs of Bear Island") all work.
 
 ## Still unplayed
-
 Tutorial steps 3 to 8 (needs real helm input), wildlife hunting, making good before the firing, skim-and-switch, the ice-out police heat, combat tutorial, Poker cheating, the lighthouse smash/douse and night keeper, mobile warning, controller remap.
 
 ---
-
 # Pass 9 (wildlife, making good, sailing tutorial with the real helm)
 
 Scripts: s50-wildlife, s51-make-good, s52-tutorial-sailing.
 
-- *_Wildlife (220-224 *.png):*_ Stockton Island: the sign is readable, one rifle shot dropped a spawned deer, "Field-dress the deer (hold F)" (about 6 s), "Lift the carcass onto your shoulders" (2 CU), "Lay the carcass in the boat", 2 CU of venison aboard. A bear at 18 m goes threaten then flee. No errors.
+- **Wildlife (220-224 *.png):** Stockton Island: the sign is readable, one rifle shot dropped a spawned deer, "Field-dress the deer (hold F)" (about 6 s), "Lift the carcass onto your shoulders" (2 CU), "Lay the carcass in the boat", 2 CU of venison aboard. A bear at 18 m goes threaten then flee. No errors.
 - **Making good:** after a skimming shift the recount can fire you at once (chance = suspicion / 200, 20 to 25% at 40 to 50), and then `makeGood` answers "Mr. Brandt has let you go: it's too late for that." The sheet does say so ("The recount is short. The foreman has your crate, and your name... You are let go"), and the foreman's word still reads "He's counting behind you" just above it, which contradicts the firing line. Shift pay is still paid on the firing shift. A fired player on their first skim has no chance to make good; if that is intended, fine, otherwise make-good could be offered on the sheet in the same shift.
-- *_Sailing tutorial (240-241 *.png), real helm input:*_ step 1 (W, 2 knots) took about 9 s and step 2 (buoy) about 30 s at 6 to 9 kn; both advance cleanly and the "Done: Steer for the first buoy" status shows. Step 3 asks you to tack. I held my heading instead (like a player who stops reading): she ran straight into the Hermit Island shore at about 6 kn, went "Foundering", the player was put in the rowboat, and the tutorial sat on step 3/8 with no sailing ship and no hint (only Restart in the card). Suggest the tutorial either stops the ship short of land (a warning at about 60 m with "bear away, A") or restarts the step on foundering. Steps 4 to 8 not reached.
+- **Sailing tutorial (240-241 *.png), real helm input:** step 1 (W, 2 knots) took about 9 s and step 2 (buoy) about 30 s at 6 to 9 kn; both advance cleanly and the "Done: Steer for the first buoy" status shows. Step 3 asks you to tack. I held my heading instead (like a player who stops reading): she ran straight into the Hermit Island shore at about 6 kn, went "Foundering", the player was put in the rowboat, and the tutorial sat on step 3/8 with no sailing ship and no hint (only Restart in the card). Suggest the tutorial either stops the ship short of land (a warning at about 60 m with "bear away, A") or restarts the step on foundering. Steps 4 to 8 not reached.
 
 ## Still unplayed
-
 Tutorial steps 3 to 8 completed (the tack, run, furl, sweeps, row, anchor), the combat tutorial beyond step 1, skim-and-switch, ice-out police heat, poker cheating, lighthouse douse at night, mobile warning, controller remap.
+
+## Pass 10: sailing lesson end to end (after PR 299)
+
+Played the whole lesson in a headless browser by steering with A/D and W/S/R/X only (no teleports): sail → buoy → tack → run → furl → sweeps → row → anchor → done, no console errors. Screenshots: tut-sail-run, tut-sail-row, tut-sail-end.
+
+- Works: every step ticks over; the tack with way on (about 4 kn) goes through cleanly.
+- Note: teleporting the ship (`__glpPort.place`) zeroes its speed, so a tack attempted straight after a teleport just sticks in irons. That is the hook, not the game.
+- Note: the run step completes 200 m from the anchorage buoy, so after furling she coasts to about 80 m short and the row step has to cover that gap on the sweeps. Fine, but the "a knot or two" hint undersells it: the sweeps got her to about 3.6 kn.
+- Note: nothing in the lesson stops a player who doesn't tack from sailing on west into the Hermit shallows; PR 299 now restarts the lesson if that sinks her.
