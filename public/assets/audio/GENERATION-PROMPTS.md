@@ -1,6 +1,6 @@
 # Prompts for the still-synthesized sounds
 
-Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One entry per sound (variants like `step-dirt-1/2` share a prompt). **166 files in 150 entries, plus 6 new warehouse sounds that have no file yet.**
+Companion to [SOUND-INVENTORY.md](SOUND-INVENTORY.md), written 2026-12-07. One entry per sound (variants like `step-dirt-1/2` share a prompt). **166 files in 150 entries, plus 6 new warehouse sounds and 6 new Old Grigg sounds that have no file yet.**
 
 ## How to use these
 
@@ -813,6 +813,59 @@ Wiring: id `amb.port.warehouse-room` · loop · bus ambience · bundle `port-aud
 > The inside of a big empty winter warehouse: timber frame ticking in the cold, wind moaning thinly outside the walls, a loose board knocking now and then, a faint mouse scratch, a sparse far drip. No music, no modern sounds, no voices unless stated; steady and even so it can loop; the setting is 1890s Great Lakes. **Loop:** make it seamless (use the tool's loop option, or crossfade the ends). Duration about 12.0 seconds.
 
 *Notes: Room tone while on foot inside a warehouse in winter. No stove crackle, no voices.*
+
+
+## Old Grigg (new, not in the game yet)
+
+The full-moon visitor in the Cat Island cove (PR 304). The scene and the funk work without sound today; these are the cues to add. Generating them is the same flow as the others (`npm run audio:eleven -- --only island/grigg-hum`, then `npm run audio:review` and Apply); Apply creates the raw folder, `sound.json` (from the `Wiring:` line) and the manifest entry. Nothing plays them until cues are wired in `src/audio/island-audio.ts` (hum at the 10-second hint, surface when the scene opens, nip, kiss and sigh on the choices, sink as he leaves). Voices are wordless: see the voice note under How to use these.
+
+### `island/grigg-hum`
+Files: `grigg-hum` · current length 4.0 s (target; no file yet) · was: *A low wordless hum from under the water, muffled as if sung through the hull of a boat: a wobbling closed-mouth croon that swoops up high and sags down low, with a slow wide vibrato, a little wet and bubbly*
+Wiring: id `voice.grigg.hum` · oneshot · bus voice · bundle `island-audio`
+
+> A low wordless hum from under the water, muffled as if through a boat's hull: a wobbling closed-mouth croon that swoops high then sags low, slow wide vibrato, a little wet and bubbly. Not a word, not a tune, no speech. Natural acoustics, no music, nothing modern; the setting is an 1890s Great Lakes port. Duration about 4.0 seconds.
+
+*Notes: Plays about ten seconds into the wait, before he surfaces (the notice reads 'Something hums under the boat. Low. Wobbly.'). Wordless: if a take says a word, shorten it and add 'closed mouth hum'. Should feel funny and a bit unnerving, not scary.*
+
+### `island/grigg-surface`
+Files: `grigg-surface` · current length 3.0 s (target; no file yet) · was: *Lake water bulging and letting go one huge washtub-sized bubble with a deep wet blorp, then something big and heavy rising out of the water, a long run of water streaming off it, and one wet slap*
+Wiring: id `sfx.grigg.surface` · oneshot · bus sfx · bundle `island-audio`
+
+> Lake water bulging and letting go one huge washtub-sized bubble with a deep wet blorp, then something big and heavy rising out of the water, a long run of water streaming off it, and one wet slap. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.
+
+*Notes: The moment the scene opens. No voice, no splash of a person; the sound of a large lumbering thing surfacing slowly beside a rowboat.*
+
+### `island/grigg-nip`
+Files: `grigg-nip` · current length 3.0 s (target; no file yet) · was: *Thick creamy liquid glugging slowly out of a wet leather boot into a tin cup, a slosh, then one long swallow and a satisfied wet lip smack*
+Wiring: id `sfx.grigg.nip` · oneshot · bus sfx · bundle `island-audio`
+
+> Thick creamy liquid glugging slowly out of a wet leather boot into a tin cup, a slosh, then one long swallow and a satisfied wet lip smack. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.
+
+*Notes: The 'Take a nip from his boot' choice. Thick and slow, not water-thin. No words; the swallow is a plain gulp.*
+
+### `island/grigg-kiss`
+Files: `grigg-kiss` · current length 1.2 s (target; no file yet) · was: *A single cold, slick, wet kiss on the back of a hand: a soft squelchy smooch with a little sticky pop at the end*
+Wiring: id `sfx.grigg.kiss` · oneshot · bus sfx · bundle `island-audio`
+
+> A single cold, slick, wet kiss on the back of a hand: a soft squelchy smooch with a little sticky pop at the end. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.
+
+*Notes: The 'Tell him he has lovely eyes' choice. Cartoonish and gross, one smooch only, no voice.*
+
+### `island/grigg-sigh`
+Files: `grigg-sigh` · current length 3.0 s (target; no file yet) · was: *A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic. Not a word, no speech*
+Wiring: id `voice.grigg.sigh` · oneshot · bus voice · bundle `island-audio`
+
+> A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic. Not a word, no speech. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.
+
+*Notes: The 'Row for the ship' choice, heard behind you as you row off. Wordless; if a take says a word, shorten it and add 'exhale, gurgle, bubbles'.*
+
+### `island/grigg-sink`
+Files: `grigg-sink` · current length 3.5 s (target; no file yet) · was: *A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep*
+Wiring: id `sfx.grigg.sink` · oneshot · bus sfx · bundle `island-audio`
+
+> A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.
+
+*Notes: After the nip or the compliment, as he goes back down. Quiet and fading; the hum is wordless and far below.*
 
 
 ## Musical pieces (use a music generator, not an SFX one)
