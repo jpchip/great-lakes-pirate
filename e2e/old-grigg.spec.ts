@@ -54,6 +54,9 @@ test('Old Grigg gives the funk on a full-moon night', async ({ page }) => {
   const scene = page.getByTestId('event-scene');
   await expect(scene).toBeVisible({ timeout: 60_000 });
   await expect(scene).toContainText('Old Grigg');
+  // No place line over the title, and the body is in paragraphs.
+  await expect(page.locator('.event-scene-place')).toHaveCount(0);
+  expect(await page.locator('.event-scene-body').count()).toBeGreaterThan(1);
   await page.getByTestId('event-choice-flatter').click();
   await expect(page.getByTestId('event-scene-result')).toContainText('funk');
   await page.getByTestId('event-scene-close').click();

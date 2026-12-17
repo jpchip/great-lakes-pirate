@@ -29,9 +29,13 @@ export function EventScene({
       aria-label={scene.title}
     >
       <article class="event-scene">
-        <div class="event-scene-place">{scene.place}</div>
+        {scene.place && <div class="event-scene-place">{scene.place}</div>}
         <h2 class="event-scene-title">{scene.title}</h2>
-        <p class="event-scene-body">{scene.body}</p>
+        {scene.body.split('\n\n').map((text) => (
+          <p key={text} class="event-scene-body">
+            {text}
+          </p>
+        ))}
         {scene.result ? (
           <>
             <p class="event-scene-result" data-testid="event-scene-result">

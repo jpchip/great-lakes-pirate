@@ -77,7 +77,7 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
   const meet = (): string | undefined => {
     const g = st().grigg;
     const id = g && g.visits > 0 ? GRIGG.againEvent : GRIGG.event;
-    const r = deps.events.fire(id, undefined, { here: 'The cove, by moonlight' });
+    const r = deps.events.fire(id, undefined, { here: '' });
     if (typeof r === 'string') return r;
     countVisit(st());
     pending = true;

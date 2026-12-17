@@ -93,7 +93,7 @@ export interface GameEvents {
    * Fires an event now (the dev hook, and the systems that fire their own beats): what
    * fired, or why not. `extra` names the rival it's about and the region (Phase 9 piece
    * E); `quiet` leaves a scene to play on docking instead of opening it now; `here` opens
-   * a scene in place, under that place name, with no port (the full-moon cove's visitor).
+   * a scene in place, under that place name (empty: none), with no port (the full-moon cove's visitor).
    */
   fire(
     id: string,
@@ -378,7 +378,7 @@ export function attachEvents(opts: EventsOptions): GameEvents {
   const openScene = (ev: ActiveEvent, kind: 'chart' | 'scene', here?: string): void => {
     if (scene) return;
     ev.scenePending = false;
-    scene = { ev, kind, ...(here ? { here } : {}) };
+    scene = { ev, kind, ...(here !== undefined ? { here } : {}) };
     opts.onSceneOpen(true);
     opts.showScene(sceneView());
   };
@@ -522,7 +522,8 @@ export function attachEvents(opts: EventsOptions): GameEvents {
       if (extra?.quiet) return ev;
       if (def.channels.includes('chart') && opts.onVoyage()) openScene(ev, 'chart');
       if (def.channels.includes('scene') && port) openScene(ev, 'scene');
-      else if (def.channels.includes('scene') && extra?.here) openScene(ev, 'scene', extra.here);
+      else if (def.channels.includes('scene') && extra?.here !== undefined)
+        openScene(ev, 'scene', extra.here);
       return ev;
     },
     setWords(fn) {
