@@ -8,16 +8,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - **"This way" pointer in the lessons:** the buoy or flag a lesson sends you to is now marked on screen. An arrow at the screen's edge says "This way" with the mark's name and distance when it's out of view, and a label hangs over it when it's in view. It goes away once you're there.
 
-### Changed
-
-- **Pocketing the teamster's extra crate:** when the floor holds one more crate than the bill says, you can pocket it and leave your count at the bill's number. The foreman barely notices and the recount can't find it, because the count still matches the floor. You give up the bonus for catching the teamster's mistake, and the shift still doesn't count as honest.
-
 ### Fixed
 
 - **Salvage at the gangway:** a load of lumber or brownstone carried to your ship at a hideout's pier can now be stowed at the gangway ("Stow the sawn lumber in the hold"). Before, only "Go aboard" was offered and the load vanished when you boarded. If the hold is full you're told so and keep the load; going aboard any other way stows it if there's room, or puts it back on the pile with a note saying so.
 
 ### Changed
 
+- **Pocketing the teamster's extra crate:** when the floor holds one more crate than the bill says, you can pocket it and leave your count at the bill's number. The foreman barely notices and the recount can't find it, because the count still matches the floor. You give up the bonus for catching the teamster's mistake, and the shift still doesn't count as honest.
 - **Building tutorial keeps to the lesson:** while the hideout lesson is running, the build menu greys out everything that isn't part of the current step (other piece types, materials, Deconstruct, levels, and the Build button until it's time), so new players only see what the lesson asks for. Outside the tutorial the menu is unchanged.
 - **Better contract pay:** freight contracts now pay about 40% more, so a short rush job is worth more than a few dollars. They still give Standing, and a good trade sale can still beat them.
 - **Selling reads plainly:** a click on a market row's Sell (or Buy) now opens the trade controls right under that row, instead of in a bar at the bottom of the screen. A sale starts at everything aboard, the button says what it will do ("Sell 6 CU for $154.80"), Cancel or Esc closes it, and it closes itself after the trade. Every sale and purchase now says what happened ("Sold 6 CU of rope and canvas for $154.80.") in teal rather than the red used for refusals, and the purse flashes. The sell panel shows what the cargo cost you against what the port pays, and the first-week task now explains that a port pays a little under its asking price.
