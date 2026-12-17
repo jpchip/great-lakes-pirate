@@ -337,6 +337,7 @@ import {
 import { tutorialWorld } from './sim/tutorial/world';
 import { attachTutorial, type GameTutorial } from './gameplay/tutorial';
 import { createTutorialMarks } from './render/tutorial/marks';
+import { tutorialPointer, type TutorialPointerView } from './ui/hud/tutorial-pointer';
 import { storePendingJump } from './debug/jump-panel';
 
 /** Periodic autosave while safe (plan 16 §4.1). */
@@ -5477,7 +5478,9 @@ async function boot(): Promise<void> {
   const rayNdc = new Vector2();
   // eslint-disable-next-line prefer-const -- the panel and the mode need each other
   let buildPanel: BuildPanelUi | undefined;
+  let tutorial: GameTutorial | undefined;
   const buildMode = attachBuildMode({
+    allow: () => tutorial?.buildAllow(),
     ctx,
     hideouts,
     ashore,
@@ -7390,8 +7393,8 @@ async function boot(): Promise<void> {
   };
 
   // The tutorial lesson (plan 13 §5.1): its card, its marks and the probe its steps read.
-  let tutorial: GameTutorial | undefined;
   let tutorialTick: ((seconds: number) => void) | undefined;
+  let tutorialPointerFrame: (() => void) | undefined;
   let tutorialClock = 0;
   const tutorialMarks = tutorialLesson && scene ? createTutorialMarks() : undefined;
   if (tutorialMarks && scene) scene.scene.add(tutorialMarks.group);
@@ -7483,10 +7486,28 @@ async function boot(): Promise<void> {
         window.setTimeout(() => goLesson(lesson.id), 3000);
       },
     });
+    /** The mark being steered for, for the "this way" pointer (refreshed with the marks). */
+    let pointerMark: { x: number; z: number; topY: number; label: string } | undefined;
     const syncMarks = (): void => {
-      if (!tutorialMarks) return;
       const marks = tutorial?.probe()?.marks ?? {};
-      const current = tutorial ? lesson.steps[tutorial.progress.step]?.mark : undefined;
+      const current =
+        tutorial && !tutorial.complete ? lesson.steps[tutorial.progress.step]?.mark : undefined;
+      const cur = current ? marks[current] : undefined;
+      const def = lesson.setup.marks?.find((m) => m.id === current);
+      pointerMark =
+        cur && def
+          ? {
+              x: cur.x,
+              z: cur.z,
+              topY:
+                def.kind === 'buoy'
+                  ? 4.5
+                  : Math.max(0, ctx.terrain?.heightAt(cur.x, cur.z) ?? 0) +
+                    (def.kind === 'flag' ? 3.2 : 2),
+              label: def.label,
+            }
+          : undefined;
+      if (!tutorialMarks) return;
       tutorialMarks.sync(
         (lesson.setup.marks ?? []).flatMap((m) => {
           const at = marks[m.id];
@@ -7495,6 +7516,56 @@ async function boot(): Promise<void> {
           return [{ id: m.id, kind: m.kind, x: at.x, z: at.z, groundM, current: m.id === current }];
         }),
       );
+    };
+    let lastPointer: TutorialPointerView | undefined;
+    const pointerV = new Vector3();
+    tutorialPointerFrame = () => {
+      const probe = tutorial?.probe();
+      const at = probe && (probe.ashore === 'aboard' ? probe.ship : probe.you);
+      let view: TutorialPointerView | undefined;
+      if (
+        pointerMark &&
+        at &&
+        !changingZone &&
+        !machine.overlayOpen &&
+        (machine.mode === 'sailing' || machine.mode === 'onFoot')
+      ) {
+        const cam = scene?.camera;
+        const canvas = renderer?.renderer.domElement;
+        const vp = { width: canvas?.clientWidth ?? 1280, height: canvas?.clientHeight ?? 720 };
+        const project = cam
+          ? (q: { x: number; y: number; z: number }) => {
+              pointerV.set(q.x, q.y, q.z).applyMatrix4(cam.matrixWorldInverse);
+              const behind = pointerV.z > 0;
+              pointerV.set(q.x, q.y, q.z).project(cam);
+              return {
+                x: ((pointerV.x + 1) / 2) * vp.width,
+                y: ((1 - pointerV.y) / 2) * vp.height,
+                behind,
+              };
+            }
+          : undefined;
+        view = tutorialPointer(
+          pointerMark,
+          at,
+          project,
+          vp,
+          probe?.ship?.heading ?? 0,
+          probe?.ashore === 'aboard' ? 12 : 3,
+        );
+      }
+      const moved =
+        !!view !== !!lastPointer ||
+        (view &&
+          lastPointer &&
+          (Math.abs(view.x - lastPointer.x) >= 1 ||
+            Math.abs(view.y - lastPointer.y) >= 1 ||
+            view.onScreen !== lastPointer.onScreen ||
+            view.label !== lastPointer.label));
+      if (moved) {
+        lastPointer = view;
+        ui.setTutorialPointer(view);
+      }
     };
     tutorialTick = (seconds) => {
       tutorialClock += seconds;
@@ -7509,6 +7580,7 @@ async function boot(): Promise<void> {
       const hook = {
         state: () => ({ ...tutorial?.progress, start: undefined, snapshot: tutorial?.snapshot() }),
         probe: () => probe(),
+        pointer: () => lastPointer,
         heightAt: (x: number, z: number) => ctx.terrain?.heightAt(x, z),
       };
       (window as unknown as { __glpTutorial: typeof hook }).__glpTutorial = hook;
@@ -7646,6 +7718,7 @@ async function boot(): Promise<void> {
         falseLights.update(performance.now() / 1000, Math.min(1, Math.max(0, -sun / 0.15)));
       }
       machine.render(alpha, frameSeconds);
+      tutorialPointerFrame?.();
       audio?.update(frameSeconds, machine.mode, machine.hasOverlay('loading'));
       if (audio) audioCuesToDataset(audio);
       ui.setSpyglass(cameraRig?.ship.spyglass ?? false);

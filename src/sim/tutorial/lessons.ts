@@ -1,4 +1,5 @@
 import type { InputContext } from '../../core/input';
+import type { BuildAllow } from '../hideouts/build-tools';
 
 /**
  * The tutorial (plan 13 §5.1): a few short lessons played in a throwaway run of their own,
@@ -133,6 +134,10 @@ export interface StepEvent {
   when?: (payload: Record<string, unknown>) => boolean;
 }
 
+/** The hideout lesson's palette: timber foundations and plank shelving, nothing else. */
+const FOUNDATION = { id: 'build.foundation', variants: [0] } as const;
+const SHELVING = { id: 'build.shelving' } as const;
+
 export interface TutorialStep {
   id: string;
   /** What to do, in a line. */
@@ -147,6 +152,8 @@ export interface TutorialStep {
   check?: (p: TutorialProbe, start: TutorialProbe) => boolean;
   /** A mark to steer for: the card gives its distance and bearing. */
   mark?: string;
+  /** In build mode while this step is current, the palette is narrowed to this (the rest greyed). */
+  build?: BuildAllow;
 }
 
 export interface Lesson {
@@ -414,6 +421,7 @@ export const LESSONS: readonly Lesson[] = [
         text: 'Lay out a foundation',
         hint: 'Pick Foundation on the palette, then click or drag on the ground. Pieces show green where they can go.',
         keys: 'build',
+        build: { pieces: [FOUNDATION] },
         check: (p) => p.build.planned + p.build.built >= 1,
       },
       {
@@ -421,6 +429,7 @@ export const LESSONS: readonly Lesson[] = [
         text: 'Put shelving on it to store goods',
         hint: 'Storage on the palette, then Shelving, and click on the foundation.',
         keys: 'build',
+        build: { pieces: [FOUNDATION, SHELVING] },
         check: (p) => p.build.storage,
       },
       {
@@ -428,6 +437,7 @@ export const LESSONS: readonly Lesson[] = [
         text: 'Build it',
         hint: 'Press Build. The materials come from the hold, and the work takes some hours.',
         keys: 'build',
+        build: { pieces: [FOUNDATION, SHELVING], build: true },
         check: (p, start) => p.build.built > start.build.built,
       },
       {
@@ -435,6 +445,7 @@ export const LESSONS: readonly Lesson[] = [
         text: 'Leave build mode',
         hint: 'Press B or Esc.',
         keys: 'build',
+        build: { pieces: [] },
         check: (p) => p.mode === 'onFoot' && !p.build.open,
       },
       {

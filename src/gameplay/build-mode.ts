@@ -5,13 +5,16 @@ import type { BuildOverlay, HideoutSitesView } from '../render/hideout/site-view
 import {
   affordable,
   aimPiece,
+  categoryAllowed,
   costOf,
   dragPieces,
   goodsText,
   PALETTE_CATEGORIES,
+  pieceAllowed,
   pieceAt,
   piecesIn,
   type Aim,
+  type BuildAllow,
   type Held,
 } from '../sim/hideouts/build-tools';
 import { addGoods, EditLog, pieceCost, type Goods } from '../sim/hideouts/edit';
@@ -73,6 +76,8 @@ export interface BuildModeDeps {
   save(): Promise<void>;
   notice(text: string): void;
   panel(snapshot: BuildPanelSnapshot | undefined): void;
+  /** The palette the tutorial's step allows, or undefined for all of it. */
+  allow?(): BuildAllow | undefined;
   /** Storage, the hold or the clock changed under the HUD. */
   changed?(): void;
   /**
@@ -170,6 +175,8 @@ const roofish = (def: StructureDef): boolean => def.placement === 'roof' || !!de
 
 export function attachBuildMode(deps: BuildModeDeps): BuildMode {
   const { ctx, hideouts, ashore } = deps;
+  const allow = (): BuildAllow | undefined => deps.allow?.();
+  const heldLocked = (): boolean => !!held && !pieceAllowed(allow(), held.id, held.variant);
   let active = false;
   let site: HideoutSite | undefined;
   let grid: BuildGrid | undefined;
@@ -235,7 +242,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
 
   const recomputeCursor = (): void => {
     const d = def();
-    const key = JSON.stringify([aim, held, tool, level, dragFrom, rev]);
+    const key = JSON.stringify([aim, held, tool, level, dragFrom, rev, allow()]);
     if (key === ghostKey) return;
     ghostKey = key;
     ghosts = [];
@@ -250,7 +257,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       marked = placedRender(grid, site.build).filter((r) => set.has(r.uid));
       return;
     }
-    if (!d || !held) return;
+    if (!d || !held || heldLocked()) return;
     const end = aimPiece(d, held, aim, placeLevel(d));
     const list = dragFrom ? dragPieces(d, dragFrom, end) : [end];
     const tmp = grid.clone();
@@ -296,6 +303,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
         ok: true,
       };
     }
+    if (heldLocked()) return { text: 'Not part of this step: follow the lesson card', ok: false };
     if (ghosts.length === 0) return undefined;
     const bad = ghosts.find((g) => !g.ok);
     const okCount = ghosts.filter((g) => g.ok).length;
@@ -365,6 +373,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     if (!grid || !aim) return;
     const t = pieceAt(grid, aim, level) ?? pieceAt(grid, aim, level + 1);
     if (!t) return;
+    if (!pieceAllowed(allow(), t.piece.id, t.piece.variant)) return;
     const d = structure(t.piece.id);
     held = {
       id: d.id,
@@ -389,6 +398,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
   };
 
   const setLevel = (delta: number): void => {
+    const a = allow();
+    if (a && !a.level) return;
     const next = Math.max(0, Math.min(FLOOR_LEVELS - 1, level + delta));
     if (next === level) return;
     level = next;
@@ -430,6 +441,8 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
 
   const build = (): void => {
     if (!site || !grid) return;
+    const a = allow();
+    if (a && !a.build) return;
     const before = grid.planned().length;
     if (before === 0) return;
     const r = runWorkSession(grid, site.build, sources(), {
@@ -522,6 +535,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     const needs = costOf(grid.planned().map((p) => p.piece));
     const d = def();
     const c = cursorText();
+    const a = allow();
     return {
       site: site.site.name,
       level,
@@ -529,15 +543,20 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       grid: showGrid,
       tool,
       category,
-      categories: PALETTE_CATEGORIES.map((x) => ({ ...x })),
+      categories: PALETTE_CATEGORIES.map((x) => ({
+        ...x,
+        ...(categoryAllowed(a, x.id) ? {} : { locked: true }),
+      })),
       pieces: piecesIn(category).map((p) => ({
         id: p.id,
         name: p.name,
+        ...(pieceAllowed(a, p.id) ? {} : { locked: true }),
         variants: p.variants.map((v, index) => ({
           index,
           material: v.material,
           cost: goodsText(v.cost, deps.goodName),
           afford: affordable(v.cost, onHand, needs),
+          ...(pieceAllowed(a, p.id, index) ? {} : { locked: true }),
         })),
       })),
       held: held && d ? { id: held.id, variant: held.variant, name: d.name } : undefined,
@@ -549,6 +568,15 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
         .sort((a, b) => a.name.localeCompare(b.name)),
       fromHold: !!deps.shipHold(site.hideoutId),
       concealment: concealmentView(),
+      ...(a
+        ? {
+            locks: {
+              ...(a.remove ? {} : { remove: true }),
+              ...(a.level ? {} : { level: true }),
+              ...(a.build ? {} : { build: true }),
+            },
+          }
+        : {}),
       canUndo: log.canUndo,
       canRedo: log.canRedo,
       message,
@@ -614,6 +642,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
         rotate(m.shift);
         return true;
       case 'KeyX':
+        if (allow() && !allow()?.remove && tool !== 'remove') return true;
         tool = tool === 'remove' ? 'place' : 'remove';
         dragFrom = undefined;
         rev++;
@@ -683,7 +712,9 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
   ];
   /** The next or previous piece in the palette, over every category. */
   const stepPiece = (delta: number): void => {
-    const all = PALETTE_CATEGORIES.flatMap((c) => piecesIn(c.id));
+    const all = PALETTE_CATEGORIES.flatMap((c) => piecesIn(c.id)).filter((p) =>
+      pieceAllowed(allow(), p.id),
+    );
     if (!all.length) return;
     const at = all.findIndex((p) => p.id === held?.id);
     const next = all[(((at < 0 ? 0 : at + delta) % all.length) + all.length) % all.length];
@@ -823,7 +854,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     if (!active || !aim) return;
     if (tool === 'remove') return;
     const d = def();
-    if (!d || !held) return;
+    if (!d || !held || heldLocked()) return;
     dragFrom = aimPiece(d, held, aim, placeLevel(d));
   };
 
@@ -960,17 +991,22 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
   const actions: BuildActions = {
     category(id) {
       const c = PALETTE_CATEGORIES.find((x) => x.id === id);
-      if (!c) return;
+      const a = allow();
+      if (!c || !categoryAllowed(a, c.id)) return;
       if (c.id !== category) deps.sounds?.page();
       category = c.id;
-      const first = piecesIn(c.id)[0];
-      if (first) held = { id: first.id, variant: 0, rot: 0, flip: false };
+      const first = piecesIn(c.id).find((p) => pieceAllowed(a, p.id));
+      if (first) {
+        const v = first.variants.findIndex((_, i) => pieceAllowed(a, first.id, i));
+        held = { id: first.id, variant: Math.max(v, 0), rot: 0, flip: false };
+      }
       tool = 'place';
       rev++;
     },
     piece(id, chosen) {
       const d = findStructure(id);
-      if (!d) return;
+      const a = allow();
+      if (!d || !pieceAllowed(a, id)) return;
       let variant = chosen ?? 0;
       if (chosen === undefined) {
         // Picking the piece itself: keep its material when it is already held, else the one
@@ -985,6 +1021,11 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
             ? held.variant
             : (lastVariant.get(id) ?? (byMat >= 0 ? byMat : Math.max(first, 0)));
       }
+      if (!pieceAllowed(a, id, variant)) {
+        const v = d.variants.findIndex((_, i) => pieceAllowed(a, id, i));
+        if (v < 0) return;
+        variant = v;
+      }
       lastVariant.set(id, variant);
       held = { id, variant, rot: held?.rot ?? 0, flip: held?.flip ?? false };
       if (d.placement !== 'prop') held.rot &= 3;
@@ -993,6 +1034,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       rev++;
     },
     tool(t) {
+      if (t === 'remove' && allow() && !allow()?.remove) return;
       tool = t;
       dragFrom = undefined;
       rev++;

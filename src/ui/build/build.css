@@ -335,3 +335,14 @@
   background: var(--ink-blue-black);
   border-radius: 50%;
 }
+
+/* Greyed out: not part of the tutorial lesson's current step. */
+.build-ui button:disabled {
+  cursor: not-allowed;
+}
+
+.build-cats button:disabled,
+.build-pieces li.locked .build-piece-pick,
+.build-variants button:disabled {
+  opacity: 0.35;
+}
