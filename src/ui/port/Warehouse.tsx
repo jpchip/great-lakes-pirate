@@ -61,7 +61,7 @@ function Sheet({
       <p class="tally-help" data-testid="tally-help">
         Count the crates on the floor (each square is one) and set each line to what you count.
         {job.skimLimit > 0 &&
-          ' Pocket a crate if you dare: it goes missing, and the foreman may notice.'}
+          " Pocket a crate if you dare: it goes missing, and the foreman may notice. A crate the bill never counted won't be missed."}
       </p>
       <ol class="tally-lines">
         <li class="tally-line tally-head port-dim" aria-hidden="true">

@@ -10,7 +10,13 @@ import { SECONDS_PER_GAME_DAY } from '../src/core/time';
 import { gameSecondsAt } from '../src/sim/ice/season';
 import { lakeIceFor } from '../src/sim/ice/ice';
 import { gameJobs, jobDef, jobsAt } from '../src/sim/jobs/defs';
-import { rollManifest, scoreTally, type Manifest, type TallyEntry } from '../src/sim/jobs/manifest';
+import {
+  rollManifest,
+  scoreTally,
+  type Manifest,
+  type TallyEntry,
+  type TallyScore,
+} from '../src/sim/jobs/manifest';
 import {
   jobOpen,
   jobWindow,
@@ -197,10 +203,94 @@ describe('manifests and tally sheets', () => {
     expect(wrong).toMatchObject({ ok: true, score: { perfect: false, wrong: 1, caught: 0 } });
     const skim = scoreTally(m, [{ count: 5 }, { count: 4, skim: true }, { count: 8 }], 1);
     expect(skim).toMatchObject({ ok: true, score: { skims: [{ line: 1, short: true }] } });
+    expect(skim).toMatchObject({
+      ok: true,
+      score: { skims: [{ line: 1, short: true, covered: false }] },
+    });
     expect(scoreTally(m, [{ count: 5 }], 1)).toEqual({ ok: false, reason: 'lines' });
     const two = [{ count: 5, skim: true }, { count: 4, skim: true }, { count: 8 }];
     expect(scoreTally(m, two, 1)).toEqual({ ok: false, reason: 'tooManySkims' });
     expect(scoreTally(m, two, 2).ok).toBe(true);
+  });
+});
+
+describe("a skim covered by the teamster's extra crate", () => {
+  const sc = (lines: [number, number][], e: TallyEntry[]) =>
+    scoreTally(manifest(lines), e, 1) as { ok: true; score: TallyScore };
+
+  it('is right when the count left matches the bill, and is not a caught error', () => {
+    const r = sc([[5, 6]], [{ count: 5, skim: true }]).score;
+    expect(r).toMatchObject({ perfect: true, caught: 0, wrong: 0 });
+    expect(r.skims[0]).toMatchObject({ covered: true, short: false });
+  });
+
+  it('still scores the plain skim of a surplus line, and wrong counts as before', () => {
+    const plain = sc([[5, 6]], [{ count: 6, skim: true }]).score;
+    expect(plain).toMatchObject({ caught: 1, wrong: 0 });
+    expect(plain.skims[0]?.covered).toBe(false);
+    expect(sc([[5, 6]], [{ count: 5 }]).score.wrong).toBe(1);
+    expect(sc([[5, 7]], [{ count: 5, skim: true }]).score.wrong).toBe(1);
+    expect(sc([[5, 5]], [{ count: 4, skim: true }]).score.skims[0]?.covered).toBe(false);
+  });
+
+  it('on a line two over still reports one extra crate', () => {
+    const r = sc([[5, 7]], [{ count: 6, skim: true }]).score;
+    expect(r).toMatchObject({ caught: 1, wrong: 0 });
+    expect(r.skims[0]?.covered).toBe(true);
+  });
+
+  it('costs 3 suspicion, 4.5 while he counts, with no small-line or further add', () => {
+    const m = manifest([
+      [3, 4],
+      [4, 5],
+    ]);
+    const s = createJobsState(1900);
+    const e = shift(s, 'job.hollister', dayOf(1), m, [{ count: 3, skim: true }, { count: 4 }], {
+      seed: 'safe-1',
+    });
+    expect(e.suspicion.to).toBe(3);
+    expect(e.lost).toHaveLength(1);
+    expect(handOf(s, 'job.hollister').honest).toBe(0);
+    expect(e.standing).toEqual([]);
+    const c = createJobsState(1900);
+    handOf(c, 'job.hollister').suspicion = 30;
+    const f = shift(c, 'job.hollister', dayOf(1), m, [{ count: 3, skim: true }, { count: 4 }], {
+      seed: 'safe-1',
+    });
+    expect(f.suspicion.to).toBe(34.5);
+  });
+
+  it('is never found by the recount, even at 99', () => {
+    const m = manifest([[6, 7]]);
+    for (let i = 0; i < 60; i++) {
+      const s = createJobsState(1900);
+      handOf(s, 'job.hollister').suspicion = 90;
+      const e = shift(s, 'job.hollister', dayOf(1), m, [{ count: 6, skim: true }], {
+        seed: `cov${i}`,
+      });
+      expect(e.recount).toMatchObject({ chance: 0, caught: false });
+    }
+  });
+
+  it('a shift that also skims a plain line is recounted as usual', () => {
+    const m = manifest([
+      [6, 7],
+      [6, 6],
+    ]);
+    const s = createJobsState(1900);
+    handOf(s, 'job.freight_house').suspicion = 60;
+    const e = shift(
+      s,
+      'job.freight_house',
+      dayOf(1),
+      m,
+      [
+        { count: 6, skim: true },
+        { count: 6, skim: true },
+      ],
+      { seed: 'mix' },
+    );
+    expect(e.recount!.chance).toBeGreaterThan(0.2);
   });
 });
 

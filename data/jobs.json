@@ -27,6 +27,7 @@
     "latchExtra": 15,
     "honestDrop": 5,
     "teamsterDrop": 5,
+    "surplus": { "skim": 3, "recountMul": 0 },
     "recountDivisor": 200,
     "reportAt": 60,
     "fireAt": 100,

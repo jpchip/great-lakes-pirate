@@ -14,11 +14,13 @@ export function wordText(rules: JobsRules, word: SuspicionWord): string {
 /** What one skimmed line adds (plan 18 §7.1). `further`: another skim in the same stocking. */
 export function skimCost(
   rules: JobsRules,
-  skim: { billed: number; short: boolean },
+  skim: { billed: number; short: boolean; covered?: boolean },
   further: boolean,
   word: SuspicionWord,
 ): number {
   const s = rules.suspicion;
+  // The teamster's extra crate, with the count left matching the bill: hardly noticed.
+  if (skim.covered) return s.surplus.skim * (word === 'counting' ? s.countingMul : 1);
   const base =
     s.skim +
     (skim.billed <= s.smallLine.billedAtMost ? s.smallLine.add : 0) +
