@@ -1,0 +1,11 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?play&debug&tutorial=rowboat');
+await page.waitForFunction(()=>window.__glpTutorial?.probe().ship.anchored,null,{timeout:120000});
+await page.waitForTimeout(3000);
+const P=()=>page.evaluate(()=>window.__glpTutorial.probe());
+const st=async l=>{const b=await body(page);const p=await P();console.log(l,b.tutorialStep,b.ashore,'you',JSON.stringify(p.you&&{x:+p.you.x.toFixed(0),z:+p.you.z.toFixed(0),h:p.you.heading}),'flag',JSON.stringify(p.marks['flag.ground']),'beached',p.boatBeached)};
+await st('start');
+await page.keyboard.press('g');await page.waitForTimeout(3000);await st('boat');
+console.log(Object.keys((await P())));
+await shot(page,'tut-row-boat');
+await browser.close();

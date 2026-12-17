@@ -161,3 +161,9 @@ Played the whole lesson in a headless browser by steering with A/D and W/S/R/X o
 - Note: teleporting the ship (`__glpPort.place`) zeroes its speed, so a tack attempted straight after a teleport just sticks in irons. That is the hook, not the game.
 - Note: the run step completes 200 m from the anchorage buoy, so after furling she coasts to about 80 m short and the row step has to cover that gap on the sweeps. Fine, but the "a knot or two" hint undersells it: the sweeps got her to about 3.6 kn.
 - Note: nothing in the lesson stops a player who doesn't tack from sailing on west into the Hermit shallows; PR 299 now restarts the lesson if that sinks her.
+
+## Pass 11: combat tutorial and rowboat lesson
+
+- Combat lesson (`?tutorial=combat`), all six steps: aim (Tab) → warning shot → strike → board → loot → aftermath (let go) → "6/6 done". Used the combat/boarding debug hooks to fire and lay alongside, so aiming with the mouse and the real approach are not covered. No console errors.
+- Rowboat lesson (`?tutorial=rowboat`), steps boat → row → step → walk: G puts the boat over, W with A/D steering reaches the beach in about 45 s over roughly 55 m (about 1.2 m/s, a slow but steady pull), the beach is detected, and F steps ashore. The first leg is nearly straight east with the flag in view, so it is not hard to steer. Not yet driven: the walk to the flag, shoving off, and rowing back to the schooner.
+- Scripts: s65 (combat), s66 and s67 (rowboat).
