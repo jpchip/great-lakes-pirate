@@ -167,3 +167,10 @@ Played the whole lesson in a headless browser by steering with A/D and W/S/R/X o
 - Combat lesson (`?tutorial=combat`), all six steps: aim (Tab) → warning shot → strike → board → loot → aftermath (let go) → "6/6 done". Used the combat/boarding debug hooks to fire and lay alongside, so aiming with the mouse and the real approach are not covered. No console errors.
 - Rowboat lesson (`?tutorial=rowboat`), steps boat → row → step → walk: G puts the boat over, W with A/D steering reaches the beach in about 45 s over roughly 55 m (about 1.2 m/s, a slow but steady pull), the beach is detected, and F steps ashore. The first leg is nearly straight east with the flag in view, so it is not hard to steer. Not yet driven: the walk to the flag, shoving off, and rowing back to the schooner.
 - Scripts: s65 (combat), s66 and s67 (rowboat).
+
+## Pass 12: skim-and-switch and the ice-out police heat (hooks, no screens)
+
+- Skim and switch works as decided. At the Northern Range freight house, skimming 2 crates on each of two shifts (suspicion 35, then 86) got the hand let go on shift 2: "The recount is short. The foreman has your crate, and your name." After that `refusal(freight_house)` is "barred", yet the Bellwether transit warehouse took me on the same winter (shift 1 paid, suspicion 0, not fired). Its refusal at that moment was only "hours" (off the clock), so the firing bars that one job and nothing else.
+- Ice-out heat: the foreman's word sits as one report in progress (witness "Mr. Brandt, the foreman", identification "person") with an ETA at ice-out; the Duluth harbor froze 18 Dec and iceOut was 30 Apr. Region heat stayed 0 through 25 Apr. By 10 May the report had landed: heat 14.4, no reports left, and by 25 May the heat was down to 1.6. That fits plan 18 (heat 20 landing at ice-out) but the heat has largely faded within a month, so the "Suspicious" tier is only brief unless there is a burglary on top. Worth Jared's eye.
+- Hook note: `__glpIce.harbor` wants `port.duluth`, not `duluth` (it silently returns `{closed:false}` for a bad id).
+- Scripts: s68–s71.

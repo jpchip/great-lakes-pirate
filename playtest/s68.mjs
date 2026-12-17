@@ -1,0 +1,12 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?play&debug&newrun=deckhand&date=1901-01-15&hour=9&harbor=duluth');
+await page.waitForFunction(()=>'__glpJobs' in window&&'__glpLaw' in window&&'__glpIce' in window,null,{timeout:90000});
+await page.waitForTimeout(8000);
+const J=(f,...a)=>page.evaluate(([f,a])=>window.__glpJobs[f](...a),[f,a]);
+const hands=()=>page.evaluate(()=>JSON.stringify(Object.fromEntries(Object.entries(window.__glpJobs.state().hands).map(([k,v])=>[k,{sh:v.shifts,sk:v.skims,sus:v.suspicion,fired:v.fired}]))));
+const day=async n=>{await page.evaluate(n=>window.__glpIce.skipTo(n),n)};
+const jobs=await page.evaluate(()=>Object.keys(window.__glpJobs.state()?.hands??{}));console.log('hands at start',jobs);
+const dateNow=()=>page.evaluate(()=>window.__glpIce.skipTo('1901-01-15'));
+console.log('winter',JSON.stringify(await page.evaluate(()=>window.__glpIce.harbor('duluth'))));
+for(const j of ['job.freight_house','job.flour_house','job.transit','job.hollister'])console.log(j,JSON.stringify(await J('window',j)).slice(0,120),JSON.stringify(await J('refusal',j)));
+await browser.close();
