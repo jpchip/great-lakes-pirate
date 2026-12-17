@@ -170,6 +170,8 @@ import { mountBuildPanel, type BuildPanelUi } from './ui/build/BuildPanel';
 import { attachIslandAshore } from './gameplay/island-ashore';
 import { attachLegends } from './gameplay/legends';
 import { attachCaves } from './gameplay/caves';
+import { attachOddities } from './gameplay/oddities';
+import { GRIGG } from './sim/oddities/grigg';
 import { placeZoneCaves, type PlacedCave } from './sim/caves/caves';
 import { placeLegends, SEEDED_CACHES, type PlacedLegends } from './sim/legends/legends';
 import { RIVALS, rivalName, stashLead } from './sim/rivals/rivals';
@@ -4826,9 +4828,29 @@ async function boot(): Promise<void> {
     found: (cacheId, where) => discovery.cacheOpened(cacheId, where.toLowerCase(), undefined),
   });
   if (scene) scene.caveFrozen = () => caves.frozen();
+  // Old Grigg and the funk: a full-moon visitor in a quiet cove (see gameplay/oddities.ts).
+  const oddities = attachOddities({
+    ctx,
+    events: sandboxEvents,
+    spot: () =>
+      zoneData.id === GRIGG.zone && !arena && zone
+        ? chartToZone(worldChart(GRIGG.at), zoneFrame(zone, zoneData))
+        : undefined,
+    blocked: () =>
+      !!tutorialLesson ||
+      !!run.inDanger ||
+      !!pursued ||
+      pursuitOn.size > 0 ||
+      abandon.open ||
+      !!capture.pending ||
+      !!state.jail,
+    notice: (text) => showNotice(text),
+  });
+  audio?.setGullBoost(() => oddities.gullMul());
   const ashore = attachAshore({
     ctx,
     caves,
+    oddities,
     legends,
     winter: ashoreWinter,
     ship: playerShip,
@@ -5445,6 +5467,18 @@ async function boot(): Promise<void> {
       },
     };
     (window as unknown as { __glpLegends: typeof legendsHook }).__glpLegends = legendsHook;
+    // Old Grigg: `.bay()` the cove's zone point; `.summon()` skips the wait and the sky;
+    // `.moon(true)` forces a full-moon sky; `.funk(level, days)` and `.clear()`.
+    const oddityHook = {
+      state: () => oddities.state,
+      bay: () => (zone ? chartToZone(worldChart(GRIGG.at), zoneFrame(zone, zoneData)) : undefined),
+      summon: () => oddities.summon(),
+      moon: (on: boolean | undefined) => oddities.moon(on),
+      funk: (level: number, days: number) => oddities.giveFunk(level, days),
+      clear: () => oddities.clear(),
+      chip: () => oddities.chip(),
+    };
+    (window as unknown as { __glpOddities: typeof oddityHook }).__glpOddities = oddityHook;
   }
   // What the sounds ashore read each frame (piece I): where you stand, and the sky over it.
   audio?.setFootSource(() => {
@@ -7876,6 +7910,7 @@ async function boot(): Promise<void> {
               ...(arena ? arenaStatus(arena.run, arena.inputs(playerShip)) : []),
               ...trafficChips(),
               ...darkChips(),
+              ...(oddities.chip() ? [oddities.chip() as string] : []),
             ],
             hints: lookHints(),
             canGoAshore:

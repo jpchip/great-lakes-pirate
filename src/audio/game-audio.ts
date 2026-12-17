@@ -137,6 +137,8 @@ export interface GameAudio {
   setCombatSource(source: CombatSource): void;
   /** What the sounds ashore read each frame: undefined while you're not on your feet. */
   setFootSource(source: FootSource): void;
+  /** A multiplier on the gulls' calls, for the funk (Old Grigg): 1 when you have none. */
+  setGullBoost(source: (() => number) | undefined): void;
   /** The air and the lake's ice where the ears are, for winter's sounds (piece N). */
   setWinterSource(source: WinterSource): void;
   /** A new zone's fog signals, harbors and harbor work sites (Phase 3 piece A). */
@@ -547,6 +549,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
   });
   let combatSource: CombatSource | undefined;
   let footSource: FootSource | undefined;
+  let gullBoost: (() => number) | undefined;
   let winterSource: WinterSource | undefined;
   let winterSampleS = 0;
   let winterAir = { airC: 10, iceCover01: 0 };
@@ -653,6 +656,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
         towardShore: { x: -towardShore.x, z: -towardShore.z },
         harborDistanceM,
         iceHush01: winter.hush,
+        gullMul: gullBoost?.() ?? 1,
       },
       frameSeconds,
     );
@@ -865,6 +869,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
           towardShore: { x: -towardShore.x, z: -towardShore.z },
           harborDistanceM,
           iceHush01: winter.hush,
+          gullMul: gullBoost?.() ?? 1,
         },
         frameSeconds,
       );
@@ -990,6 +995,9 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
     },
     setFootSource(source) {
       footSource = source;
+    },
+    setGullBoost(source) {
+      gullBoost = source;
     },
     setWinterSource(source) {
       winterSource = source;

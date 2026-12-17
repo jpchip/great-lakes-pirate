@@ -92,12 +92,13 @@ export interface GameEvents {
   /**
    * Fires an event now (the dev hook, and the systems that fire their own beats): what
    * fired, or why not. `extra` names the rival it's about and the region (Phase 9 piece
-   * E); `quiet` leaves a scene to play on docking instead of opening it now.
+   * E); `quiet` leaves a scene to play on docking instead of opening it now; `here` opens
+   * a scene in place, under that place name, with no port (the full-moon cove's visitor).
    */
   fire(
     id: string,
     port?: string,
-    extra?: { rival?: string; region?: string; quiet?: boolean },
+    extra?: { rival?: string; region?: string; quiet?: boolean; here?: string },
   ): ActiveEvent | string;
   /** Extra `{placeholders}` for an event about a rival (Phase 9 piece E). */
   setWords(words: ((ev: ActiveEvent) => Record<string, string>) | undefined): void;
@@ -148,7 +149,8 @@ export function attachEvents(opts: EventsOptions): GameEvents {
   const saveRng = (): void => {
     ctx.state.environment.rng = ctx.rng.getState();
   };
-  let scene: { ev: ActiveEvent; kind: 'chart' | 'scene'; result?: string } | undefined;
+  let scene:
+    { ev: ActiveEvent; kind: 'chart' | 'scene'; result?: string; here?: string } | undefined;
   let words: ((ev: ActiveEvent) => Record<string, string>) | undefined;
 
   const regionName = (r: string | undefined): string =>
@@ -363,19 +365,20 @@ export function attachEvents(opts: EventsOptions): GameEvents {
       kind: scene.kind,
       title: fill(scene.ev, def.scene.title),
       place:
-        scene.kind === 'chart'
+        scene.here ??
+        (scene.kind === 'chart'
           ? `At sea, ${regionName(scene.ev.region)}`
-          : portName(scene.ev.port, regionName(scene.ev.region)),
+          : portName(scene.ev.port, regionName(scene.ev.region))),
       body: fill(scene.ev, def.scene.body),
       choices: scene.result ? [] : choiceViews(def),
       result: scene.result,
     };
   };
 
-  const openScene = (ev: ActiveEvent, kind: 'chart' | 'scene'): void => {
+  const openScene = (ev: ActiveEvent, kind: 'chart' | 'scene', here?: string): void => {
     if (scene) return;
     ev.scenePending = false;
-    scene = { ev, kind };
+    scene = { ev, kind, ...(here ? { here } : {}) };
     opts.onSceneOpen(true);
     opts.showScene(sceneView());
   };
@@ -519,6 +522,7 @@ export function attachEvents(opts: EventsOptions): GameEvents {
       if (extra?.quiet) return ev;
       if (def.channels.includes('chart') && opts.onVoyage()) openScene(ev, 'chart');
       if (def.channels.includes('scene') && port) openScene(ev, 'scene');
+      else if (def.channels.includes('scene') && extra?.here) openScene(ev, 'scene', extra.here);
       return ev;
     },
     setWords(fn) {

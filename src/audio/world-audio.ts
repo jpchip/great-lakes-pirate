@@ -79,6 +79,8 @@ export interface WorldAudioFrame {
   harborDistanceM: number;
   /** 0–1: the lake closed over by ice here (Phase 9 piece N): the gulls go, and the loons. */
   iceHush01?: number;
+  /** The funk on you (Old Grigg): gulls follow you, this many times the usual calls. */
+  gullMul?: number;
 }
 
 /** How far ahead fog signal blasts are scheduled, seconds. */
@@ -366,6 +368,7 @@ export class WorldSoundscape {
     const open = 1 - 0.9 * (f.iceHush01 ?? 0);
     const gullsPerS =
       open *
+      (f.gullMul ?? 1) *
       gullRate({
         sunElevationDeg: f.sunElevationDeg,
         shoreDistanceM: f.shoreDistanceM,

@@ -444,7 +444,10 @@ function eventDrafts(defs: RumorsFile, world: RumorWorld, port: string, now: num
   if (!region || !world.eventTalk) return [];
   return world
     .eventTalk()
-    .filter((t) => t.region === region && now < t.until && t.lines.length > 0)
+    .filter(
+      (t) =>
+        t.region === region && (!t.port || t.port === port) && now < t.until && t.lines.length > 0,
+    )
     .map((t) => ({
       kind: 'event' as const,
       subject: t.key,

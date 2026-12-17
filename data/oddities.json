@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "minIllumination": 0.9,
+    "sunBelowDeg": -6,
+    "moonAboveDeg": 5,
+    "cloudMax": 0.7,
+    "rainMax": 0.3,
+    "waitS": 20,
+    "stillMs": 0.5,
+    "funkDays": 2,
+    "maxLevel": 3,
+    "rowMul": [1.05, 1.05, 1.05],
+    "gullMul": [2, 3, 4],
+    "labels": ["A whiff of the funk", "The funk", "The deep funk"]
+  },
+  "oddities": [
+    {
+      "id": "oddity.old_grigg",
+      "name": "Old Grigg's cove",
+      "zone": "zone.apostles",
+      "island": "island.cat",
+      "at": { "lat": 47.03, "lon": -90.5558 },
+      "radiusM": 300,
+      "event": "event.old_grigg",
+      "againEvent": "event.old_grigg_again",
+      "paperEvent": "event.old_grigg_paper"
+    }
+  ]
+}
