@@ -7,6 +7,8 @@ import { IntroScreen } from './intro/IntroScreen';
 import type { IntroView } from '../sim/character/new-run';
 import { FootHud, type FootHudView } from './hud/FootHud';
 import { StealthHud } from './hud/StealthHud';
+import { TutorialPointer } from './hud/TutorialPointer';
+import type { TutorialPointerView } from './hud/tutorial-pointer';
 import type { StealthHudSnapshot } from './hud/stealth-model';
 import type { HudSnapshot } from './hud/model';
 import type { CaptionView } from '../audio/captions';
@@ -168,6 +170,8 @@ export interface GameUi {
   setFirstWeek(snapshot: FirstWeekSnapshot | undefined): void;
   /** The tutorial lesson's card (plan 13 §5.1); undefined hides it. */
   setTutorial(snapshot: TutorialSnapshot | undefined): void;
+  /** The tutorial's "this way" pointer toward the current mark; undefined hides it. */
+  setTutorialPointer(view: TutorialPointerView | undefined): void;
   /** Ambitions (Phase 8 piece H): the HUD's pinned list and the ledger's page. */
   setAmbitions(snapshot: AmbitionsSnapshot | undefined): void;
   /** The notices that went by on the HUD, newest first: the journal's Messages page. */
@@ -243,6 +247,7 @@ export function mountGameUi({
   const lieDocked = signal(false);
   const firstWeek = signal<FirstWeekSnapshot | undefined>(undefined);
   const tutorial = signal<TutorialSnapshot | undefined>(undefined);
+  const tutorialPointer = signal<TutorialPointerView | undefined>(undefined);
   const ambitions = signal<AmbitionsSnapshot | undefined>(undefined);
   const noticeLog = signal<readonly NoticeLogEntry[]>([]);
   const ambitionsContext = computed(() =>
@@ -380,6 +385,9 @@ export function mountGameUi({
           />
           {!menuOpen.value && <FootHud hud={footHud} density={density} onPrompt={onFootPrompt} />}
           {!menuOpen.value && stealthHud.value && <StealthHud hud={stealthHud.value} />}
+          {!menuOpen.value && trackersShown && tutorialPointer.value && (
+            <TutorialPointer view={tutorialPointer.value} />
+          )}
           {!menuOpen.value && !port.value && !journal.value && <Captions captions={captions} />}
           {!menuOpen.value && <ShipCardView card={shipCard} />}
           {!menuOpen.value && !port.value && <HailForecastView card={hailCard} />}
@@ -607,6 +615,9 @@ export function mountGameUi({
     },
     setFirstWeek(snapshot) {
       firstWeek.value = snapshot;
+    },
+    setTutorialPointer(view) {
+      tutorialPointer.value = view;
     },
     setTutorial(snapshot) {
       tutorial.value = snapshot;
