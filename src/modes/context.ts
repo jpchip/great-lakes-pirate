@@ -140,6 +140,14 @@ export interface GameEvents {
     state: 'wary' | 'threaten' | 'attack' | 'flee' | 'bolt';
     at: { x: number; z: number };
   };
+  /**
+   * Old Grigg's cue (the full-moon cove): the hum under the boat, his surfacing, and what
+   * the three answers sound like. `at` is the cove's middle, zone meters.
+   */
+  GriggCue: {
+    cue: 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh';
+    at: { x: number; z: number };
+  };
   TrapPlaced: { spot: string; island: string };
   TrapCollected: { spot: string; island: string; pelts: number };
   /** A gun mounted by the shady shipwright (Phase 6 piece E). */

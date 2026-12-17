@@ -67,6 +67,11 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
   /** The scene is up and nothing has come of it yet. */
   let pending = false;
 
+  const cue = (c: 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh'): void => {
+    const at = deps.spot();
+    if (at) ctx.events.emit('GriggCue', { cue: c, at: { x: at.x, z: at.z } });
+  };
+
   const lunationNow = (): number => lunation(calendarDate(now()));
 
   const meet = (): string | undefined => {
@@ -76,6 +81,7 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
     if (typeof r === 'string') return r;
     countVisit(st());
     pending = true;
+    cue('surface');
     return undefined;
   };
 
@@ -84,11 +90,13 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
     pending = false;
     const first = (st().grigg?.visits ?? 0) <= 1;
     if (e.choice === 'nip' || e.choice === 'flatter') {
+      cue(e.choice === 'nip' ? 'nip' : 'kiss');
       const { level } = grantFunk(st(), now(), lunationNow(), e.choice === 'flatter');
       const label = ODDITIES.rules.labels[level - 1] ?? 'The funk';
       deps.notice(`${label}. It will wear off in a day or two.`);
       if (first) deps.events.fire(GRIGG.paperEvent, undefined, { quiet: true });
     } else {
+      cue('sigh');
       recordMeeting(st(), lunationNow());
       log(ctx.state, now(), 'Rowed away from something humming in the cove.');
     }
@@ -125,6 +133,7 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
       if (!hinted && waitedS >= ODDITIES.rules.waitS / 2) {
         hinted = true;
         deps.notice('Something hums under the boat. Low. Wobbly.');
+        cue('hum');
       }
       if (waitedS >= ODDITIES.rules.waitS) {
         waitedS = 0;

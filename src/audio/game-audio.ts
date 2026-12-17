@@ -318,6 +318,9 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
     const distanceM = from ? Math.hypot(at.x - from.x, at.z - from.z) : Infinity;
     island.animal(kind as AnimalKind, state, { x: at.x, y: 0, z: at.z }, distanceM);
   });
+  game.events.on('GriggCue', ({ cue, at }) => {
+    if (running()) island.grigg(cue, { x: at.x, y: 0, z: at.z });
+  });
   game.events.on('GrappleCast', () => {
     if (running()) island.grappleCast();
   });

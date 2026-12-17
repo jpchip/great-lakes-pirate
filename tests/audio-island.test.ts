@@ -293,6 +293,26 @@ describe('the island sounds', () => {
     expect(sounds.levels.last).toBe(ISLAND_SOUND.grappleHaul);
   });
 
+  it("plays Old Grigg's cues in the boat, captioned, and sinks him after a nip or a kiss", () => {
+    const { shots, sounds } = rig();
+    const captions = new CaptionFeed();
+    sounds.captions = captions;
+    sounds.update(undefined, 0.016, 10);
+    const at = { x: 5, y: 0, z: 5 };
+    sounds.grigg('hum', at);
+    expect(shots.length).toBe(1);
+    expect(sounds.levels.last).toBe(ISLAND_SOUND.griggHum);
+    sounds.grigg('nip', at);
+    // The nip, and the sink three seconds on.
+    expect(shots.length).toBe(3);
+    expect(shots[2]?.delay).toBe(3);
+    sounds.grigg('sigh', at);
+    expect(shots.length).toBe(4);
+    expect(captions.visible(10.5, { x: 0, z: 0 }, { x: 0, z: -1 }).map((c) => c.key)).toContain(
+      'grigg.hum',
+    );
+  });
+
   it('calls an animal only when you are ashore, and captions it', () => {
     const { shots, sounds } = rig();
     const captions = new CaptionFeed();

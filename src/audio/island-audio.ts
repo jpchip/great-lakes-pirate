@@ -50,7 +50,60 @@ export const ISLAND_SOUND = {
   grappleHaul: 'sfx.salvage.grapple-haul',
   dive: 'sfx.salvage.dive',
   spades: ['sfx.dig.spade-1', 'sfx.dig.spade-2'],
+  griggHum: 'voice.grigg.hum',
+  griggSurface: 'sfx.grigg.surface',
+  griggNip: 'sfx.grigg.nip',
+  griggKiss: 'sfx.grigg.kiss',
+  griggSigh: 'voice.grigg.sigh',
+  griggSink: 'sfx.grigg.sink',
 } as const;
+
+/** Old Grigg's cues (the full-moon cove): sound, bus, level, caption, and a follow-up. */
+export type GriggCue = 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh';
+export const GRIGG_CUES: Record<
+  GriggCue,
+  {
+    sound: string;
+    bus: BusId;
+    gain: number;
+    caption: string;
+    /** He sinks back down this many seconds after (the nip, the kiss). */
+    sinkAfterS?: number;
+  }
+> = {
+  hum: {
+    sound: ISLAND_SOUND.griggHum,
+    bus: 'voice',
+    gain: 0.7,
+    caption: 'A low, wobbling humming, under the boat',
+  },
+  surface: {
+    sound: ISLAND_SOUND.griggSurface,
+    bus: 'sfx',
+    gain: 0.9,
+    caption: 'Something big rises out of the water',
+  },
+  nip: {
+    sound: ISLAND_SOUND.griggNip,
+    bus: 'sfx',
+    gain: 0.85,
+    caption: 'Something thick pours, and is swallowed',
+    sinkAfterS: 3,
+  },
+  kiss: {
+    sound: ISLAND_SOUND.griggKiss,
+    bus: 'sfx',
+    gain: 0.85,
+    caption: 'A cold, wet kiss',
+    sinkAfterS: 1.8,
+  },
+  sigh: {
+    sound: ISLAND_SOUND.griggSigh,
+    bus: 'voice',
+    gain: 0.75,
+    caption: 'A long wet sigh, under the water',
+  },
+};
 
 /** What the island sounds read each frame, while you're on your feet. */
 export interface IslandFrame {
@@ -260,6 +313,23 @@ export class IslandSounds {
       );
     }
     this.levels.last = cue.sounds[0] ?? '';
+  }
+
+  /**
+   * Old Grigg's cues (the full-moon cove): placed at the cove and captioned. The nip and the
+   * kiss are followed by him sinking back down.
+   */
+  grigg(cue: GriggCue, at: AudioPoint): void {
+    const c = GRIGG_CUES[cue];
+    this.one(c.sound, c.gain, c.bus, at);
+    this.captions?.push(
+      { key: `grigg.${cue}`, text: c.caption, at: { x: at.x, z: at.z } },
+      this.nowS,
+      0,
+      3,
+    );
+    if (c.sinkAfterS) this.one(ISLAND_SOUND.griggSink, 0.8, 'sfx', at, false, c.sinkAfterS);
+    this.levels.last = c.sound;
   }
 
   /** Stop the beds. */
