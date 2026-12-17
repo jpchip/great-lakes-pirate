@@ -1125,6 +1125,36 @@
       "type": "audio",
       "url": "port/warehouse-room.ogg",
       "bytes": 85944
+    },
+    "voice.grigg.hum": {
+      "type": "audio",
+      "url": "island/grigg-hum.ogg",
+      "bytes": 22812
+    },
+    "sfx.grigg.surface": {
+      "type": "audio",
+      "url": "island/grigg-surface.ogg",
+      "bytes": 17802
+    },
+    "sfx.grigg.nip": {
+      "type": "audio",
+      "url": "island/grigg-nip.ogg",
+      "bytes": 18727
+    },
+    "sfx.grigg.kiss": {
+      "type": "audio",
+      "url": "island/grigg-kiss.ogg",
+      "bytes": 8819
+    },
+    "voice.grigg.sigh": {
+      "type": "audio",
+      "url": "island/grigg-sigh.ogg",
+      "bytes": 16865
+    },
+    "sfx.grigg.sink": {
+      "type": "audio",
+      "url": "island/grigg-sink.ogg",
+      "bytes": 21066
     }
   },
   "bundles": {
@@ -1380,7 +1410,13 @@
       "voice.wolf.howl-2",
       "sfx.island.woodpecker",
       "sfx.bear.crash",
-      "sfx.salvage.dive"
+      "sfx.salvage.dive",
+      "voice.grigg.hum",
+      "sfx.grigg.surface",
+      "sfx.grigg.nip",
+      "sfx.grigg.kiss",
+      "voice.grigg.sigh",
+      "sfx.grigg.sink"
     ],
     "ending-audio": [
       "music.ending.air"

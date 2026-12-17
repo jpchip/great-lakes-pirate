@@ -1240,6 +1240,60 @@
       "choices": {
         "warehouse-room": 2
       }
+    },
+    "island/grigg-hum": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:02.064Z",
+      "prompt": "A low wordless hum from under the water, muffled as if through a boat's hull: a wobbling closed-mouth croon that swoops high then sags low, slow wide vibrato, a little wet and bubbly. Not a word, not a tune, no speech. Natural acoustics, no music, nothing modern; the setting is an 1890s Great Lakes port. Duration about 4.0 seconds.",
+      "choices": {
+        "grigg-hum": 1
+      }
+    },
+    "island/grigg-surface": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:12.303Z",
+      "prompt": "Lake water bulging and letting go one huge washtub-sized bubble with a deep wet blorp, then something big and heavy rising out of the water, a long run of water streaming off it, and one wet slap. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+      "choices": {
+        "grigg-surface": 1
+      }
+    },
+    "island/grigg-nip": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:30.354Z",
+      "prompt": "Thick creamy liquid glugging slowly out of a wet leather boot into a tin cup, a slosh, then one long swallow and a satisfied wet lip smack. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+      "choices": {
+        "grigg-nip": 1
+      }
+    },
+    "island/grigg-kiss": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:37.769Z",
+      "prompt": "A single cold, slick, wet kiss on the back of a hand: a soft squelchy smooch with a little sticky pop at the end. Dry, close-miked, no reverb or room tone, no music, one isolated sound, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 1.2 seconds.",
+      "choices": {
+        "grigg-kiss": 3
+      }
+    },
+    "island/grigg-sigh": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:48.041Z",
+      "prompt": "A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic. Not a word, no speech. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+      "choices": {
+        "grigg-sigh": 2
+      }
+    },
+    "island/grigg-sink": {
+      "status": "accepted",
+      "takes": 3,
+      "generatedAt": "2026-12-17T13:03:54.727Z",
+      "prompt": "A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+      "choices": {
+        "grigg-sink": 1
+      }
     }
   }
 }

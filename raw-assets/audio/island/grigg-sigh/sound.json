@@ -1,0 +1,11 @@
+{
+  "id": "voice.grigg.sigh",
+  "name": "grigg-sigh",
+  "description": "A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic",
+  "kind": "oneshot",
+  "bus": "voice",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}
