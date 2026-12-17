@@ -248,7 +248,10 @@ export function workShift(
   let recount: ShiftEffects['recount'];
   let fired: FireEffects | undefined;
   if (skimmed) {
-    const chance = Math.min(1, hand.suspicion / sus.recountDivisor);
+    // The recount counts the floor: a shift of only covered skims leaves it matching the sheet.
+    const covered = score.skims.every((sk) => sk.covered);
+    const chance =
+      Math.min(1, hand.suspicion / sus.recountDivisor) * (covered ? sus.surplus.recountMul : 1);
     const caught = Rng.fromSeed(`${input.seed}|job|recount|${jobId}|${hours.day}`).chance(chance);
     recount = { chance, caught };
     if (caught) {

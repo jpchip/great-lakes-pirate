@@ -30,7 +30,8 @@ A script for Jared. About 30 minutes. Nothing here has been run in a browser by 
 1. Pocket one on a shift. Do the crate and the suspicion words ("trusted, counting, docked, let go") make sense?
 2. Keep skimming. Expected: let go within about 5 shifts at Bayfield, 2 to 3 at Duluth.
 3. Once let go, you cannot be hired at that job again this run. Check the report appears as "1 report not yet in", and skip to ice-out for the police heat.
-4. Make good before the firing (pay 3 times the value). Does it clear things?
+4. Pocket a crate from a line where the floor has one more than the bill, leaving your count at the bill's number. Does the foreman stay quiet (+3 suspicion, no recount)?
+5. Make good before the firing (pay 3 times the value). Does it clear things?
 
 ## 6. Work the winter through
 On the frozen Harbor tab, **Work the winter through** should show weeks left and the total at 75% of the wage. Check the numbers against a real honest winter: the batch should be clearly the worse deal.
