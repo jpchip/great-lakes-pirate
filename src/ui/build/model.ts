@@ -11,12 +11,15 @@ export interface BuildVariantView {
   cost: string;
   /** How many the materials on hand would pay for, after the queue's needs. */
   afford: number;
+  /** Greyed and refused: not part of the tutorial step. */
+  locked?: boolean;
 }
 
 export interface BuildPieceView {
   id: string;
   name: string;
   variants: BuildVariantView[];
+  locked?: boolean;
 }
 
 export interface BuildNeedView {
@@ -34,7 +37,7 @@ export interface BuildPanelSnapshot {
   grid: boolean;
   tool: 'place' | 'remove';
   category: string;
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; locked?: boolean }[];
   pieces: BuildPieceView[];
   held: { id: string; variant: number; name: string } | undefined;
   /** What the cursor would do, by the cursor: "Place · 4 lumber", or why not, in red. */
@@ -63,6 +66,8 @@ export interface BuildPanelSnapshot {
         spotted?: string;
       }
     | undefined;
+  /** Tools greyed and refused (the tutorial's narrowed palette). */
+  locks?: { remove?: boolean; level?: boolean; build?: boolean };
   canUndo: boolean;
   canRedo: boolean;
   /** The last thing that happened ("Built 12 pieces in 9 hours"). */

@@ -1,4 +1,5 @@
 import type { GameContext } from '../modes/context';
+import type { BuildAllow } from '../sim/hideouts/build-tools';
 import {
   advance,
   hearEvent,
@@ -28,6 +29,8 @@ export interface GameTutorial {
   /** On the HUD's beat: reads the game and moves the lesson on. */
   update(dtS: number): void;
   snapshot(): TutorialSnapshot | undefined;
+  /** The build palette this step allows, or undefined for all of it (outside build steps). */
+  buildAllow(): BuildAllow | undefined;
   /** The last probe read (for the dev hook and the marks' drawing). */
   probe(): TutorialProbe | undefined;
   dispose(): void;
@@ -90,6 +93,7 @@ export function attachTutorial(deps: TutorialDeps): GameTutorial {
       publish();
     },
     snapshot: () => tutorialSnapshot(progress, last),
+    buildAllow: () => (lessonComplete(progress) ? undefined : lesson.steps[progress.step]?.build),
     probe: () => last,
     dispose() {
       untap();
