@@ -67,7 +67,7 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
   /** The scene is up and nothing has come of it yet. */
   let pending = false;
 
-  const cue = (c: 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh'): void => {
+  const cue = (c: 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh' | 'sink'): void => {
     const at = deps.spot();
     if (at) ctx.events.emit('GriggCue', { cue: c, at: { x: at.x, z: at.z } });
   };
@@ -96,12 +96,19 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
       deps.notice(`${label}. It will wear off in a day or two.`);
       if (first) deps.events.fire(GRIGG.paperEvent, undefined, { quiet: true });
     } else {
-      cue('sigh');
       recordMeeting(st(), lunationNow());
       log(ctx.state, now(), 'Rowed away from something humming in the cove.');
     }
   });
   void offResolved;
+
+  // He goes when the dialog is put away: sinking back down with the funk given, or a sigh
+  // behind you if you rowed away.
+  const offClosed = ctx.events.on('EventSceneClosed', (e) => {
+    if (e.id !== GRIGG.event && e.id !== GRIGG.againEvent) return;
+    cue(e.choice === 'nip' || e.choice === 'flatter' ? 'sink' : 'sigh');
+  });
+  void offClosed;
 
   return {
     tick(boat, here, dt) {

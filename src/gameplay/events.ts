@@ -394,9 +394,11 @@ export function attachEvents(opts: EventsOptions): GameEvents {
         .find((c) => !c.costCents && !c.outcomes.length);
       if (pass) resolve(scene.ev, pass);
     }
+    const closed = scene.ev;
     scene = undefined;
     opts.showScene(undefined);
     opts.onSceneOpen(false);
+    ctx.events.emit('EventSceneClosed', { id: closed.id, key: closed.key, choice: closed.chosen });
   };
 
   const resolve = (ev: ActiveEvent, c: EventChoiceDef): void => {

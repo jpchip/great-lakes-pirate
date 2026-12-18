@@ -58,8 +58,8 @@ export const ISLAND_SOUND = {
   griggSink: 'sfx.grigg.sink',
 } as const;
 
-/** Old Grigg's cues (the full-moon cove): sound, bus, level, caption, and a follow-up. */
-export type GriggCue = 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh';
+/** Old Grigg's cues (the full-moon cove): sound, bus, level and caption. */
+export type GriggCue = 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh' | 'sink';
 export const GRIGG_CUES: Record<
   GriggCue,
   {
@@ -67,8 +67,6 @@ export const GRIGG_CUES: Record<
     bus: BusId;
     gain: number;
     caption: string;
-    /** He sinks back down this many seconds after (the nip, the kiss). */
-    sinkAfterS?: number;
   }
 > = {
   hum: {
@@ -88,14 +86,18 @@ export const GRIGG_CUES: Record<
     bus: 'sfx',
     gain: 0.85,
     caption: 'Something thick pours, and is swallowed',
-    sinkAfterS: 3,
   },
   kiss: {
     sound: ISLAND_SOUND.griggKiss,
     bus: 'sfx',
     gain: 0.85,
     caption: 'A cold, wet kiss',
-    sinkAfterS: 1.8,
+  },
+  sink: {
+    sound: ISLAND_SOUND.griggSink,
+    bus: 'sfx',
+    gain: 0.8,
+    caption: 'Something heavy sinks away, bubbling',
   },
   sigh: {
     sound: ISLAND_SOUND.griggSigh,
@@ -316,8 +318,7 @@ export class IslandSounds {
   }
 
   /**
-   * Old Grigg's cues (the full-moon cove): placed at the cove and captioned. The nip and the
-   * kiss are followed by him sinking back down.
+   * Old Grigg's cues (the full-moon cove): placed at the cove and captioned. He goes (the sink, the sigh) when the dialog is closed.
    */
   grigg(cue: GriggCue, at: AudioPoint): void {
     const c = GRIGG_CUES[cue];
@@ -328,7 +329,6 @@ export class IslandSounds {
       0,
       3,
     );
-    if (c.sinkAfterS) this.one(ISLAND_SOUND.griggSink, 0.8, 'sfx', at, false, c.sinkAfterS);
     this.levels.last = c.sound;
   }
 
