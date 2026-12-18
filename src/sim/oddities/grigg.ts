@@ -78,12 +78,13 @@ export function funkNow(
   };
 }
 
-/** What the funk does at a level: a stronger pull on the oars and more gulls. */
-export function funkEffects(level: number): { rowMul: number; gullMul: number } {
+/** What the funk does at a level: a stronger pull on the oars, more gull calls, and real gulls circling you. */
+export function funkEffects(level: number): { rowMul: number; gullMul: number; gulls: number } {
   const i = Math.min(Math.max(level, 1), ODDITIES.rules.maxLevel) - 1;
   return {
     rowMul: ODDITIES.rules.rowMul[i] ?? 1,
     gullMul: ODDITIES.rules.gullMul[i] ?? 1,
+    gulls: ODDITIES.rules.gulls[i] ?? 0,
   };
 }
 

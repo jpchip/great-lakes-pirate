@@ -370,6 +370,8 @@ export class WorldSoundscape {
       open *
       (f.gullMul ?? 1) *
       gullRate({
+        // Gulls that follow you (the funk) call by night too, at half the day's rate.
+        nightFloor01: (f.gullMul ?? 1) > 1 ? 0.5 : 0,
         sunElevationDeg: f.sunElevationDeg,
         shoreDistanceM: f.shoreDistanceM,
         harborDistanceM: f.harborDistanceM,

@@ -11,6 +11,7 @@
     "maxLevel": 3,
     "rowMul": [1.05, 1.05, 1.05],
     "gullMul": [2, 3, 4],
+    "gulls": [3, 5, 8],
     "labels": ["A whiff of the funk", "The funk", "The deep funk"]
   },
   "oddities": [

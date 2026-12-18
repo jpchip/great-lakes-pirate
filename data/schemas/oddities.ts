@@ -30,6 +30,8 @@ export const oddityRulesSchema = z.object({
   rowMul: z.array(z.number().positive()).min(1),
   /** Gull-call multiplier at each level. */
   gullMul: z.array(z.number().positive()).min(1),
+  /** Gulls drawn circling you at each level (at most 8). */
+  gulls: z.array(z.number().int().min(0).max(8)).min(1),
   /** Labels for each level. */
   labels: z.array(z.string().min(1)).min(1),
 });
@@ -63,7 +65,7 @@ export const oddityFileSchema = z
       ids.add(o.id);
     }
     const n = file.rules.maxLevel;
-    for (const key of ['rowMul', 'gullMul', 'labels'] as const) {
+    for (const key of ['rowMul', 'gullMul', 'gulls', 'labels'] as const) {
       if (file.rules[key].length < n) {
         ctx.addIssue({ code: 'custom', message: `${key} needs an entry per level (${n})` });
       }

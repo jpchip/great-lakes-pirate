@@ -4847,6 +4847,7 @@ async function boot(): Promise<void> {
     notice: (text) => showNotice(text),
   });
   audio?.setGullBoost(() => oddities.gullMul());
+  if (scene) scene.funkGulls.source = () => oddities.gulls();
   const ashore = attachAshore({
     ctx,
     caves,
@@ -5477,6 +5478,7 @@ async function boot(): Promise<void> {
       funk: (level: number, days: number) => oddities.giveFunk(level, days),
       clear: () => oddities.clear(),
       chip: () => oddities.chip(),
+      gulls: () => oddities.gulls(),
     };
     (window as unknown as { __glpOddities: typeof oddityHook }).__glpOddities = oddityHook;
   }

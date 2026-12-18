@@ -157,6 +157,11 @@ describe('the funk', () => {
     expect(funkEffects(3).gullMul).toBe(4);
   });
 
+  it('has gulls circle you: three, five, then eight, and none beyond the cap', () => {
+    expect([1, 2, 3].map((l) => funkEffects(l).gulls)).toEqual([3, 5, 8]);
+    expect(funkEffects(9).gulls).toBe(8);
+  });
+
   it('a meeting you rowed away from leaves no funk but uses up the moon', () => {
     const s = fresh();
     recordMeeting(s, 9);

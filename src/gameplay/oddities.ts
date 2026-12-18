@@ -47,6 +47,8 @@ export interface Oddities {
   /** Multipliers the funk gives now (1 when you have none). */
   rowMul(): number;
   gullMul(): number;
+  /** How many gulls circle you now (0 with no funk). */
+  gulls(): number;
   /** Dev: skip the wait and the sky. */
   summon(): string | undefined;
   /** Dev: force a full-moon sky (true), a plain one (false) or the sky's own (undefined). */
@@ -155,6 +157,10 @@ export function attachOddities(deps: OdditiesDeps): Oddities {
     rowMul() {
       const f = funkNow(ctx.state.oddities, now());
       return f ? funkEffects(f.level).rowMul : 1;
+    },
+    gulls() {
+      const f = funkNow(ctx.state.oddities, now());
+      return f ? funkEffects(f.level).gulls : 0;
     },
     gullMul() {
       const f = funkNow(ctx.state.oddities, now());

@@ -25,6 +25,9 @@ interface Hooks {
   __glpOddities: {
     bay(): { x: number; z: number } | undefined;
     chip(): string | undefined;
+    gulls(): number;
+    funk(level: number, days: number): void;
+    clear(): void;
     state(): { grigg?: { visits: number; funk?: { level: number }; sweet?: boolean } };
   };
 }
@@ -67,6 +70,8 @@ test('Old Grigg gives the funk on a full-moon night', async ({ page }) => {
     return { chip: o.chip(), state: o.state() };
   });
   expect(funk.chip).toContain('funk');
+  // Three gulls circle you at level one.
+  expect(await page.evaluate(() => (window as unknown as Hooks).__glpOddities.gulls())).toBe(3);
   expect(funk.state.grigg?.funk?.level).toBe(1);
   expect(funk.state.grigg?.sweet).toBe(true);
 
@@ -84,4 +89,16 @@ test('nothing surfaces by day', async ({ page }) => {
   expect(
     await page.evaluate(() => (window as unknown as Hooks).__glpOddities.state().grigg),
   ).toBeUndefined();
+});
+
+test('more gulls as the funk deepens, and none when it is gone', async ({ page }) => {
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand');
+  await page.waitForFunction(() => '__glpOddities' in window);
+  const gulls = (): Promise<number> =>
+    page.evaluate(() => (window as unknown as Hooks).__glpOddities.gulls());
+  expect(await gulls()).toBe(0);
+  await page.evaluate(() => (window as unknown as Hooks).__glpOddities.funk(3, 1));
+  expect(await gulls()).toBe(8);
+  await page.evaluate(() => (window as unknown as Hooks).__glpOddities.clear());
+  expect(await gulls()).toBe(0);
 });

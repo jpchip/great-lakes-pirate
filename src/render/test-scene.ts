@@ -55,6 +55,7 @@ import {
 } from './water/wake';
 import { createWater, WATER_FAR_RADIUS_M, type Water } from './water/water';
 import { bakeShore } from './water/shore';
+import { createFunkGulls, type FunkGullsView } from './ships/funk-gulls';
 import { createSpray, type Spray } from './water/spray';
 import { createShotView, type ShotView } from './shots';
 import { createAimView, type AimPreviewView } from './aim-view';
@@ -81,6 +82,8 @@ export interface TestScene {
   /** Wind streaks and cat's-paws on the water. */
   readonly windCues: WindCues;
   readonly spray: Spray;
+  /** The funk's gulls circling you (Old Grigg); main sets its source. */
+  readonly funkGulls: FunkGullsView;
   /** Round shot in the air (Phase 6 piece A); `shots.source` is set by the combat core. */
   readonly shots: ShotView;
   /** The aim preview (Phase 6 piece B): `aimSource` gives what to draw each frame. */
@@ -223,6 +226,8 @@ export async function createTestScene(
   const spray = createSpray(renderer.preset.sprayParticles, water);
   scene.add(spray.points);
   renderer.onPresetChange((preset) => spray.setCapacity(preset.sprayParticles));
+  const funkGulls = createFunkGulls();
+  scene.add(funkGulls.mesh);
   const shots = createShotView();
   scene.add(shots.mesh);
   const aimView = createAimView();
@@ -600,6 +605,7 @@ export async function createTestScene(
   // Real seconds for the wake and spray; they hold still while frameSeconds is 0.
   let now = 0;
   const fxWind = { x: 0, z: 0 };
+  const funkGullCenter = { x: 0, y: 0, z: 0 };
   let aimSource: TestScene['aimSource'];
   let caveFrozen: TestScene['caveFrozen'];
   return {
@@ -626,6 +632,7 @@ export async function createTestScene(
     water,
     windCues,
     spray,
+    funkGulls,
     shots,
     wakes,
     get npcs() {
@@ -761,6 +768,17 @@ export async function createTestScene(
       winter.update(frameSeconds, clock.gameSeconds, camera.position, surfaceAt);
       atmosphere.update(frameSeconds, clock.gameSeconds, camera.position, focus);
       environment.update(clock.gameSeconds, focus);
+      // The funk's gulls circle the captain (or the boat you sit in), else the ship.
+      funkGullCenter.x = focus.x;
+      funkGullCenter.z = focus.z;
+      funkGullCenter.y = foot ? foot.captain.y : 0;
+      funkGulls.update(
+        now,
+        frameSeconds,
+        funkGullCenter,
+        lampLevel(environment.sunElevationDeg),
+        !!districtView?.view.inside,
+      );
       lighting.fromSceneLights(
         hemi,
         sun,
