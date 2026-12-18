@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Clearer Ironwood woodpile messages:** the timber cruiser's tally post and woodpile cache now say plainly what you found: the sack of cash, the blocks and falls (sail changes take 40% less time) and the lumber company's IOU (a tenth off hulls and gear at the Bayfield yard and chandlery).
 - **Salvage at the gangway:** a load of lumber or brownstone carried to your ship at a hideout's pier can now be stowed at the gangway ("Stow the sawn lumber in the hold"). Before, only "Go aboard" was offered and the load vanished when you boarded. If the hold is full you're told so and keep the load; going aboard any other way stows it if there's room, or puts it back on the pile with a note saying so.
 
 ### Changed
