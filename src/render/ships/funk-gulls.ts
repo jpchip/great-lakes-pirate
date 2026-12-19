@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { gullGeometry } from '../district/life';
 import {
   gullOrbit,
   gullPose,
@@ -32,13 +31,74 @@ export interface FunkGullsView {
   dispose(): void;
 }
 
+/**
+ * A gull seen from above, head toward -z: a spindle body with a head and a fan tail, and
+ * wings that reach out to an elbow, then sweep back to a dark point, lifted toward the tip
+ * so the flap scale (on y) bends them. Vertex colours: white, with dark wingtips.
+ */
+export function funkGullGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const WHITE = [1, 1, 1];
+  const TIP = [0.2, 0.22, 0.26];
+  const tri = (
+    a: readonly number[],
+    b: readonly number[],
+    c: readonly number[],
+    colors: readonly (readonly number[])[] = [WHITE, WHITE, WHITE],
+  ): void => {
+    pos.push(...a, ...b, ...c);
+    for (const k of colors) col.push(...k);
+  };
+  // Body, head and tail.
+  const nose = [0, 0.02, -0.34];
+  const neckL = [-0.045, 0.01, -0.2];
+  const neckR = [0.045, 0.01, -0.2];
+  const shL = [-0.075, 0, -0.04];
+  const shR = [0.075, 0, -0.04];
+  const hipL = [-0.05, 0, 0.14];
+  const hipR = [0.05, 0, 0.14];
+  const tailTip = [0, 0, 0.34];
+  tri(nose, neckL, neckR);
+  tri(neckL, shL, neckR);
+  tri(neckR, shL, shR);
+  tri(shL, hipL, shR);
+  tri(shR, hipL, hipR);
+  tri(hipL, tailTip, hipR);
+  // Wings, right then left (mirrored in x): an arm out and a little forward to the elbow,
+  // then a long narrow hand swept back to a dark point, the whole wing lifting toward the tip.
+  const MID = [0.62, 0.64, 0.68];
+  for (const sx of [1, -1]) {
+    const w = (x: number, y: number, z: number): number[] => [x * sx, y, z];
+    const rootF = w(0.07, 0.01, -0.1);
+    const rootB = w(0.07, 0.0, 0.08);
+    const elbowF = w(0.4, 0.08, -0.15);
+    const elbowB = w(0.37, 0.07, 0.07);
+    const tipEnd = w(1.0, 0.26, 0.3);
+    tri(rootF, elbowF, rootB);
+    tri(rootB, elbowF, elbowB);
+    // The hand: white at the elbow, going dark to the point.
+    tri(elbowF, tipEnd, elbowB, [WHITE, TIP, WHITE]);
+    tri(elbowF, w(0.62, 0.14, -0.1), tipEnd, [WHITE, MID, TIP]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 const DAY = new THREE.Color(0xe9e7e0);
 /** Pale and cool, so they still read against a dark sky. */
 const MOON = new THREE.Color(0x9aa4b4);
 
 export function createFunkGulls(max = 8): FunkGullsView {
-  const geo = gullGeometry();
-  const mat = new THREE.MeshBasicMaterial({ color: DAY.getHex(), side: THREE.DoubleSide });
+  const geo = funkGullGeometry();
+  const mat = new THREE.MeshBasicMaterial({
+    color: DAY.getHex(),
+    vertexColors: true,
+    side: THREE.DoubleSide,
+  });
   const mesh = new THREE.InstancedMesh(geo, mat, max);
   mesh.name = 'funk-gulls';
   mesh.frustumCulled = false;

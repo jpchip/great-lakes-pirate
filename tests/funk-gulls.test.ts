@@ -30,7 +30,7 @@ describe("the funk's gulls", () => {
       const p = gullPose(o, t, 1, fresh());
       expect(Math.hypot(p.x, p.z)).toBeCloseTo(o.radius, 5);
       expect(Math.abs(p.y - o.height)).toBeLessThanOrEqual(1.2 + 1e-9);
-      expect(p.scale).toBeCloseTo(3.4);
+      expect(p.scale).toBeCloseTo(2);
     }
   });
 

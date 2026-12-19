@@ -24,7 +24,7 @@ export interface GullPose {
   bank: number;
   /** Wing height scale: a beat, or a glide. */
   wing: number;
-  /** 0 when not there, 3.4 when they are. */
+  /** 0 when not there, 2 when they are. */
   scale: number;
 }
 
@@ -59,7 +59,7 @@ export function gullPose(o: GullOrbit, t: number, presence01: number, out: GullP
   const beat = Math.sin(t * o.flap + o.phase);
   const flapping = Math.sin(t * 0.4 + o.phase) > 0.2;
   out.wing = flapping ? 0.3 + beat * 1.2 : 0.55;
-  out.scale = 3.4 * p;
+  out.scale = 2 * p;
   return out;
 }
 
