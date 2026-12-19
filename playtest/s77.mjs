@@ -1,0 +1,32 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?play&debug&tutorial=rowboat');
+await page.waitForFunction(()=>window.__glpTutorial?.probe().ship.anchored,null,{timeout:120000});
+await page.waitForTimeout(3000);
+const P=()=>page.evaluate(()=>window.__glpTutorial.probe());
+const S=async()=>(await body(page)).tutorialStep;
+const st=async l=>{const b=await body(page);const p=await P();console.log(l,'step',b.tutorialStep,b.ashore,p.you&&[p.you.x.toFixed(0),p.you.z.toFixed(0)].join(','))};
+const until=async(f,ms,l)=>{const t=Date.now();while(Date.now()-t<ms){if(await f())return true;await page.waitForTimeout(500)}console.log('TIMEOUT',l);return false};
+const rowTo=async(getTarget,stop,ms)=>{let hd=null,prev=(await P()).you;const t=Date.now();await page.keyboard.down('w');
+ while(Date.now()-t<ms){await page.waitForTimeout(1500);const p=await P();const tg=await getTarget(p);if(await stop(p,tg))break;
+  const mv=Math.atan2(p.you.x-prev.x,-(p.you.z-prev.z));if(Math.hypot(p.you.x-prev.x,p.you.z-prev.z)>0.5)hd=mv;
+  const want=Math.atan2(tg.x-p.you.x,-(tg.z-p.you.z));
+  if(hd!==null){const d=((want-hd+Math.PI*3)%(Math.PI*2))-Math.PI;await page.keyboard.up('a');await page.keyboard.up('d');if(d>0.15)await page.keyboard.down('d');else if(d<-0.15)await page.keyboard.down('a')}
+  prev=p.you}
+ await page.keyboard.up('w');await page.keyboard.up('a');await page.keyboard.up('d')};
+await page.keyboard.press('g');await until(async()=>(await S())==='row',20000,'row');await st('boat');
+await rowTo(async p=>p.marks['flag.ground'],async()=>(await S())!=='row',120000);await st('beached');
+await page.keyboard.press('f');await until(async()=>(await S())==='walk',15000,'walk');await st('ashore');
+const f=(await P()).marks['flag.ground'];
+await page.evaluate(([x,z])=>window.__glpFoot.teleport(x,z),[f.x-2,f.z]);
+await until(async()=>(await S())==='shove',15000,'shove');await st('at flag');
+const boat=await page.evaluate(()=>window.__glpFoot.state().boat);
+console.log('boat',JSON.stringify(boat),'flag',JSON.stringify(f));await page.evaluate(([x,z])=>window.__glpFoot.teleport(x,z),[boat.x+(f.x-boat.x)*0.15,boat.z+(f.z-boat.z)*0.15]);await page.waitForTimeout(2500);
+console.log('prompt',await page.evaluate(()=>window.__glpFoot.state().prompt));
+await page.keyboard.press('f');await until(async()=>(await body(page)).ashore==='boat',15000,'boat');await st('shoved off');
+const sh=()=>page.evaluate(()=>window.__glpPort.ship());
+await rowTo(async()=>sh(),async(p,tg)=>Math.hypot(tg.x-p.you.x,tg.z-p.you.z)<10,240000);
+await st('alongside');await shot(page,'tut-row-back2');
+console.log('prompt',await page.evaluate(()=>window.__glpFoot.state().prompt));
+await page.keyboard.press('f');await until(async()=>(await body(page)).ashore==='aboard',15000,'aboard');await st('end');
+await page.waitForTimeout(2500);await shot(page,'tut-row-done');console.log('card',(await page.getByTestId('tutorial-card').innerText().catch(()=>'-')).replace(/\s+/g,' ').slice(0,200));
+console.log(errors.slice(0,5));await browser.close();

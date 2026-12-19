@@ -1,0 +1,16 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?play&debug&newrun=poacher&seed=lh6&weather=calm');
+const T=id=>page.getByTestId(id);
+await page.waitForFunction(()=>'__glpStation' in window,null,{timeout:90000});
+await page.waitForTimeout(8000);
+if(await T('intro-close').count()) await T('intro-close').click();
+await page.keyboard.press('Escape').catch(()=>{});
+await page.evaluate(()=>window.__glpFoot.hour(3));await page.waitForTimeout(800);
+await page.evaluate(()=>window.__glpStation.land('light.raspberry'));await page.waitForTimeout(6000);
+const here=l=>page.evaluate(l=>{const h=window.__glpStation.here();console.log;return l+' me '+h.at.x.toFixed(0)+','+h.at.z.toFixed(0)+' aloft '+h.aloft+' keepers '+h.keepers.map(k=>k.state+'@'+k.x.toFixed(0)+','+k.z.toFixed(0)+',y'+k.y.toFixed(0))},l);
+console.log(await here('landing'));
+await page.evaluate(()=>window.__glpStation.goto('house'));await page.waitForTimeout(2500);console.log(await here('house'));
+await page.evaluate(()=>window.__glpStation.goto('tower'));await page.waitForTimeout(2500);console.log(await here('tower door'));
+await page.evaluate(()=>window.__glpStation.act());await page.waitForTimeout(2500);console.log(await here('after climb'));
+await page.waitForTimeout(8000);console.log(await here('+8s'));
+console.log(errors.slice(0,5));await browser.close();
