@@ -237,13 +237,19 @@ function handOutcome(
 ): HandOutcome | undefined {
   const r = hand.result;
   if (hand.phase !== 'done' || !r) return undefined;
-  const side =
-    r.side === 'you'
-      ? 'Both markers are yours.'
+  const sc = hand.side;
+  const him = sc ? shortName(t, sc.captain) : 'him';
+  const mine = r.shown[YOU];
+  const his = sc ? r.shown[sc.captain] : undefined;
+  const versus = mine && his ? ` (${lower(mine)} against ${lower(his)})` : '';
+  const side = !sc
+    ? undefined
+    : r.side === 'you'
+      ? `Side stake: you beat ${him}${versus}, so both markers are yours.`
       : r.side === 'him'
-        ? 'Your marker goes across the table.'
+        ? `Side stake: ${him} beat you${versus}, so your marker goes across the table.`
         : r.side === 'split'
-          ? 'The markers go back where they came from.'
+          ? `Side stake: you and ${him} tied${versus}, so the markers go back where they came from.`
           : undefined;
   const base = { potCents: r.potCents, netCents: r.netCents, winners: r.winners, side };
   if (hand.caughtBy) {
