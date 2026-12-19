@@ -293,6 +293,33 @@ describe('wrecking in the rest of the game', () => {
   });
 });
 
+describe('the gale talk that guides the player to the lights', () => {
+  const def = must(EVENTS.events.find((e) => e.id === 'event.gale_and_the_lights'));
+  const world = (now: number, gale: boolean) => ({
+    now,
+    fameTier: 0,
+    topWanted: { tier: 0, region: undefined },
+    regionOf: () => undefined,
+    standing: () => 0,
+    gale: () => gale,
+    hideouts: [],
+    hereRegion: 'region.chequamegon',
+    dockedPort: undefined,
+  });
+
+  it('is told in the saloons only while the storm signal flies, in the day and evening', () => {
+    const st = createEventsState(0);
+    expect(candidates(def, st, world(15 * HOUR, false), 'tick')).toEqual([]);
+    expect(candidates(def, st, world(15 * HOUR, true), 'tick').length).toBeGreaterThan(0);
+    expect(candidates(def, st, world(2 * HOUR, true), 'tick')).toEqual([]);
+  });
+
+  it('speaks of the lighthouses and says no more than a saloon would', () => {
+    expect(def.channels).toEqual(['rumor']);
+    expect(def.rumor?.join(' ')).toMatch(/thank heaven for the lighthouses/);
+  });
+});
+
 describe('the marks on the Apostles zone', () => {
   const dir = join(__dirname, '..', 'public', 'world', 'apostles');
   const baked =
