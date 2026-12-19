@@ -78,8 +78,9 @@ function RepairLine({
   actions: PortActions;
   setMessage(m: string | undefined): void;
 }) {
-  const what = yard.place === 'shipyard' ? 'Repair hull and rig' : 'Mend rigging';
   if (!yard.repair || yard.place === 'backRoom') return null;
+  const what =
+    yard.place === 'shipyard' || yard.repair.hull ? 'Repair hull and rig' : 'Mend rigging';
   const place = yard.place;
   const time = hoursText(yard.repair.hours);
   return (

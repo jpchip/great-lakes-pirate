@@ -171,7 +171,7 @@ describe('trading in (criterion 8)', () => {
       expect(buyHull(defs, state.markets, o, ship, SUPERIOR, T1_SCHOONER_ID, 0).ok).toBe(true);
     }
     expect(o.purse).toBeLessThan(1_000_000 - 5 * 100_000);
-    // Fitting and taking out an upgrade loses three quarters of it.
+    // Fitting and taking out an upgrade loses a quarter of it, or more.
     const before = o.purse;
     installUpgrade(defs, o, ship, SUPERIOR, 'upgrade.quality_canvas', 'shipyard');
     removeUpgrade(o, ship, SUPERIOR, 'upgrade.quality_canvas', 'shipyard');
@@ -261,15 +261,36 @@ describe('repairs (plan 10 §8)', () => {
     expect(repairShip(defs, o, ship, SUPERIOR, 'shipyard')).toEqual({ ok: false, reason: 'sound' });
   });
 
-  it('a chandler mends the rigging only, dearer and at once', () => {
+  it('a chandler mends hull and rigging, dearer; only the hull takes time', () => {
     const ship = { ...defaultShipState(), hull01: 0.4, rigging01: 0.5 };
     const yard = repairQuote(defs, 'port.bayfield', ship, 'shipyard');
     const chand = repairQuote(defs, 'port.bayfield', ship, 'chandlery');
-    expect(chand.hullCents).toBe(0);
+    expect(chand.hullCents).toBeGreaterThan(yard.hullCents);
     expect(chand.riggingCents).toBeGreaterThan(yard.riggingCents);
-    expect(chand.hours).toBe(0);
+    expect(chand.hours).toBe(8); // ceil(0.6 / 0.08): the hull at the yard's hours
+    expect(chand.hours).toBeLessThan(yard.hours);
     repairShip(defs, owner(), ship, 'port.bayfield', 'chandlery');
-    expect(ship).toMatchObject({ hull01: 0.4, rigging01: 1 });
+    expect(ship).toMatchObject({ hull01: 1, rigging01: 1 });
+    // Rigging alone is mended while you wait.
+    const rig = { ...defaultShipState(), hull01: 1, rigging01: 0.5 };
+    expect(repairQuote(defs, 'port.bayfield', rig, 'chandlery').hours).toBe(0);
+  });
+
+  it('taking gear out gives back three quarters of its list price, wherever it was bought', () => {
+    const upgrade = upgradeDefs().get('upgrade.quality_canvas');
+    const list = upgrade?.priceCents ?? 0;
+    for (let i = 0; i < 5; i++) {
+      const o = owner();
+      const ship = defaultShipState();
+      const before = o.purse;
+      const fit = installUpgrade(defs, o, ship, 'port.duluth', upgrade?.id ?? '', 'shipyard', 0.15);
+      expect(fit.ok).toBe(true);
+      const out = removeUpgrade(o, ship, SUPERIOR, upgrade?.id ?? '', 'shipyard');
+      expect(out.ok).toBe(true);
+      if (out.ok) expect(out.event.cents).toBe(Math.floor(list * 0.75));
+      // Even at the cheapest fit price, an undo loses money.
+      expect(o.purse).toBeLessThan(before);
+    }
   });
 
   it('kits patch a fifth of a pool at sea, up to 80%', () => {
@@ -404,6 +425,24 @@ describe('in the game', () => {
         gameSeconds: 0,
         ship: { state: defaultShipState(), name: 'Grace' },
       });
+    const worn = (port: string) =>
+      portSnapshot({
+        defs,
+        markets: state.markets,
+        knowledge: {},
+        trader: state.player,
+        capacity: 20,
+        load01: 0,
+        cargoSpeedLoss: 0.2,
+        port,
+        gameSeconds: 0,
+        ship: { state: { ...defaultShipState(), hull01: 0.5 }, name: 'Grace' },
+      });
+    // A chandler patches the hull too, but sells no hulls.
+    const patch = worn('port.bayfield');
+    expect(patch.tabs).not.toContain('shipyard');
+    expect(patch.fittings?.repair?.hull).toBe(true);
+    expect(patch.fittings?.repair?.hours).toBeGreaterThan(0);
     const sup = snap(SUPERIOR);
     expect(sup.tabs).toContain('shipyard');
     expect(sup.shipyard?.hulls.map((h) => h.classId)).toEqual([

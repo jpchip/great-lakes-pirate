@@ -65,14 +65,19 @@ export const TRADE_IN_HULL = 0.5;
 export const TRADE_IN_UPGRADES = 0.25;
 /** Cargo that won't fit the new hold goes at 80% of what it fetches here (plan 10 §3). */
 export const OVERFLOW_SALE = 0.8;
-/** An upgrade taken out fetches what it would on a trade-in. */
-export const REMOVAL_REFUND = TRADE_IN_UPGRADES;
+/**
+ * An upgrade taken out fetches three quarters of its list price, so trying a fitting and
+ * changing your mind costs a quarter, not three. The cheapest anyone can fit one is about
+ * 83% of list (Duluth, 15% off), so a fit-and-remove loop still loses: keep this under
+ * (1.04 / 1.06) × (1 - the discount cap).
+ */
+export const REMOVAL_REFUND = 0.75;
 
 /**
  * Repairs (plan 10 §8). A yard restores a wrecked hull for a quarter of her price and a
  * stripped rig for a tenth, and takes a game hour per 8% of hull and per 15% of rigging
- * missing. A chandler mends the rigging only, at a third over the yard's rate, while you
- * wait. Kits at sea give back a fifth of a pool each, but only up to 80%: the rest is yard
+ * missing. A chandler does both at a third over the yard's rate: the rigging while you
+ * wait, the hull in the yard's hours. Kits at sea give back a fifth of a pool each, but only up to 80%: the rest is yard
  * work.
  */
 export const REPAIR = {
@@ -440,7 +445,7 @@ export function installUpgrade(
   };
 }
 
-/** Takes an upgrade out for a quarter of its list price, freeing the slot. */
+/** Takes an upgrade out for three quarters of its list price, freeing the slot. */
 export function removeUpgrade(
   owner: Owner,
   ship: ShipState,
@@ -487,7 +492,7 @@ export interface RepairQuote {
   rigging01: number;
 }
 
-/** What it costs to make her sound: a yard does both pools, a chandler the rigging only. */
+/** What it costs to make her sound: a yard and a chandler both do both pools; the chandler charges a third more. */
 export function repairQuote(
   defs: EconomyDefs,
   port: string,
@@ -495,30 +500,31 @@ export function repairQuote(
   place: RepairPlace,
 ): RepairQuote {
   const price = sailShipRecord(ship.classId).priceCents ?? 0;
-  const hullMissing = place === 'shipyard' ? 1 - clamp01(ship.hull01) : 0;
+  const hullMissing = 1 - clamp01(ship.hull01);
   const rigMissing = 1 - clamp01(ship.rigging01);
   const markup = place === 'chandlery' ? REPAIR.chandleryMarkup : 1;
-  const hullCents = atPort(defs, port, Math.round(hullMissing * REPAIR.hullShareOfPrice * price));
+  const hullCents = atPort(
+    defs,
+    port,
+    Math.round(hullMissing * REPAIR.hullShareOfPrice * price * markup),
+  );
   const riggingCents = atPort(
     defs,
     port,
     Math.round(rigMissing * REPAIR.riggingShareOfPrice * price * markup),
   );
-  const hours =
-    place === 'shipyard' && hullMissing + rigMissing > 0
-      ? Math.max(
-          1,
-          Math.ceil(
-            hullMissing * REPAIR.hullHoursPerShare + rigMissing * REPAIR.riggingHoursPerShare,
-          ),
-        )
-      : 0;
+  // The hull always takes the yard's hours; the rigging only at a yard (a chandler mends it
+  // while you wait).
+  const work =
+    hullMissing * REPAIR.hullHoursPerShare +
+    (place === 'shipyard' ? rigMissing * REPAIR.riggingHoursPerShare : 0);
+  const hours = work > 0 ? Math.max(1, Math.ceil(work)) : 0;
   return {
     hullCents: hullMissing > 0 ? hullCents : 0,
     riggingCents: rigMissing > 0 ? riggingCents : 0,
     totalCents: (hullMissing > 0 ? hullCents : 0) + (rigMissing > 0 ? riggingCents : 0),
     hours,
-    hull01: place === 'shipyard' ? 1 : ship.hull01,
+    hull01: 1,
     rigging01: 1,
   };
 }
