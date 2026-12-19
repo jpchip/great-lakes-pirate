@@ -240,3 +240,12 @@ Scripts s98, s99. No console errors. Cash and damage came from the `__glpShipyar
 - **New hull:** the Schooner T2 shows "Pay $1,319.82" (net of the old hull) and the purse fell by exactly that; the panel then reads 12.2 kn, 45 CU and the bigger slot counts (hull 0/2, rig 0/2, instruments 0/3). The buy button is disabled with "You haven't the money." when short.
 - **Name and paint:** renaming cost $2.00 and shows in capitals ("MOONLIGHT OLE"); a hull colour cost $12.00; 26 swatches.
 - Not checked: how the new hull sails and looks at sea, and whether the 13 h repair advances the clock the same as a fit (the fit's 3.0 h did).
+
+## Pass 21: port law (harbor master, hold search, informant risk), Bayfield
+
+Scripts s101-s103, via `__glpLaw` (setHeat, setTier, dockCheck, pay, harbor). No console errors. Ashland's yard was also checked in pass 20's follow-up (repair $112.09, T2 hull $1,541 against Duluth's $108 and $1,320: smaller port, bigger spread, same behavior).
+- **Hold search on docking** (3 CU untaxed whiskey, one roll a day per lot): tier 0 and 1 never search; tier 2 found it on 7 of 40 days (about 18%, design about 25% before the lot bonus), tier 4 on 19 of 40 (about 48%, design about 50%). Docking twice the same day gives the same answer, as the plan says. A find reads "The harbor master's men went through your hold at Bayfield and took 3 CU of untaxed whiskey. It goes on your record." and files the crime at once.
+- **Harbor master, fines:** tier 1 (heat 30) $45.00 and tier 2 (heat 90) $135.00, that is $1.50 a point, and the book goes to clean. At tier 0 he says "He has nothing against you." Short of money: "You haven't the money."
+- **Bribes:** tier 3 (heat 200) cost $420.00 and took the heat to 60 (the bottom of tier 2); tier 4 (heat 400) cost $750.00 and took it to 150. That is $3 a point, down to the tier below, as designed. Tier 5: "He won't take your money. Your name's gone too far for that."
+- **The harbor master's tab:** "Hunted in Chequamegon Bay ... Grease his palm ($420.00)", "His men go through the hold of every wanted ship that docks here", "some risk a receiver turns you in", and the WANTED bill with its reward. Reads well. Setting heat to tier 5 pops the "WANTED: DEAD OR ALIVE" front page over the port screen at once, which is right but blocks the tabs until it's closed.
+- Not driven: an informant actually reporting after a sale, and bribing with the Saloon Keeper's perk.
