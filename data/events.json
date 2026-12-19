@@ -1173,6 +1173,159 @@
         "subject": "Your count",
         "body": "Captain {captain}, \u2014 The count has been short too often since you came on. I have docked your wage, and I have said what I think to the police. If it is a mistake, you know where to find me, and what it will cost to make it good. \u2014 The Foreman"
       }
+    },
+    {
+      "id": "event.old_grigg",
+      "name": "Something in the Cove",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 24,
+      "channels": ["scene"],
+      "draw": false,
+      "scene": {
+        "title": "Something in the Cove",
+        "body": "The water by your oars bulges and lets go a bubble the size of a washtub. Up comes a head like a drowned haystack: weed for hair, a long wet face, and two big eyes that catch the moon and keep it. He looks you over a good while.\n\n“Evening,” he says, the one word going high and low. “I'm Old Grigg. Nobody comes out to my cove. You come out to my cove.”\n\nHe drifts closer. He smells like the bottom of a fish barrel, with something sweet underneath.\n\n“I've a little present for a fine-looking sailor. I call it the funk. You want the funk?”"
+      },
+      "choices": [
+        {
+          "id": "nip",
+          "label": "Take a nip from his boot",
+          "result": "He fishes a sea boot out of the weed and pours you something thick, creamy and warm. It is not milk. It is not unpleasant. “There,” he whispers. “Now you've got the funk.” He sinks without a ripple, humming. You smell of the cove now, and will for days.",
+          "outcomes": [
+            {
+              "kind": "flag",
+              "flag": "flag.met_grigg"
+            },
+            {
+              "kind": "log",
+              "text": "Rowed out in a quiet cove under the full moon. Met Old Grigg. Got the funk."
+            }
+          ]
+        },
+        {
+          "id": "flatter",
+          "label": "Tell him he has lovely eyes",
+          "result": "“Nobody's ever said that,” he says, and goes a deeper green. He presses a cold, slick kiss on your knuckles, and the funk goes into you through the hand. “Come back when the moon's fat again. I'll do my hair.”",
+          "outcomes": [
+            {
+              "kind": "flag",
+              "flag": "flag.met_grigg"
+            },
+            {
+              "kind": "flag",
+              "flag": "flag.grigg_sweet"
+            },
+            {
+              "kind": "log",
+              "text": "Told Old Grigg he had lovely eyes. He blushed. Got the funk, and an invitation."
+            }
+          ]
+        },
+        {
+          "id": "row",
+          "label": "Row for the ship",
+          "result": "You pull hard. Behind you, a long wet sigh, and a voice from under the water: “Nobody ever stays.” Your hands smell of fish for no reason you can name.",
+          "outcomes": []
+        }
+      ],
+      "defaultChoice": "row"
+    },
+    {
+      "id": "event.old_grigg_again",
+      "name": "Old Grigg Again",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 24,
+      "channels": ["scene"],
+      "draw": false,
+      "scene": {
+        "title": "Old Grigg Again",
+        "body": "The water bulges, and up he comes, weed sleeked flat across his head in what is plainly an attempt at a parting.\n\n“You came back,” Old Grigg says, and does something to his weed that might be his hair. “I've been practising my dancing. On the bottom. Nobody watches.”\n\nHe wafts closer, fish barrel and sweetness. “The funk wears off, you know. It does. Shall I give you a top-up?”"
+      },
+      "choices": [
+        {
+          "id": "nip",
+          "label": "Take a nip from his boot",
+          "result": "He pours from the boot again, and it is every bit as thick and warm as you remembered, which is not a comfort. “Deeper this time,” he murmurs. “I've put my back into it.” He sinks, humming something that was almost a waltz.",
+          "outcomes": [
+            {
+              "kind": "flag",
+              "flag": "flag.met_grigg"
+            },
+            {
+              "kind": "log",
+              "text": "Rowed out in a quiet cove under the full moon. Met Old Grigg. Got the funk."
+            }
+          ]
+        },
+        {
+          "id": "flatter",
+          "label": "Tell him his hair looks nice",
+          "result": "“My favourite sailor,” he says, and blushes a green you have never seen on a living thing. He kisses your knuckles, cold and slick, and the funk goes in through the hand. “Third time folk will talk. Let them.”",
+          "outcomes": [
+            {
+              "kind": "flag",
+              "flag": "flag.met_grigg"
+            },
+            {
+              "kind": "flag",
+              "flag": "flag.grigg_sweet"
+            },
+            {
+              "kind": "log",
+              "text": "Told Old Grigg he had lovely eyes. He blushed. Got the funk, and an invitation."
+            }
+          ]
+        },
+        {
+          "id": "row",
+          "label": "Row for the ship",
+          "result": "“Nobody ever stays,” says the water behind you, a little less surprised than last time.",
+          "outcomes": []
+        }
+      ],
+      "defaultChoice": "row"
+    },
+    {
+      "id": "event.old_grigg_rumor",
+      "name": "A song under a boat",
+      "type": "flavor",
+      "weight": 0.3,
+      "cooldownDays": 20,
+      "hours": 96,
+      "maxPerRun": 1,
+      "channels": ["rumor"],
+      "triggers": {
+        "months": [4, 5, 6, 7, 8, 9],
+        "flags": {
+          "none": ["flag.met_grigg"]
+        }
+      },
+      "ports": ["port.la_pointe"],
+      "rumorAtPort": true,
+      "rumor": [
+        "a Red Cliff man swears he anchored in the quiet cove on Cat Island's east side one full moon, and something sang under his boat. A love song, he says. For him.",
+        "there's a cove on Cat Island where, when the moon is fat, something hums under your boat. Nobody who's been out there will say what it wanted. They just smell a bit funny after."
+      ]
+    },
+    {
+      "id": "event.old_grigg_paper",
+      "name": "Courted by a lake creature",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 72,
+      "maxPerRun": 1,
+      "channels": ["paper"],
+      "draw": false,
+      "paperNames": true,
+      "paper": {
+        "headline": "Captain {captain} Claims Courtship by Lake Creature",
+        "deck": "Says It Had Lovely Eyes; Smelled Strongly of Fish",
+        "body": "Captain {captain} told a reporter that a creature of the lake rose beside the captain's boat on a moonlit night in the Apostles and made certain proposals. The captain declined to say what was accepted. Those who have since stood near the captain report a smell of the fish barrel and, beneath it, something sweet."
+      }
     }
   ]
 }

@@ -182,6 +182,8 @@ export interface GullInput {
   windKn: number;
   rain01: number;
   storm01: number;
+  /** A floor for the daylight factor: gulls that follow you (the funk) call at night too. */
+  nightFloor01?: number;
 }
 
 /**
@@ -192,7 +194,11 @@ export function gullRate(i: GullInput): number {
   const shore = clamp01(1 - (i.shoreDistanceM - 60) / 700);
   const harbor = clamp01(1 - i.harborDistanceM / 1500);
   const presence = 0.025 + 0.18 * shore + 0.5 * harbor ** 1.5;
-  return presence * daylight(i.sunElevationDeg) * fairWeather(i.windKn, i.rain01, i.storm01);
+  return (
+    presence *
+    Math.max(daylight(i.sunElevationDeg), i.nightFloor01 ?? 0) *
+    fairWeather(i.windKn, i.rain01, i.storm01)
+  );
 }
 
 /** Loons spend May to September on the lake; most have left by November. */

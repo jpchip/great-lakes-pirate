@@ -1,0 +1,11 @@
+{
+  "id": "voice.grigg.hum",
+  "name": "grigg-hum",
+  "description": "A low wordless hum from under the water, muffled as if through a boat's hull: a wobbling closed-mouth croon that swoops high then sags low, slow wide vibrato, a little wet and bubbly",
+  "kind": "oneshot",
+  "bus": "voice",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}

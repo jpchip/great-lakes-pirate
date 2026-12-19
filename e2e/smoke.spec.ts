@@ -237,8 +237,8 @@ test('loads the sailing and world sounds and unlocks audio on the first key pres
   await page.goto('/?renderer=null&play');
   await expect(body).toHaveAttribute('data-mode', 'sailing');
   // 207 before the polish pass's hull grind, bear crash and launch (plan 15 §26), 211 with the
-  // diving suit's descent (Phase 10), 213 with the saloon's two songs (plan 15 §25.1), and 219 with the six warehouse sounds.
-  await expect(body).toHaveAttribute('data-audio-bank', '219');
+  // diving suit's descent (Phase 10), 213 with the saloon's two songs (plan 15 §25.1), 219 with the six warehouse sounds, and 225 with Old Grigg's six.
+  await expect(body).toHaveAttribute('data-audio-bank', '225');
   await page.keyboard.press('KeyW');
   await expect(body).toHaveAttribute('data-audio', 'running');
   expect(errors).toEqual([]);

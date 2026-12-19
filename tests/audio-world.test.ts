@@ -148,6 +148,8 @@ describe('gulls and loons (plan 15 §4.1)', () => {
     expect(shore).toBeGreaterThan(open * 3);
     expect(harbor).toBeGreaterThan(shore);
     expect(gullRate({ ...noon, sunElevationDeg: -15 })).toBe(0);
+    // Gulls that follow you (the funk) call at night too, at half the day's rate.
+    expect(gullRate({ ...noon, sunElevationDeg: -15, nightFloor01: 0.5 })).toBeCloseTo(open * 0.5);
     expect(daylight(-15)).toBe(0);
     expect(daylight(30)).toBe(1);
   });

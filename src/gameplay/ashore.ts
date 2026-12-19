@@ -71,6 +71,7 @@ import type { AshoreState, RowboatSave, WorldState } from '../sim/world-state';
 import type { DistrictDef, DistrictMark } from '../../data/schemas/districts';
 import type { IslandAshore } from './island-ashore';
 import type { Caves } from './caves';
+import type { Oddities } from './oddities';
 import type { GameLegends } from './legends';
 import { cavesIn } from '../sim/caves/caves';
 import { CaveGround } from './onfoot/cave-ground';
@@ -259,6 +260,8 @@ export interface AshoreDeps {
    * scene, rowing in only in a calm, the surge, an ice cave's ice, and their caches.
    */
   caves?: Caves | undefined;
+  /** Old Grigg's cove and the funk: ticked while you sit in the boat; the funk's pull. */
+  oddities?: Pick<Oddities, 'tick' | 'rowMul'> | undefined;
   /** Clues and legends (Phase 9 piece T): marks read and spots dug, on foot in the zone. */
   legends?: Pick<GameLegends, 'prompt'> | undefined;
   /** The view drawn each frame; its `foot` is set while you're ashore. */
@@ -2032,7 +2035,12 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       resetLean(lean);
       warmthTick(dt);
       boatPrev = { x: boat.x, z: boat.z, heading: boat.heading };
-      stepRowboat(boat, { pull: ahead, turn: side }, rowEnv, dt);
+      stepRowboat(
+        boat,
+        { pull: ahead, turn: side, ...(deps.oddities ? { pullMul: deps.oddities.rowMul() } : {}) },
+        rowEnv,
+        dt,
+      );
       if (swamped(deps.hsAt(boat.x, boat.z))) {
         // A sea fills her: you're in the water beside her.
         inBoat = false;
@@ -2051,6 +2059,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       } else {
         seatInBoat();
         deps.caves?.tick({ x: boat.x, y: 0, z: boat.z }, 'boat');
+        deps.oddities?.tick(boat, { from, anchor }, dt);
         const b = scene.bounds;
         if (sceneIsland && from !== 'wreck') {
           boat.x = Math.min(Math.max(boat.x, b.minX + REBUILD_MARGIN_M), b.maxX - REBUILD_MARGIN_M);

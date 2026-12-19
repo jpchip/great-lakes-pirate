@@ -235,9 +235,14 @@ describe('triggers and the draw', () => {
       const d = must(drawEvent(s, w, 'tick', () => rng.next()));
       counts.set(d.def.id, (counts.get(d.def.id) ?? 0) + 1);
     }
-    // July, nobody wanted, no gale: the payroll (1.2) and the mill fire (0.8) only.
-    expect([...counts.keys()].sort()).toEqual(['event.mill_fire', 'event.payroll_run']);
-    expect(must(counts.get('event.payroll_run')) / 2000).toBeCloseTo(0.6, 1);
+    // July, nobody wanted, no gale: the payroll (1.2), the mill fire (0.8) and the rare
+    // saloon rumor of the Cat Island cove (0.3) only.
+    expect([...counts.keys()].sort()).toEqual([
+      'event.mill_fire',
+      'event.old_grigg_rumor',
+      'event.payroll_run',
+    ]);
+    expect(must(counts.get('event.payroll_run')) / 2000).toBeCloseTo(1.2 / 2.3, 1);
   });
 
   it('fires every event in a seeded year, each within its cooldown', () => {

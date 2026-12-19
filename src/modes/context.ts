@@ -140,6 +140,14 @@ export interface GameEvents {
     state: 'wary' | 'threaten' | 'attack' | 'flee' | 'bolt';
     at: { x: number; z: number };
   };
+  /**
+   * Old Grigg's cue (the full-moon cove): the hum under the boat, his surfacing, what the
+   * answers sound like, and his going (`sink`, `sigh`) once the dialog is closed. `at` is the cove's middle, zone meters.
+   */
+  GriggCue: {
+    cue: 'hum' | 'surface' | 'nip' | 'kiss' | 'sigh' | 'sink';
+    at: { x: number; z: number };
+  };
   TrapPlaced: { spot: string; island: string };
   TrapCollected: { spot: string; island: string; pelts: number };
   /** A gun mounted by the shady shipwright (Phase 6 piece E). */
@@ -474,6 +482,8 @@ export interface GameEvents {
     region?: string | undefined;
   };
   EventResolved: { id: string; key: string; choice: string | undefined };
+  /** An event's scene was put away (after its answer, or unanswered), with the choice taken. */
+  EventSceneClosed: { id: string; key: string; choice: string | undefined };
   LetterReceived: { key: string; event: string };
   /** A letter at the harbor master's opened for the first time, and one answered (piece J). */
   LetterRead: { key: string };

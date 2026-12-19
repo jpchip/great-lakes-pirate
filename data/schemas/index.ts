@@ -12,6 +12,7 @@ import { districtsFileSchema, kitFileSchema } from './districts';
 import { curioSetsFileSchema, curiosFileSchema, discoveriesFileSchema } from './discoveries';
 import { endingsFileSchema } from './endings';
 import { eventsFileSchema } from './events';
+import { oddityFileSchema } from './oddities';
 import { factionsFileSchema } from './factions';
 import { feudsFileSchema } from './feuds';
 import { fencesFileSchema } from './fences';
@@ -89,6 +90,7 @@ export const dataFileSchemas: Readonly<Record<string, z.ZodType>> = {
   'islands.json': islandsFileSchema,
   'caves.json': cavesFileSchema,
   'legends.json': legendsFileSchema,
+  'oddities.json': oddityFileSchema,
   'clues.json': cluesFileSchema,
   'caches.json': cachesFileSchema,
   'island_tiers.json': islandTiersFileSchema,

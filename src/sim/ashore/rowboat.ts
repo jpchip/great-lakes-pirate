@@ -35,6 +35,8 @@ export interface RowInput {
   pull: number;
   /** -1 to port … 1 to starboard. */
   turn: number;
+  /** A multiplier on the pull's top speed (a blessing on the oars); 1 when absent. */
+  pullMul?: number;
 }
 
 export const ROWBOAT = {
@@ -109,7 +111,8 @@ export function bowPoint(s: RowboatState, ahead?: number): { x: number; z: numbe
 export function stepRowboat(s: RowboatState, input: RowInput, env: RowEnv, dt: number): void {
   const pull = Math.max(-1, Math.min(1, input.pull));
   const drag = env.iceAt ? boatIceDrag(env.iceAt(s.x, s.z)) : 1;
-  const want = (pull >= 0 ? pull * ROWBOAT.pullMs : pull * ROWBOAT.backMs) * drag;
+  const want =
+    (pull >= 0 ? pull * ROWBOAT.pullMs * (input.pullMul ?? 1) : pull * ROWBOAT.backMs) * drag;
   const tau = pull !== 0 ? ROWBOAT.accelTau : ROWBOAT.dragTau;
   s.speed += (want - s.speed) * Math.min(1, dt / tau);
   // Oars turn her even when she's stopped; a little better with way on.
