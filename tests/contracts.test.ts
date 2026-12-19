@@ -361,6 +361,8 @@ describe('what Standing opens (plan 05 §5.2)', () => {
     for (const [i, o] of a.entries()) {
       const h = must(b[i]);
       expect(h.terms.payCents).toBeGreaterThan(o.terms.payCents);
+      // Full Standing is worth a clear raise (about +50%), not a rounding error.
+      expect(h.terms.payCents / o.terms.payCents).toBeGreaterThan(1.35);
       expect(h.terms.depositCents).toBe(0);
     }
   });
