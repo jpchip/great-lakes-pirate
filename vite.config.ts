@@ -14,7 +14,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // Off by default: each chunk's .map is an extra file in dist, and itch.io's
+    // zip upload caps a build at 1000 files. SOURCEMAP=1 npm run build to keep them.
+    sourcemap: process.env.SOURCEMAP === '1',
     // three.js alone is ~700 kB; code splitting comes with zone streaming (plan 03).
     chunkSizeWarningLimit: 1000,
   },
