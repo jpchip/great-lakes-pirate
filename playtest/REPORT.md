@@ -191,3 +191,11 @@ Played the whole lesson in a headless browser by steering with A/D and W/S/R/X o
 ## Pass 15: the lighthouse keeper at night (found, fixed in PR 306)
 
 Root cause of the pass 14 finding: the night keeper's round lives on the gallery, too narrow for the 1 m nav grid, so he never moved and stood on the stair top where you arrive. Fixed in PR 306 (own ring path, posts between the quarters, starts on the far side of the lantern). Confirmed in the built game: he walks his round, and a well-timed climb gives "Put out the lamp", which puts the lamp out and logs `crime.light_doused`. Scripts s81–s84.
+
+## Pass 16: the false light (moon cussing), through the hooks
+
+- Setting a rig works at the marks: `goto` puts the ship off the mark, F (`set`) hangs it ("The false light burns at Sand Island shoal: about 5 hours of kerosene, or till dawn."), and `lit()` lists it with its burn-out time. Two rigs at once is fine. No console errors.
+- On a clear full-moon night (visibility 25 km, moon 0.96) no ship was fooled in four judging steps. In fog (visibility 1.6 km, wind 30 kn, moon 0.31) `conditions` reads as the plan describes, but I could not get a real ship to pass during the run, so the "ships misjudge" step itself is unplayed; I only used `strand` to force a wreck.
+- A forced stranding gives the wreck its record: the Steamer Northern Light, 16 crew, cargo 325 lumber, 162 salted fish, 81 brownstone, held for about two game days. Unwitnessed ones leave no crime; a witnessed one commits `crime.false_light` with a crew witness who does not know you (`unknown`). Five forced strandings at one mark left `suspicious` and `investigations` empty, so the plan's "several wrecks near one light triggers an investigation" is untested (the dev strand may skip that bookkeeping).
+- Not checked: whether a doused lamp (PR 306 makes dousing reachable) changes how passing ships steer, which plan 06 §6.2 says it should ("they slow down, or misjudge the channel"). The code only reads `dousedSince` inside the wrecking module; I found no use of it in the ship traffic code, so it may not be built yet.
+- Wildlife hunting was already covered in pass 9. Scripts: s85, s86.
