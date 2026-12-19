@@ -18,6 +18,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Standing pays better:** a good name with a port or shipper now adds up to +50% to contract pay at Standing 100 (it was +10%), so Standing 50 pays +25%. The freight tab's "+N% pay" shows the new figure.
 - **A dark light says so when it takes a ship:** when a ship runs onto a shoal because you put out the lamp, the notice now tells you ("Word reaches you: the Northern Light ran aground at Raspberry Island reef, and Raspberry Light was dark.") and the logbook says she found the light dark, not that she steered for it.
 - **Pocketing the teamster's extra crate:** when the floor holds one more crate than the bill says, you can pocket it and leave your count at the bill's number. The foreman barely notices and the recount can't find it, because the count still matches the floor. You give up the bonus for catching the teamster's mistake, and the shift still doesn't count as honest.
 - **Building tutorial keeps to the lesson:** while the hideout lesson is running, the build menu greys out everything that isn't part of the current step (other piece types, materials, Deconstruct, levels, and the Build button until it's time), so new players only see what the lesson asks for. Outside the tutorial the menu is unchanged.

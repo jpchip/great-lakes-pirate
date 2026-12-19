@@ -58,7 +58,7 @@ export function defaultContractRules(): ContractRules {
     payCentsPerCuRealMinute: 7,
     kindPay: { freight: 1, rush: 1.5, mail: 2.5, fragile: 1.4 },
     companyPay: 1.25,
-    standingPayBonus: 0.1,
+    standingPayBonus: 0.5,
     depositShare: 1 / 3,
     depositHalfAt: 30,
     depositWaivedAt: 60,
