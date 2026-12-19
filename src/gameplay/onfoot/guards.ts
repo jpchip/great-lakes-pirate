@@ -5,7 +5,7 @@ import {
   type NpcTypesFile,
   type TierScaling,
 } from '../../../data/schemas/npc_types';
-import type { XZ } from './nav';
+import type { NavQuery, XZ } from './nav';
 
 /**
  * The district's watch (plan 08 §5.1, §5.2; Phase 7 piece D): the NPC types from
@@ -60,6 +60,8 @@ export interface GuardSpawn {
   route: Route;
   /** Starts at this point of the route. */
   startAt?: number;
+  /** A floor the zone's grid doesn't hold, walked by this guard alone (a lighthouse gallery). */
+  nav?: NavQuery;
 }
 
 /** The plan 01 §5 budget: no more than this many full-AI NPCs at once. */

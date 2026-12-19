@@ -39,7 +39,11 @@ export function rollManifest(defs: JobsDefs, seed: string, jobId: string, day: n
 
 export interface TallyEntry {
   count: number;
-  /** "Write it one short and set the crate aside." */
+  /**
+   * "Set a crate aside." Judged on the count entered: the floor's count before the crate went
+   * (a plain skim), or, where the floor held more than the bill, what is left after it (a
+   * covered skim: the count then still matches the bill, so nobody is short).
+   */
   skim?: boolean;
 }
 export type TallyRefusal = 'lines' | 'tooManySkims' | 'emptyLine';
@@ -49,7 +53,7 @@ export interface TallyScore {
   perfect: boolean;
   /** Off lines you counted right: the teamster's error, caught. */
   caught: number;
-  skims: { line: number; good: string; billed: number; short: boolean }[];
+  skims: { line: number; good: string; billed: number; short: boolean; covered: boolean }[];
 }
 
 /** Scores a tally sheet; a skimmed line is judged on the count entered. */
@@ -67,10 +71,13 @@ export function scoreTally(
     const e = entries[i];
     if (!line || !e) return { ok: false, reason: 'lines' };
     if (e.skim && e.count < 1) return { ok: false, reason: 'emptyLine' };
-    const right = e.count === line.actual;
+    // A crate pocketed off a surplus line, with the count left at what remains: covered.
+    const covered = !!e.skim && line.actual > line.billed && e.count === line.actual - 1;
+    const target = covered ? line.actual - 1 : line.actual;
+    const right = e.count === target;
     if (right) {
       score.right++;
-      if (line.actual !== line.billed) score.caught++;
+      if (target !== line.billed) score.caught++;
     } else score.wrong++;
     if (e.skim) {
       score.skims.push({
@@ -78,6 +85,7 @@ export function scoreTally(
         good: line.good,
         billed: line.billed,
         short: right && line.actual < line.billed,
+        covered: right && covered,
       });
     }
   }

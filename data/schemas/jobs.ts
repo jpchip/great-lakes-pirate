@@ -118,6 +118,7 @@ export const jobsFileSchema = z
       latchExtra: z.number().nonnegative(),
       honestDrop: z.number().nonnegative(),
       teamsterDrop: z.number().nonnegative(),
+      surplus: z.object({ skim: z.number().nonnegative(), recountMul: z.number().min(0).max(1) }),
       recountDivisor: z.number().positive(),
       reportAt: z.number().positive(),
       fireAt: z.number().positive(),

@@ -33,6 +33,7 @@ import {
   rigsLit,
   setRig,
   stepWrecking,
+  strandWords,
   strandedNow,
   type MarkConditions,
   type PassingShip,
@@ -72,6 +73,8 @@ export interface WreckingDeps {
   traffic: { contacts: readonly Contact[]; defs: TrafficDefs; syncLost(): void };
   economy: EconomyDefs;
   papers?: { story(input: StoryInput): void } | undefined;
+  /** Tells you something (a ship fooled by the light you put out). */
+  notice?: ((text: string) => void) | undefined;
   /** Your ship in a zone: where, and whether her lamps are lit. Undefined ashore or off it. */
   playerAt?(): { zoneId: string; x: number; z: number; lit: boolean } | undefined;
 }
@@ -363,15 +366,9 @@ export function attachWrecking(deps: WreckingDeps): GameWrecking {
           },
     });
     ctx.events.emit('FeatAccomplished', { kind: 'moonCussing', region: o.region });
-    const dead =
-      s.drowned > 0 ? ` ${s.drowned} ${s.drowned === 1 ? 'hand' : 'hands'} drowned.` : '';
-    log(
-      ctx.state,
-      s.at,
-      broken
-        ? `The ${s.name} steered for the light at ${mark.name} and broke up on the shoal.${dead}`
-        : `The ${s.name} steered for the light at ${mark.name} and went hard aground.${dead}`,
-    );
+    const words = strandWords(s, broken, mark.name, lightDef(mark.light)?.name ?? 'the light');
+    log(ctx.state, s.at, words.log);
+    if (words.notice) deps.notice?.(words.notice);
   };
 
   // A stranded ship boarded and let go stays where she lies; one scuttled is gone.

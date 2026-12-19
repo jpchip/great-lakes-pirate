@@ -258,17 +258,56 @@ export function dayRound(st: PlacedStation, nav: NavGrid): Route | undefined {
   return points.length >= 2 ? { points, loop: true } : undefined;
 }
 
-/** The keeper on watch walks round the lantern, looking out at each quarter. */
+/**
+ * The keeper on watch walks round the lantern, looking out from each corner of the gallery.
+ * His posts sit between the quarters, so the stair top (where you arrive) is never one of them.
+ */
 export function watchRound(st: PlacedStation): Route {
   const l = st.gallery.lamp;
   const s = st.gallery.stand;
   const r = Math.hypot(s.x - l.x, s.z - l.z);
-  const a0 = headingTo(l, s);
+  const a0 = headingTo(l, s) + Math.PI / 4;
   const points = [0, 1, 2, 3].map((k) => {
     const a = a0 + (k * Math.PI) / 2;
     return { x: l.x + Math.sin(a) * r, z: l.z - Math.cos(a) * r, waitS: 18, face: a };
   });
   return { points, loop: true };
+}
+
+/** Where on the round he starts a night watch: the far side of the lantern from the stair. */
+export const WATCH_START = 1;
+
+const RING_STEP = Math.PI / 12;
+
+/**
+ * The gallery is a ring, too narrow for the station's 1 m grid: the keeper walks the circle
+ * round the lamp that runs between the lantern and the rail, a corner every 15 degrees (the
+ * chords between them stay clear of both).
+ */
+export function galleryNav(st: PlacedStation): NavQuery {
+  const l = st.gallery.lamp;
+  const r = Math.hypot(st.gallery.stand.x - l.x, st.gallery.stand.z - l.z);
+  const angleOf = (p: XZ): number => Math.atan2(p.x - l.x, -(p.z - l.z));
+  const at = (a: number): XZ => ({ x: l.x + Math.sin(a) * r, z: l.z - Math.cos(a) * r });
+  return {
+    findPath(from, to) {
+      const a = angleOf(from);
+      const b = angleOf(to);
+      const d = wrap(b - a);
+      const n = Math.max(1, Math.ceil(Math.abs(d) / RING_STEP));
+      const path: XZ[] = [];
+      for (let i = 1; i < n; i++) path.push(at(a + (d * i) / n));
+      path.push(at(b));
+      return path;
+    },
+    walkable(p) {
+      return Math.abs(Math.hypot(p.x - l.x, p.z - l.z) - r) <= 0.25;
+    },
+    randomNear(p, radiusM, rng) {
+      const spread = Math.min(Math.PI, radiusM / r);
+      return at(angleOf(p) + (rng.next() * 2 - 1) * spread);
+    },
+  };
 }
 
 export function createStationWatch(opts: StationWatchOptions): Watch & {
@@ -317,6 +356,8 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
         type: 'npc.keeper',
         name: `the keeper, ${onWatch.name}`,
         route: watchRound(st),
+        startAt: WATCH_START,
+        nav: galleryNav(st),
       });
     }
     sleepers.push(...rest.map((k) => k.id));

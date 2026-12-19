@@ -146,6 +146,7 @@ Knowledge is per job (all its buildings) and per winter.
 | Each further skim in the same stocking (2 game days) | +10 |
 | Skimming a line billed at 3 or fewer | +10 |
 | Skimming a line already short | ×0.5 |
+| Skimming the teamster's extra crate and leaving your count at what remains (the floor had more than the bill, so the sheet still matches it) | +3 only (×1.5 while counting); no small-line or further-skim add |
 | A burglary or sabotage of the employer's buildings while employed | +25 |
 | The same through a door left on the latch ("an inside job") | +15 more |
 | Each honest shift | −5 |
@@ -155,7 +156,7 @@ Suspicion resets with the next winter. Being barred is for the run and does not 
 
 ### 7.2 The recount
 
-After a shift with a skim, roll p = suspicion ÷ 200 (30% at 60). On a hit you're caught: fired on the spot, the set-aside crate taken back, the report queued.
+After a shift with a skim, roll p = suspicion ÷ 200 (30% at 60). A shift whose only skims are covered ones (the extra crate above) rolls p × 0 (`suspicion.surplus.recountMul`): the recount counts the floor, and the floor matches the sheet. The shift is still a skim, not an honest one: no −5, no Standing, and the teamster's bonus is given up. On a hit you're caught: fired on the spot, the set-aside crate taken back, the report queued.
 
 ### 7.3 Lost crates
 

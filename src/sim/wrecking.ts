@@ -216,6 +216,32 @@ export function foolChance(
   return Math.min(0.95, Math.max(0, p));
 }
 
+/**
+ * What the logbook says of a ship fooled at a mark, and the notice for you when your dark
+ * lamp had a hand in it (`by` is 'doused' or 'both'): a dark light is told as a dark light,
+ * not as a ship steering for one.
+ */
+export function strandWords(
+  s: { name: string; by: 'rig' | 'doused' | 'both'; drowned: number },
+  broken: boolean,
+  markName: string,
+  lightName: string,
+): { log: string; notice?: string } {
+  const dead = s.drowned > 0 ? ` ${s.drowned} ${s.drowned === 1 ? 'hand' : 'hands'} drowned.` : '';
+  const fate = broken ? 'broke up on the shoal' : 'went hard aground';
+  if (s.by === 'rig') {
+    return { log: `The ${s.name} steered for the light at ${markName} and ${fate}.${dead}` };
+  }
+  const dark =
+    s.by === 'doused'
+      ? `found ${lightName} dark and`
+      : `steered for the false light at ${markName}, with ${lightName} dark, and`;
+  return {
+    log: `The ${s.name} ${dark} ${fate} at ${markName}.${dead}`,
+    notice: `Word reaches you: the ${s.name} ${broken ? 'broke up' : 'ran aground'} at ${markName}, and ${lightName} was dark.`,
+  };
+}
+
 /** The chance a fooled ship breaks up on the shoal rather than strands, by the wind. */
 export function breakUpChance(windKn: number, rules = WRECK_RULES): number {
   const { fromKn, atGaleChance } = rules.breakUp;

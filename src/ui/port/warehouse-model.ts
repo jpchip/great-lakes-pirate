@@ -165,7 +165,12 @@ export function shiftResultLines(e: ShiftEffects): string[] {
       : `${s.right} of ${s.right + s.wrong} lines counted right.`,
   );
   if (s.caught > 0) lines.push("You caught the teamster's mistake.");
-  for (const sk of s.skims) lines.push(`You set a crate of ${goodName(sk.good)} aside.`);
+  for (const sk of s.skims)
+    lines.push(
+      sk.covered
+        ? `You set a crate of ${goodName(sk.good)} aside. The count still matches the bill.`
+        : `You set a crate of ${goodName(sk.good)} aside.`,
+    );
   if (e.recount?.caught)
     lines.push('The recount is short. The foreman has your crate, and your name.');
   lines.push(`Paid ${formatCents(e.payCents)}.`);

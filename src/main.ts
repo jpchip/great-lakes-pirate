@@ -220,7 +220,7 @@ import { createMenuNav } from './ui/nav/nav';
 import { installHintBar } from './ui/nav/hint-bar';
 import { showMainMenu } from './ui/menu/mount-menu';
 import { applyAccess, signalRed } from './ui/access';
-import { setActiveDevice, setKeyBindings, setPadBindings } from './ui/keys';
+import { HELM_WHEEL, setActiveDevice, setKeyBindings, setPadBindings } from './ui/keys';
 import { setChartSignalRed } from './render/chart/chart-view';
 import { showMobileWarning } from './ui/menu/mobile-warning';
 import { hallRecords } from './sim/run/hall';
@@ -1796,6 +1796,7 @@ async function boot(): Promise<void> {
     traffic,
     economy: economy.defs,
     papers,
+    notice: (text) => noticeRef.current?.(text),
     playerAt: () =>
       machine.mode === 'sailing' && !arena
         ? { zoneId: zoneData.id, ...shipPose(), lit: !lantern.runningDark() }
@@ -2809,7 +2810,7 @@ async function boot(): Promise<void> {
   );
   const padWheel = new PadWheel();
   const SEA_WHEEL: WheelSpec = {
-    hold: 'PadL3',
+    hold: HELM_WHEEL.hold,
     title: 'Helm',
     slices: [
       { action: 'Journal', label: 'Journal' },

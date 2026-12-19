@@ -27,6 +27,7 @@ import {
   type MarkConditions,
   type PassingShip,
   type WreckingWorld,
+  strandWords,
 } from '../src/sim/wrecking';
 
 const projection = new ChartProjection();
@@ -119,6 +120,44 @@ describe('the odds of a false light', () => {
   it('breaks ships up only in a blow', () => {
     expect(breakUpChance(10)).toBe(0);
     expect(breakUpChance(WRECK_RULES.weather.galeKn)).toBeCloseTo(WRECK_RULES.breakUp.atGaleChance);
+  });
+});
+
+describe('what a fooled ship says of the light', () => {
+  const ship = { name: 'Northern Light', drowned: 0 };
+
+  it('tells a false light as one the ship steered for, with no notice', () => {
+    const w = strandWords(
+      { ...ship, by: 'rig' },
+      false,
+      'Raspberry Island reef',
+      'Raspberry Light',
+    );
+    expect(w.log).toBe(
+      'The Northern Light steered for the light at Raspberry Island reef and went hard aground.',
+    );
+    expect(w.notice).toBeUndefined();
+  });
+
+  it('tells a dark light as a dark light, and tells you', () => {
+    const w = strandWords(
+      { ...ship, by: 'doused', drowned: 2 },
+      true,
+      'Raspberry Island reef',
+      'Raspberry Light',
+    );
+    expect(w.log).toContain('found Raspberry Light dark');
+    expect(w.log).toContain('broke up on the shoal');
+    expect(w.log).toContain('2 hands drowned.');
+    expect(w.notice).toBe(
+      'Word reaches you: the Northern Light broke up at Raspberry Island reef, and Raspberry Light was dark.',
+    );
+  });
+
+  it('tells you when your false light and a dark lamp took her together', () => {
+    const w = strandWords({ ...ship, by: 'both' }, false, 'Sand Island shoal', 'Sand Island Light');
+    expect(w.log).toContain('false light');
+    expect(w.notice).toContain('Sand Island Light was dark');
   });
 });
 
@@ -290,6 +329,33 @@ describe('wrecking in the rest of the game', () => {
     const fired = fireEvent(st, night, def, must(places[0]), () => 0.5);
     expect(fired.shipName).toBe('Steamer Hiawatha');
     expect(fired.markName).toBe('Sand Island shoal');
+  });
+});
+
+describe('the gale talk that guides the player to the lights', () => {
+  const def = must(EVENTS.events.find((e) => e.id === 'event.gale_and_the_lights'));
+  const world = (now: number, gale: boolean) => ({
+    now,
+    fameTier: 0,
+    topWanted: { tier: 0, region: undefined },
+    regionOf: () => undefined,
+    standing: () => 0,
+    gale: () => gale,
+    hideouts: [],
+    hereRegion: 'region.chequamegon',
+    dockedPort: undefined,
+  });
+
+  it('is told in the saloons only while the storm signal flies, in the day and evening', () => {
+    const st = createEventsState(0);
+    expect(candidates(def, st, world(15 * HOUR, false), 'tick')).toEqual([]);
+    expect(candidates(def, st, world(15 * HOUR, true), 'tick').length).toBeGreaterThan(0);
+    expect(candidates(def, st, world(2 * HOUR, true), 'tick')).toEqual([]);
+  });
+
+  it('speaks of the lighthouses and says no more than a saloon would', () => {
+    expect(def.channels).toEqual(['rumor']);
+    expect(def.rumor?.join(' ')).toMatch(/thank heaven for the lighthouses/);
   });
 });
 

@@ -7,14 +7,20 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Added
 
 - **Something stirs in the Apostles on full-moon nights.** Sailors who anchor somewhere quiet and row out may come back smelling funny, and followed by gulls.
+- **Gale talk in the saloons:** when the storm signal flies at Bayfield, Washburn, Ashland or Red Cliff, the saloons say there's a gale coming and thank heaven for the lighthouses, and that a master trusts any light he sees. It's the hint that a dark or false light will catch a ship tonight.
 - **"This way" pointer in the lessons:** the buoy or flag a lesson sends you to is now marked on screen. An arrow at the screen's edge says "This way" with the mark's name and distance when it's out of view, and a label hangs over it when it's in view. It goes away once you're there.
 
 ### Fixed
 
+- **Controller hints for the helm wheel:** on a pad, the Wait, port screen, journal and repair hints named a keyboard key (Z, P, J, K) because those actions have no button of their own. They now say "L3 wheel" (hold L3 at the helm to open it), and the controller settings show the same instead of "Unbound".
+- **The keeper on night watch walks his round:** at a lighthouse by night the keeper stood frozen at the top of the stair, right where you arrive, so he saw you the moment you climbed and the lamp could never be put out quietly. He now walks round the gallery, stopping at each corner to look out over the lake, and starts on the far side of the lantern room. Time your climb and you can reach the lamp while his back is turned.
+- **Clearer Ironwood woodpile messages:** the timber cruiser's tally post and woodpile cache now say plainly what you found: the sack of cash, the blocks and falls (sail changes take 40% less time) and the lumber company's IOU (a tenth off hulls and gear at the Bayfield yard and chandlery).
 - **Salvage at the gangway:** a load of lumber or brownstone carried to your ship at a hideout's pier can now be stowed at the gangway ("Stow the sawn lumber in the hold"). Before, only "Go aboard" was offered and the load vanished when you boarded. If the hold is full you're told so and keep the load; going aboard any other way stows it if there's room, or puts it back on the pile with a note saying so.
 
 ### Changed
 
+- **A dark light says so when it takes a ship:** when a ship runs onto a shoal because you put out the lamp, the notice now tells you ("Word reaches you: the Northern Light ran aground at Raspberry Island reef, and Raspberry Light was dark.") and the logbook says she found the light dark, not that she steered for it.
+- **Pocketing the teamster's extra crate:** when the floor holds one more crate than the bill says, you can pocket it and leave your count at the bill's number. The foreman barely notices and the recount can't find it, because the count still matches the floor. You give up the bonus for catching the teamster's mistake, and the shift still doesn't count as honest.
 - **Building tutorial keeps to the lesson:** while the hideout lesson is running, the build menu greys out everything that isn't part of the current step (other piece types, materials, Deconstruct, levels, and the Build button until it's time), so new players only see what the lesson asks for. Outside the tutorial the menu is unchanged.
 - **Better contract pay:** freight contracts now pay about 40% more, so a short rush job is worth more than a few dollars. They still give Standing, and a good trade sale can still beat them.
 - **Selling reads plainly:** a click on a market row's Sell (or Buy) now opens the trade controls right under that row, instead of in a bar at the bottom of the screen. A sale starts at everything aboard, the button says what it will do ("Sell 6 CU for $154.80"), Cancel or Esc closes it, and it closes itself after the trade. Every sale and purchase now says what happened ("Sold 6 CU of rope and canvas for $154.80.") in teal rather than the red used for refusals, and the purse flashes. The sell panel shows what the cargo cost you against what the port pays, and the first-week task now explains that a port pays a little under its asking price.

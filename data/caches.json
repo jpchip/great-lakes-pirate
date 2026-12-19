@@ -219,11 +219,11 @@
         }
       ],
       "cashCents": [3000, 9000],
-      "found": "Behind the woodpile, a sack: {cash}, a set of the camp's good blocks and falls, and the lumber company's IOU.",
+      "found": "Behind the woodpile you find a sack holding {cash}, a set of good blocks and falls, and an IOU from the lumber company.",
       "note": "A lumber company clerk's note: \"The cruiser's wages are in the woodpile at his Ironwood camp. He's not coming back for them.\"",
       "rewards": {
         "part": "upgrade.improved_blocks",
-        "text": "Good blocks and falls from a lumber camp: you rig them at once. And the company's IOU, signed by its Bayfield agent: the yard there owes you a tenth off, and honors it.",
+        "text": "You rig the lumber camp's good blocks and falls at once. Changing sail now takes 40% less time, most of all when you sail short-handed. The company's IOU is signed by its Bayfield agent, and the yard and chandlery there will honor it for a tenth off hulls and gear.",
         "discount": {
           "port": "port.bayfield",
           "share": 0.1
