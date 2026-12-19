@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
-import { keyName, padFamily } from '../keys';
+import { HELM_WHEEL, keyName, padFamily } from '../keys';
 import { padLabel, pickPad, readPad, RESERVED_PAD_CODES } from '../../core/gamepad';
 import type { ReadonlySignal } from '@preact/signals';
 import {
@@ -567,7 +567,9 @@ function ControllerControls({
                       ? 'Press a button…'
                       : codes.length
                         ? codes.map((c) => padLabel(c, padFamily.value)).join(' / ')
-                        : 'Unbound'}
+                        : context === 'sailing' && HELM_WHEEL.actions.includes(action)
+                          ? `${padLabel(HELM_WHEEL.hold, padFamily.value)} wheel`
+                          : 'Unbound'}
                   </button>
                 </div>
               );

@@ -4,6 +4,7 @@ import { DEFAULT_BINDINGS, PAD_DEFAULT_BINDINGS, rebind } from '../src/core/inpu
 import {
   activeDevice,
   keyName,
+  HELM_WHEEL,
   keyText,
   padFamily,
   setPadBindings,
@@ -89,7 +90,7 @@ describe('controller prompts', () => {
 
   it('falls back to the key when the pad has nothing bound, and when the keys are in use', () => {
     pad();
-    expect(keyName('Port', 'sailing')).toBe('P');
+    expect(keyName('CycleAmmo', 'sailing')).toBe('C');
     activeDevice.value = 'kbm';
     expect(keyName('Interact', 'sailing')).toBe('F');
     expect(keyText('Hold F to look her over', 'sailing', DEFAULT_BINDINGS)).toBe(
@@ -115,5 +116,22 @@ describe('controller prompts', () => {
     );
     expect(padFamilyOf('Xbox 360 Controller (XInput STANDARD GAMEPAD)')).toBe('xbox');
     expect(padFamilyOf('Mystery pad')).toBe('generic');
+  });
+});
+
+describe('the helm wheel on a pad', () => {
+  afterEach(() => {
+    activeDevice.value = 'kbm';
+  });
+
+  it('names the wheel for the actions that have no button, and the keys on a keyboard', () => {
+    activeDevice.value = 'pad';
+    for (const a of HELM_WHEEL.actions) {
+      expect(PAD_DEFAULT_BINDINGS.sailing[a]).toBeUndefined();
+      expect(keyName(a)).toBe('L3 wheel');
+    }
+    expect(keyName('Interact')).toBe('A');
+    activeDevice.value = 'kbm';
+    expect(keyName('LieAtAnchor')).toBe('Z');
   });
 });

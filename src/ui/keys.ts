@@ -44,10 +44,25 @@ export function setActiveDevice(pad: boolean, family: PadFamily): void {
   if (padFamily.value !== family) padFamily.value = family;
 }
 
+/**
+ * The helm's wheel: the pad holds this button to open it, and these are the actions it
+ * offers, which have no button of their own (plan 13 §9). The wheel is built from this in
+ * main, and the prompts point to it.
+ */
+export const HELM_WHEEL = {
+  hold: 'PadL3',
+  actions: ['Journal', 'Port', 'Repair', 'LieAtAnchor'] as readonly Action[],
+};
+
 /** The pad button name for `action` in `context`, if the controller has one for it. */
-function padName(action: Action, context: InputContext): string | undefined {
+export function padName(action: Action, context: InputContext): string | undefined {
   const code = padKeyBindings.value[context][action]?.[0];
-  return code ? padLabel(code, padFamily.value) : undefined;
+  if (code) return padLabel(code, padFamily.value);
+  // No button of its own: it's on the helm's wheel.
+  if (context === 'sailing' && HELM_WHEEL.actions.includes(action)) {
+    return `${padLabel(HELM_WHEEL.hold, padFamily.value)} wheel`;
+  }
+  return undefined;
 }
 
 const SHORT: Record<string, string> = {
