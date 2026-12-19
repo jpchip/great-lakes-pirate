@@ -199,3 +199,14 @@ Root cause of the pass 14 finding: the night keeper's round lives on the gallery
 - A forced stranding gives the wreck its record: the Steamer Northern Light, 16 crew, cargo 325 lumber, 162 salted fish, 81 brownstone, held for about two game days. Unwitnessed ones leave no crime; a witnessed one commits `crime.false_light` with a crew witness who does not know you (`unknown`). Five forced strandings at one mark left `suspicious` and `investigations` empty, so the plan's "several wrecks near one light triggers an investigation" is untested (the dev strand may skip that bookkeeping).
 - Not checked: whether a doused lamp (PR 306 makes dousing reachable) changes how passing ships steer, which plan 06 §6.2 says it should ("they slow down, or misjudge the channel"). The code only reads `dousedSince` inside the wrecking module; I found no use of it in the ship traffic code, so it may not be built yet.
 - Wildlife hunting was already covered in pass 9. Scripts: s85, s86.
+
+## Pass 17: mobile warning and key remap
+
+**Mobile warning** (iPhone 13 390x664, iPad gen 7 810x1080): the "Best played at a desk" dialog shows, `Continue anyway` taps cleanly, then the 5-button title menu appears and fits the phone. Desktop shows no warning. No console errors. Screens: `tut-mobile-iphone*.png`, `tut-mobile-ipad*.png`.
+
+**Key remap** (Settings > Controls): 47 key buttons across helm and on foot.
+- Click then press a key rebinds it; Esc cancels and leaves the old key without closing the menu.
+- Binding a key already used steals it: W/Up became "A / Up arrow" and SteerPort fell to "Left arrow" only. No warning is shown that Steer Port lost a key (minor: a "taken from Steer Port" note would help).
+- "Reset keys to defaults" restores both.
+- Controller tab lists every action with defaults, many Unbound (port screen, journal, aim slots, change shot); click enters "Press a button...". A real gamepad can't be driven headless, so actual pad input is untested.
+- No console errors. Screens: `p17-controls.png`, `p17-conflict.png`, `p17-pad.png`.
