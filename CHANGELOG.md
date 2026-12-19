@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **The keeper on night watch walks his round:** at a lighthouse by night the keeper stood frozen at the top of the stair, right where you arrive, so he saw you the moment you climbed and the lamp could never be put out quietly. He now walks round the gallery, stopping at each corner to look out over the lake, and starts on the far side of the lantern room. Time your climb and you can reach the lamp while his back is turned.
 - **Clearer Ironwood woodpile messages:** the timber cruiser's tally post and woodpile cache now say plainly what you found: the sack of cash, the blocks and falls (sail changes take 40% less time) and the lumber company's IOU (a tenth off hulls and gear at the Bayfield yard and chandlery).
 - **Salvage at the gangway:** a load of lumber or brownstone carried to your ship at a hideout's pier can now be stowed at the gangway ("Stow the sawn lumber in the hold"). Before, only "Go aboard" was offered and the load vanished when you boarded. If the hold is full you're told so and keep the load; going aboard any other way stows it if there's room, or puts it back on the pile with a note saying so.
 
