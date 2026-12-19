@@ -258,6 +258,22 @@
       }
     },
     {
+      "id": "event.gale_and_the_lights",
+      "name": "A gale, and the lights",
+      "type": "opportunity",
+      "weight": 1.5,
+      "cooldownDays": 4,
+      "hours": 10,
+      "channels": ["rumor"],
+      "triggers": { "gale": true, "hours": [10, 22] },
+      "ports": ["port.bayfield", "port.washburn", "port.ashland", "port.red_cliff"],
+      "rumor": [
+        "there's a gale making up for this evening, and thank heaven for the lighthouses. Every master on the lake will be steering by those lamps tonight, and trusting them with his ship.",
+        "the glass is falling fast and the storm signal's flying at {port}. A man bound out past the Apostles tonight has nothing but the lights between him and the reef, and he'll believe whatever one he sees.",
+        "the keepers will be trimming their wicks early with this blow coming. The old lakemen say a master fooled by a light in a gale is gone before his crew can say a prayer, and that a dark one is as bad as a false one."
+      ]
+    },
+    {
       "id": "event.moon_cussing_night",
       "name": "A moon-cussing night",
       "type": "opportunity",
