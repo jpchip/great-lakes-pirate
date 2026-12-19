@@ -93,6 +93,8 @@ export interface Guard {
   readonly params: ControllerParams;
   /** The beat walked; `reroute` gives a new one (the island posse's sweep). */
   route: Route;
+  /** This guard's own floor, if the zone's grid doesn't hold it (a lighthouse gallery). */
+  readonly nav?: NavQuery | undefined;
   state: GuardState;
   /** Seconds in this state. */
   stateS: number;
@@ -376,6 +378,7 @@ export function createStealth(
       previous: { x: start.x, y, z: start.z, heading: body.heading },
       params,
       route: s.route,
+      nav: s.nav,
       state: 'patrol',
       stateS: 0,
       meter: 0,
@@ -484,7 +487,7 @@ export function createStealth(
   };
 
   const goTo = (g: Guard, to: XZ): void => {
-    g.path = world.nav.findPath(g.body.position, to);
+    g.path = (g.nav ?? world.nav).findPath(g.body.position, to);
     g.pathAt = 0;
     g.repathS = 0.6;
   };
@@ -1020,7 +1023,7 @@ export function createStealth(
         }
         if (!g.path) {
           const centre = g.searchAt ?? g.body.position;
-          const next = world.nav.randomNear(centre, 7, world.rng);
+          const next = (g.nav ?? world.nav).randomNear(centre, 7, world.rng);
           if (next) goTo(g, next);
         }
         if (walk(g, dt, g.stateS < 4)) {
