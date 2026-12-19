@@ -1,0 +1,24 @@
+import {open,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?play&debug&newrun=deckhand&seed=pt1&docked=bayfield');
+const T=id=>page.getByTestId(id);
+const txt=async id=>(await T(id).count())?(await T(id).first().innerText()).replace(/\s+/g,' '):'-';
+await page.waitForFunction(()=>'__glpContracts' in window,null,{timeout:90000});
+await page.waitForTimeout(8000);
+if(await T('intro-close').count()) await T('intro-close').click();
+const run=async(late)=>{
+ await page.evaluate(()=>window.__glpPort.open('bayfield'));await page.waitForTimeout(1000);
+ await T('port-tab-freight').click();await page.waitForTimeout(800);
+ await page.getByRole('button',{name:'Take'}).first().click();await page.waitForTimeout(1200);
+ const c=await page.evaluate(()=>window.__glpContracts.state().active.map(a=>({id:a.id,to:a.to,qty:a.qty,pay:a.payCents,dep:a.depositCents,due:a.dueAt})));
+ console.log('accepted',JSON.stringify(c),'purse',await page.evaluate(()=>window.__glpEconomy.purse()));
+ if(late) await page.evaluate(h=>window.__glpClock?.skipHours?.(h),60);
+ return c[0];
+};
+const c=await run(false);
+const dest=c.to.replace('port.','');
+await page.evaluate(()=>window.__glpPort.close());await page.waitForTimeout(500);await page.evaluate(()=>window.__glpZones.enter('zone.twin_ports'));await page.waitForTimeout(8000);console.log('ship',JSON.stringify(await page.evaluate(()=>window.__glpPort.ship())));
+console.log('dock',await page.evaluate(()=>window.__glpPort.dock('superior')));await page.waitForTimeout(30000);console.log('ship2',JSON.stringify(await page.evaluate(()=>window.__glpPort.ship())));console.log('docked',await page.evaluate(()=>window.__glpPort.docked()));
+console.log('at',dest,'| notices:',(await txt('port-notices')).slice(0,300));
+console.log('purse after',await page.evaluate(()=>window.__glpEconomy.purse()),'hold',(await txt('port-hold')).slice(0,120),'state',JSON.stringify(await page.evaluate(()=>window.__glpContracts.state().active.length)));
+await shot(page,'p18-delivery');
+console.log(errors);await browser.close();

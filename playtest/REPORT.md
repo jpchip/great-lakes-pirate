@@ -210,3 +210,13 @@ Root cause of the pass 14 finding: the night keeper's round lives on the gallery
 - "Reset keys to defaults" restores both.
 - Controller tab lists every action with defaults, many Unbound (port screen, journal, aim slots, change shot); click enters "Press a button...". A real gamepad can't be driven headless, so actual pad input is untested.
 - No console errors. Screens: `p17-controls.png`, `p17-conflict.png`, `p17-pad.png`.
+
+## Pass 18: freight contract delivery (main of 19 Dec, v0.10.19)
+
+Scripts s91, s92. No console errors. Docked at the destination pier with the real dock path.
+- **On time:** a 13 CU salted-fish contract (Bayfield to Superior, 35 h) paid $12.00 plus the $4.00 deposit back on docking, with a plain line ("Delivered 13 CU of salted fish for Hollister Fish & Packing Co.: paid $12.00 and the $4.00 deposit back."). Standing rose with the port and company. The contract cargo left the hold.
+- **Late (inside the grace window):** half pay, deposit back, and the line says "(late: half pay)". Standing with the ports and the company fell to 0.
+- **Failed (past the window):** the contract goes to failed; on docking "Handed back fresh fish ... the contract failed." The deposit is lost and standing is 0.
+- Docking at the wrong port (Duluth instead of Superior) leaves the contract active and delivers nothing, as it should.
+- **Feel:** a 13 CU, 35 h run pays $12. Superior's market pays about $2.44 a CU more for that fish, roughly $32 for the same 13 CU, so a player with the capital makes more trading than carrying contracts. The contract's edge is that the cargo is free. If contracts are meant to be the early-game earner, the pay may still be thin even after the 40% raise.
+- Debug hook note: `__glpContracts.arrive(port)` delivers without being at the port; the real dock is what to test (use `__glpPort.dock('<port>')` after entering the zone).
