@@ -1794,6 +1794,7 @@ async function boot(): Promise<void> {
     traffic,
     economy: economy.defs,
     papers,
+    notice: (text) => noticeRef.current?.(text),
     playerAt: () =>
       machine.mode === 'sailing' && !arena
         ? { zoneId: zoneData.id, ...shipPose(), lit: !lantern.runningDark() }
