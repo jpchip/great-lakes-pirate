@@ -1,0 +1,34 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?debug&tutorial=stealth');
+const T=id=>page.getByTestId(id);
+const txt=async id=>{try{return (await T(id).first().innerText({timeout:1500})).replace(/\s+/g,' ')}catch(e){return ''}};
+const cnt=()=>txt('tutorial-count');
+const ev=(f,a)=>page.evaluate(f,a);
+const log=async(l)=>console.log(l,'|',await cnt(),'| prompt:',JSON.stringify(await ev(()=>({h:window.__glpFoot.heist().prompt,t:window.__glpFoot.tools().offer,s:window.__glpFoot.state().prompt}))));
+await page.waitForFunction(()=>'__glpFoot' in window&&'__glpTutorial' in window,null,{timeout:120000});
+await page.waitForTimeout(8000);
+await page.keyboard.down('KeyC');await page.waitForTimeout(1200);await log('crouched');await page.keyboard.up('KeyC');
+await page.keyboard.press('Digit1');await page.waitForTimeout(800);await log('cosh');
+console.log('guard behind',await ev(()=>window.__glpFoot.behindGuard('watchman.hollister_warehouse',1.2)));
+await page.waitForTimeout(600);await log('behind guard');await shot(page,'p19-stealth-behind');
+await page.keyboard.press('KeyF');await page.waitForTimeout(2500);await log('after F (knock)');
+await page.keyboard.down('KeyF');await page.waitForTimeout(3500);await page.keyboard.up('KeyF');await page.waitForTimeout(800);await log('after hold F (pickup)');
+await shot(page,'p19-stealth-carry');
+await page.keyboard.press('KeyF');await page.waitForTimeout(1500);await log('F again (drop)');
+// door
+const d=await ev(()=>window.__glpFoot.heist().doors.find(d=>d.id==='hollister_warehouse.door0'));console.log('door',JSON.stringify(d));
+await ev(([x,z])=>window.__glpFoot.teleportLocal(x,z-1.5,0,0),[d.x,d.z]);await page.waitForTimeout(900);await log('at door');
+await page.keyboard.down('KeyF');await page.waitForTimeout(6000);await page.keyboard.up('KeyF');await page.waitForTimeout(1000);await log('after pick');
+await shot(page,'p19-stealth-door');
+const c=await ev(()=>window.__glpFoot.heist().containers.find(c=>c.mark==='loot.0'));
+await ev(([x,z])=>window.__glpFoot.teleportLocal(x+1.5,z,270,0),[c.x,c.z]);await page.waitForTimeout(900);await log('at crates');
+await page.keyboard.down('KeyF');await page.waitForTimeout(4000);await page.keyboard.up('KeyF');await page.waitForTimeout(1000);await log('after lift');
+await shot(page,'p19-stealth-crate');
+console.log('carrying',JSON.stringify(await ev(()=>window.__glpFoot.heist().carrying)),'stow',JSON.stringify(await ev(()=>window.__glpFoot.heist().stow)));
+const st=await ev(()=>window.__glpFoot.heist().stow);
+if(st){await ev(([x,z])=>window.__glpFoot.teleportLocal(x,z),[st.x,st.z]);await page.waitForTimeout(1000);await log('at gangway');
+await page.keyboard.press('KeyF');await page.waitForTimeout(2500);await log('after F');}
+console.log('hot cargo',JSON.stringify(await ev(()=>window.__glpFoot.heist().hot)));
+console.log('step text',await txt('tutorial-step'),'| outro?',(await txt('tutorial-outro')).slice(0,200));
+await shot(page,'p19-stealth-done');
+console.log(errors.slice(0,3));await browser.close();

@@ -1,0 +1,12 @@
+import {open,body,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?debug&tutorial=stealth');
+const T=id=>page.getByTestId(id);
+const txt=async id=>{try{return (await T(id).first().innerText({timeout:1500})).replace(/\s+/g,' ')}catch(e){return ''}};
+await page.waitForFunction(()=>'__glpFoot' in window&&'__glpTutorial' in window,null,{timeout:120000});
+await page.waitForTimeout(8000);
+console.log('body',JSON.stringify(await body(page)).slice(0,300));
+console.log('step',await txt('tutorial-step'),'| count',await txt('tutorial-count'));
+const f=await page.evaluate(()=>window.__glpFoot.state());console.log(JSON.stringify(f).slice(0,400));
+console.log('heist',JSON.stringify(await page.evaluate(()=>window.__glpFoot.heist())).slice(0,700));
+console.log('tut',JSON.stringify(await page.evaluate(()=>window.__glpTutorial.state())).slice(0,500));
+await shot(page,'p19-stealth-start');console.log(errors.slice(0,3));await browser.close();

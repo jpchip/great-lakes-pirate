@@ -1,0 +1,48 @@
+import {open,shot} from './lib.mjs';
+const {browser,page,errors}=await open('/?debug&tutorial=hideout');
+const T=id=>page.getByTestId(id);
+const txt=async id=>{try{return (await T(id).first().innerText({timeout:1500})).replace(/\s+/g,' ')}catch(e){return ''}};
+const cnt=()=>txt('tutorial-count');
+await page.waitForFunction(()=>'__glpBuild' in window&&'__glpFoot' in window,null,{timeout:120000});
+await page.waitForTimeout(8000);
+console.log('start',await cnt(),'|',(await txt('tutorial-step')).slice(0,140),'|',JSON.stringify(await page.evaluate(()=>window.__glpBuild.sites())));
+await page.keyboard.press('KeyB');await page.waitForTimeout(1500);
+console.log('after B',await cnt(),'panel',await T('build-panel').count());
+await shot(page,'p19-hideout-open');
+const pieces=await page.evaluate(()=>[...document.querySelectorAll('[data-testid^="build-piece-"],[data-testid^="build-cat-"]')].map(e=>e.dataset.testid+(e.disabled?'(off)':'')));
+console.log('palette',pieces.join(' '));
+// pick foundation via UI
+const cat=await page.evaluate(()=>[...document.querySelectorAll('[data-testid^="build-cat-"]')].map(e=>[e.dataset.testid,e.disabled]));console.log('cats',JSON.stringify(cat));
+console.log('state built/planned',await page.evaluate(()=>{const s=window.__glpBuild.state();return [s.hideout,s.built,s.planned,s.level]}));
+await T('build-cat-foundation').click();await page.waitForTimeout(300);await T('build-piece-build.foundation').click();await page.waitForTimeout(500);
+const o=await page.evaluate(()=>{const s=window.__glpBuild.sites()[0];return s});
+const toZ=(x,z)=>page.evaluate(([x,z])=>window.__glpBuild.toZone('hideout.stockton',x,z),[x,z]);
+// aim and click at site meters near the middle
+await page.evaluate(()=>{const b=window.__glpBuild;b.give({'good.lumber':120,'good.hardware':20});b.aim(20,20);});await page.waitForTimeout(500);
+console.log('ghost',JSON.stringify(await page.evaluate(()=>window.__glpBuild.state().ghosts)).slice(0,200));
+await page.evaluate(()=>window.__glpBuild.click(20,20));await page.waitForTimeout(800);
+console.log('after foundation',await cnt(),JSON.stringify(await page.evaluate(()=>{const s=window.__glpBuild.state();return [s.built,s.planned,s.message]})));
+await shot(page,'p19-hideout-found');
+await T('build-cat-storage').click();await page.waitForTimeout(300);
+await T('build-piece-build.shelving').click();await page.waitForTimeout(500);
+await page.evaluate(()=>{window.__glpBuild.aim(21,21)});await page.waitForTimeout(400);
+console.log('shelf ghost',JSON.stringify(await page.evaluate(()=>window.__glpBuild.state().ghosts)).slice(0,200));
+await page.evaluate(()=>window.__glpBuild.click(21,21));await page.waitForTimeout(800);
+console.log('after shelving',await cnt(),JSON.stringify(await page.evaluate(()=>{const s=window.__glpBuild.state();return [s.built,s.planned,s.message]})));
+console.log('build-go',await T('build-go').count(),await page.evaluate(()=>document.querySelector('[data-testid=build-go]')?.disabled));
+await T('build-go').click();await page.waitForTimeout(2500);
+console.log('after build',await cnt(),JSON.stringify(await page.evaluate(()=>{const s=window.__glpBuild.state();return [s.built,s.planned,s.message,s.gameSeconds]})));
+await shot(page,'p19-hideout-built');
+await page.keyboard.press('KeyB');await page.waitForTimeout(1200);
+console.log('after close',await cnt(),'| step',(await txt('tutorial-step')).slice(0,160));
+const sh=await page.evaluate(()=>window.__glpFoot.state());console.log('foot',JSON.stringify(sh.at),sh.prompt);
+const sp=await page.evaluate(()=>window.__glpBuild.toZone('hideout.hermit',21,23));
+await page.evaluate(([x,z])=>window.__glpFoot.teleport(x,z),[sp.x,sp.z]);await page.waitForTimeout(1200);
+console.log('near shelf prompt',(await page.evaluate(()=>window.__glpFoot.state().prompt)));
+await page.keyboard.press('KeyF');await page.waitForTimeout(1500);
+console.log('stash open?',await T('stash-panel').count()+await page.locator('[data-testid^="stash-"]').count(),'rows',await page.locator('[data-testid^="stash-"][data-testid$="-0"],[data-testid="stash-0"]').count());
+await shot(page,'p19-hideout-stash');
+if(await T('stash-0').count()){await T('stash-0').click();await page.waitForTimeout(600);console.log('panel',await T('stash-panel').count());if(await T('stash-confirm').count()){await T('stash-confirm').click();await page.waitForTimeout(1000);}}
+console.log('after stash',await cnt(),'|',(await txt('tutorial-step')).slice(0,60),'| outro',(await txt('tutorial-card')).slice(-220));
+await page.keyboard.press('Escape');await page.waitForTimeout(1200);console.log('after esc',await cnt(),'|',(await txt('tutorial-card')).slice(-260));await shot(page,'p19-hideout-done');
+console.log(errors.slice(0,3));await browser.close();
