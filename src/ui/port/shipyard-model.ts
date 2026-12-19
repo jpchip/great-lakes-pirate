@@ -166,7 +166,7 @@ export interface YardSnapshot {
   stats: HullStats;
   slots: SlotRow[];
   /** What making her sound costs here; undefined when she needs nothing this place does. */
-  repair: { totalCents: number; hours: number; affordable: boolean } | undefined;
+  repair: { totalCents: number; hours: number; affordable: boolean; hull: boolean } | undefined;
   /** At a shipyard only. */
   hulls: HullOffer[];
   upgrades: UpgradeRow[];
@@ -223,7 +223,12 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
   const q = place === 'backRoom' ? undefined : repairQuote(defs, port, ship, place);
   const repair =
     q && q.totalCents > 0
-      ? { totalCents: q.totalCents, hours: q.hours, affordable: q.totalCents <= owner.purse }
+      ? {
+          totalCents: q.totalCents,
+          hours: q.hours,
+          affordable: q.totalCents <= owner.purse,
+          hull: q.hullCents > 0,
+        }
       : undefined;
 
   const hulls: HullOffer[] =
