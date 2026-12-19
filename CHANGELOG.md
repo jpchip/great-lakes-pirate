@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Card table side stakes read clearly:** the result banner now names the captain you played the side stake against and both hands, e.g. "Side stake: you beat Hale (ace high against ace high), so both markers are yours", even when someone else took the pot.
 - **Controller hints for the helm wheel:** on a pad, the Wait, port screen, journal and repair hints named a keyboard key (Z, P, J, K) because those actions have no button of their own. They now say "L3 wheel" (hold L3 at the helm to open it), and the controller settings show the same instead of "Unbound".
 - **The keeper on night watch walks his round:** at a lighthouse by night the keeper stood frozen at the top of the stair, right where you arrive, so he saw you the moment you climbed and the lamp could never be put out quietly. He now walks round the gallery, stopping at each corner to look out over the lake, and starts on the far side of the lantern room. Time your climb and you can reach the lamp while his back is turned.
 - **Clearer Ironwood woodpile messages:** the timber cruiser's tally post and woodpile cache now say plainly what you found: the sack of cash, the blocks and falls (sail changes take 40% less time) and the lumber company's IOU (a tenth off hulls and gear at the Bayfield yard and chandlery).
