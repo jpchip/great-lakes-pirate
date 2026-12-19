@@ -13,7 +13,7 @@ const OBLIQUITY_RAD = (23.44 * Math.PI) / 180;
 const DAY_MS = 86_400_000;
 export const SYNODIC_DAYS = 29.530588853;
 /** A new moon: 1900-01-01 13:52 UTC. */
-const NEW_MOON_MS = Date.UTC(1900, 0, 1, 13, 52);
+export const NEW_MOON_MS = Date.UTC(1900, 0, 1, 13, 52);
 
 export interface SkyBody {
   /** Above the horizon, radians (negative below). */
@@ -88,4 +88,40 @@ export function moonAt(gameSeconds: number, latitude = LATITUDE_RAD): Moon {
   const declination = solarDeclination(dayOfYear(date) + phase01 * 365);
   const body = bodyAt(declination, hourAngle(gameSeconds) - phase01 * 2 * Math.PI, latitude);
   return { ...body, phase01, illumination01: (1 - Math.cos(phase01 * 2 * Math.PI)) / 2 };
+}
+
+/** How bright and how dark a night has to be to count as a full-moon night. */
+export interface FullMoonRules {
+  /** Lit fraction of the moon's disc, 0-1. */
+  minIllumination: number;
+  /** The sun is at least this far below the horizon, radians (negative). */
+  sunBelowRad: number;
+  /** The moon is at least this far above the horizon, radians. */
+  moonAboveRad: number;
+}
+
+/** Which lunation (moon cycle) the date falls in; counts up by one at each new moon. */
+export function lunation(date: Date): number {
+  return Math.floor((date.getTime() - NEW_MOON_MS) / DAY_MS / SYNODIC_DAYS);
+}
+
+/** A bright moon riding high in a dark sky: the sky half of a full-moon night. */
+export function fullMoonNight(gameSeconds: number, rules: FullMoonRules): boolean {
+  const moon = moonAt(gameSeconds);
+  if (moon.illumination01 < rules.minIllumination) return false;
+  if (moon.elevationRad < rules.moonAboveRad) return false;
+  return sunAt(gameSeconds).elevationRad <= rules.sunBelowRad;
+}
+
+/** The first full-moon night at or after `fromGameSeconds`, scanning in `stepS` steps. */
+export function nextFullMoonNight(
+  fromGameSeconds: number,
+  rules: FullMoonRules,
+  stepS = 600,
+): number | undefined {
+  const limit = fromGameSeconds + 40 * 86_400;
+  for (let t = fromGameSeconds; t < limit; t += stepS) {
+    if (fullMoonNight(t, rules)) return t;
+  }
+  return undefined;
 }

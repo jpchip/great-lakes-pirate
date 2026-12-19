@@ -50,7 +50,7 @@ function flagTexture(): THREE.CanvasTexture {
 }
 
 /** A gull: a little body and two wings in a shallow V, along x, tips at ±0.55. */
-function gullGeometry(): THREE.BufferGeometry {
+export function gullGeometry(): THREE.BufferGeometry {
   const v = [
     // Left wing, right wing (both faces drawn: the material is double-sided).
     0, 0, -0.08, -0.55, 0.12, 0.02, 0, 0, 0.1, 0, 0, -0.08, 0, 0, 0.1, 0.55, 0.12, 0.02,

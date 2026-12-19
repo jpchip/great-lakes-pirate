@@ -358,6 +358,8 @@ export function crewsIdle(
 export interface EventTalk {
   key: string;
   region: string | undefined;
+  /** Set when the talk is only in this port's saloon (`rumorAtPort`). */
+  port?: string | undefined;
   /** The lines, filled. */
   lines: string[];
   until: number;
@@ -376,6 +378,7 @@ export function eventTalk(
     out.push({
       key: a.key,
       region: a.region,
+      ...(def.rumorAtPort && a.port ? { port: a.port } : {}),
       lines: def.rumor.map((t) => fillFor(a, t)),
       until: a.until,
     });

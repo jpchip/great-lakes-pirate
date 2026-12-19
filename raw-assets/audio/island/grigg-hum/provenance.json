@@ -1,0 +1,12 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "A low wordless hum from under the water, muffled as if through a boat's hull: a wobbling closed-mouth croon that swoops high then sags low, slow wide vibrato, a little wet and bubbly. Not a word, not a tune, no speech. Natural acoustics, no music, nothing modern; the setting is an 1890s Great Lakes port. Duration about 4.0 seconds.",
+  "prompt": "A low wordless hum from under the water, muffled as if through a boat's hull: a wobbling closed-mouth croon that swoops high then sags low, slow wide vibrato, a little wet and bubbly. Not a word, not a tune, no speech. Natural acoustics, no music, nothing modern; the setting is an 1890s Great Lakes port. Duration about 4.0 seconds.",
+  "date": "2026-12-17",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "attribution": "Great Lakes Pirate contributors",
+  "modifications": []
+}

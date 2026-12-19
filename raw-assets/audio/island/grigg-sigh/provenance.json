@@ -1,0 +1,12 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic. Not a word, no speech. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "prompt": "A long wet sigh from under the water: a breathy, gurgling exhale that sags slowly down in pitch and ends in a few small bubbles, sad and a bit pathetic. Not a word, no speech. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.0 seconds.",
+  "date": "2026-12-17",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "attribution": "Great Lakes Pirate contributors",
+  "modifications": []
+}

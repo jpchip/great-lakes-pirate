@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Something stirs in the Apostles on full-moon nights.** Sailors who anchor somewhere quiet and row out may come back smelling funny, and followed by gulls.
 - **Gale talk in the saloons:** when the storm signal flies at Bayfield, Washburn, Ashland or Red Cliff, the saloons say there's a gale coming and thank heaven for the lighthouses, and that a master trusts any light he sees. It's the hint that a dark or false light will catch a ship tonight.
 - **"This way" pointer in the lessons:** the buoy or flag a lesson sends you to is now marked on screen. An arrow at the screen's edge says "This way" with the mark's name and distance when it's out of view, and a label hangs over it when it's in view. It goes away once you're there.
 

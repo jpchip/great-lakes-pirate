@@ -11,7 +11,7 @@ describe('ElevenLabs GENERATION-PROMPTS parser', () => {
   const entries = parseGenerationPrompts(markdown);
 
   it('parses sound-effect entries only (excludes musical section)', () => {
-    expect(entries).toHaveLength(138);
+    expect(entries).toHaveLength(144);
   });
 
   it('parses variant file lists', () => {

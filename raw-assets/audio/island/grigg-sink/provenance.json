@@ -1,0 +1,12 @@
+{
+  "source": "ai",
+  "tool": "ElevenLabs Sound Effects API",
+  "author": "Great Lakes Pirate contributors",
+  "reference": "A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "prompt": "A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep. Natural acoustics for the described space or distance (keep the echo or distance the description calls for), no music, nothing modern; the setting is an 1890s Great Lakes steamer-and-schooner port. Duration about 3.5 seconds.",
+  "date": "2026-12-17",
+  "license": "ElevenLabs paid plan (owned)",
+  "termsUrl": "https://elevenlabs.io/terms",
+  "attribution": "Great Lakes Pirate contributors",
+  "modifications": []
+}

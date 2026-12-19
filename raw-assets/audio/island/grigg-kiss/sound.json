@@ -1,0 +1,11 @@
+{
+  "id": "sfx.grigg.kiss",
+  "name": "grigg-kiss",
+  "description": "A single cold, slick, wet kiss on the back of a hand: a soft squelchy smooch with a little sticky pop at the end",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}

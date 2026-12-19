@@ -41,6 +41,7 @@ import { curiosSchema, discoveryStateSchema, leadsSchema } from './discovery/dis
 import { salvageStateSchema } from './salvage';
 import { rivalsStateSchema } from './rivals/rivals';
 import { legendsStateSchema } from './legends/state';
+import { odditiesStateSchema } from './oddities/state';
 
 /**
  * WorldState skeleton (plan 01 §3.1, plan 16 §5.2). Each slice is filled in by its
@@ -804,6 +805,11 @@ export const worldStateSchema = z.object({
    * and run down. Optional: absent, nothing has, so no version bump.
    */
   legends: legendsStateSchema.optional(),
+  /**
+   * Odd corners of the map (Old Grigg and the funk): how often and when he surfaced, and
+   * the funk you're carrying. Optional: absent, nothing has happened, so no version bump.
+   */
+  oddities: odditiesStateSchema.optional(),
   /**
    * Wrecking (plan 06 §6.2, plan 11 §18.4 piece I): false lights burning, ships judged at
    * them this night, ships stranded on the marks' shoals, and the investigations opened.

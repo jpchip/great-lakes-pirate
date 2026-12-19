@@ -1,0 +1,11 @@
+{
+  "id": "sfx.grigg.sink",
+  "name": "grigg-sink",
+  "description": "A big heavy shape sinking under the surface of a lake without a splash: a soft downward gurgle, a trail of bubbles rising and popping, and a faint muffled wobbling hum fading away into the deep",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}

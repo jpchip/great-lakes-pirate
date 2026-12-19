@@ -128,6 +128,8 @@ export const eventDefSchema = z.object({
   outcomes: z.array(outcomeSchema).default([]),
   /** Lines the saloons of its region tell while it stands. */
   rumor: z.array(z.string().min(1)).optional(),
+  /** The rumor is told only in the saloon of the event's own port, not its whole region. */
+  rumorAtPort: z.boolean().optional(),
   /** The papers' item. */
   paper: articleSchema.optional(),
   letter: z

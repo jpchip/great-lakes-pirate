@@ -1,0 +1,11 @@
+{
+  "id": "sfx.grigg.nip",
+  "name": "grigg-nip",
+  "description": "Thick creamy liquid glugging slowly out of a wet leather boot into a tin cup, a slosh, then one long swallow and a satisfied wet lip smack",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}

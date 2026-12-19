@@ -1,0 +1,11 @@
+{
+  "id": "sfx.grigg.surface",
+  "name": "grigg-surface",
+  "description": "Lake water bulging and letting go one huge washtub-sized bubble with a deep wet blorp, then something big and heavy rising out of the water, a long run of water streaming off it, and one wet slap",
+  "kind": "oneshot",
+  "bus": "sfx",
+  "bundles": [
+    "island-audio"
+  ],
+  "source": "source.mp3"
+}
