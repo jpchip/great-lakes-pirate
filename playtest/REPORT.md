@@ -229,3 +229,14 @@ Scripts s93-s97. No console errors. Movement near the watchman and the site used
 - **Small stealth notes:** step 1 (crouch in the shadows) is done by crouching on the start pier, which is already dark, so the "find a spot out of the lamplight" hint never matters. "Hide him in the dark" ticks the moment you put him down, wherever that is. At the end the top bar's "Report: ... up the Hollister warehouse to Apostle Islands" runs under the Settings button, and the HUD still says "They are searching" under the lesson-done card.
 - **Hideout, 6/6:** B opens build mode, the palette greys out everything but Foundation (and then Storage and Shelving, then only Build, then nothing), the foundation and shelving place, Build runs about 4 h of game time, B leaves, and the stash works at the shelving ("Open the stores"). The claim message ("Hermit Quarry is yours: your hideout's claim is staked.") is a nice touch. Screens `p19-hideout-*.png`.
 - **Hideout note:** "Stash the fish on your shelves" is satisfied by stashing anything. I stashed lumber (the first row of the hold) and the lesson finished, so a player never has to touch the fish.
+
+## Pass 20: shipyard and chandlery (main of 19 Dec, Duluth and Bayfield)
+
+Scripts s98, s99. No console errors. Cash and damage came from the `__glpShipyard` hooks; every buy, fit, remove, repair and rename was a real click. The port screen does not refresh on the hooks' own changes (damage, grant): close and reopen the port after them. In real play the screen opens fresh.
+- **Where:** Bayfield's chandlery has upgrades and mends rigging; the full yard (hulls, repair, looks, name) is a tab at Duluth only of the two.
+- **Repair (Duluth):** 40% hull and 30% rig cost $107.93 and 13 h; the purse fell by exactly that and both bars went to 100%.
+- **Fit:** improved blocks cost $44.16 and 3.0 h of game time (matches the row); the slot count goes 0/1 to 1/1 and a second rigging upgrade is greyed with the tooltip "No free slot".
+- **Remove:** pulling the blocks back out refunded $11.25 of the $44.16 (about a quarter), so fit-and-undo costs $32.91. Probably intended; worth knowing if players are meant to swap fittings freely.
+- **New hull:** the Schooner T2 shows "Pay $1,319.82" (net of the old hull) and the purse fell by exactly that; the panel then reads 12.2 kn, 45 CU and the bigger slot counts (hull 0/2, rig 0/2, instruments 0/3). The buy button is disabled with "You haven't the money." when short.
+- **Name and paint:** renaming cost $2.00 and shows in capitals ("MOONLIGHT OLE"); a hull colour cost $12.00; 26 swatches.
+- Not checked: how the new hull sails and looks at sea, and whether the 13 h repair advances the clock the same as a fit (the fit's 3.0 h did).
