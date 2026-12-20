@@ -146,7 +146,19 @@ export function UpgradeTable({
                   </span>
                 )}
               </td>
-              <td class="num hud-num">{formatCents(u.priceCents)}</td>
+              <td class="num hud-num">
+                {formatCents(u.priceCents)}
+                {u.multiplier > 1 && (
+                  <span
+                    class="port-dim"
+                    title="Gear built into the hull costs more on a bigger one"
+                    data-testid={`upgrade-mult-${u.id}`}
+                  >
+                    {' '}
+                    ×{u.multiplier}
+                  </span>
+                )}
+              </td>
               {timed && (
                 <td class="num hud-num port-dim" title="Game time in the yard">
                   {hoursText(u.hours)}

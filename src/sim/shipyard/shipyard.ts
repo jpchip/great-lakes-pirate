@@ -128,13 +128,32 @@ export function hullPriceCents(
   return Math.round(atPort(defs, port, r.priceCents ?? 0) * (1 - clampDiscount(discount)));
 }
 
+/**
+ * Gear built into the hull costs more on a bigger one: the same planking is a bigger job on a
+ * T3 (plan 10 §6). Portable gear (instruments, guns' mods, the diving suit) is the same on any
+ * hull, so it stays flat, which also keeps fit-on-a-small-hull, trade-up, take-out from paying.
+ */
+export const REFIT_MULT_BY_TIER: Readonly<Record<number, number>> = { 1: 1, 2: 2, 3: 4 };
+
+export function refitMultiplier(classId: string, upgrade: Pick<Upgrade, 'transferable'>): number {
+  if (upgrade.transferable) return 1;
+  return REFIT_MULT_BY_TIER[sailShipRecord(classId).tier ?? 1] ?? 1;
+}
+
+/** An upgrade's list price on this hull, before the port's spread or any discount. */
+export const upgradeListCents = (classId: string, upgrade: Upgrade): number =>
+  upgrade.priceCents * refitMultiplier(classId, upgrade);
+
 export function upgradePriceCents(
   defs: EconomyDefs,
   port: string,
   upgrade: Upgrade,
+  classId: string,
   discount = 0,
 ): number {
-  return Math.round(atPort(defs, port, upgrade.priceCents) * (1 - clampDiscount(discount)));
+  return Math.round(
+    atPort(defs, port, upgradeListCents(classId, upgrade)) * (1 - clampDiscount(discount)),
+  );
 }
 
 const clampDiscount = (d: number): number => Math.min(Math.max(d, 0), 0.15);
@@ -186,7 +205,11 @@ export function tradeInQuote(ship: ShipState, to: SailShipRecord): TradeInQuote 
   const staying = ship.upgrades.filter((id) => !moving.includes(id));
   const hullCents = Math.floor(TRADE_IN_HULL * (from.priceCents ?? 0) * condition01(from, ship));
   const upgradesCents = Math.floor(
-    TRADE_IN_UPGRADES * staying.reduce((sum, id) => sum + (upgradeDef(id)?.priceCents ?? 0), 0),
+    TRADE_IN_UPGRADES *
+      staying.reduce((sum, id) => {
+        const u = upgradeDef(id);
+        return sum + (u ? upgradeListCents(from.id, u) : 0);
+      }, 0),
   );
   return { hullCents, upgradesCents, totalCents: hullCents + upgradesCents, moving, staying };
 }
@@ -429,7 +452,7 @@ export function installUpgrade(
   const u = upgradeDef(upgradeId);
   if (!u) return { ok: false, reason: 'unknown' };
   if (!soldAt(u, port)) return { ok: false, reason: 'notHere' };
-  const price = upgradePriceCents(defs, port, u, discount);
+  const price = upgradePriceCents(defs, port, u, ship.classId, discount);
   const refusal = fitRefusal(owner, ship, u, source, price, fameTier);
   if (refusal) return { ok: false, reason: refusal };
   owner.purse -= price;
@@ -457,7 +480,7 @@ export function removeUpgrade(
   if (!u) return { ok: false, reason: 'unknown' };
   if (!ship.upgrades.includes(u.id)) return { ok: false, reason: 'notFitted' };
   if (!u.sources.includes(source)) return { ok: false, reason: 'notHere' };
-  const refund = Math.floor(u.priceCents * REMOVAL_REFUND);
+  const refund = Math.floor(upgradeListCents(ship.classId, u) * REMOVAL_REFUND);
   ship.upgrades = ship.upgrades.filter((id) => id !== u.id);
   owner.purse += refund;
   return {

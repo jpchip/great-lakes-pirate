@@ -403,7 +403,12 @@ The third tier, kept in 1.0 by the audit ([00 §7.2](00-master-plan.md)). Sold a
 
 **Not built:** the harbor tug tow (02 §3.6, 05 §7): in a calm she waits on the wind (Z) instead; the lumber-schooner variant (§2.1, cut list); her own sailing mix (she uses the schooners' shared sounds).
 
+## 21. Refits scale with the hull (2026-12-20)
+
+Gear built into the hull (`transferable: false`: planking, pumps, canvas, the ice bow, storm sails, hold and the like) is priced at 1x on a T1, 2x on a T2 and 4x on a T3 (`REFIT_MULT_BY_TIER`), because the same job is bigger on a bigger hull. Portable gear (instruments, gun mods, the anchor and the $600 diving suit) stays flat. Taking gear out refunds three quarters of the scaled list price, and gear left on the old hull in a trade-in counts at its scaled price, so fitting small, trading up and removing never pays. The shipyard row shows the multiplier. This gives the late game a use for money (plan 05 late-game sinks).
+
 ## Changelog
+- v0.10: Refits scale with the hull (§21).
 - v0.9: Phase 10 (§20): the T3 three-master.
 - v0.8: Phase 10 (§19): paint, canvas, pennant and name at a shipyard and a slipway; naming a new hull at purchase.
 - v0.7: Phase 9 piece K: the ice bow at the shipyard.
