@@ -6,6 +6,7 @@ import { chartFileSchema } from './chart';
 import { climateFileSchema } from './climate';
 import { ammoFileSchema, weaponsFileSchema } from './combat';
 import { contractsFileSchema } from './contracts';
+import { crewFileSchema } from './crew';
 import { cosmeticsFileSchema } from './cosmetics';
 import { itemsFileSchema, recipesFileSchema, stationsFileSchema } from './crafting';
 import { districtsFileSchema, kitFileSchema } from './districts';
@@ -70,6 +71,7 @@ export const dataFileSchemas: Readonly<Record<string, z.ZodType>> = {
   'chart-coast.json': chartFileSchema,
   'climate.json': climateFileSchema,
   'contracts.json': contractsFileSchema,
+  'crew.json': crewFileSchema,
   'crimes.json': crimesFileSchema,
   'districts.json': districtsFileSchema,
   'endings.json': endingsFileSchema,

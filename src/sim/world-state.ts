@@ -19,6 +19,8 @@ import { freshContrabandState } from './economy/smuggler';
 import { startingHideouts, syncHideouts } from './hideouts/stash';
 import { firstWeekSchema } from './character/first-week';
 import { ambitionsStateSchema } from './character/ambitions';
+import { canCrew, crewStateSchema, freeCrew } from './crew/crew';
+import { sailShipRecord } from './sailing/ships';
 import { defaultShipState } from './shipyard/shipyard';
 import {
   createLawState,
@@ -597,6 +599,13 @@ export const worldStateSchema = z.object({
     grudges: z.record(z.string(), z.number().nonnegative()).optional(),
     /** Her class, condition and upgrades (piece G); filled on load when absent. */
     ship: shipStateSchema.optional(),
+    /**
+     * The hired crew (plan 05 §28; optional from the T2). Absent on a save from before it: a
+     * T2 or T3 gets a free green crew on load. `null` is "none", chosen or paid off, and stays
+     * none. The saloons' bad name for a crew that walked off is `saloonRep`, by port.
+     */
+    crew: crewStateSchema.nullable().optional(),
+    saloonRep: z.record(z.string(), z.number()).optional(),
     /** The running lights and the oil in the lamps (Phase 5 piece B); absent until first lit. */
     lantern: lanternStateSchema.optional(),
     /**
@@ -898,6 +907,14 @@ export function parseWorldState(state: unknown): WorldState {
     if (old > 0) things['store.false_light'] = (things['store.false_light'] ?? 0) + old;
   }
   parsed.player.ship ??= defaultShipState();
+  // The crew used to come free with the hull (plan 05 §28): a T2 or T3 from before the hired
+  // crew keeps its benefits as a free green crew, paid up and fed.
+  if (
+    parsed.player.crew === undefined &&
+    canCrew(sailShipRecord(parsed.player.ship.classId).tier ?? 1)
+  ) {
+    parsed.player.crew = freeCrew(parsed.environment.clock.gameSeconds);
+  }
   parsed.stats ??= freshStats(parsed.environment.clock.gameSeconds);
   parsed.logbook ??= [];
   return parsed;
