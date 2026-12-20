@@ -46,6 +46,9 @@ export interface PortActions {
   buyStores(item: string, qty: number): string | undefined;
   /** Buys a round in the saloon for a rumor (piece K); the refusal, or undefined. */
   buyRound(): string | undefined;
+  /** Signs a crew at the saloon, or pays it off (plan 05 §28); the refusal, or undefined. */
+  hireCrew?(grade: 'green' | 'seasoned' | 'veteran'): string | undefined;
+  dismissCrew?(): string | undefined;
   /**
    * Offers a whole hot or contraband lot (a stack of the hold, by its index) to the port's
    * merchants (piece H). Always returns what came of it, in a line.
@@ -941,6 +944,52 @@ function Saloon({
             {bottle.have} of {bottle.max} aboard.
           </span>
         </p>
+      )}
+      {port.crew && port.crew.hands > 0 && (
+        <div class="port-crew" data-testid="crew-desk">
+          {port.crew.hired ? (
+            <p>
+              <span data-testid="crew-hired">
+                {port.crew.hired.name} aboard, {port.crew.hands} hands, wages{' '}
+                {formatCents(port.crew.hired.wageCents)} a day.
+              </span>{' '}
+              <button
+                type="button"
+                class="menu-button"
+                data-testid="crew-dismiss"
+                onClick={() =>
+                  setMessage(actions.dismissCrew?.() ?? 'They collect their kit and go.')
+                }
+              >
+                Pay them off
+              </button>
+            </p>
+          ) : (
+            <>
+              <p class="menu-note">
+                Your {port.crew.hands} hands are sailing short. The keeper knows who is looking for
+                a berth.
+                {port.crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
+              </p>
+              {port.crew.offers.map((o) => (
+                <p key={o.grade}>
+                  <button
+                    type="button"
+                    class="menu-button"
+                    data-testid={`crew-hire-${o.grade}`}
+                    disabled={port.purseCents + (port.stashedCents ?? 0) < o.feeCents}
+                    onClick={() =>
+                      setMessage(actions.hireCrew?.(o.grade) ?? `${o.name} signed on.`)
+                    }
+                  >
+                    Hire {o.name} ({formatCents(o.feeCents)})
+                  </button>{' '}
+                  <span class="port-dim">wages {formatCents(o.wageCents)} a day</span>
+                </p>
+              ))}
+            </>
+          )}
+        </div>
       )}
       {port.remarks?.saloon && (
         <p class="menu-note" data-testid="remark-saloon">
