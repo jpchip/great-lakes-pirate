@@ -158,6 +158,8 @@ export interface TraderOptions {
   sellShare?: number;
   /** Take freight contracts too (the contracts bot, plan 05 §5.3). */
   contracts?: TraderContracts;
+  /** Crew wages and provisions, in cents per game day, taken from the purse as time passes (plan 05 §28). */
+  upkeepCentsPerGameDay?: number;
 }
 
 interface Plan {
@@ -365,6 +367,9 @@ export function runTrader(sim: EconomySim, legs: PassageTable, o: TraderOptions)
     }
     const leg = legs(port, best.to);
     sim.advance(leg.gameSeconds);
+    captain.purse -= Math.round(
+      ((o.upkeepCentsPerGameDay ?? 0) * leg.gameSeconds) / SECONDS_PER_GAME_DAY,
+    );
     real += leg.realMinutes;
     port = best.to;
   }
