@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { EventBus } from '../src/core/events';
+import { SECONDS_PER_GAME_DAY } from '../src/core/time';
+import { attachCrew } from '../src/gameplay/crew';
+import type { GameContext, GameEvents } from '../src/modes/context';
+import { hireCrew } from '../src/sim/crew/crew';
+import { defaultShipState } from '../src/sim/shipyard/shipyard';
+import { createWorldState } from '../src/sim/world-state';
+
+/** The crew's wages, food and walking off (plan 05 §28.3). */
+
+const DAY = SECONDS_PER_GAME_DAY;
+
+const setup = (classId = 'ship.t2_schooner') => {
+  const state = createWorldState('crew-upkeep');
+  state.environment.clock.gameSeconds = 5 * DAY;
+  state.player.ship = { ...defaultShipState(), classId };
+  state.player.purse = 10_000;
+  const events = new EventBus<GameEvents>();
+  const ctx = { state, events } as unknown as GameContext;
+  const notices: string[] = [];
+  const crew = attachCrew({ ctx, notice: (t) => notices.push(t) });
+  const run = (days: number) => {
+    const steps = Math.round((days * DAY) / 600);
+    for (let i = 0; i < steps; i++) {
+      state.environment.clock.gameSeconds += 600;
+      events.emit('WorldTick', { gameSeconds: state.environment.clock.gameSeconds });
+    }
+  };
+  events.emit('WorldTick', { gameSeconds: state.environment.clock.gameSeconds });
+  return { state, crew, notices, run };
+};
+
+describe('crew upkeep', () => {
+  it('eats provisions from the lockers as days pass', () => {
+    const { state, run } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 6 * 3;
+    run(2);
+    // Six hands, two days: twelve rations, the open day still burning.
+    expect(state.player.stores['store.provisions']).toBeLessThanOrEqual(6);
+    expect(state.player.crew?.hungrySince).toBeUndefined();
+  });
+
+  it('pays the wages owed when docking, and says how much', () => {
+    const { state, crew, run } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    run(3);
+    const lines = crew.dock('port.duluth');
+    // Six green hands at 50 cents, three days.
+    expect(lines[0]).toBe('Paid the crew $9.00 in wages.');
+    expect(state.player.purse).toBe(10_000 - 900);
+  });
+
+  it('warns after a day unpaid, and the crew walks off at seven, with a bad name', () => {
+    const { state, notices, run } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    run(2);
+    expect(notices.some((n) => n.includes('wages owed'))).toBe(true);
+    run(5.2);
+    expect(state.player.crew).toBeNull();
+    expect(notices.at(-1)).toContain('A week unpaid');
+    expect(state.player.saloonRep?.['port.duluth']).toBeGreaterThan(
+      state.environment.clock.gameSeconds,
+    );
+  });
+
+  it('walks off a week after the food runs out', () => {
+    const { state, notices, run } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    for (let d = 0; d < 9; d++) {
+      state.player.crew && (state.player.crew.paidThrough = state.environment.clock.gameSeconds);
+      run(1);
+    }
+    expect(state.player.crew).toBeNull();
+    expect(notices.at(-1)).toContain('A week unfed');
+  });
+
+  it('pays a crew off with no penalty, and drops it from a hull that takes none', () => {
+    const { state, crew, run } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    crew.payOff();
+    expect(state.player.crew).toBeNull();
+    expect(state.player.saloonRep).toBeUndefined();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds);
+    state.player.ship = { ...defaultShipState() };
+    run(0.1);
+    expect(state.player.crew).toBeNull();
+  });
+});

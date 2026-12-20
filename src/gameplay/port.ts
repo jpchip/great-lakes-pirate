@@ -89,6 +89,8 @@ export interface PortControl {
 
 export interface PortControlOptions {
   ctx: GameContext;
+  /** The hired crew's upkeep (plan 05 §28): wages are paid on docking. */
+  crew?: { dock(port: string): string[] } | undefined;
   economy: GameEconomy;
   /** The freight agent (piece F); without it the screen has no freight tab. */
   contracts?: GameContracts | undefined;
@@ -470,6 +472,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     openPort = port;
     if (economy.defs.markets.has(port)) note(port);
     if (opts.contracts) notices = [...notices, ...arrivalNotices(port)];
+    if (!wasOpen && opts.crew) notices = [...notices, ...opts.crew.dock(port)];
     ctx.events.emit('PortVisited', { port });
     // The paper boy on the pier cries the edition you haven't read (piece H's shout).
     if (!wasOpen) opts.papers?.cry(port);

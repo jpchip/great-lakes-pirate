@@ -283,6 +283,7 @@ import { attachCombat, PLAYER_ID, type GameCombat } from './gameplay/combat';
 import { attachSeaLaw, type SeaLaw } from './gameplay/sea-law';
 import { attachAbandon, type Abandon } from './gameplay/abandon';
 import { attachEndings } from './gameplay/endings';
+import { attachCrew, type GameCrew } from './gameplay/crew';
 import { attachNickname } from './gameplay/nickname';
 import { noteDeed, notePlace } from './sim/news/nickname';
 import { attachBoarding, type GameBoarding } from './gameplay/boarding';
@@ -2220,9 +2221,11 @@ async function boot(): Promise<void> {
     };
     (window as unknown as { __glpJobs: typeof hook }).__glpJobs = hook;
   }
+  const crewRef: { current: GameCrew | undefined } = { current: undefined };
   const ports = attachPorts({
     ctx,
     economy,
+    crew: { dock: (port) => crewRef.current?.dock(port) ?? [] },
     journal: () => discovery.journal(),
     poker,
     jobs,
@@ -2237,6 +2240,8 @@ async function boot(): Promise<void> {
         const at = gameIce.openAgainAt(port);
         const t = state.environment.clock.gameSeconds;
         if (at === undefined || at <= t) return "The harbor's open.";
+        // Her crew is paid off for the winter, no wages and no penalty (plan 05 §28.3).
+        crewRef.current?.payOff();
         passWorldTime(at - t);
         ctx.weather.tick(state.environment.clock.gameSeconds, shipPose(), ctx.sea);
         void saveControls.saveNow();
@@ -3769,6 +3774,8 @@ async function boot(): Promise<void> {
   });
   captureRef.current = capture;
   endRef.current = endTheRun;
+  // The hired crew's wages, food and walking off (plan 05 §28.3).
+  crewRef.current = attachCrew({ ctx, notice: (text) => showNotice(text) });
   // The voluntary endings (Phase 9 piece B): Retire and Turn Lawman, each offered by letter.
   const endings = attachEndings({
     ctx,
