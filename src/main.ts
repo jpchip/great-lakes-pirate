@@ -1,4 +1,5 @@
 import { Raycaster, Vector2, Vector3 } from 'three';
+import { canCrew } from './sim/crew/crew';
 import { chartToZone, zoneToChart } from './core/coords';
 import { SECONDS_PER_GAME_DAY, dayAndHour, parseTimeWarp } from './core/time';
 import { EventBus } from './core/events';
@@ -3024,7 +3025,7 @@ async function boot(): Promise<void> {
     strongbox: (wreck) => legends.wreckHooked(wreck),
     // The hard-hat suit (Phase 10): a T2's crew pumps for long dives, a T1 captain alone.
     suit: () => hasDivingSuit(state.player.ship?.upgrades),
-    crewed: () => (sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1) >= 2,
+    crewed: () => canCrew(sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1),
   });
   salvageRef.current = salvage;
   if (import.meta.env.DEV || params.has('debug')) {
