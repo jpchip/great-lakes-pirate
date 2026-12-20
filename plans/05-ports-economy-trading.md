@@ -903,12 +903,13 @@ A game day is an hour of real sailing but only about 27 minutes of a whole run, 
 | Boarding strength | you alone | 0.85x | 1x | 1.2x |
 | Dive air | 30 min | 90 min | 90 min | 90 min |
 | Yard repair hours | 1x | 1x | 0.9x | 0.75x |
+| Hideout and slipway work time (today 0.7x on a T2 and 0.5x on a T3, from the hull) | 1x | hull factor x 1.1 | hull factor | hull factor x 0.85 |
 | Repairs at sea: each kit gives back, up to | a fifth, 80% | a fifth, 80% | a fifth, 88% | a third, 95% |
 | Lookout range | 1x | 1x | 1.15x | 1.3x, and by night |
 | Loyalty: chance a search or rival hears of smuggling | none to tell | high | low | very low, and bribes against you fail more |
 | Gale strain: speed and rigging damage with canvas up in a gale | full | 1.0x | 0.8x | 0.6x, storm sails up faster |
 
-The hull sets the hands (6 on a T2, 8 on a T3). Provisions are a new store at $0.40 a hand a game day, bought at chandleries. A T3 veteran crew costs 8 x ($1.20 + $0.40) = $12.80 a game day, a T3 seasoned crew $9.60 and a T2 green crew about $5.40. Green and seasoned hands are at every saloon, veterans only at Duluth, Superior and Ashland. Gun reload, ripple fire and hideout work speed read the same crew (plan 07, 09).
+The hull sets the hands (6 on a T2, 8 on a T3). Provisions are a new store at $0.40 a hand a game day, bought at chandleries. A T3 veteran crew costs 8 x ($1.20 + $0.40) = $12.80 a game day, a T3 seasoned crew $9.60 and a T2 green crew about $5.40. Green and seasoned hands are at every saloon, veterans only at Duluth, Superior and Ashland. Gun reload and ripple fire read the same crew (plan 07). Hideout work already runs faster with a bigger hull's hands (`CREW_FACTOR` in `src/sim/hideouts/work.ts`); a hired crew keeps that and the grade scales it, so a veteran T3 crew builds in 0.5 x 0.85 = 0.43 of the solo time, and a hull with no crew builds as a solo captain does (plan 09 §6.3).
 
 ### 28.3 Leaving, hunger and winter
 
