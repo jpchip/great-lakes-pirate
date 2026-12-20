@@ -71,7 +71,7 @@ targetSpeed (game knots) =
 | Half | 0.75 | General sailing, strong wind | |
 | Full | 1.0 | Best speed in light-to-moderate wind; risky in strong wind | |
 
-**Solo handling (T1):** sail changes are slower because one person is doing everything. That's the main "no crew" penalty, and it's felt without any crew management. Larger tiers (with an invisible crew) change sails faster.
+**Solo handling (T1):** sail changes are slower because one person is doing everything. That's the main "no crew" penalty, and it's felt without any crew management. Larger tiers change sails faster with a hired crew (05 §28); without one a T2 or T3 captain is solo too.
 
 ### 3.3 Points of sail (polar curve)
 A fore-and-aft rigged schooner points relatively well upwind and is fastest on a broad reach.
@@ -248,7 +248,7 @@ Lengths and characteristics are loosely based on Great Lakes schooners around 19
 |---|---|---|---|
 | Masts | 2 | 2–3 | 3 |
 | Length | ~65 ft | ~100 ft | ~140 ft |
-| Crew (invisible) | **0 (solo)** | ~4 | ~8 |
+| Crew (hired, optional from the T2; 05 §28) | **0 (solo)** | 6 hands | 8 hands |
 | Hull max speed (game kn) | 10.8 (8.0 before Phase 5) | 12.2 (9.0) | ~13.5 (draft, +35% like the others) |
 | Acceleration | Quick | Medium | Slow |
 | Turn rate | High | Medium | Low |
