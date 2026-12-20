@@ -407,7 +407,12 @@ The third tier, kept in 1.0 by the audit ([00 §7.2](00-master-plan.md)). Sold a
 
 Gear built into the hull (`transferable: false`: planking, pumps, canvas, the ice bow, storm sails, hold and the like) is priced at 1x on a T1, 2x on a T2 and 4x on a T3 (`REFIT_MULT_BY_TIER`), because the same job is bigger on a bigger hull. Portable gear (instruments, gun mods, the anchor and the $600 diving suit) stays flat. Taking gear out refunds three quarters of the scaled list price, and gear left on the old hull in a trade-in counts at its scaled price, so fitting small, trading up and removing never pays. The shipyard row shows the multiplier. This gives the late game a use for money (plan 05 late-game sinks).
 
+## 22. The crew (planned, 2026-12-20)
+
+Hulls no longer carry an invisible crew. From the T2 a captain may hire one (05 §28): the hull sets the hands (6 on a T2, 8 on a T3) and the grade sets what they are worth. Repairs get cheaper in yard hours with a seasoned or veteran crew (0.9x and 0.75x), and kits at sea mend more. A ship with no hired crew sails as a solo captain does. Upgrades are unchanged.
+
 ## Changelog
+- v0.11: The crew plan (§22).
 - v0.10: Refits scale with the hull (§21).
 - v0.9: Phase 10 (§20): the T3 three-master.
 - v0.8: Phase 10 (§19): paint, canvas, pennant and name at a shipyard and a slipway; naming a new hull at purchase.

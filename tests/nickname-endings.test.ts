@@ -202,12 +202,14 @@ describe('the voluntary endings (plan 12 §4.2)', () => {
       ['cottage', 1_500_000],
       ['parkpoint', 2_500_000],
     ]);
-    expect(retirement('farm').maxWantedTier).toBe(2);
-    expect(retirement('cottage').maxWantedTier).toBe(0);
-    expect(retirement('parkpoint').minFameTier).toBeGreaterThan(0);
+    // Plenty of criminals owned fine houses: every place asks the same of your name.
+    for (const r of ENDINGS.retire.retirements) {
+      expect(r.maxWantedTier, r.id).toBe(2);
+      expect(r.minFameTier, r.id).toBe(0);
+    }
   });
 
-  it('Retire needs the money for a place and no region over its Wanted tier', () => {
+  it('Retire needs the money for a place and no region over Wanted tier 2', () => {
     expect(retireEligibility(base).missing).toEqual(['wealth']);
     const rich = { ...base, wealthCents: 1_000_000, wantedTiers: [2, 0] };
     expect(retireEligibility(rich).ok).toBe(true);
@@ -215,18 +217,21 @@ describe('the voluntary endings (plan 12 §4.2)', () => {
     expect(retireEligibility({ ...rich, wantedTiers: [3] }).missing).toEqual(['wanted']);
   });
 
-  it('the cottage wants a clean record; the house wants that and Fame', () => {
-    const flush = { ...base, wealthCents: 3_000_000 };
-    expect(eligibleRetirements({ ...flush, wantedTiers: [1, 0] }).map((r) => r.id)).toEqual([
+  it('the dearer places differ only in price, and a hunted captain can buy none', () => {
+    const flush = { ...base, wealthCents: 3_000_000, wantedTiers: [2, 1] };
+    expect(eligibleRetirements(flush).map((r) => r.id)).toEqual(['farm', 'cottage', 'parkpoint']);
+    expect(eligibleRetirements({ ...flush, wealthCents: 1_600_000 }).map((r) => r.id)).toEqual([
       'farm',
+      'cottage',
     ]);
-    expect(eligibleRetirements(flush).map((r) => r.id)).toEqual(['farm', 'cottage']);
-    const known = { ...flush, fameTier: retirement('parkpoint').minFameTier };
-    expect(eligibleRetirements(known).map((r) => r.id)).toEqual(['farm', 'cottage', 'parkpoint']);
-    expect(retirementRefusal(flush, retirement('parkpoint'))).toMatch(/name known/);
-    expect(retirementRefusal({ ...flush, wantedTiers: [1] }, retirement('cottage'))).toMatch(
-      /clean record/,
+    expect(eligibleRetirements({ ...flush, wantedTiers: [3] })).toEqual([]);
+    expect(retirementRefusal({ ...flush, wantedTiers: [3] }, retirement('parkpoint'))).toMatch(
+      /law is too close/,
     );
+    expect(retirementRefusal({ ...flush, wealthCents: 100 }, retirement('parkpoint'))).toMatch(
+      /haven't the money/,
+    );
+    expect(retirementRefusal(flush, retirement('parkpoint'))).toBeUndefined();
   });
 
   it('the price comes out of the strongboxes first, then the purse, all or nothing', () => {

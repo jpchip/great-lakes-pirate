@@ -122,7 +122,7 @@ A small FSM per ship: `Transit → Alert → Flee | Fight | Surrender`.
 A resolution panel (with brief animated vignettes, not action gameplay):
 
 ```
-Your strength  = crewSize(tier) × armsFactor (small arms, swivel trained on deck)
+Your strength  = crewSize(tier; hired grade from 05 §28) × armsFactor (small arms, swivel trained on deck)
                + background perk + Fame intimidation + surprise (night/fog/drunk crew)
 Their defense  = crew × armsFactor × moraleFactor × guardBonus (payroll guards only)
 ```
@@ -346,7 +346,7 @@ Eight pieces, each sized to be one thread. Three can start at once (A, C and E).
 
 ### 14.5 Smaller calls assumed (Jared can override)
 
-- **The crew is implied by the tier.** The T1 is you alone; the T2 carries six hands for the boarding check and the broadside's reload. Hiring and paying a crew waits for plan 12.
+- **The crew is implied by the tier** (as built). The T1 is you alone; the T2 carries six hands for the boarding check and the broadside's reload. **Planned 2026-12-20:** the hands are hired and optional from the T2 (05 §28): boarding strength is x0.85 green, x1 seasoned and x1.2 veteran, and a ship with no crew boards alone like the T1.
 - **The T1 isn't armed at the start.** A new run has small arms only; the bow swivel is the first purchase at the shady shipwright, with no Fame gate, and cannon need Known (Fame tier 2). Backgrounds whose perks said "from phase 6" (the Ex-Navy's accuracy) start working.
 - **Ammo is cargo** in the hold's capacity units, as §2.2 says; running dry is the limit.
 - **Every target class is unarmed** in Phase 6 (companies never arm their ships, 05 §8.2), so the only ship that shoots back is the *Morrill*. Fight in §5.2 means a steamer turning to ram, which collisions turn into a shove.

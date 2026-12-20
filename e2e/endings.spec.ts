@@ -73,7 +73,7 @@ test('the papers name you, the land agent retires you, and the Hall keeps you', 
   const letter = page.getByTestId('harbor-letter').filter({ hasText: 'Coming ashore' });
   await letter.locator('summary').click();
   await expect(letter).toContainText('Peshtigo');
-  // The grand house needs a clean name and Fame; the farm is only $10,000.
+  // The Park Point house is $25,000 and he has about $11,000; the farm is $10,000.
   await expect(letter.getByTestId('letter-choice-retire_parkpoint')).toBeDisabled();
   await letter.getByTestId('letter-choice-retire_farm').click();
 

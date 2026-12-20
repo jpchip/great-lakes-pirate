@@ -170,7 +170,7 @@ Furniture (tables, chairs, chests, rugs), period items (stove, hand pump, oil la
 ### 6.3 Construction time
 - **Blueprint placement is instant and free** (ghost pieces).
 - **Construction** consumes materials and **game time**. Pressing "**Build**" runs a work session: the clock advances (like sleeping) by the total build time, scaled by:
-  - **Crew** (decided invisible crew): T2 and T3 crews help at the hideout, so building is faster. Solo T1 builds slowest. The crew matters, with no management.
+  - **Crew** (invisible crew as built; **planned 2026-12-20:** a hired, optional crew, 05 §28): T2 and T3 crews help at the hideout, so building is faster. Solo T1 builds slowest, and a T2 or T3 with no hired crew builds as a solo captain does. A crew paid off for winter does no work.
   - Season (winter work is slower).
 - Partial builds are allowed (build what materials allow, leave the rest as blueprint).
 - Deconstruct refunds **75%** of materials (draft).

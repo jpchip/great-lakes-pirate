@@ -102,13 +102,13 @@ Perks are modest. They shape the early game and playstyle but never decide a run
 
 ### 4.2 Voluntary endings (decided)
 There's no win condition, but a run can end on your terms:
-- **Retire:** a land agent's letter offers three properties, each with a price you pay in cash, taken from your hideouts' strongboxes first and then your purse (the saloon was dropped: a saloon is still work). The grander ones ask a cleaner name:
+- **Retire:** a land agent's letter offers three properties, each with a price you pay in cash, taken from your hideouts' strongboxes first and then your purse (the saloon was dropped: a saloon is still work). Every place asks the same of your name (no region hunting you) and only the price differs: plenty of criminals owned fine houses.
 
   | Place | Price | You need |
   |---|---|---|
   | A farm at Peshtigo | $10,000 | No region above Wanted tier 2 |
-  | A summer cottage on Madeline Island | $15,000 | A clean record (Wanted tier 0 everywhere) |
-  | A house on Park Point, Duluth | $25,000 | A clean record and Fame "Known" |
+  | A summer cottage on Madeline Island | $15,000 | The same |
+  | A house on Park Point, Duluth | $25,000 | The same |
 
   The letter goes out once any of them can be bought, and the check is made again when you answer, since Wanted can rise during the letter's 72 hours; a place you can't take is greyed with the reason. Epilogue newspaper plus run summary. An old save's saloon or cabin prints the farm page. (Retirement prices are the first of the late-game money sinks, 2026-12.)
 - **Turn Lawman** (Seavey homage; he later became a US Marshal): offered when **Fame is high, every region is at Wanted tier ≤ 1, and Standing is good**. You accept a deputy marshal's badge. The epilogue headline is ironic. The run ends.
@@ -313,8 +313,13 @@ All resolved.
 
 ---
 
+## 14. The crew, in progression terms (planned, 2026-12-20)
+
+Crew is a way to spend money from the T2 on, and a veteran crew is worth about a day's income to sign. It is sized so wages and provisions cost about 12% of late income (about $13 a game day at the T3), which moves an explorer's retirement from about hour 35 to about hour 38. See [05 §28](05-ports-economy-trading.md).
+
 ## Changelog
-- v0.13: Priced retirements (§4.2): a farm, a Madeline Island cottage and a Park Point house, each with a price and a Wanted (and Fame) bar; the saloon dropped.
+- v0.15: Priced retirements (§4.2): a farm, a Madeline Island cottage and a Park Point house, each with a price; the saloon dropped.
+- v0.14: Crew in progression terms (§14).
 - v0.12: The nickname (§6.3), the voluntary endings (§4.2) and the Hall of Captains (§9) built as Phase 9 piece B ([11 §18.9](11-exploration-islands-secrets.md)).
 - v0.11: §11's Phase 8 row is Ambitions only; the event system and letters move to Phase 9, matching the master plan (09 §16.6 decision 1).
 - v0.10: Ambitions as built (§4.1; Phase 8 piece H): 14 goals, pinning up to three on the HUD, themed marks in the ledger, rewards and the papers' stories.

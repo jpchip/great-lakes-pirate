@@ -33,7 +33,7 @@
         "place": "a summer cottage on Madeline Island",
         "paper": "bayfield",
         "costCents": 1500000,
-        "maxWantedTier": 0,
+        "maxWantedTier": 2,
         "minFameTier": 0,
         "page": {
           "headline": "{NAME} TAKES A COTTAGE ON MADELINE ISLAND",
@@ -57,8 +57,8 @@
         "place": "a house on Park Point, Duluth",
         "paper": "duluth",
         "costCents": 2500000,
-        "maxWantedTier": 0,
-        "minFameTier": 2,
+        "maxWantedTier": 2,
+        "minFameTier": 0,
         "page": {
           "headline": "{NAME} BUYS A HOUSE ON PARK POINT",
           "deck": "The Master of the {ship}, Well Known on the Lake, Is Now a Householder on the Sand Spit by the Canal",

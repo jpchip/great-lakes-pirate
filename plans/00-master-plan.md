@@ -85,7 +85,7 @@ Each of these gets its own plan doc. Summaries capture decisions plus remaining 
 - **Weather impacts sailing:** storms (heavy waves, hull stress, reduced control), fog (visibility), calm (slow), ice (blocked or damaging in winter).
 - Ship stats: speed, turning, hull HP, cargo capacity, firepower, stealth/visibility.
 - Damage, sinking and repair.
-- **Crew model:** no crew management, ever.
+- **Crew model:** no crew management, ever. **Reversed 2026-12-20:** the T2 and T3 now take an optional hired crew (grades, wages, provisions; [05 §28](05-ports-economy-trading.md)).
   - **Start:** truly solo, aboard a **small schooner** (a two-masted, one-person arcade abstraction).
   - **Upgrades:** buying larger schooners or hull upgrades brings an **invisible crew** that is implied by the ship (it unlocks more sails, cannons and cargo). It is never hired, paid or managed.
   - Crew size is a hidden **ship stat** that matters for boarding (see §4.6). Solo, you can only loot ships that have already surrendered.
@@ -362,7 +362,7 @@ All planned documents are drafted and their open questions answered. Next:
 | 2026-10-20 | Start region/MVP: western Lake Superior (Apostle Islands, Duluth, Ashland, etc.). |
 | 2026-10-20 | Arcade sailing; the weather system impacts sailing. |
 | 2026-10-20 | Port stealth uses compact "docks district" scenes, not full towns. |
-| 2026-10-20 | No crew system. |
+| 2026-10-20 | No crew system. (Reversed 2026-12-20: an optional hired crew from the T2, see below.) |
 | 2026-10-20 | Violence is optional (killing/sinking allowed) and greatly increases heat. |
 | 2026-10-20 | Fame and Wanted are separate meters. |
 | 2026-10-20 | A legit trading-only path is supported but harder. |
@@ -388,6 +388,7 @@ All planned documents are drafted and their open questions answered. Next:
 | 2026-10-20 | ~~No AI 3D tool yet~~ (superseded 2026-10-22: Meshy). |
 | 2026-10-21 | Islands are fully walkable; the mainland is not (docks districts only). |
 | 2026-10-21 | Boarding is an intimidate-or-fight check driven by crew size; solo players can only loot ships that already surrendered. |
+| 2026-12-20 | A hired crew is optional from the T2: green, seasoned or veteran, paid wages and provisions, who leave if unpaid or unfed; the benefits are small enough to skip. Replaces the invisible crew ([05 §28](05-ports-economy-trading.md)). |
 | 2026-10-21 | Weapons: broadside cannons, a swivel gun, rifles/pistols; vary by ship type and are upgradable. |
 | 2026-10-21 | Execution only at the top Wanted level. |
 | 2026-10-21 | Jailbreak and bail are both options. |
