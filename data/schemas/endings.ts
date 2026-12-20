@@ -3,8 +3,8 @@ import { idOf } from './common';
 
 /**
  * The voluntary endings (plan 12 §4.2, §9; plan 11 §18.4 piece B; `endings.json`). There's
- * no win, but a run can end on your terms: **Retire** (money enough and no region hunting
- * you) to one of three places, or **Turn Lawman** (famous, wanted nowhere to speak of, and
+ * no win, but a run can end on your terms: **Retire** (the money for a property and no region hunting
+ * you, the grander ones asking a cleaner name) to one of three places, or **Turn Lawman** (famous, wanted nowhere to speak of, and
  * in good standing) with a deputy marshal's badge. Each is offered by a letter at the
  * harbor masters' (a sandbox event in `events.json` with `draw: false`), whose choices
  * name the ending; the run ends with its front page and epilogue.
@@ -35,6 +35,12 @@ const retirementSchema = z.object({
   place: z.string().min(1),
   /** Which paper prints it: the Duluth daily, the Bayfield weekly, or by your Fame. */
   paper: z.enum(['duluth', 'bayfield', 'fame']).default('fame'),
+  /** What the property costs, cents: taken from your strongboxes first, then your purse. */
+  costCents: z.number().int().positive(),
+  /** No region may be above this Wanted tier. */
+  maxWantedTier: z.number().int().min(0),
+  /** Fame tier at least this, for the grander places. */
+  minFameTier: z.number().int().min(0).default(0),
   page: pageSchema,
 });
 export type RetirementDef = z.infer<typeof retirementSchema>;
@@ -43,10 +49,6 @@ export const endingsFileSchema = z.object({
   /** Game hours between looks at whether an offer is due. */
   checkHours: z.number().positive(),
   retire: z.object({
-    /** Cash aboard and stashed in your hideouts, cents. */
-    wealthCents: z.number().int().positive(),
-    /** No region may be above this Wanted tier. */
-    maxWantedTier: z.number().int().min(0),
     /** The offer's event. */
     event: idOf('event'),
     retirements: z.array(retirementSchema).min(1),

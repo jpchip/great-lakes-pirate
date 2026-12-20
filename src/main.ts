@@ -1872,10 +1872,13 @@ async function boot(): Promise<void> {
   // or on docking as a scene on paper, and letters at the harbor master's.
   let contextBeforeScene: InputContext = 'sailing';
   let sceneUp = false;
+  const endingsRulesRef: { current: ReturnType<typeof attachEndings>['choiceRules'] | undefined } =
+    { current: undefined };
   const sandboxEvents = attachEvents({
     ctx,
     law: law.defs,
     economy: economy.defs,
+    choiceRules: () => endingsRulesRef.current,
     papers,
     traffic,
     gale: (port) => papers.signal(port) !== undefined,
@@ -3772,9 +3775,10 @@ async function boot(): Promise<void> {
     events: sandboxEvents,
     end: (cause, detail) => void endTheRun(cause, detail),
   });
+  endingsRulesRef.current = endings.choiceRules;
   if (import.meta.env.DEV || params.has('debug')) {
     // `__glpEndings.eligibility('retire')` says what's missing; `.offer('lawman', true)`
-    // sends the letter now; `.end('retired', 'cabin')` ends the run with that page.
+    // sends the letter now; `.end('retired', 'cottage')` ends the run with that page.
     const hook = {
       eligibility: (kind: 'retire' | 'lawman') => endings.eligibility(kind),
       offer: (kind: 'retire' | 'lawman', force = false) => endings.offer(kind, force),

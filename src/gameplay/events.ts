@@ -61,6 +61,8 @@ export interface EventChoiceView {
   /** "$40.00", for a choice that costs. */
   costText: string | undefined;
   affordable: boolean;
+  /** Why it can't be taken now, for a choice with its own rules (a retirement's price). */
+  refusal?: string | undefined;
 }
 
 /** A chart meeting or a scene on docking, on paper. */
@@ -134,6 +136,17 @@ export interface EventsOptions {
   wreckingNight?: EventWorld['wreckingNight'];
   /** Under way on a voyage on the chart, with nothing else in front of it. */
   onVoyage(): boolean;
+  /**
+   * Choices with rules of their own (Phase 9 piece B's retirements: a price from several
+   * purses, and a Wanted or Fame bar). `gate` returns why a choice can't be taken now; `cost`
+   * is a price the caller takes itself, shown beside the choice.
+   */
+  choiceRules?: () =>
+    | {
+        gate(event: string, choice: string): string | undefined;
+        cost(event: string, choice: string): number | undefined;
+      }
+    | undefined;
   /** Shows a scene (or puts it away); `open` changes when one opens or closes. */
   showScene(scene: EventSceneView | undefined): void;
   onSceneOpen(open: boolean): void;
@@ -223,12 +236,21 @@ export function attachEvents(opts: EventsOptions): GameEvents {
   const fill = (ev: ActiveEvent, t: string): string => fillText(t, values(ev));
 
   const choiceViews = (def: EventDef): EventChoiceView[] =>
-    (def.choices ?? []).map((c) => ({
-      id: c.id,
-      label: c.label,
-      costText: c.costCents ? formatCents(c.costCents, true) : undefined,
-      affordable: !c.costCents || ctx.state.player.purse >= c.costCents,
-    }));
+    (def.choices ?? []).map((c) => {
+      const rules = opts.choiceRules?.();
+      const own = rules?.cost(def.id, c.id);
+      const refusal = rules?.gate(def.id, c.id);
+      const cost = own ?? c.costCents;
+      return {
+        id: c.id,
+        label: c.label,
+        costText: cost ? formatCents(cost, true) : undefined,
+        affordable:
+          refusal === undefined &&
+          (own !== undefined || !c.costCents || ctx.state.player.purse >= c.costCents),
+        refusal,
+      };
+    });
 
   // ---- outcomes
 
@@ -415,6 +437,8 @@ export function attachEvents(opts: EventsOptions): GameEvents {
     if (!def || !c) return 'No such answer.';
     if (ev.chosen) return 'That is settled already.';
     if (c.costCents && ctx.state.player.purse < c.costCents) return "You haven't the money.";
+    const refusal = opts.choiceRules?.()?.gate(ev.id, c.id);
+    if (refusal) return `${refusal}.`;
     resolve(ev, c);
     return c;
   };

@@ -1,8 +1,6 @@
 {
   "checkHours": 6,
   "retire": {
-    "wealthCents": 1000000,
-    "maxWantedTier": 2,
     "event": "event.retirement_offer",
     "retirements": [
       {
@@ -24,48 +22,57 @@
           ],
           "epitaph": "Retired to a farm at Peshtigo",
           "ending": "Retired to a farm at Peshtigo"
-        }
+        },
+        "costCents": 1000000,
+        "maxWantedTier": 2,
+        "minFameTier": 0
       },
       {
-        "id": "saloon",
-        "choice": "retire_saloon",
-        "place": "a saloon on St. Croix Avenue, Duluth",
-        "paper": "duluth",
-        "page": {
-          "headline": "{NAME} OPENS A SALOON",
-          "deck": "The Master of the {ship} Takes Over a Bar on St. Croix Avenue; the Police Say They Will Be Watching",
-          "body": [
-            "{Called} lately of the schooner {ship}, has bought the license, the fixtures and the goodwill of a saloon on St. Croix Avenue, and opened the doors Saturday night to a crowd of sailors, ore punchers and the merely curious.",
-            "The house pours bonded whiskey only, the new proprietor insists. The Chief of Police, informed of the sale, said his men would be looking in.",
-            "The {ship} lies at the slip with a notice of sale nailed to her mainmast. In {weeks} the captain made a name on the lake. Behind a bar, that name is good for business."
-          ],
-          "epilogue": [
-            "The saloon on St. Croix Avenue did a roaring trade. Sailors came from every port on the lake to drink where {name} poured, and to hear the stories, a few of them true.",
-            "There was a back room, of course. Nobody ever proved what went on in it."
-          ],
-          "epitaph": "Kept a saloon on St. Croix Avenue, Duluth",
-          "ending": "Retired to a saloon in Duluth"
-        }
-      },
-      {
-        "id": "cabin",
-        "choice": "retire_cabin",
-        "place": "a fisherman's cabin on Sand Island",
+        "id": "cottage",
+        "choice": "retire_cottage",
+        "place": "a summer cottage on Madeline Island",
         "paper": "bayfield",
+        "costCents": 1500000,
+        "maxWantedTier": 0,
+        "minFameTier": 0,
         "page": {
-          "headline": "{NAME} GONE TO THE ISLANDS",
-          "deck": "A Fisherman's Cabin on Sand Island, and the Schooner {ship} Laid Up for Good",
+          "headline": "{NAME} TAKES A COTTAGE ON MADELINE ISLAND",
+          "deck": "The Master of the Schooner {ship} Buys a Summer Cottage at La Pointe and Lays Up for Good",
           "body": [
-            "{Called} master of the schooner {ship}, has given up the lake for a smaller piece of it. The captain has bought a cabin, a net house and a dock on Sand Island, among the Norwegian fishing families there, and means to set nets and mind nobody's business.",
-            "The islanders are said to have received their new neighbor politely. Nobody on Sand Island asks a great many questions; it is that kind of place.",
-            "In {weeks} on the lake the captain came to know every reef and anchorage in the Apostles. It seems the captain means to stay among them."
+            "{Called} master of the schooner {ship}, has come ashore on Madeline Island. The captain has bought a summer cottage above the beach at La Pointe, with a porch, a stone chimney and a dock of its own, from a Chicago family that found the winters long.",
+            "The Bayfield ferry reports the new owner kept to the rail the whole crossing and looked at the water like an acquaintance. Nobody at the landing asked a great many questions, and it is that kind of island.",
+            "In {weeks} on the lake the captain earned {earned}. The {ship} is laid up at the dock, and the cottage, it is said, is paid for."
           ],
           "epilogue": [
-            "The captain kept to the island the rest of a long life, fishing herring in the fall and lake trout in the spring, and was a good neighbor to anyone who needed a boat in a blow.",
-            "Children on Sand Island grew up on the captain's stories, and the old folks told them not to believe a word."
+            "The captain kept the cottage the rest of a long life, wintering on the island when the Chicago people had gone, and was known to every ferryman and every child on the beach.",
+            "On calm evenings the captain sat on the porch and watched the lake traffic go by, and could name every hull by her lights."
           ],
-          "epitaph": "Went to ground on Sand Island",
-          "ending": "Retired to a cabin on Sand Island"
+          "epitaph": "Retired to a cottage on Madeline Island",
+          "ending": "Retired to a cottage on Madeline Island"
+        }
+      },
+      {
+        "id": "parkpoint",
+        "choice": "retire_parkpoint",
+        "place": "a house on Park Point, Duluth",
+        "paper": "duluth",
+        "costCents": 2500000,
+        "maxWantedTier": 0,
+        "minFameTier": 2,
+        "page": {
+          "headline": "{NAME} BUYS A HOUSE ON PARK POINT",
+          "deck": "The Master of the {ship}, Well Known on the Lake, Is Now a Householder on the Sand Spit by the Canal",
+          "body": [
+            "{Called} lately of the schooner {ship}, has bought a house on Park Point, the long sand spit at the Duluth ship canal, where the best of the shipping families have built their summer places and a few their year-round ones.",
+            "The captain's name is known from one end of the lake to the other, and the Park Point neighbors are said to be pleased and a little afraid. The house has a view of every vessel that enters the harbor.",
+            "In {weeks} the captain earned {earned}, and has now laid up the {ship} within sight of the canal piers."
+          ],
+          "epilogue": [
+            "The house on Park Point became a landmark of a kind. Captains put in at Duluth to call on {name}, and left with their stories improved.",
+            "Each time the whistles blew for the canal the captain went out onto the porch to see who it was."
+          ],
+          "epitaph": "Retired to a house on Park Point, Duluth",
+          "ending": "Retired to Park Point, Duluth"
         }
       }
     ]
@@ -73,7 +80,10 @@
   "lawman": {
     "minFameTier": 3,
     "maxWantedTier": 1,
-    "standing": { "min": 60, "ports": 2 },
+    "standing": {
+      "min": 60,
+      "ports": 2
+    },
     "event": "event.lawman_offer",
     "choice": "accept",
     "paper": "duluth",

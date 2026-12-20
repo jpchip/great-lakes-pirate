@@ -98,10 +98,14 @@ function Letters({
                   class={`menu-button${i === 0 ? ' primary' : ''}`}
                   data-testid={`letter-choice-${c.id}`}
                   disabled={!c.affordable}
+                  title={c.affordable ? undefined : c.refusal}
                   onClick={() => setMessage(actions.answerLetter?.(l.key, c.id))}
                 >
                   {c.label}
                   {c.costText && <span class="choice-cost"> ({c.costText})</span>}
+                  {!c.affordable && c.refusal && (
+                    <span class="choice-refusal port-dim"> {c.refusal}</span>
+                  )}
                 </button>
               ))}
             </div>

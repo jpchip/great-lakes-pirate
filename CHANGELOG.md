@@ -21,6 +21,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Retiring costs money, and the grand places want a clean name:** the land agent now offers a farm at Peshtigo ($10,000), a summer cottage on Madeline Island ($15,000, clean record) and a house on Park Point in Duluth ($25,000, clean record and Fame "Known"). The price comes out of your strongboxes first, then your purse, and a place you can't take is greyed with the reason. The saloon in Duluth is gone: a saloon is still work.
 - **Refits cost more on bigger hulls:** gear built into the hull (planking, pumps, canvas, storm sails, an expanded hold and so on) costs 2x on a T2 and 4x on a T3, and the shipyard shows the multiplier. Portable gear and the diving suit keep their price.
 - **Taking gear out refunds more:** removing an upgrade at a shipyard or chandlery now gives back three quarters of its list price (it was a quarter), so trying something and changing your mind costs far less.
 - **Chandlers patch hulls:** every port with a chandlery (Bayfield, Washburn, Two Harbors and the yard towns) can now repair the hull as well as the rigging, at a third over the yard's price. Hull work takes the same hours as at a yard; rigging is still mended while you wait. New hulls are still sold only at Duluth, Superior and Ashland.

@@ -4,10 +4,13 @@ import { eventDef } from '../sim/events/events';
 import { stashedCash } from '../sim/hideouts/stash';
 import { fameTier, wantedTier, type LawDefs } from '../sim/law/defs';
 import {
+  chargeRetirement,
   ENDINGS,
   eligibility,
   endingForChoice,
   offerEvent,
+  retirementForChoice,
+  retirementRefusal,
   type Eligibility,
   type EndingKind,
   type EndingWorld,
@@ -28,6 +31,14 @@ export interface GameEndings {
   /** Offers it now if it's due (or `force`d, the dev hook): true when the letter went out. */
   offer(kind: EndingKind, force?: boolean): boolean;
   check(): void;
+  /**
+   * The letter's rules for the retirements, which cost more than the purse's say-so: a refusal
+   * for a choice you can't take now, and what it costs (the events system passes both on).
+   */
+  choiceRules: {
+    gate(event: string, choice: string): string | undefined;
+    cost(event: string, choice: string): number | undefined;
+  };
   dispose(): void;
 }
 
@@ -44,8 +55,8 @@ export function attachEndings(opts: EndingsOptions): GameEndings {
   const world = (): EndingWorld => {
     const s = ctx.state;
     return {
-      // Counted as the wealth Ambitions count it: cash in your hideouts' strongboxes.
-      wealthCents: stashedCash(s.hideouts),
+      // What the letter calls your wealth: the purse and every hideout's strongbox.
+      wealthCents: s.player.purse + stashedCash(s.hideouts),
       fameTier: fameTier(opts.law, s.fame.value),
       wantedTiers: Object.values(s.wanted).map((w) => wantedTier(opts.law, w.heat)),
       standing: s.player.standing ?? {},
@@ -82,6 +93,15 @@ export function attachEndings(opts: EndingsOptions): GameEndings {
     if (!e.choice) return;
     const ending = endingForChoice(e.id, e.choice);
     if (!ending) return;
+    if (ending.kind === 'retired') {
+      // The price is taken as the answer is given; the letter's gate has already checked it.
+      const paid = chargeRetirement(
+        ctx.state.player,
+        ctx.state.hideouts,
+        ending.retirement.costCents,
+      );
+      if (!paid) return;
+    }
     // After the harbor master's tab has taken the answer.
     queueMicrotask(() =>
       ending.kind === 'lawman'
@@ -94,6 +114,13 @@ export function attachEndings(opts: EndingsOptions): GameEndings {
     eligibility: (kind) => eligibility(kind, world()),
     offer,
     check,
+    choiceRules: {
+      gate(event, choice) {
+        const r = retirementForChoice(event, choice);
+        return r ? retirementRefusal(world(), r) : undefined;
+      },
+      cost: (event, choice) => retirementForChoice(event, choice)?.costCents,
+    },
     dispose() {
       offTick();
       offResolved();
