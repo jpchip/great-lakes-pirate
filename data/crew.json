@@ -1,0 +1,70 @@
+{
+  "provisionsStore": "store.provisions",
+  "hands": { "2": 6, "3": 8 },
+  "leaveAfterDays": 7,
+  "warnAfterDays": 1,
+  "rehireRepDays": 3,
+  "rehireRepMultiplier": 1.5,
+  "startingRationDays": 3,
+  "retainerShare": 0.25,
+  "veteranPorts": ["port.duluth", "port.superior", "port.ashland"],
+  "solo": {
+    "sailChangeMul": 2,
+    "boardingMul": 1,
+    "diveAirMin": 30,
+    "yardRepairHoursMul": 1,
+    "kitShare": 0.2,
+    "kitCap": 0.8,
+    "lookoutMul": 1,
+    "leakChance": 0,
+    "galeStrainMul": 1,
+    "workTimeMul": 1
+  },
+  "grades": {
+    "green": {
+      "name": "Green hands",
+      "wagePerHandCents": 50,
+      "signingFeeCents": 1000,
+      "sailChangeMul": 1.15,
+      "boardingMul": 0.85,
+      "diveAirMin": 90,
+      "yardRepairHoursMul": 1,
+      "kitShare": 0.2,
+      "kitCap": 0.8,
+      "lookoutMul": 1,
+      "leakChance": 0.6,
+      "galeStrainMul": 1,
+      "workTimeMul": 1.1
+    },
+    "seasoned": {
+      "name": "Seasoned hands",
+      "wagePerHandCents": 80,
+      "signingFeeCents": 4000,
+      "sailChangeMul": 1,
+      "boardingMul": 1,
+      "diveAirMin": 90,
+      "yardRepairHoursMul": 0.9,
+      "kitShare": 0.2,
+      "kitCap": 0.88,
+      "lookoutMul": 1.15,
+      "leakChance": 0.25,
+      "galeStrainMul": 0.8,
+      "workTimeMul": 1
+    },
+    "veteran": {
+      "name": "Veteran hands",
+      "wagePerHandCents": 120,
+      "signingFeeCents": 10000,
+      "sailChangeMul": 0.85,
+      "boardingMul": 1.2,
+      "diveAirMin": 90,
+      "yardRepairHoursMul": 0.75,
+      "kitShare": 0.33,
+      "kitCap": 0.95,
+      "lookoutMul": 1.3,
+      "leakChance": 0.05,
+      "galeStrainMul": 0.6,
+      "workTimeMul": 0.85
+    }
+  }
+}
