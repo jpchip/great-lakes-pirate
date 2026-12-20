@@ -61,7 +61,7 @@ export function EventScene({
                 class={`menu-button${i === 0 ? ' primary' : ''}`}
                 data-testid={`event-choice-${c.id}`}
                 disabled={!c.affordable}
-                title={c.affordable ? undefined : "You haven't the money"}
+                title={c.affordable ? undefined : (c.refusal ?? "You haven't the money")}
                 onClick={() => actions.choose(c.id)}
               >
                 {c.label}

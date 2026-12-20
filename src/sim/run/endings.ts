@@ -11,9 +11,10 @@ import {
  * Lawman, and which letter choice takes which. Both are offered by a letter at the harbor
  * masters' (`gameplay/endings.ts` fires it); the pages are built by `run-end.ts`.
  *
- * - **Retire:** cash in your hideouts' strongboxes at least `retire.wealthCents` (the same
- *   measure as the wealth Ambitions), and no region above
- *   `retire.maxWantedTier` (tier 3, Hunted, and up rules it out). Three retirements.
+ * - **Retire:** one of three properties, each with its price, the Wanted tier no region may
+ *   exceed, and for the grandest a Fame tier (a farm, a cottage on Madeline Island, a house on
+ *   Park Point). The money is your purse plus your hideouts' strongboxes, the figure the
+ *   letter quotes; the price is taken from the strongboxes first, then the purse.
  * - **Turn Lawman:** Fame tier at least `lawman.minFameTier`, every region at
  *   `lawman.maxWantedTier` or below, and Standing of `standing.min` in `standing.ports` ports.
  */
@@ -24,7 +25,7 @@ export type EndingKind = 'retire' | 'lawman';
 
 /** What the offers read of the run. */
 export interface EndingWorld {
-  /** Cash aboard and in every hideout's strongbox, cents. */
+  /** Cash aboard (the purse) and in every hideout's strongbox, cents. */
   wealthCents: number;
   fameTier: number;
   /** Each region's Wanted tier. */
@@ -39,12 +40,71 @@ export interface Eligibility {
   missing: string[];
 }
 
-export function retireEligibility(world: EndingWorld, defs: EndingsFile = ENDINGS): Eligibility {
-  const r = defs.retire;
+/** Whether you can buy one retirement now, and what stands in the way if not. */
+export function retirementEligibility(world: EndingWorld, r: RetirementDef): Eligibility {
   const missing: string[] = [];
-  if (world.wealthCents < r.wealthCents) missing.push('wealth');
+  if (world.wealthCents < r.costCents) missing.push('wealth');
   if (world.wantedTiers.some((t) => t > r.maxWantedTier)) missing.push('wanted');
+  if (world.fameTier < r.minFameTier) missing.push('fame');
   return { ok: missing.length === 0, missing };
+}
+
+/** The retirements you can buy now. */
+export function eligibleRetirements(
+  world: EndingWorld,
+  defs: EndingsFile = ENDINGS,
+): RetirementDef[] {
+  return defs.retire.retirements.filter((r) => retirementEligibility(world, r).ok);
+}
+
+/** The letter goes out once any retirement can be bought; otherwise the cheapest one's gaps. */
+export function retireEligibility(world: EndingWorld, defs: EndingsFile = ENDINGS): Eligibility {
+  if (eligibleRetirements(world, defs).length > 0) return { ok: true, missing: [] };
+  const cheapest = defs.retire.retirements.reduce((a, b) => (b.costCents < a.costCents ? b : a));
+  return retirementEligibility(world, cheapest);
+}
+
+/** The retirement a letter's choice names, if it is one. */
+export function retirementForChoice(
+  event: string,
+  choice: string,
+  defs: EndingsFile = ENDINGS,
+): RetirementDef | undefined {
+  return event === defs.retire.event
+    ? defs.retire.retirements.find((r) => r.choice === choice)
+    : undefined;
+}
+
+/** What stops you buying a retirement, in a line for the letter; undefined when nothing does. */
+export function retirementRefusal(world: EndingWorld, r: RetirementDef): string | undefined {
+  const missing = retirementEligibility(world, r).missing;
+  if (missing.includes('wanted'))
+    return r.maxWantedTier === 0 ? 'Needs a clean record' : 'The law is too close behind you';
+  if (missing.includes('fame')) return 'Needs a name known on the lake';
+  if (missing.includes('wealth')) return "You haven't the money";
+  return undefined;
+}
+
+/**
+ * Pays for a retirement: from the strongboxes first (hideouts in order), then the purse.
+ * All or nothing: false, and nothing taken, when your wealth falls short.
+ */
+export function chargeRetirement(
+  owner: { purse: number },
+  hideouts: Record<string, { storage: { cash: number } }> | undefined,
+  cents: number,
+): boolean {
+  const boxes = Object.values(hideouts ?? {});
+  const total = owner.purse + boxes.reduce((t, h) => t + h.storage.cash, 0);
+  if (cents < 0 || total < cents) return false;
+  let due = cents;
+  for (const h of boxes) {
+    const take = Math.min(h.storage.cash, due);
+    h.storage.cash -= take;
+    due -= take;
+  }
+  owner.purse -= due;
+  return true;
 }
 
 export function lawmanEligibility(world: EndingWorld, defs: EndingsFile = ENDINGS): Eligibility {

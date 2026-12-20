@@ -72,15 +72,17 @@ test('the papers name you, the land agent retires you, and the Hall keeps you', 
   await expect(editor).toHaveCount(1);
   const letter = page.getByTestId('harbor-letter').filter({ hasText: 'Coming ashore' });
   await letter.locator('summary').click();
-  await expect(letter).toContainText('Sand Island');
-  await letter.getByTestId('letter-choice-retire_cabin').click();
+  await expect(letter).toContainText('Peshtigo');
+  // The Park Point house is $25,000 and he has about $11,000; the farm is $10,000.
+  await expect(letter.getByTestId('letter-choice-retire_parkpoint')).toBeDisabled();
+  await letter.getByTestId('letter-choice-retire_farm').click();
 
   const end = page.getByTestId('end-screen');
   await expect(end).toHaveAttribute('data-cause', 'retired');
   await expect(page.getByTestId('front-headline')).toHaveText(
-    `${(coined ?? '').toUpperCase()} GONE TO THE ISLANDS`,
+    `${(coined ?? '').toUpperCase()} TAKES UP THE PLOW`,
   );
-  await expect(page.getByTestId('end-epilogue')).toContainText('island');
+  await expect(page.getByTestId('end-epilogue')).toContainText('Peshtigo');
   await expect(page.getByTestId('end-nickname')).toContainText(coined ?? '');
 
   // The Hall of Captains, on the menu, after a reload and with a new captain started.
@@ -88,13 +90,13 @@ test('the papers name you, the land agent retires you, and the Hall keeps you', 
   await expect(page.getByTestId('main-menu')).toBeVisible();
   await page.getByTestId('menu-hall').click();
   const entry = page.getByTestId('hall-entry').first();
-  await expect(entry).toContainText('Went to ground on Sand Island');
+  await expect(entry).toContainText('Retired to a farm at Peshtigo');
   await expect(entry.getByTestId('hall-nickname')).toContainText(coined ?? '');
   await page.reload();
   await page.getByTestId('menu-hall').click();
-  await expect(page.getByTestId('hall-entry').first()).toContainText('Sand Island');
+  await expect(page.getByTestId('hall-entry').first()).toContainText('Peshtigo');
   await entry.locator('button').click();
-  await expect(page.getByTestId('hall-detail')).toContainText('Retired to a cabin on Sand Island');
+  await expect(page.getByTestId('hall-detail')).toContainText('Retired to a farm at Peshtigo');
   await page.getByTestId('hall-back').click();
   await page.getByTestId('menu-new-run').click();
   await page.getByTestId('create-name-generate').click();

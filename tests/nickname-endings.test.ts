@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import ambitionsJson from '../data/ambitions.json';
 import eventsJson from '../data/events.json';
+import type { RetirementDef } from '../data/schemas/endings';
 import { eventsFileSchema } from '../data/schemas/events';
 import { gameLaw, tierDef } from '../src/sim/law/defs';
 import { setHeat } from '../src/sim/law/law';
@@ -22,7 +22,10 @@ import {
   ENDINGS,
   endingForChoice,
   lawmanEligibility,
+  chargeRetirement,
+  eligibleRetirements,
   retireEligibility,
+  retirementRefusal,
 } from '../src/sim/run/endings';
 import { hallRecords } from '../src/sim/run/hall';
 import { buildLastRun } from '../src/sim/run/run-end';
@@ -187,17 +190,63 @@ describe('the nickname in the papers', () => {
 describe('the voluntary endings (plan 12 §4.2)', () => {
   const base = { wealthCents: 0, fameTier: 0, wantedTiers: [0, 0], standing: {} };
 
-  it('Retire needs wealth and no region at tier 3 or above', () => {
+  const retirement = (id: string): RetirementDef => {
+    const r = ENDINGS.retire.retirements.find((x) => x.id === id);
+    if (!r) throw new Error(id);
+    return r;
+  };
+
+  it('Retire offers three priced places: the farm, the cottage and the Park Point house', () => {
+    expect(ENDINGS.retire.retirements.map((r) => [r.id, r.costCents])).toEqual([
+      ['farm', 1_000_000],
+      ['cottage', 1_500_000],
+      ['parkpoint', 2_500_000],
+    ]);
+    // Plenty of criminals owned fine houses: every place asks the same of your name.
+    for (const r of ENDINGS.retire.retirements) {
+      expect(r.maxWantedTier, r.id).toBe(2);
+      expect(r.minFameTier, r.id).toBe(0);
+    }
+  });
+
+  it('Retire needs the money for a place and no region over Wanted tier 2', () => {
     expect(retireEligibility(base).missing).toEqual(['wealth']);
-    const rich = { ...base, wealthCents: ENDINGS.retire.wealthCents };
+    const rich = { ...base, wealthCents: 1_000_000, wantedTiers: [2, 0] };
     expect(retireEligibility(rich).ok).toBe(true);
+    expect(eligibleRetirements(rich).map((r) => r.id)).toEqual(['farm']);
     expect(retireEligibility({ ...rich, wantedTiers: [3] }).missing).toEqual(['wanted']);
   });
 
-  it('Retire asks the same strongbox money as the "Money in the strongbox" Ambition', () => {
-    const goal = ambitionsJson.ambitions.find((a) => a.id === 'ambition.money_in_the_bank')?.goal;
-    expect(goal?.kind).toBe('hideoutCash');
-    expect(ENDINGS.retire.wealthCents).toBe(goal?.cents);
+  it('the dearer places differ only in price, and a hunted captain can buy none', () => {
+    const flush = { ...base, wealthCents: 3_000_000, wantedTiers: [2, 1] };
+    expect(eligibleRetirements(flush).map((r) => r.id)).toEqual(['farm', 'cottage', 'parkpoint']);
+    expect(eligibleRetirements({ ...flush, wealthCents: 1_600_000 }).map((r) => r.id)).toEqual([
+      'farm',
+      'cottage',
+    ]);
+    expect(eligibleRetirements({ ...flush, wantedTiers: [3] })).toEqual([]);
+    expect(retirementRefusal({ ...flush, wantedTiers: [3] }, retirement('parkpoint'))).toMatch(
+      /law is too close/,
+    );
+    expect(retirementRefusal({ ...flush, wealthCents: 100 }, retirement('parkpoint'))).toMatch(
+      /haven't the money/,
+    );
+    expect(retirementRefusal(flush, retirement('parkpoint'))).toBeUndefined();
+  });
+
+  it('the price comes out of the strongboxes first, then the purse, all or nothing', () => {
+    const hide = (cash: number): { storage: { cash: number } } => ({ storage: { cash } });
+    const owner = { purse: 400_000 };
+    const boxes = { a: hide(300_000), b: hide(500_000) };
+    expect(chargeRetirement(owner, boxes, 1_000_000)).toBe(true);
+    expect(boxes.a.storage.cash).toBe(0);
+    expect(boxes.b.storage.cash).toBe(0);
+    expect(owner.purse).toBe(200_000);
+    const short = { purse: 100_000 };
+    const one = { a: hide(500_000) };
+    expect(chargeRetirement(short, one, 1_000_000)).toBe(false);
+    expect(short.purse).toBe(100_000);
+    expect(one.a.storage.cash).toBe(500_000);
   });
 
   it('Turn Lawman needs Fame high, every region at 1 or below, and good Standing', () => {
@@ -234,19 +283,27 @@ describe('the voluntary endings (plan 12 §4.2)', () => {
     s.player.captain = { name: 'Ida Bergquist', shipName: 'Kittiwake', background: 'fisherman' };
     s.nickname = { ...freshNickname(), current: 'Whiskey Ida' };
     const last = buildLastRun(law, s, 'retired', 3600 * 24 * 10, new Date(), {
-      retirement: 'cabin',
+      retirement: 'cottage',
     });
-    expect(last.frontPage.headline).toBe('WHISKEY IDA GONE TO THE ISLANDS');
+    expect(last.frontPage.headline).toBe('WHISKEY IDA TAKES A COTTAGE ON MADELINE ISLAND');
     expect(last.frontPage.body[0]).toContain('Captain Ida Bergquist, "Whiskey Ida," master');
     expect(last.epilogue?.length).toBeGreaterThan(0);
-    expect(last.epitaph).toMatch(/^Went to ground on Sand Island, /);
+    expect(last.epitaph).toMatch(/^Retired to a cottage on Madeline Island, /);
     expect(last.nickname).toBe('Whiskey Ida');
     expect(last.summary.find((r) => r.label === 'Known to the papers as')?.value).toBe(
       'Whiskey Ida',
     );
     expect(last.summary.find((r) => r.label === 'How it ended')?.value).toBe(
-      'Retired to a cabin on Sand Island',
+      'Retired to a cottage on Madeline Island',
     );
+  });
+
+  it("a retirement the game no longer offers (an old save's saloon or cabin) prints the farm page", () => {
+    const s = createWorldState('retire-old', 0);
+    for (const id of ['saloon', 'cabin']) {
+      const last = buildLastRun(law, s, 'retired', 3600 * 24 * 10, new Date(), { retirement: id });
+      expect(last.epitaph).toMatch(/^Retired to a farm at Peshtigo, /);
+    }
   });
 
   it('prints the lawman page with its ironic headline', () => {
