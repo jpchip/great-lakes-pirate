@@ -21,6 +21,8 @@ import {
   REMOVAL_REFUND,
   repairQuote,
   soldAt,
+  refitMultiplier,
+  upgradeListCents,
   upgradePriceCents,
   type FitSource,
   type Owner,
@@ -79,6 +81,8 @@ export interface UpgradeRow {
   hours: number;
   fitted: boolean;
   transferable: boolean;
+  /** 1, or 2 / 4 for gear built into a T2 / T3 hull (plan 10 §6). */
+  multiplier: number;
   /** What taking it out gives back. */
   refundCents: number;
   /** Why it can't go in, or undefined. */
@@ -276,7 +280,7 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
   const upgrades: UpgradeRow[] = [...upgradeDefs().values()]
     .filter((u) => u.sources.includes(place) && soldAt(u, port))
     .map((u) => {
-      const price = upgradePriceCents(defs, port, u, src.discount ?? 0);
+      const price = upgradePriceCents(defs, port, u, ship.classId, src.discount ?? 0);
       const fitted = ship.upgrades.includes(u.id);
       const why = fitted ? undefined : fitRefusal(owner, ship, u, place, price, src.fameTier);
       return {
@@ -288,7 +292,8 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
         hours: place === 'chandlery' ? 0 : u.installHours,
         fitted,
         transferable: u.transferable,
-        refundCents: Math.floor(u.priceCents * REMOVAL_REFUND),
+        refundCents: Math.floor(upgradeListCents(ship.classId, u) * REMOVAL_REFUND),
+        multiplier: refitMultiplier(ship.classId, u),
         refusal:
           why === 'fame'
             ? `Needs ${src.fameName?.(u.fameTier ?? 0) ?? `Fame tier ${u.fameTier ?? 0}`} Fame`

@@ -33,7 +33,9 @@ import {
   removeUpgrade,
   repairQuote,
   repairShip,
+  refitMultiplier,
   tradeInQuote,
+  upgradePriceCents,
   useKit,
   type Owner,
 } from '../src/sim/shipyard/shipyard';
@@ -291,6 +293,49 @@ describe('repairs (plan 10 §8)', () => {
       // Even at the cheapest fit price, an undo loses money.
       expect(o.purse).toBeLessThan(before);
     }
+  });
+
+  it('gear built into the hull costs 1x, 2x and 4x by tier; portable gear stays flat', () => {
+    const planking = upgradeDefs().get('upgrade.reinforced_planking');
+    const suit = upgradeDefs().get('upgrade.diving_suit');
+    if (!planking || !suit) throw new Error('upgrade data missing');
+    const price = (u: typeof planking, id: string): number =>
+      upgradePriceCents(defs, 'port.duluth', u, id);
+    expect(
+      Math.abs(price(planking, T2_SCHOONER_ID) - 2 * price(planking, T1_SCHOONER_ID)),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(price(planking, T3_SCHOONER_ID) - 4 * price(planking, T1_SCHOONER_ID)),
+    ).toBeLessThanOrEqual(2);
+    expect(price(suit, T3_SCHOONER_ID)).toBe(price(suit, T1_SCHOONER_ID));
+    expect(refitMultiplier(T3_SCHOONER_ID, planking)).toBe(4);
+    expect(refitMultiplier(T3_SCHOONER_ID, suit)).toBe(1);
+  });
+
+  it('taking hull-built gear out of a T3 refunds three quarters of its scaled list price', () => {
+    const planking = upgradeDefs().get('upgrade.reinforced_planking');
+    const o = owner();
+    const ship = { ...defaultShipState(), classId: T3_SCHOONER_ID };
+    const before = o.purse;
+    expect(
+      installUpgrade(defs, o, ship, 'port.duluth', planking?.id ?? '', 'shipyard', 0.15).ok,
+    ).toBe(true);
+    const out = removeUpgrade(o, ship, 'port.duluth', planking?.id ?? '', 'shipyard');
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.event.cents).toBe(Math.floor((planking?.priceCents ?? 0) * 4 * 0.75));
+    expect(o.purse).toBeLessThan(before);
+  });
+
+  it('a hull-built refit left on the old hull is traded in at its scaled price', () => {
+    const t1 = { ...defaultShipState(), upgrades: ['upgrade.reinforced_planking'] };
+    const t2 = {
+      ...defaultShipState(),
+      classId: T2_SCHOONER_ID,
+      upgrades: ['upgrade.reinforced_planking'],
+    };
+    const a = tradeInQuote(t1, sailShipRecord(T3_SCHOONER_ID));
+    const b = tradeInQuote(t2, sailShipRecord(T3_SCHOONER_ID));
+    expect(b.upgradesCents).toBe(2 * a.upgradesCents);
   });
 
   it('kits patch a fifth of a pool at sea, up to 80%', () => {
