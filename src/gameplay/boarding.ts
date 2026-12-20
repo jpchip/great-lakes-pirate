@@ -1,3 +1,4 @@
+import { crewEffect } from '../sim/crew/crew';
 import type { BoardingRules } from '../../data/schemas/boarding';
 import type { ShipRecord } from '../../data/schemas/ships';
 import type { GameContext } from '../modes/context';
@@ -199,11 +200,18 @@ export function attachBoarding(deps: BoardingDeps): GameBoarding {
     return why && BOARD_REFUSALS[why];
   };
 
+  /** The hired crew's say in a boarding (plan 05 §28): alone, or by the grade's strength. */
+  const crewTerms = () => {
+    const crew = crewEffect(ctx.state.player.crew, tier());
+    return { crewed: crew.crewed, boardingMul: crew.boardingMul };
+  };
+
   const yourSide = (): BoardingSide => {
     const weapons = ctx.state.player.ship?.weapons ?? [];
     const kind = (w: string): string | undefined => deps.combat.defs.weapons.get(w)?.kind;
     return {
       tier: tier(),
+      ...crewTerms(),
       swivels: weapons.filter((w) => kind(w.weapon) === 'swivel').length,
       cannon: weapons.filter((w) => kind(w.weapon) === 'broadside').length,
       fameTier: deps.fameTier(),
@@ -678,6 +686,7 @@ export function attachBoarding(deps: BoardingDeps): GameBoarding {
 
   const playerHull = (s: Session) => ({
     tier: tier(),
+    ...crewTerms(),
     hull: deps.hazards.state.hull,
     hullMax: deps.hazards.cls.hullHP,
     herHullMax: s.record.hullHP,

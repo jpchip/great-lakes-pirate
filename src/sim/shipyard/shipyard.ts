@@ -6,6 +6,7 @@ import { holdUsed, isClean, reduceStack, type CargoStack, type Hold } from '../e
 import { applyTrade, quote, type MarketsState } from '../economy/market';
 import { sailShipRecord, SHIP_RECORDS, T1_SCHOONER_ID } from '../sailing/ships';
 import { hasSlot, slotsOf, upgradeDef } from './fit';
+import { crewEffect, type CrewState } from '../crew/crew';
 import { fittingWeapons, type MountedWeapon } from '../combat/armament';
 import { gameCombat } from '../combat/defs';
 
@@ -56,6 +57,14 @@ export interface Owner {
   purse: number;
   cargo: Hold;
   stores: Record<string, number>;
+  /** The hired crew: its grade changes the yard's hours and what a kit gives back (plan 05 §28). */
+  crew?: CrewState | null | undefined;
+}
+
+/** What the crew aboard does to repairs: yard hours, and a kit's share and cap at sea. */
+function repairCrew(owner: Pick<Owner, 'crew'>, classId: string) {
+  const tier = sailShipRecord(classId).tier ?? 1;
+  return crewEffect(owner.crew, tier);
 }
 
 /** The large-port spread list prices include, as at the chandlery. */
@@ -521,6 +530,7 @@ export function repairQuote(
   port: string,
   ship: ShipState,
   place: RepairPlace,
+  owner: Pick<Owner, 'crew'> = {},
 ): RepairQuote {
   const price = sailShipRecord(ship.classId).priceCents ?? 0;
   const hullMissing = 1 - clamp01(ship.hull01);
@@ -541,7 +551,10 @@ export function repairQuote(
   const work =
     hullMissing * REPAIR.hullHoursPerShare +
     (place === 'shipyard' ? rigMissing * REPAIR.riggingHoursPerShare : 0);
-  const hours = work > 0 ? Math.max(1, Math.ceil(work)) : 0;
+  const hours =
+    work > 0
+      ? Math.max(1, Math.ceil(work * repairCrew(owner, ship.classId).yardRepairHoursMul))
+      : 0;
   return {
     hullCents: hullMissing > 0 ? hullCents : 0,
     riggingCents: rigMissing > 0 ? riggingCents : 0,
@@ -570,7 +583,7 @@ export function repairShip(
   port: string,
   place: RepairPlace,
 ): ShipyardResult<ShipRepairedEvent> {
-  const q = repairQuote(defs, port, ship, place);
+  const q = repairQuote(defs, port, ship, place, owner);
   if (q.totalCents === 0) return { ok: false, reason: 'sound' };
   if (q.totalCents > owner.purse) return { ok: false, reason: 'noMoney' };
   owner.purse -= q.totalCents;
@@ -599,10 +612,11 @@ export function useKit(
   kit: typeof PATCH_KIT | typeof MEND_KIT,
 ): ShipyardResult<ShipRepairedEvent> {
   const pool = kit === PATCH_KIT ? 'hull01' : 'rigging01';
+  const { kitShare, kitCap } = repairCrew(owner, ship.classId);
   if ((owner.stores[kit] ?? 0) <= 0) return { ok: false, reason: 'noKit' };
-  if (ship[pool] >= REPAIR.kitCap - 1e-9) return { ok: false, reason: 'kitCap' };
+  if (ship[pool] >= kitCap - 1e-9) return { ok: false, reason: 'kitCap' };
   owner.stores[kit] = (owner.stores[kit] ?? 0) - 1;
-  ship[pool] = Math.min(REPAIR.kitCap, ship[pool] + REPAIR.kitShare);
+  ship[pool] = Math.min(kitCap, ship[pool] + kitShare);
   return {
     ok: true,
     event: {
@@ -618,8 +632,9 @@ export function useKit(
 
 /** The kit the ship needs most: the hull first when it's under the cap, then the rigging. */
 export function kitFor(owner: Owner, ship: ShipState): typeof PATCH_KIT | typeof MEND_KIT {
-  const hullWants = ship.hull01 < REPAIR.kitCap - 1e-9 && (owner.stores[PATCH_KIT] ?? 0) > 0;
-  const rigWants = ship.rigging01 < REPAIR.kitCap - 1e-9 && (owner.stores[MEND_KIT] ?? 0) > 0;
+  const { kitCap } = repairCrew(owner, ship.classId);
+  const hullWants = ship.hull01 < kitCap - 1e-9 && (owner.stores[PATCH_KIT] ?? 0) > 0;
+  const rigWants = ship.rigging01 < kitCap - 1e-9 && (owner.stores[MEND_KIT] ?? 0) > 0;
   if (hullWants && (!rigWants || ship.hull01 <= ship.rigging01 + 0.1)) return PATCH_KIT;
   if (rigWants) return MEND_KIT;
   return ship.hull01 <= ship.rigging01 ? PATCH_KIT : MEND_KIT;

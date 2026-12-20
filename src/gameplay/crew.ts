@@ -2,6 +2,7 @@ import { spendableCash } from '../sim/cash';
 import {
   CREW,
   canCrew,
+  crewEffect,
   crewLeaves,
   crewStatus,
   eatProvisions,
@@ -24,11 +25,15 @@ export interface CrewOptions {
   ctx: GameContext;
   /** A line on the screen (the HUD's notice). */
   notice(text: string): void;
+  /** The hands aboard changed what sail work costs (plan 05 §28.2): the multiplier on sail time. */
+  sailScale?(mul: number): void;
 }
 
 export interface GameCrew {
   /** Docking: pays the wages owed and says so. Returns lines for the port screen. */
   dock(port: string): string[];
+  /** Re-reads the hands aboard: a hire, a payoff, a new hull. */
+  sync(): void;
   /** Paid off with no penalty (laying up for the winter). */
   payOff(): void;
   dispose(): void;
@@ -80,7 +85,17 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     }
   };
 
-  const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => tick(gameSeconds));
+  /** Sail work takes longer alone and shorter with veterans; a crewless T1 is as it was. */
+  const sync = (): void => {
+    const tier = tierNow();
+    opts.sailScale?.(canCrew(tier) ? crewEffect(ctx.state.player.crew, tier).sailChangeMul : 1);
+  };
+
+  const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => {
+    tick(gameSeconds);
+    sync();
+  });
+  sync();
 
   return {
     dock() {
@@ -110,8 +125,10 @@ export function attachCrew(opts: CrewOptions): GameCrew {
       }
       return lines;
     },
+    sync,
     payOff() {
       ctx.state.player.crew = null;
+      sync();
     },
     dispose() {
       offTick();

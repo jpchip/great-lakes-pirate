@@ -77,6 +77,8 @@ export interface SailingState {
   riggingCondition: number;
   /** Multiplies sailChangeTimeS: above 1 when damaged rigging slows sail work (plan 02 §6.1). */
   sailChangeScale: number;
+  /** Multiplies sailChangeTimeS for the hands aboard: a hired crew's grade, or you alone (plan 05 §28). */
+  crewSailScale: number;
   loadFactor: number;
   iceFactor: number;
 
@@ -114,6 +116,7 @@ export function createSailingState(x = 0, z = 0, heading = 0): SailingState {
     heel: 0,
     riggingCondition: 1,
     sailChangeScale: 1,
+    crewSailScale: 1,
     loadFactor: 1,
     iceFactor: 1,
     windAngle: Number.NaN,
@@ -272,7 +275,7 @@ export function stepSailing(
   s.sailSetting = approach(
     s.sailSetting,
     s.sailLevel,
-    dt / (c.sailChangeTimeS * s.sailChangeScale),
+    dt / (c.sailChangeTimeS * s.sailChangeScale * s.crewSailScale),
   );
 
   if (s.manualTrim) {

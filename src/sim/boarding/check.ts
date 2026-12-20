@@ -61,6 +61,12 @@ export function alongside(
 export interface BoardingSide {
   /** The player's ship tier (1 is you alone). */
   tier: number;
+  /**
+   * The hired crew aboard (plan 05 §28): false is you alone whatever the hull; the grade's
+   * multiplier scales the hands. Absent, the hull's own crew as before.
+   */
+  crewed?: boolean;
+  boardingMul?: number;
   /** Swivels that can be trained on her deck, and cannon run out. */
   swivels: number;
   cannon: number;
@@ -100,6 +106,15 @@ export function crewOf(rules: BoardingRules, tier: number): number {
   return rules.crewByTier[String(tier)] ?? 1;
 }
 
+/** The hands that go over the rail: you alone with no crew hired, else the hull's, by grade. */
+export function handsOf(
+  rules: BoardingRules,
+  you: Pick<BoardingSide, 'tier' | 'crewed' | 'boardingMul'>,
+): number {
+  if (you.crewed === false) return 1;
+  return Math.max(1, Math.round(crewOf(rules, you.tier) * (you.boardingMul ?? 1)));
+}
+
 /** Your strength and her defense, and the odds of each option (§6.2). */
 export function boardingOdds(
   rules: BoardingRules,
@@ -107,7 +122,7 @@ export function boardingOdds(
   her: BoardedShip,
 ): BoardingOdds {
   const a = rules.arms;
-  const hands = crewOf(rules, you.tier);
+  const hands = handsOf(rules, you);
   const arms = a.smallArms + a.swivel * you.swivels + a.cannon * you.cannon;
   const parts: { label: string; value: number }[] = [
     { label: hands === 1 ? 'You alone, armed' : `${hands} of you, armed`, value: hands * arms },
@@ -186,7 +201,11 @@ export function resolveBoarding(
   option: BoardingOption,
   odds: BoardingOdds,
   her: BoardedShip,
-  you: { tier: number; hull: number; hullMax: number; herHullMax: number },
+  you: Pick<BoardingSide, 'tier' | 'crewed' | 'boardingMul'> & {
+    hull: number;
+    hullMax: number;
+    herHullMax: number;
+  },
   rng: Rng,
 ): BoardingOutcome {
   if (option === 'withdraw') return { option, ok: true };
@@ -195,7 +214,7 @@ export function resolveBoarding(
   const ours =
     you.tier <= 1
       ? 0
-      : Math.min(crewOf(rules, you.tier) - 1, Math.round(odds.defense * c.oursPerDefense));
+      : Math.min(handsOf(rules, you) - 1, Math.round(odds.defense * c.oursPerDefense));
   if (rng.next() < odds.fight) {
     const able = Math.max(0, her.crew - her.wounded);
     const hit = Math.min(
