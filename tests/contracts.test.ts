@@ -76,7 +76,10 @@ function world(seed = 'contracts', purse = 100_000): World {
   };
 }
 
-/** The first open offer on a port's board at a time, or after scanning later boards. */
+/**
+ * The first open offer on a port's board at a time, or after scanning later boards. By default
+ * always one a T1's hold takes: bulk offers at the big ports need a bigger hull.
+ */
 function findOffer(
   w: World,
   port: string,
@@ -84,7 +87,9 @@ function findOffer(
   test: (t: ContractTerms) => boolean = () => true,
 ): { terms: ContractTerms; at: number } {
   for (let at = from; at < from + 200 * DAY; at += DAY) {
-    const o = boardOffers(w.src(at), port).find((b) => !b.locked && test(b.terms));
+    const o = boardOffers(w.src(at), port).find(
+      (b) => !b.locked && b.terms.qty <= T1 && test(b.terms),
+    );
     if (o) return { terms: o.terms, at };
   }
   throw new Error(`No offer at ${port}`);
@@ -580,5 +585,34 @@ describe('harbors frozen in', () => {
     const w = world();
     const src = { ...w.src(T1 * DAY), harborOpenFrom: noTo('port.two_harbors') };
     expect(boardOffers(src, 'port.two_harbors')).toEqual([]);
+  });
+});
+
+describe('bulk freight', () => {
+  const bulk = defs.templates.filter((t) => t.qty[1] > 18);
+
+  it('is posted only at large ports, and pays the same per CU as regular freight', () => {
+    expect(bulk.length).toBeGreaterThan(0);
+    for (const t of bulk) {
+      for (const from of t.from) {
+        const size = econ.markets.get(from)?.def.size;
+        expect(['large', 'huge'], `${t.id} from ${from}`).toContain(size);
+      }
+      expect(t.payMult ?? 1).toBe(1);
+      expect(t.kind).toBe('freight');
+    }
+  });
+
+  it('needs a bigger hold than a T1, and appears on a big port board', () => {
+    const w = world('bulk');
+    let seen: ContractTerms | undefined;
+    let when = 0;
+    for (; when < 60 * DAY && !seen; when += DAY) {
+      seen = boardOffers(w.src(when), 'port.duluth').find((o) => o.terms.qty > T1)?.terms;
+    }
+    expect(seen).toBeDefined();
+    expect(acceptContract(w.src(when - DAY), w.captain, T1, 'port.duluth', seen?.id ?? '')).toEqual(
+      { ok: false, reason: 'noRoom' },
+    );
   });
 });

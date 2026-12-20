@@ -53,7 +53,7 @@ export interface ContractRules {
 export function defaultContractRules(): ContractRules {
   return {
     boardHours: 24,
-    offersBySize: { huge: 2, large: 2, medium: 1, small: 1, tiny: 0 },
+    offersBySize: { huge: 3, large: 3, medium: 1, small: 1, tiny: 0 },
     payBaseCentsPerCu: 35,
     payCentsPerCuRealMinute: 7,
     kindPay: { freight: 1, rush: 1.5, mail: 2.5, fragile: 1.4 },
