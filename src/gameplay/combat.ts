@@ -48,6 +48,7 @@ import {
 import { ShotField, type Shot, type ShotEnd, type ShotTarget } from '../sim/combat/shots';
 import { damageRigging } from '../sim/sailing/hazards';
 import { sailShipRecord, SHIP_RECORDS, serviceSpeedKn } from '../sim/sailing/ships';
+import { canCrew } from '../sim/crew/crew';
 import { crewFor } from '../sim/traffic/cargo';
 import type { Entity } from './ecs';
 import type { ShipHazards } from './hazards';
@@ -166,7 +167,7 @@ export interface GameCombat {
   muzzleOf(shooter: Entity, mount: Mount): { x: number; y: number; z: number } | undefined;
   /** The player's way over the ground, m/s: every shot she fires carries it. */
   playerVelocity(): { x: number; z: number };
-  /** Whether the player's guns are crewed (a T2 or bigger) and laid with the Ex-Navy's eye. */
+  /** Whether the player's guns are crewed (a hull that takes a crew, T2 or bigger) and laid with the Ex-Navy's eye. */
   crewed(): boolean;
   gunnery(): boolean;
   /** Guns of a rippled broadside still to go off (piece B). */
@@ -548,7 +549,7 @@ export function attachCombat(deps: CombatDeps): GameCombat {
   const gunnery = (): boolean => hasPerk(ctx.state.player.captain, 'perk.gunnery');
   const crewed = (): boolean => {
     try {
-      return (sailShipRecord(playerClass()).tier ?? 1) >= 2;
+      return canCrew(sailShipRecord(playerClass()).tier ?? 1);
     } catch {
       return false;
     }
