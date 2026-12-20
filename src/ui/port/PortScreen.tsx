@@ -968,7 +968,8 @@ function Saloon({
             <>
               <p class="menu-note">
                 Your {port.crew.hands} hands are sailing short. The keeper knows who is looking for
-                a berth.
+                a berth. Each hand eats a ration of provisions a day, from the chandlery, and is
+                paid when you dock.
                 {port.crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
               </p>
               {port.crew.offers.map((o) => (

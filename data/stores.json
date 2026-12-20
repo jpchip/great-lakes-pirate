@@ -85,5 +85,12 @@
     "priceCents": 400,
     "max": 2,
     "crafted": true
+  },
+  {
+    "id": "store.provisions",
+    "name": "Ship's provisions",
+    "blurb": "Biscuit, salt pork and beans: a day's food for one hand. A crew eats one a hand each day.",
+    "priceCents": 40,
+    "max": 80
   }
 ]
