@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Hire a crew at the saloon:** a T2 or T3 can sign green, seasoned or veteran hands from the saloon's crew desk (veterans only at Duluth, Superior and Ashland), for a signing fee, and pay them off again for nothing. A crew that walked off leaves a bad name at the port, and rehiring there costs half again. Wages and provisions follow in the next update, so for now a hired crew costs nothing to keep.
 - **Bulk freight at Duluth and Superior:** the two big ports now post a third offer a week and carry bulk loads of 28 to 44 crates for the ore docks, mills and packing house, at the same pay a crate. A small hold can't take them, so a bigger hull now has jobs worth its room.
 - **Something stirs in the Apostles on full-moon nights.** Sailors who anchor somewhere quiet and row out may come back smelling funny, and followed by gulls.
 - **Gale talk in the saloons:** when the storm signal flies at Bayfield, Washburn, Ashland or Red Cliff, the saloons say there's a gale coming and thank heaven for the lighthouses, and that a master trusts any light he sees. It's the hint that a dark or false light will catch a ship tonight.

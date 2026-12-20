@@ -261,6 +261,8 @@ export interface PortSnapshot {
   stores: StoreRow[];
   /** The saloon (piece K), when the port has one. */
   saloon: SaloonSnapshot | undefined;
+  /** The crew desk in the saloon (plan 05 §28), filled in by the game layer. */
+  crew?: CrewSnapshot | undefined;
   /** The freight agent's tab, at a port that has one (piece F). */
   freight: FreightSnapshot | undefined;
   /** What happened on arriving: deliveries paid, failed cargo handed back. */
@@ -314,6 +316,26 @@ export interface RumorRow {
   /** Its time has passed: the ship's sailed, the weather's come. */
   stale: boolean;
   where: string;
+}
+
+/** A crew on offer at the saloon (plan 05 §28). */
+export interface CrewOffer {
+  grade: 'green' | 'seasoned' | 'veteran';
+  name: string;
+  /** The signing fee now, with a bad name at this port counted. */
+  feeCents: number;
+  /** Wages a game day for the whole crew on this hull. */
+  wageCents: number;
+}
+
+/** The saloon's crew desk: who is aboard, or who could be hired. */
+export interface CrewSnapshot {
+  /** Hands the hull carries; 0 when it takes no crew. */
+  hands: number;
+  hired?: { grade: 'green' | 'seasoned' | 'veteran'; name: string; wageCents: number };
+  offers: CrewOffer[];
+  /** A crew walked off from this port and the saloon remembers. */
+  badName: boolean;
 }
 
 export interface SaloonSnapshot extends SaloonTerms {

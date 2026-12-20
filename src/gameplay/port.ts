@@ -33,10 +33,24 @@ import type { GamePapers } from './papers';
 import type { GameEvents } from './events';
 import type { GameFeuds } from './feuds';
 import { yardDiscount } from '../sim/rewards';
+import {
+  CREW,
+  GRADES,
+  canCrew,
+  handsOf,
+  hireCostCents,
+  hireCrew,
+  hiresVeterans,
+  wagePerDayCents,
+  type CrewGrade,
+} from '../sim/crew/crew';
+import { spendCash } from '../sim/cash';
+import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
 import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
 import type { GameJobs } from './jobs';
 import { papersSnapshot } from '../ui/port/papers-model';
+import type { CrewSnapshot } from '../ui/port/model';
 
 /**
  * Ports at the pier (plan 05 §7, Phase 4 piece B). Docking at a berth on one of a port's
@@ -324,6 +338,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       },
     });
     snap.stashedCents = stashedCash(ctx.state.hideouts);
+    snap.crew = crewDesk(port);
     const ship = opts.shipyard?.ship;
     snap.remarks = portRemarks(
       portInfo(port)?.remarks,
@@ -451,6 +466,38 @@ export function attachPorts(opts: PortControlOptions): PortControl {
   const note = (port: string): void => {
     recordPrices(ctx.state.knowledge.prices, economy.defs, ctx.state.markets, port, now());
   };
+  const hullTier = (): number =>
+    sailShipRecord(ctx.state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1;
+
+  /** The saloon's crew desk: who is aboard, or who is for hire here (plan 05 §28). */
+  const crewDesk = (port: string): CrewSnapshot | undefined => {
+    if (!portInfo(port)?.services.includes('tavern')) return undefined;
+    const p = ctx.state.player;
+    const tier = hullTier();
+    const hands = handsOf(tier);
+    const badName = (p.saloonRep?.[port] ?? 0) > now();
+    const desk: CrewSnapshot = { hands, offers: [], badName };
+    if (!canCrew(tier)) return desk;
+    if (p.crew) {
+      desk.hired = {
+        grade: p.crew.grade,
+        name: CREW.grades[p.crew.grade].name,
+        wageCents: wagePerDayCents(p.crew, tier),
+      };
+      return desk;
+    }
+    for (const grade of GRADES) {
+      if (grade === 'veteran' && !hiresVeterans(port)) continue;
+      desk.offers.push({
+        grade,
+        name: CREW.grades[grade].name,
+        feeCents: hireCostCents(grade, port, p.saloonRep, now()),
+        wageCents: wagePerDayCents({ grade, paidThrough: 0, rationS: 0 }, tier),
+      });
+    }
+    return desk;
+  };
+
   const refresh = (): void => {
     if (openPort) opts.showPort(snapshot(openPort));
   };
@@ -692,6 +739,27 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const r = opts.rumors.buyRound(port);
         refresh();
         return r.ok ? undefined : r.reason;
+      },
+      hireCrew(grade: CrewGrade) {
+        const port = openPort;
+        const p = ctx.state.player;
+        if (!port || !portInfo(port)?.services.includes('tavern')) return 'The saloon is closed.';
+        if (!canCrew(hullTier())) return 'Your hull sails without a crew.';
+        if (p.crew) return 'You have a crew aboard already. Pay them off first.';
+        if (grade === 'veteran' && !hiresVeterans(port)) return 'No veterans drink here.';
+        const fee = hireCostCents(grade, port, p.saloonRep, now());
+        if (!spendCash(p, ctx.state.hideouts, fee)) return "You can't cover the signing fee.";
+        p.crew = hireCrew(grade, now(), port);
+        refresh();
+        return undefined;
+      },
+      dismissCrew() {
+        const p = ctx.state.player;
+        if (!openPort) return 'The saloon is closed.';
+        if (!p.crew) return 'You have no crew to pay off.';
+        p.crew = null;
+        refresh();
+        return undefined;
       },
       acceptContract(offerId) {
         const port = openPort;
