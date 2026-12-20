@@ -346,5 +346,49 @@
     "qty": [8, 14],
     "weight": 1,
     "note": "Rope, canvas and gear for the Bayfield tugs and fish boats"
+  },
+  {
+    "id": "contract.northern_range_bulk",
+    "company": "company.northern_range",
+    "kind": "freight",
+    "from": ["port.duluth", "port.superior"],
+    "to": ["port.two_harbors"],
+    "goods": ["good.provisions", "good.flour", "good.dry_goods"],
+    "qty": [28, 44],
+    "weight": 2,
+    "note": "A full load of stores for the ore docks and the range"
+  },
+  {
+    "id": "contract.gogebic_bulk",
+    "company": "company.gogebic_lake_shore",
+    "kind": "freight",
+    "from": ["port.duluth", "port.superior"],
+    "to": ["port.ashland"],
+    "goods": ["good.hardware", "good.kerosene"],
+    "qty": [28, 44],
+    "weight": 2,
+    "note": "A full load of shop stores for the ore dock"
+  },
+  {
+    "id": "contract.hollister_bulk_salt",
+    "company": "company.hollister_fish",
+    "kind": "freight",
+    "from": ["port.duluth", "port.superior"],
+    "to": ["port.bayfield"],
+    "goods": ["good.salt"],
+    "qty": [28, 44],
+    "weight": 2,
+    "note": "A full hold of salt for the packing house"
+  },
+  {
+    "id": "contract.whitlock_bulk_camp",
+    "company": "company.whitlock_lumber",
+    "kind": "freight",
+    "from": ["port.duluth", "port.superior"],
+    "to": ["port.washburn"],
+    "goods": ["good.provisions", "good.flour", "good.dry_goods"],
+    "qty": [28, 44],
+    "weight": 2,
+    "note": "Camp stores by the shipload for the Washburn mills"
   }
 ]

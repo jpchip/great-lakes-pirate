@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Bulk freight at Duluth and Superior:** the two big ports now post a third offer a week and carry bulk loads of 28 to 44 crates for the ore docks, mills and packing house, at the same pay a crate. A small hold can't take them, so a bigger hull now has jobs worth its room.
 - **Something stirs in the Apostles on full-moon nights.** Sailors who anchor somewhere quiet and row out may come back smelling funny, and followed by gulls.
 - **Gale talk in the saloons:** when the storm signal flies at Bayfield, Washburn, Ashland or Red Cliff, the saloons say there's a gale coming and thank heaven for the lighthouses, and that a master trusts any light he sees. It's the hint that a dark or false light will catch a ship tonight.
 - **"This way" pointer in the lessons:** the buoy or flag a lesson sends you to is now marked on screen. An arrow at the screen's edge says "This way" with the mark's name and distance when it's out of view, and a label hangs over it when it's in view. It goes away once you're there.

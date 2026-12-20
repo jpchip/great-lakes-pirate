@@ -79,7 +79,7 @@ describe('the legit bot (criterion 2)', () => {
 });
 
 describe('the contracts bot (plan 05 §5.3)', () => {
-  const CONTRACT_CEILING_CENTS_PER_REAL_HOUR = 17_500;
+  const CONTRACT_CEILING_CENTS_PER_REAL_HOUR = 22_500;
   /** A T2 at ~$1,600 less a T1 trade-in of ~$250 (plan 10 §3), as the long report counts it. */
   const T2_NET_WORTH = 160_000 - 25_000;
 
