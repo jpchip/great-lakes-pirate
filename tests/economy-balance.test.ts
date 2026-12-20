@@ -16,6 +16,7 @@ import {
 } from '../src/sim/economy/harness';
 import { buy, sell, type Trader } from '../src/sim/economy/trade';
 import { Rng } from '../src/core/rng';
+import { CREW, wagePerDayCents } from '../src/sim/crew/crew';
 import { gameContracts } from '../src/sim/economy/contracts';
 import { gameJobs, jobDef } from '../src/sim/jobs/defs';
 import {
@@ -126,6 +127,53 @@ describe('the contracts bot (plan 05 §5.3)', () => {
       CONTRACT_CEILING_CENTS_PER_REAL_HOUR,
     );
   }, 30_000);
+});
+
+describe('crew upkeep against the contracts bot (plan 05 §28)', () => {
+  const upkeep = (grade: 'green' | 'seasoned' | 'veteran', tier: 2 | 3): number =>
+    wagePerDayCents({ grade, paidThrough: 0, rationS: 0 }, tier) + (CREW.hands[tier] ?? 0) * 40; // provisions, $0.40 a hand a day
+  const earn = (capacity: number, perDay: number, seed: string) => {
+    const run = runTrader(new EconomySim(defs, DAWN), legs, {
+      start: 'port.duluth',
+      purse: 1_000_000,
+      capacity,
+      realMinutes: 8 * 60,
+      contracts: { defs: gameContracts(), seed },
+      upkeepCentsPerGameDay: perDay,
+    });
+    const gross = run.endNetWorth - run.startNetWorth;
+    return {
+      gross,
+      perHour: gross / (run.realMinutes / 60),
+      days: run.gameSeconds / SECONDS_PER_GAME_DAY,
+    };
+  };
+
+  it('prices the crew at the sizes the plan names', () => {
+    expect(upkeep('green', 2)).toBe(6 * (50 + 40));
+    expect(upkeep('seasoned', 3)).toBe(8 * (80 + 40));
+    expect(upkeep('veteran', 3)).toBe(8 * (120 + 40));
+  });
+
+  it('upkeep is taken from the purse as game time passes', () => {
+    const free = earn(45, 0, 'crew-free');
+    const paid = earn(45, 1_000, 'crew-free');
+    expect(free.gross - paid.gross).toBeGreaterThan(900 * free.days);
+    expect(free.gross - paid.gross).toBeLessThan(1_100 * free.days);
+  }, 90_000);
+
+  it('a veteran T3 crew leaves a bigger hold still ahead of a T2 with a green crew', () => {
+    const t2 = earn(45, upkeep('green', 2), 'crew-cmp');
+    const t3 = earn(90, upkeep('veteran', 3), 'crew-cmp');
+    expect(t3.perHour).toBeGreaterThan(t2.perHour * 0.9);
+  }, 120_000);
+
+  it('a seasoned T3 crew costs a modest share of what the hold earns', () => {
+    const free = earn(90, 0, 'crew-share');
+    const cost = upkeep('seasoned', 3) * free.days;
+    expect(cost / free.gross).toBeLessThan(0.25);
+    expect(cost / free.gross).toBeGreaterThan(0.05);
+  }, 90_000);
 });
 
 describe('the dumping bot (criterion 3)', () => {
