@@ -305,7 +305,12 @@ All resolved.
 
 ---
 
+## 14. The crew, in progression terms (planned, 2026-12-20)
+
+Crew is a way to spend money from the T2 on, and a veteran crew is worth about a day's income to sign. It is sized so wages and provisions cost about 12% of late income (about $13 a game day at the T3), which moves an explorer's retirement from about hour 35 to about hour 38. See [05 §28](05-ports-economy-trading.md).
+
 ## Changelog
+- v0.14: Crew in progression terms (§14).
 - v0.12: The nickname (§6.3), the voluntary endings (§4.2) and the Hall of Captains (§9) built as Phase 9 piece B ([11 §18.9](11-exploration-islands-secrets.md)).
 - v0.11: §11's Phase 8 row is Ambitions only; the event system and letters move to Phase 9, matching the master plan (09 §16.6 decision 1).
 - v0.10: Ambitions as built (§4.1; Phase 8 piece H): 14 goals, pinning up to three on the HUD, themed marks in the ledger, rewards and the papers' stories.

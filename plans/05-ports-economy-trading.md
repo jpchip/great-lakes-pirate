@@ -885,7 +885,43 @@ The plan 05 §4.2 profile says "Small". At small, Red Cliff's three seasonal exp
 
 **Checks.** `tests/bayfield-west.test.ts`, plus the existing balance, data and rumour tests.
 
+## 28. The crew (decided 2026-12-20; not yet built)
+
+The invisible crew (00 §3, 02 §3, 07 §6) is replaced by a hired one. It is **optional on every hull**: a T2 or T3 with no crew sails as a solo captain does, and the player decides whether the benefits are worth the upkeep. The T1 stays crewless, so the first 8 to 12 hours do not change. A save with a T2 or T3 and no crew gets a free green crew on load, paid to date and fed for three days, so nothing changes for existing players until they choose to pay the crew off.
+
+### 28.1 Why the numbers are small
+
+A game day is an hour of real sailing but only about 27 minutes of a whole run, so late income is about $100 a game day, not an hour. The balance harness (2026-12-20, 20 real hours, contracts and bulk freight) shows a T2 earning $211 an hour and a T3 $224 gross. Wages of $5 to $9 a hand ($84 to $100 a day for a T3 crew) left $36 and $0 net, and a T2 with a crew earned less than a T1 alone. A crew has to cost about 12% of income (about $13 a game day at the T3) to move an explorer's retirement from about hour 35 to about hour 38, so the investment is the **signing fee**, not the wage.
+
+### 28.2 Grades, costs and benefits
+
+| | Alone | Green | Seasoned | Veteran |
+|---|---|---|---|---|
+| Wage per hand per game day | none | $0.50 | $0.80 | $1.20 |
+| Signing fee (a saloon keeper pays less) | none | $10 | $40 | $100 |
+| Sail change time | 2x the hull's | 1.15x | 1x | 0.85x |
+| Boarding strength | you alone | 0.85x | 1x | 1.2x |
+| Dive air | 30 min | 90 min | 90 min | 90 min |
+| Yard repair hours | 1x | 1x | 0.9x | 0.75x |
+| Repairs at sea: each kit gives back, up to | a fifth, 80% | a fifth, 80% | a fifth, 88% | a third, 95% |
+| Lookout range | 1x | 1x | 1.15x | 1.3x, and by night |
+| Loyalty: chance a search or rival hears of smuggling | none to tell | high | low | very low, and bribes against you fail more |
+| Gale strain: speed and rigging damage with canvas up in a gale | full | 1.0x | 0.8x | 0.6x, storm sails up faster |
+
+The hull sets the hands (6 on a T2, 8 on a T3). Provisions are a new store at $0.40 a hand a game day, bought at chandleries. A T3 veteran crew costs 8 x ($1.20 + $0.40) = $12.80 a game day, a T3 seasoned crew $9.60 and a T2 green crew about $5.40. Green and seasoned hands are at every saloon, veterans only at Duluth, Superior and Ashland. Gun reload, ripple fire and hideout work speed read the same crew (plan 07, 09).
+
+### 28.3 Leaving, hunger and winter
+
+Wages are paid automatically at docking (purse first, then the strongbox at your hideout). A warning appears the moment wages are owed or the rations run out, with a reminder each day. At **7 game days** (about 3 real hours) the crew leaves: you sail alone until you rehire, and rehiring at the saloon of the port you left costs 50% more for 3 game days. Back wages can be paid at any port. Hunger follows the same rule. A crew is paid off with no penalty if the ship sinks or you go back to a T1.
+
+**Winter.** A crew is paid off automatically when the harbor freezes or the ship is laid up: wages and provisions stop, with no penalty. A retainer of about 25% of wages is optional and keeps a seasoned or veteran grade for spring. Without one the player rehires at fitting-out, when a green crew is cheaper. Bulk game time (winter jobs, the slipway) never ticks wages.
+
+### 28.4 Build order
+
+1. This plan, with the decision recorded in 00. 2. A crew sim module and an optional save slice (no version bump). 3. The harness models crew upkeep, with acceptance: the T2 is still reached in 7 to 12 real hours, a T3 with its crew earns more than a T2, the explorer retires at about hour 38 and the 5-year soak has 0 price violations. 4. All the crew-size reads (sail change, boarding, dive air, reload and steering, hideout work, yard hours) move behind one helper. 5. Hiring at the saloon. 6. Wages, provisions, warnings and leaving. 7. The grade effects. 8. Lookout and loyalty. 9. The papers report a crew walking off.
+
 ## Changelog
+- v0.14: The crew (§28).
 - v0.13: Bulk freight and a third offer at Duluth and Superior (§5.2).
 
 - v0.12: Phase 6's fences, looted goods and company grudges as built (§6.2).
