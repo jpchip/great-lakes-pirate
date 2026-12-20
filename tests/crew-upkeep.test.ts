@@ -71,7 +71,7 @@ describe('crew upkeep', () => {
     const { state, notices, run } = setup();
     state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
     for (let d = 0; d < 9; d++) {
-      state.player.crew && (state.player.crew.paidThrough = state.environment.clock.gameSeconds);
+      if (state.player.crew) state.player.crew.paidThrough = state.environment.clock.gameSeconds;
       run(1);
     }
     expect(state.player.crew).toBeNull();
