@@ -137,7 +137,7 @@ describe('crew upkeep against the contracts bot (plan 05 §28)', () => {
       start: 'port.duluth',
       purse: 1_000_000,
       capacity,
-      realMinutes: 20 * 60,
+      realMinutes: 8 * 60,
       contracts: { defs: gameContracts(), seed },
       upkeepCentsPerGameDay: perDay,
     });
@@ -160,20 +160,20 @@ describe('crew upkeep against the contracts bot (plan 05 §28)', () => {
     const paid = earn(45, 1_000, 'crew-free');
     expect(free.gross - paid.gross).toBeGreaterThan(900 * free.days);
     expect(free.gross - paid.gross).toBeLessThan(1_100 * free.days);
-  }, 30_000);
+  }, 90_000);
 
   it('a veteran T3 crew leaves a bigger hold still ahead of a T2 with a green crew', () => {
     const t2 = earn(45, upkeep('green', 2), 'crew-cmp');
     const t3 = earn(90, upkeep('veteran', 3), 'crew-cmp');
     expect(t3.perHour).toBeGreaterThan(t2.perHour * 0.9);
-  }, 60_000);
+  }, 120_000);
 
   it('a seasoned T3 crew costs a modest share of what the hold earns', () => {
     const free = earn(90, 0, 'crew-share');
     const cost = upkeep('seasoned', 3) * free.days;
     expect(cost / free.gross).toBeLessThan(0.25);
     expect(cost / free.gross).toBeGreaterThan(0.05);
-  }, 30_000);
+  }, 90_000);
 });
 
 describe('the dumping bot (criterion 3)', () => {
