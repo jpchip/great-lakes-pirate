@@ -311,6 +311,8 @@ export interface GameEvents {
    * Port law (plan 06 §3.3, §5.2; Phase 5 piece E): a fine or a bribe paid to a harbor
    * master, and his men's search of the hold on docking at tier 2+ (what they took).
    */
+  /** A hired crew walked off for want of wages or food (plan 05 §28.3), from the port it was hired at. */
+  CrewWalkedOff: { port: string; region: string; why: 'wages' | 'hunger' };
   HarborMasterPaid: {
     port: string;
     region: string;
