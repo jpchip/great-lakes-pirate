@@ -5628,3 +5628,33 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
     animation: none;
   }
 }
+
+/* Saloon: the bar, the hiring desk and the talk are separate sections (plan 05 §28). */
+.saloon-section + .saloon-section {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.saloon-section > h3 {
+  margin: 0 0 6px;
+}
+
+.crew-offers td .menu-button {
+  margin: 0;
+}
+
+/* Ledger crew table: labels on the left, figures on the right. */
+.crew-table th[scope='row'] {
+  width: 7em;
+  white-space: nowrap;
+}
+
+.crew-table .crew-owed,
+.crew-table .crew-bad {
+  color: #8c2f1f;
+}
+
+.crew-table .crew-warn {
+  color: #8a5a12;
+}
