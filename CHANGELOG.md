@@ -7,6 +7,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Added
 
 - **Crew grade changes hideout work time:** with hands hired, green hands build and craft 10% slower than the hull's pace and veterans 15% faster (a veteran T3 crew builds in 0.43 of the solo time). Seasoned hands keep the hull's pace.
+- **A crew page in the ledger:** on a hull that takes a crew, the ledger's Hold page shows your crew: their grade and hands, wages a day and any owed, days of provisions aboard, and whether they're content, grumbling or about to walk. With nobody hired it says so. A T1 sees nothing.
 - **The papers report a crew walking off:** when your crew leaves for want of pay or food, the local paper prints it, naming your schooner and the port you hired them at.
 - **Crew grades matter:** a T2 or T3 with no crew hired sails as a captain alone: sail changes take twice as long, a boarding is you alone, gun crews don't man the guns, a dive gets 30 minutes of air, and hideout work goes at the solo pace. Seasoned and veteran hands shorten the yard's repair hours, and veterans' kits mend a third of the damage at sea, up to 95%. Veterans also change sails faster and fight harder at the rail; green hands are a little slower and weaker. Gale strain, the lookout and loyalty come in later updates.
 - **A crew costs wages and eats:** a hired crew is paid when you dock (purse, then strongbox) and eats ship's provisions from the chandlery, a ration a hand each day. A day after wages or food lapses the crew grumbles, and a week after they walk off, leaving a bad name at that port's saloon. Laying up for the winter pays the crew off with no penalty.
@@ -18,6 +19,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **The saloon's crew desk works:** the Hire and Pay them off buttons did nothing in the real game, though they said "signed on" and "They collect their kit and go". A veteran hired at Duluth never came aboard (you still had the free green crew an older save gets), and a paid-off crew stayed. Both now do what they say.
+- **First Week warehouse:** the optional burglary step now names Bayfield (or Duluth for a Saloon Keeper) instead of the starting port, since only those two towns have warehouses.
 - **Card table side stakes read clearly:** the result banner now names the captain you played the side stake against and both hands, e.g. "Side stake: you beat Hale (ace high against ace high), so both markers are yours", even when someone else took the pot.
 - **Controller hints for the helm wheel:** on a pad, the Wait, port screen, journal and repair hints named a keyboard key (Z, P, J, K) because those actions have no button of their own. They now say "L3 wheel" (hold L3 at the helm to open it), and the controller settings show the same instead of "Unbound".
 - **The keeper on night watch walks his round:** at a lighthouse by night the keeper stood frozen at the top of the stair, right where you arrive, so he saw you the moment you climbed and the lamp could never be put out quietly. He now walks round the gallery, stopping at each corner to look out over the lake, and starts on the far side of the lantern room. Time your climb and you can reach the lamp while his back is turned.

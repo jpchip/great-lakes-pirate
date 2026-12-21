@@ -12,6 +12,7 @@ import type { WinterWorkSnapshot } from './warehouse-model';
 import {
   CONTRACT_OUTCOME_WORD,
   type LedgerContractRow,
+  type LedgerCrew,
   type LedgerPrice,
   type LedgerSnapshot,
   type LedgerStandingRow,
@@ -230,6 +231,43 @@ function Hold({ ledger }: { ledger: LedgerSnapshot }) {
             ))}
           </tbody>
         </table>
+      )}
+    </div>
+  );
+}
+
+/** The hired crew and how things stand with them (plan 05 §28); only on a hull that takes one. */
+function Crew({ crew }: { crew: LedgerCrew }) {
+  return (
+    <div data-testid="ledger-crew">
+      <p>Crew</p>
+      {!crew.hired ? (
+        <Empty text={`No crew hired. Any saloon will sign ${crew.hands} hands.`} />
+      ) : (
+        <ul class="ledger-list">
+          <li data-testid="ledger-crew-grade">
+            {crew.gradeName}, {crew.hands} hands
+          </li>
+          <li data-testid="ledger-crew-wages">
+            Wages {formatCents(crew.wagePerDayCents ?? 0)} a day
+            {crew.owedCents ? (
+              <>
+                {' '}
+                · <strong>{formatCents(crew.owedCents)} owed</strong>
+              </>
+            ) : (
+              ' · paid up'
+            )}
+          </li>
+          <li data-testid="ledger-crew-food">
+            Provisions for {crew.provisionDays ?? 0} day{crew.provisionDays === 1 ? '' : 's'}
+          </li>
+          {crew.status && (
+            <li class={`crew-${crew.status.tone}`} data-testid="ledger-crew-status">
+              {crew.status.text}
+            </li>
+          )}
+        </ul>
       )}
     </div>
   );
@@ -594,7 +632,12 @@ export function Ledger({ ledger, here }: { ledger: LedgerSnapshot; here?: string
           </button>
         ))}
       </nav>
-      {tab === 'hold' && <Hold ledger={ledger} />}
+      {tab === 'hold' && (
+        <>
+          <Hold ledger={ledger} />
+          {ledger.crew && <Crew crew={ledger.crew} />}
+        </>
+      )}
       {tab === 'byPort' && <ByPort ledger={ledger} here={here} />}
       {tab === 'byGood' && <ByGood ledger={ledger} />}
       {tab === 'contracts' && <Contracts ledger={ledger} />}
