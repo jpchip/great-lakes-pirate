@@ -24,6 +24,7 @@ import {
   type Encounter,
   type EncounterCheck,
   type LookoutPref,
+  type CrewLookout,
 } from '../sim/chart/traffic';
 import {
   planCourse,
@@ -96,7 +97,7 @@ export interface ChartSession {
    */
   hunter?: EncounterCheck['hunter'];
   /** The crew's lookout: scales the range the player's lookouts see at (plan 05 §28). */
-  lookoutMul?: () => number;
+  crewLookout?: () => CrewLookout;
   /** Game seconds still to lose standing off something steered clear of (S8 finding 4). */
   detourS?: number;
   /**
@@ -366,7 +367,7 @@ export function createChartMode(
             hostilesHunt: session.hostilesHunt ?? false,
             ...(session.hunter ? { hunter: session.hunter } : {}),
             weather: sessionWeatherFactor(session),
-            lookoutMul: session.lookoutMul?.() ?? 1,
+            ...(session.crewLookout ? { lookout: session.crewLookout() } : {}),
           },
         );
         if (enc) {

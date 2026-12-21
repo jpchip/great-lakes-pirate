@@ -26,6 +26,7 @@ import {
   type Contact,
   type Encounter,
   type LookoutPref,
+  type CrewLookout,
 } from '../sim/chart/traffic';
 import {
   estimateSeconds,
@@ -135,7 +136,7 @@ export interface ChartTravelHost {
    * The law's ships (Phase 5 piece C): whether one hunts the player at `player` (chart
    * geography meters) and how far her lookout sees the ship through `visibilityM` of weather.
    */
-  lookoutMul?: (() => number) | undefined;
+  crewLookout?: (() => CrewLookout) | undefined;
   hunter?:
     | ((
         c: Contact,
@@ -283,7 +284,7 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
     handled: new Set(),
     quietUntil: 0,
     hostilesHunt: host.cutterHunts ?? false,
-    ...(host.lookoutMul ? { lookoutMul: host.lookoutMul } : {}),
+    ...(host.crewLookout ? { crewLookout: host.crewLookout } : {}),
     ice: host.ice,
   };
   const hunter = host.hunter;
@@ -514,7 +515,7 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           if (c.inPort) continue;
           if (
             distance(session.position, c.pos) <=
-            playerSeesAtM(c, h, weather, session.lookoutMul?.() ?? 1)
+            playerSeesAtM(c, h, weather, session.crewLookout?.())
           )
             visible.add(c.id);
         }

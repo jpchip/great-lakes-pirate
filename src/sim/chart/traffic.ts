@@ -119,8 +119,9 @@ export function daylight(hour: number): number {
 }
 
 /** Spotting range in meters for a conspicuity of 1, before storms. */
-export function spotRangeM(hour: number): number {
-  const nm = NIGHT_SPOT_NM + (DAY_SPOT_NM - NIGHT_SPOT_NM) * daylight(hour);
+export function spotRangeM(hour: number, nightEase = 0): number {
+  const day = daylight(hour);
+  const nm = NIGHT_SPOT_NM + (DAY_SPOT_NM - NIGHT_SPOT_NM) * (day + (1 - day) * nightEase);
   return nm * METERS_PER_NAUTICAL_MILE;
 }
 
@@ -167,9 +168,23 @@ function reported(c: Contact, pref: LookoutPref): boolean {
   return c.threat || c.prize;
 }
 
+/** What the hands in the nest add to the player's sight (plan 05 §28.2). */
+export interface CrewLookout {
+  /** Scales how far the player sees. */
+  mul: number;
+  /** The share of the night's lost range won back (veterans, by night). */
+  nightEase: number;
+}
+export const NO_CREW_LOOKOUT: CrewLookout = { mul: 1, nightEase: 0 };
+
 /** Distance at which the player's lookouts see `c` (weather is seen at its edge). */
-export function playerSeesAtM(c: Contact, hour: number, weather: number, lookoutMul = 1): number {
-  return spotRangeM(hour) * weather * c.conspicuity * lookoutMul + (c.radiusM ?? 0);
+export function playerSeesAtM(
+  c: Contact,
+  hour: number,
+  weather: number,
+  look: CrewLookout = NO_CREW_LOOKOUT,
+): number {
+  return spotRangeM(hour, look.nightEase) * weather * c.conspicuity * look.mul + (c.radiusM ?? 0);
 }
 
 /** Distance at which a hostile spots the player. */
@@ -202,7 +217,7 @@ export interface EncounterCheck {
    */
   weather?: number;
   /** The hands in the crow's nest: scales how far the player's lookouts see (plan 05 §28). */
-  lookoutMul?: number;
+  lookout?: CrewLookout;
   /**
    * The law's ships (Phase 5 piece C): whether a hostile hunts the player and how far her
    * lookout sees the ship, from Wanted and real detection. Undefined for a contact it
@@ -227,7 +242,7 @@ export function checkEncounters(
   for (const c of contacts) {
     if (c.inPort) continue;
     const d = distance(player, c.pos);
-    const seen = d <= playerSeesAtM(c, hour, weather, check.lookoutMul);
+    const seen = d <= playerSeesAtM(c, hour, weather, check.lookout);
     if (seen) c.lastSeen = { at: now, pos: { ...c.pos } };
     if (handled.has(c.id)) continue;
     const verdict = c.hostile ? check.hunter?.(c) : undefined;

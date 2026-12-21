@@ -7218,11 +7218,13 @@ async function boot(): Promise<void> {
     contacts: traffic.contacts as Contact[],
     cutterHunts: params.get('cutter') === 'hunt',
     // The hands in the crow's nest see further (plan 05 §28.2).
-    lookoutMul: () =>
-      crewEffect(
+    crewLookout: () => {
+      const e = crewEffect(
         state.player.crew,
         sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
-      ).lookoutMul,
+      );
+      return { mul: e.lookoutMul, nightEase: e.lookoutNight };
+    },
     // The Morrill and the tug hunt by Wanted and her lookout's real detection (piece C).
     hunter: (c, at, visibilityM) =>
       lawShips.hunter(c, at, state.environment.clock.gameSeconds, visibilityM),
