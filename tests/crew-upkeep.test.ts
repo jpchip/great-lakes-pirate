@@ -19,6 +19,8 @@ const setup = (classId = 'ship.t2_schooner') => {
   const events = new EventBus<GameEvents>();
   const ctx = { state, events } as unknown as GameContext;
   const notices: string[] = [];
+  const walked: GameEvents['CrewWalkedOff'][] = [];
+  events.on('CrewWalkedOff', (e) => walked.push(e));
   const crew = attachCrew({ ctx, notice: (t) => notices.push(t) });
   const run = (days: number) => {
     const steps = Math.round((days * DAY) / 600);
@@ -28,7 +30,7 @@ const setup = (classId = 'ship.t2_schooner') => {
     }
   };
   events.emit('WorldTick', { gameSeconds: state.environment.clock.gameSeconds });
-  return { state, crew, notices, run };
+  return { state, crew, notices, run, walked };
 };
 
 describe('crew upkeep', () => {
@@ -54,7 +56,7 @@ describe('crew upkeep', () => {
   });
 
   it('warns after a day unpaid, and the crew walks off at seven, with a bad name', () => {
-    const { state, notices, run } = setup();
+    const { state, notices, run, walked } = setup();
     state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     run(2);
@@ -62,6 +64,7 @@ describe('crew upkeep', () => {
     run(5.2);
     expect(state.player.crew).toBeNull();
     expect(notices.at(-1)).toContain('A week unpaid');
+    expect(walked).toEqual([{ port: 'port.duluth', region: expect.any(String), why: 'wages' }]);
     expect(state.player.saloonRep?.['port.duluth']).toBeGreaterThan(
       state.environment.clock.gameSeconds,
     );

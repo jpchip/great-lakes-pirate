@@ -10,6 +10,7 @@ import {
   rationDays,
   wagesOwedCents,
 } from '../sim/crew/crew';
+import { regionOfPort } from '../sim/law/regions';
 import { formatCents } from '../sim/economy/knowledge';
 import { SECONDS_PER_GAME_DAY } from '../core/time';
 import type { GameContext } from '../modes/context';
@@ -64,7 +65,9 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     eatProvisions(p.crew, p.stores, tier, gameSeconds, dt);
     const status = crewStatus(p.crew, gameSeconds);
     if (status.state === 'leaves') {
-      crewLeaves(p, gameSeconds);
+      const port = crewLeaves(p, gameSeconds);
+      const region = port ? regionOfPort(port) : undefined;
+      if (port && region) ctx.events.emit('CrewWalkedOff', { port, region, why: status.why });
       opts.notice(
         status.why === 'wages'
           ? 'Your crew has gone ashore. A week unpaid was too long, and the saloon will remember.'
