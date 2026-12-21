@@ -37,7 +37,10 @@ import {
   CREW,
   GRADES,
   canCrew,
+  crewStatus,
   handsOf,
+  rationDays,
+  wagesOwedCents,
   hireCostCents,
   hireCrew,
   hiresVeterans,
@@ -50,7 +53,7 @@ import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
 import type { GameJobs } from './jobs';
 import { papersSnapshot } from '../ui/port/papers-model';
-import type { CrewSnapshot } from '../ui/port/model';
+import type { CrewSnapshot, LedgerCrew } from '../ui/port/model';
 
 /**
  * Ports at the pier (plan 05 §7, Phase 4 piece B). Docking at a berth on one of a port's
@@ -341,6 +344,8 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     });
     snap.stashedCents = stashedCash(ctx.state.hideouts);
     snap.crew = crewDesk(port);
+    const crewBlock = crewLedger();
+    if (crewBlock) snap.ledger.crew = crewBlock;
     const ship = opts.shipyard?.ship;
     snap.remarks = portRemarks(
       portInfo(port)?.remarks,
@@ -498,6 +503,34 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       });
     }
     return desk;
+  };
+
+  /** The ledger's crew block: absent on a hull that takes no crew (plan 05 §28). */
+  const crewLedger = (): LedgerCrew | undefined => {
+    const p = ctx.state.player;
+    const tier = hullTier();
+    if (!canCrew(tier)) return undefined;
+    const hands = handsOf(tier);
+    if (!p.crew) return { hands, hired: false };
+    const t = now();
+    const status = crewStatus(p.crew, t);
+    return {
+      hands,
+      hired: true,
+      gradeName: CREW.grades[p.crew.grade].name,
+      wagePerDayCents: wagePerDayCents(p.crew, tier),
+      owedCents: wagesOwedCents(p.crew, tier, t),
+      provisionDays: Math.floor(rationDays(p.crew, p.stores, tier)),
+      status:
+        status.state === 'ok'
+          ? { tone: 'ok', text: 'Content.' }
+          : status.state === 'warn'
+            ? {
+                tone: 'warn',
+                text: `${status.why === 'wages' ? 'Grumbling about wages' : 'Going hungry'}: they walk in ${Math.max(1, Math.ceil(status.leavesInDays))} day${Math.ceil(status.leavesInDays) <= 1 ? '' : 's'}.`,
+              }
+            : { tone: 'bad', text: 'About to walk off.' },
+    };
   };
 
   const refresh = (): void => {
@@ -689,6 +722,8 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       if (opts.jobs) ledger.winterWork = opts.jobs.ledger();
       if (opts.journal) ledger.journal = opts.journal();
       ledger.purseCents = ctx.state.player.purse;
+      const crewBlock = crewLedger();
+      if (crewBlock) ledger.crew = crewBlock;
       const stashed = stashedCash(ctx.state.hideouts);
       if (stashed) ledger.stashedCents = stashed;
       opts.showJournal(ledger);

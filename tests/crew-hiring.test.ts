@@ -13,7 +13,8 @@ import { smugglerAnchorage } from '../src/sim/economy/smuggler';
 import { gameTraffic } from '../src/sim/traffic/cargo';
 import { defaultShipState } from '../src/sim/shipyard/shipyard';
 import { createWorldState } from '../src/sim/world-state';
-import type { PortSnapshot } from '../src/ui/port/model';
+import type { LedgerSnapshot, PortSnapshot } from '../src/ui/port/model';
+import { hireCrew } from '../src/sim/crew/crew';
 
 /** Hiring a crew at the saloon (plan 05 §28). */
 
@@ -40,6 +41,7 @@ const setup = (classId?: string, purse = 100_000) => {
     smugglerAnchorage: () => smugglerAnchorage(),
   });
   const shown: (PortSnapshot | undefined)[] = [];
+  const journals: LedgerSnapshot[] = [];
   const ports = attachPorts({
     ctx,
     economy: econ,
@@ -47,11 +49,13 @@ const setup = (classId?: string, purse = 100_000) => {
     rumors,
     berthPier: () => undefined,
     showPort: (s) => shown.push(s),
-    showJournal: () => undefined,
+    showJournal: (l) => {
+      if (l) journals.push(l);
+    },
     onOpen: () => undefined,
     castOff: () => undefined,
   });
-  return { state, ports, shown };
+  return { state, ports, shown, journals };
 };
 
 describe('the saloon crew desk', () => {
@@ -106,5 +110,35 @@ describe('the saloon crew desk', () => {
     ports.open('port.bayfield');
     expect(shown.at(-1)?.crew?.badName).toBe(true);
     expect(shown.at(-1)?.crew?.offers[0]?.feeCents).toBe(1500);
+  });
+});
+
+describe('the ledger crew block', () => {
+  it('is hidden on a hull that takes no crew', () => {
+    const { ports, journals } = setup();
+    ports.openJournal();
+    expect(journals.at(-1)?.crew).toBeUndefined();
+  });
+
+  it('says no crew is hired on a T2 with nobody aboard', () => {
+    const { ports, journals } = setup('ship.t2_schooner');
+    ports.openJournal();
+    expect(journals.at(-1)?.crew).toEqual({ hands: 6, hired: false });
+  });
+
+  it('shows grade, wages owed, provisions and how the crew feels', () => {
+    const { state, ports, journals } = setup('ship.t2_schooner');
+    const now = state.environment.clock.gameSeconds;
+    state.player.crew = hireCrew('seasoned', now - 3 * DAY, 'port.duluth');
+    state.player.stores['store.provisions'] = 12;
+    ports.openJournal();
+    expect(journals.at(-1)?.crew).toMatchObject({
+      hired: true,
+      gradeName: 'Seasoned hands',
+      wagePerDayCents: 6 * 80,
+      owedCents: 3 * 6 * 80,
+      provisionDays: 2,
+      status: { tone: 'warn' },
+    });
   });
 });
