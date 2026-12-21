@@ -1,3 +1,4 @@
+import { crewEffect } from '../sim/crew/crew';
 import type { HideoutCurios } from './discovery';
 import type { Zone, ZoneFrame } from '../core/coords';
 import { advanceGameTime, dayAndHour, WORLD_TICK_GAME_SECONDS } from '../core/time';
@@ -235,11 +236,13 @@ export function attachStash(opts: StashControlOptions): StashControl {
 
   /** Shipless (piece G): the captain's ship is gone and they're ashore at a hideout. */
   const shipless = (): boolean => !!ctx.state.player.shipless;
-  /** The crew's tier, by the hull's (plan 09 §6.3: the invisible crew comes with her). */
+  /** The crew's tier: the hull's, with a crew hired (plan 09 §6.3, plan 05 §28). */
   const crewTier = (): number => {
     const ship = ctx.state.player.ship;
-    if (shipless()) return 1;
-    return ship ? (sailShipRecord(ship.classId).tier ?? 1) : 1;
+    if (shipless() || !ship) return 1;
+    const tier = sailShipRecord(ship.classId).tier ?? 1;
+    // Nobody hired, and she's worked as a captain alone works (plan 05 §28).
+    return crewEffect(ctx.state.player.crew, tier).crewed ? tier : 1;
   };
   /** Her ship is moored at this hideout, so the slipway can haul her out. */
   const shipHere = (id: string): boolean => !shipless() && hideoutHere() === id;

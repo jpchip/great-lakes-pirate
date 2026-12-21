@@ -48,7 +48,7 @@ import {
 import { ShotField, type Shot, type ShotEnd, type ShotTarget } from '../sim/combat/shots';
 import { damageRigging } from '../sim/sailing/hazards';
 import { sailShipRecord, SHIP_RECORDS, serviceSpeedKn } from '../sim/sailing/ships';
-import { canCrew } from '../sim/crew/crew';
+import { crewEffect } from '../sim/crew/crew';
 import { crewFor } from '../sim/traffic/cargo';
 import type { Entity } from './ecs';
 import type { ShipHazards } from './hazards';
@@ -549,7 +549,7 @@ export function attachCombat(deps: CombatDeps): GameCombat {
   const gunnery = (): boolean => hasPerk(ctx.state.player.captain, 'perk.gunnery');
   const crewed = (): boolean => {
     try {
-      return canCrew(sailShipRecord(playerClass()).tier ?? 1);
+      return crewEffect(ctx.state.player.crew, sailShipRecord(playerClass()).tier ?? 1).crewed;
     } catch {
       return false;
     }

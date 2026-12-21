@@ -1,3 +1,4 @@
+import { hireCrew } from '../src/sim/crew/crew';
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../src/core/events';
 import { InputMapper } from '../src/core/input';
@@ -136,6 +137,8 @@ function setup(opts: { classId?: string; bearingDeg?: number; distance?: number 
   const { classId = 'ship.t1_schooner', bearingDeg = 0, distance = 150 } = opts;
   const state = createWorldState('aim');
   if (state.player.ship) state.player.ship.classId = classId;
+  // A T2 or T3 is crewed here: with nobody hired she is sailed and fought alone (plan 05 §28).
+  if (classId !== 'ship.t1_schooner') state.player.crew = hireCrew('green', 0);
   const events = new EventBus<GameEvents>();
   const world = createGameWorld();
   const input = new InputMapper();

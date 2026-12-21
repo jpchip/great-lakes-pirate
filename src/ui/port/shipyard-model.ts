@@ -224,7 +224,7 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
     total: slotsOf(record, category),
   })).filter((s) => s.total > 0);
 
-  const q = place === 'backRoom' ? undefined : repairQuote(defs, port, ship, place);
+  const q = place === 'backRoom' ? undefined : repairQuote(defs, port, ship, place, owner);
   const repair =
     q && q.totalCents > 0
       ? {

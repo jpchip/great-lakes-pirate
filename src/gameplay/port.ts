@@ -104,7 +104,7 @@ export interface PortControl {
 export interface PortControlOptions {
   ctx: GameContext;
   /** The hired crew's upkeep (plan 05 §28): wages are paid on docking. */
-  crew?: { dock(port: string): string[] } | undefined;
+  crew?: { dock(port: string): string[]; sync(): void } | undefined;
   economy: GameEconomy;
   /** The freight agent (piece F); without it the screen has no freight tab. */
   contracts?: GameContracts | undefined;
@@ -753,6 +753,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const fee = hireCostCents(grade, port, p.saloonRep, now());
         if (!spendCash(p, ctx.state.hideouts, fee)) return "You can't cover the signing fee.";
         p.crew = hireCrew(grade, now(), port);
+        opts.crew?.sync();
         refresh();
         return undefined;
       },
@@ -761,6 +762,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         if (!openPort) return 'The saloon is closed.';
         if (!p.crew) return 'You have no crew to pay off.';
         p.crew = null;
+        opts.crew?.sync();
         refresh();
         return undefined;
       },

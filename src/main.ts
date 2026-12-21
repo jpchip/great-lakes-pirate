@@ -1,5 +1,5 @@
 import { Raycaster, Vector2, Vector3 } from 'three';
-import { canCrew } from './sim/crew/crew';
+import { crewEffect } from './sim/crew/crew';
 import { chartToZone, zoneToChart } from './core/coords';
 import { SECONDS_PER_GAME_DAY, dayAndHour, parseTimeWarp } from './core/time';
 import { EventBus } from './core/events';
@@ -2225,7 +2225,10 @@ async function boot(): Promise<void> {
   const ports = attachPorts({
     ctx,
     economy,
-    crew: { dock: (port) => crewRef.current?.dock(port) ?? [] },
+    crew: {
+      dock: (port) => crewRef.current?.dock(port) ?? [],
+      sync: () => crewRef.current?.sync(),
+    },
     journal: () => discovery.journal(),
     poker,
     jobs,
@@ -3030,7 +3033,11 @@ async function boot(): Promise<void> {
     strongbox: (wreck) => legends.wreckHooked(wreck),
     // The hard-hat suit (Phase 10): a T2's crew pumps for long dives, a T1 captain alone.
     suit: () => hasDivingSuit(state.player.ship?.upgrades),
-    crewed: () => canCrew(sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1),
+    crewed: () =>
+      crewEffect(
+        state.player.crew,
+        sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+      ).crewed,
   });
   salvageRef.current = salvage;
   if (import.meta.env.DEV || params.has('debug')) {
@@ -3775,7 +3782,13 @@ async function boot(): Promise<void> {
   captureRef.current = capture;
   endRef.current = endTheRun;
   // The hired crew's wages, food and walking off (plan 05 §28.3).
-  crewRef.current = attachCrew({ ctx, notice: (text) => showNotice(text) });
+  crewRef.current = attachCrew({
+    ctx,
+    notice: (text) => showNotice(text),
+    sailScale: (mul) => {
+      if (playerShip.sailing) playerShip.sailing.state.crewSailScale = mul;
+    },
+  });
   // The voluntary endings (Phase 9 piece B): Retire and Turn Lawman, each offered by letter.
   const endings = attachEndings({
     ctx,
@@ -5550,8 +5563,11 @@ async function boot(): Promise<void> {
     ...(audio ? { sounds: audio.hideout } : {}),
     transition: (to) => machine.transition(to),
     shipHold: (id) => (stash.hideoutHere === id ? state.player.cargo : undefined),
-    crewTier: () =>
-      sailShipRecord(state.player.ship?.classId ?? defaultShipState().classId).tier ?? 1,
+    crewTier: () => {
+      const tier =
+        sailShipRecord(state.player.ship?.classId ?? defaultShipState().classId).tier ?? 1;
+      return crewEffect(state.player.crew, tier).crewed ? tier : 1;
+    },
     goodName: (good) => economy.defs.goods.get(good)?.name ?? good,
     blocked: () => {
       if (ashore.pursued || run.inDanger) return 'Not with the law on your tail';
