@@ -244,6 +244,14 @@ export function attachStash(opts: StashControlOptions): StashControl {
     // Nobody hired, and she's worked as a captain alone works (plan 05 §28).
     return crewEffect(ctx.state.player.crew, tier).crewed ? tier : 1;
   };
+  /** The hired crew's grade scales the work time; no crew, no say (plan 05 §28.2). */
+  const crewMul = (): number => {
+    const ship = ctx.state.player.ship;
+    if (shipless() || !ship) return 1;
+    const tier = sailShipRecord(ship.classId).tier ?? 1;
+    const e = crewEffect(ctx.state.player.crew, tier);
+    return e.crewed ? e.workTimeMul : 1;
+  };
   /** Her ship is moored at this hideout, so the slipway can haul her out. */
   const shipHere = (id: string): boolean => !shipless() && hideoutHere() === id;
   /** Materials for work here: the storage, then the hold when she's moored here. */
@@ -298,6 +306,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         sources: sources(openHideout, h),
         stores: ctx.state.player.stores,
         crewTier: crewTier(),
+        crewMul: crewMul(),
         ship: ctx.state.player.ship,
         shipName: ctx.state.player.captain.shipName,
         shipless: shipless(),
@@ -377,7 +386,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
     for (let k = 0; k < ticks; k++) tick();
     ctx.weather.tick(now(), opts.shipPose(), ctx.sea);
   };
-  const work = () => ({ crewTier: crewTier(), gameSeconds: now() });
+  const work = () => ({ crewTier: crewTier(), crewMul: crewMul(), gameSeconds: now() });
   /** Why the slipway can't take her: she's not here, or there's no ship. */
   const haulRefusal = (id: string): string | undefined => {
     if (shipless()) return SLIPWAY_REFUSALS.shipless;
@@ -491,6 +500,7 @@ export function attachStash(opts: StashControlOptions): StashControl {
         if (!id || !h) return 'The shed is shut.';
         const r = craft(h, recipeId, batches, sources(id, h), {
           crewTier: crewTier(),
+          crewMul: crewMul(),
           gameSeconds: now(),
           stackIndex,
         });

@@ -70,6 +70,8 @@ export interface BuildModeDeps {
   shipHold(hideoutId: string): Hold | undefined;
   /** The crew's tier for the work session: a T1's is 1. */
   crewTier(): number;
+  /** The grade's say in the work time (plan 05 §28.2); absent, 1. */
+  crewMul?(): number;
   goodName(id: string): string;
   /** Why build mode can't open now (pursued, a screen open), or undefined. */
   blocked(): string | undefined;
@@ -447,6 +449,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     if (before === 0) return;
     const r = runWorkSession(grid, site.build, sources(), {
       crewTier: deps.crewTier(),
+      crewMul: deps.crewMul?.() ?? 1,
       gameSeconds: ctx.state.environment.clock.gameSeconds,
     });
     if (r.built.length === 0) {
@@ -489,6 +492,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     if (!site || !grid) return (queueCache = empty);
     const opts = {
       crewTier: deps.crewTier(),
+      crewMul: deps.crewMul?.() ?? 1,
       gameSeconds: ctx.state.environment.clock.gameSeconds,
     };
     const q = queueSummary(grid, sources(), opts);
