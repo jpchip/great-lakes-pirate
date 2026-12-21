@@ -359,6 +359,18 @@ export function attachPapers(opts: PapersOptions): GamePapers {
         ident: 'person',
       });
     }),
+    ev.on('CrewWalkedOff', (e) => {
+      const at = now();
+      add({
+        kind: 'crewWalkedOff',
+        key: `crewWalkedOff:${e.port}:${dayAndHour(at).day}`,
+        at,
+        region: e.region,
+        port: e.port,
+        ident: 'person',
+        words: { why: e.why === 'wages' ? 'for want of their pay' : 'for want of their food' },
+      });
+    }),
     ev.on('CutterHailed', (e) => {
       if (e.intent !== 'pursue' || e.by !== 'law.morrill') return;
       const region = law.region();

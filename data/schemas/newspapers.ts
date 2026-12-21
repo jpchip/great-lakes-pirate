@@ -50,6 +50,8 @@ export const STORY_KINDS = [
   'released',
   'escape',
   'fined',
+  // A hired crew walked off for want of pay or food (plan 05 §28.3), and the saloon says so.
+  'crewWalkedOff',
   'recordRun',
   'firstBoat',
   'galeRun',
@@ -183,6 +185,7 @@ export const newspapersFileSchema = z.object({
     released: storySchema,
     escape: storySchema,
     fined: storySchema,
+    crewWalkedOff: storySchema,
     recordRun: storySchema,
     firstBoat: storySchema,
     galeRun: storySchema,
