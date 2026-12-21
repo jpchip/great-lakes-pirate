@@ -26,8 +26,11 @@ export interface CrewOptions {
   ctx: GameContext;
   /** A line on the screen (the HUD's notice). */
   notice(text: string): void;
-  /** The hands aboard changed what sail work costs (plan 05 §28.2): the multiplier on sail time. */
-  sailScale?(mul: number): void;
+  /**
+   * The hands aboard changed what sail work costs and how a gale strains her (plan 05 §28.2):
+   * multipliers on sail-change time and on overpressing strain.
+   */
+  apply?(e: { sailChangeMul: number; galeStrainMul: number }): void;
 }
 
 export interface GameCrew {
@@ -91,7 +94,9 @@ export function attachCrew(opts: CrewOptions): GameCrew {
   /** Sail work takes longer alone and shorter with veterans; a crewless T1 is as it was. */
   const sync = (): void => {
     const tier = tierNow();
-    opts.sailScale?.(canCrew(tier) ? crewEffect(ctx.state.player.crew, tier).sailChangeMul : 1);
+    if (!canCrew(tier)) return opts.apply?.({ sailChangeMul: 1, galeStrainMul: 1 });
+    const e = crewEffect(ctx.state.player.crew, tier);
+    opts.apply?.({ sailChangeMul: e.sailChangeMul, galeStrainMul: e.galeStrainMul });
   };
 
   const offTick = ctx.events.on('WorldTick', ({ gameSeconds }) => {

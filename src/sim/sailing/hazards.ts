@@ -52,6 +52,8 @@ export interface HazardState {
   cargo01: number;
   /** Overpressing strain, 0–1 (plan 02 §3.5). Rigging tears above strainDamageAt. */
   strain: number;
+  /** The hands aboard ease or worsen strain in a gale: 1 alone, 0.6 with veterans (plan 05 §28). */
+  crewStrainMul?: number;
   /** How far over the safe wind the sails are now, 0–1: where strain is heading. */
   overpress: number;
   /** Draft now, meters: cargo plus water in the hold. */
@@ -758,12 +760,13 @@ function strainAndKnockdown(
       ? 0
       : s.windKn * (0.7 + 0.3 * Math.abs(Math.sin(s.windAngle)));
   h.overpress = clamp01((load - safe) / r.overpressSpanKn);
-  const rate = h.overpress > h.strain ? 1 / r.strainRiseS : 1 / r.strainFallS;
+  const crewMul = h.crewStrainMul ?? 1;
+  const rate = h.overpress > h.strain ? crewMul / r.strainRiseS : 1 / r.strainFallS;
   h.strain = approach(h.strain, h.overpress, rate * dt);
   if (h.strain > r.strainDamageAt) {
     damageRigging(
       h,
-      r.strainDamagePerS * ((h.strain - r.strainDamageAt) / (1 - r.strainDamageAt)) * dt,
+      crewMul * r.strainDamagePerS * ((h.strain - r.strainDamageAt) / (1 - r.strainDamageAt)) * dt,
     );
   }
 

@@ -287,6 +287,15 @@ describe('overpressing and knockdown', () => {
     expect(r.h.rigging).toBe(80);
   });
 
+  it('strains slower and tears less with a veteran crew aboard (plan 05 §28)', () => {
+    const solo = beam(3, 25);
+    const r = rig(0, 0, 90, { sail: 3 });
+    r.h.crewStrainMul = 0.6;
+    run(r, 60, wind(0, 25, 0));
+    // It climbs to the same ceiling more slowly, and the rigging takes less of it.
+    expect(r.h.rigging).toBeGreaterThan(solo.h.rigging);
+  });
+
   it('tears the rigging when overpressed past the threshold', () => {
     const r = beam(3, 25);
     expect(r.h.strain).toBeGreaterThan(0.6);

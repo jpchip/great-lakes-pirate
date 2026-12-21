@@ -135,6 +135,7 @@ export interface ChartTravelHost {
    * The law's ships (Phase 5 piece C): whether one hunts the player at `player` (chart
    * geography meters) and how far her lookout sees the ship through `visibilityM` of weather.
    */
+  lookoutMul?: (() => number) | undefined;
   hunter?:
     | ((
         c: Contact,
@@ -282,6 +283,7 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
     handled: new Set(),
     quietUntil: 0,
     hostilesHunt: host.cutterHunts ?? false,
+    ...(host.lookoutMul ? { lookoutMul: host.lookoutMul } : {}),
     ice: host.ice,
   };
   const hunter = host.hunter;
@@ -510,7 +512,11 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
         const visible = new Set<string>();
         for (const c of contacts) {
           if (c.inPort) continue;
-          if (distance(session.position, c.pos) <= playerSeesAtM(c, h, weather)) visible.add(c.id);
+          if (
+            distance(session.position, c.pos) <=
+            playerSeesAtM(c, h, weather, session.lookoutMul?.() ?? 1)
+          )
+            visible.add(c.id);
         }
         // On a look from on foot (piece ask): where you stand, and the rowboat if you left
         // it, drawn with the schooner so you can place yourself against her at a glance.
