@@ -5571,6 +5571,12 @@ async function boot(): Promise<void> {
         sailShipRecord(state.player.ship?.classId ?? defaultShipState().classId).tier ?? 1;
       return crewEffect(state.player.crew, tier).crewed ? tier : 1;
     },
+    crewMul: () => {
+      const tier =
+        sailShipRecord(state.player.ship?.classId ?? defaultShipState().classId).tier ?? 1;
+      const e = crewEffect(state.player.crew, tier);
+      return e.crewed ? e.workTimeMul : 1;
+    },
     goodName: (good) => economy.defs.goods.get(good)?.name ?? good,
     blocked: () => {
       if (ashore.pursued || run.inDanger) return 'Not with the law on your tail';

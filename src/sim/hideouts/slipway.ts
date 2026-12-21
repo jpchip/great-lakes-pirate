@@ -86,6 +86,7 @@ export type SlipwayResult<E> = { ok: true; event: E } | { ok: false; reason: Sli
 /** Work options: the crew's tier (1 solo … 3) and when the work starts, for the season. */
 export interface SlipwayWork {
   crewTier: number;
+  crewMul?: number;
   gameSeconds: number;
 }
 

@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Crew grade changes hideout work time:** with hands hired, green hands build and craft 10% slower than the hull's pace and veterans 15% faster (a veteran T3 crew builds in 0.43 of the solo time). Seasoned hands keep the hull's pace.
 - **A crew page in the ledger:** on a hull that takes a crew, the ledger's Hold page shows your crew: their grade and hands, wages a day and any owed, days of provisions aboard, and whether they're content, grumbling or about to walk. With nobody hired it says so. A T1 sees nothing.
 - **The papers report a crew walking off:** when your crew leaves for want of pay or food, the local paper prints it, naming your schooner and the port you hired them at.
 - **Crew grades matter:** a T2 or T3 with no crew hired sails as a captain alone: sail changes take twice as long, a boarding is you alone, gun crews don't man the guns, a dive gets 30 minutes of air, and hideout work goes at the solo pace. Seasoned and veteran hands shorten the yard's repair hours, and veterans' kits mend a third of the damage at sea, up to 95%. Veterans also change sails faster and fight harder at the rail; green hands are a little slower and weaker. Gale strain, the lookout and loyalty come in later updates.
