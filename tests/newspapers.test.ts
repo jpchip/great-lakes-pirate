@@ -194,6 +194,25 @@ describe('yellow journalism (plan 06 §4.1)', () => {
     expect(lurid.headline).not.toBe(plain.headline);
   });
 
+  it('prints a crew walking off, with why, from the port it was hired at (plan 05 §28.3)', () => {
+    const n = freshNews(-1);
+    const s = must(
+      addStory(news, n, {
+        kind: 'crewWalkedOff',
+        key: 'crewWalkedOff:port.bayfield:1',
+        at: 0,
+        region: CHEQ,
+        port: 'port.bayfield',
+        ident: 'person',
+        words: { why: 'for want of their pay' },
+      }),
+    );
+    const page = renderStory(news, world(0), s, BAYFIELD, 0);
+    expect(page.headline).toContain('CREW WALKS OFF');
+    expect(page.body).toContain('for want of their pay');
+    expect(page.body).toContain('Bayfield');
+  });
+
   it('says how many: one good, several, and none', () => {
     const name = (g: string) => g.replace('good.', '');
     expect(goodsText(news, undefined, name, 0)).toBe('a cargo');
