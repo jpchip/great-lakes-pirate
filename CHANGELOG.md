@@ -25,6 +25,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Crew wages while docked:** time spent tied up (waiting, working a shift) now pays the crew a day at a time, so a long stay no longer runs up wages until they walk off. The port screen says what was paid, what is still owed, and tells you if the crew went ashore behind it.
+
 - **The saloon's crew desk works:** the Hire and Pay them off buttons did nothing in the real game, though they said "signed on" and "They collect their kit and go". A veteran hired at Duluth never came aboard (you still had the free green crew an older save gets), and a paid-off crew stayed. Both now do what they say.
 - **First Week warehouse:** the optional burglary step now names Bayfield (or Duluth for a Saloon Keeper) instead of the starting port, since only those two towns have warehouses.
 - **Card table side stakes read clearly:** the result banner now names the captain you played the side stake against and both hands, e.g. "Side stake: you beat Hale (ace high against ace high), so both markers are yours", even when someone else took the pot.

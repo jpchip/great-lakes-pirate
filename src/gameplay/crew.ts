@@ -1,13 +1,14 @@
-import { spendableCash } from '../sim/cash';
 import {
   CREW,
   canCrew,
   crewEffect,
   crewLeaves,
   crewStatus,
+  daysOwed,
   eatProvisions,
   payWages,
   rationDays,
+  wagePerDayCents,
   wagesOwedCents,
 } from '../sim/crew/crew';
 import { regionOfPort } from '../sim/law/regions';
@@ -31,11 +32,18 @@ export interface CrewOptions {
    * multipliers on sail-change time and on overpressing strain.
    */
   apply?(e: { sailChangeMul: number; galeStrainMul: number }): void;
+  /** The port the ship lies docked at, if any: wages are paid as the days pass there. */
+  dockedAt?(): string | undefined;
 }
 
 export interface GameCrew {
   /** Docking: pays the wages owed and says so. Returns lines for the port screen. */
   dock(port: string): string[];
+  /**
+   * Lines about the crew for the port screen as time passes while docked: wages paid since
+   * you tied up, what is still owed, and a walkout that happened behind the screen.
+   */
+  dockNotes(): string[];
   /** Re-reads the hands aboard: a hire, a payoff, a new hull. */
   sync(): void;
   /** Paid off with no penalty (laying up for the winter). */
@@ -53,6 +61,9 @@ export function attachCrew(opts: CrewOptions): GameCrew {
 
   let last: number | undefined;
   let warnedDay = -1;
+  /** Wages paid since the ship tied up, and a walkout while she lay there. */
+  let paidDocked = 0;
+  let walkedDocked: 'wages' | 'hunger' | undefined;
 
   const tick = (gameSeconds: number): void => {
     const p = ctx.state.player;
@@ -66,8 +77,13 @@ export function attachCrew(opts: CrewOptions): GameCrew {
       return;
     }
     eatProvisions(p.crew, p.stores, tier, gameSeconds, dt);
+    // Tied up at a pier the wages are settled as the days pass, not only on arrival.
+    // A day at a time, so the cents don't round away a little at every tick.
+    if (opts.dockedAt?.() && daysOwed(p.crew, gameSeconds) >= 1)
+      paidDocked += payWages(p.crew, tier, gameSeconds, p, ctx.state.hideouts);
     const status = crewStatus(p.crew, gameSeconds);
     if (status.state === 'leaves') {
+      if (opts.dockedAt?.()) walkedDocked = status.why;
       const port = crewLeaves(p, gameSeconds);
       const region = port ? regionOfPort(port) : undefined;
       if (port && region) ctx.events.emit('CrewWalkedOff', { port, region, why: status.why });
@@ -109,20 +125,13 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     dock() {
       const p = ctx.state.player;
       const lines: string[] = [];
+      paidDocked = 0;
+      walkedDocked = undefined;
       if (!p.crew) return lines;
       const tier = tierNow();
       if (!canCrew(tier)) return lines;
-      const owed = wagesOwedCents(p.crew, tier, now());
-      if (owed > 0) {
-        const paid = payWages(p.crew, tier, now(), p, ctx.state.hideouts);
-        if (paid >= owed) lines.push(`Paid the crew ${formatCents(paid)} in wages.`);
-        else if (paid > 0)
-          lines.push(
-            `Paid the crew ${formatCents(paid)} of ${formatCents(owed)} owed. They want the rest.`,
-          );
-        else if (spendableCash(p, ctx.state.hideouts) <= 0)
-          lines.push(`The crew is owed ${formatCents(owed)} and you haven't a cent.`);
-      }
+      // The wages themselves are told by dockNotes(), which also counts what is paid later.
+      paidDocked += payWages(p.crew, tier, now(), p, ctx.state.hideouts);
       const days = rationDays(p.crew, p.stores, tier);
       if (days < CREW.warnAfterDays + 2) {
         lines.push(
@@ -130,6 +139,27 @@ export function attachCrew(opts: CrewOptions): GameCrew {
             ? 'The lockers are bare of provisions. The chandlery sells them.'
             : `Provisions for ${Math.floor(days)} more day${Math.floor(days) === 1 ? '' : 's'} aboard.`,
         );
+      }
+      return lines;
+    },
+    dockNotes() {
+      const p = ctx.state.player;
+      const lines: string[] = [];
+      if (paidDocked > 0) lines.push(`Paid the crew ${formatCents(paidDocked)} in wages.`);
+      if (walkedDocked) {
+        lines.push(
+          walkedDocked === 'wages'
+            ? 'Your crew has gone ashore. A week unpaid was too long, and the saloon will remember.'
+            : 'Your crew has gone ashore. A week unfed was too long, and the saloon will remember.',
+        );
+      } else if (p.crew && canCrew(tierNow())) {
+        const owed = wagesOwedCents(p.crew, tierNow(), now());
+        if (owed >= wagePerDayCents(p.crew, tierNow()))
+          lines.push(
+            paidDocked > 0
+              ? `The crew is still owed ${formatCents(owed)}. They want the rest.`
+              : `The crew is owed ${formatCents(owed)} and you haven't a cent.`,
+          );
       }
       return lines;
     },
