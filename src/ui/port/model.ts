@@ -374,8 +374,25 @@ export interface LedgerHoldRow {
   paidCents?: number | undefined;
 }
 
+/** The crew as the ledger shows it (plan 05 §28): only on a hull that takes one. */
+export interface LedgerCrew {
+  hands: number;
+  /** No crew hired: the desk at any saloon will sign one. */
+  hired: boolean;
+  gradeName?: string | undefined;
+  wagePerDayCents?: number | undefined;
+  /** Wages owed now, cents. */
+  owedCents?: number | undefined;
+  /** Game days of provisions aboard. */
+  provisionDays?: number | undefined;
+  /** A line on how things stand: content, grumbling, about to walk. */
+  status?: { tone: 'ok' | 'warn' | 'bad'; text: string } | undefined;
+}
+
 export interface LedgerSnapshot {
   dateText: string;
+  /** The crew, when the hull carries one (T2 and up); absent on a T1. */
+  crew?: LedgerCrew | undefined;
   /** Winter work done, once any has been (plan 18). */
   winterWork?: WinterWorkSnapshot | undefined;
   /** On-board cash, cents; set when the journal opens at sea. */
