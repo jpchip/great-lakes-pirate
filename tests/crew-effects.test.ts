@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { boardingOdds, gameBoarding, handsOf, type BoardingSide } from '../src/sim/boarding/check';
 import { crewEffect, hireCrew, type CrewGrade } from '../src/sim/crew/crew';
 import { playerSeesAtM } from '../src/sim/chart/traffic';
+import { buildSeconds } from '../src/sim/hideouts/work';
+import { craftSeconds } from '../src/sim/hideouts/crafting';
 import { gameEconomy } from '../src/sim/economy/defs';
 import { T2_SCHOONER_ID } from '../src/sim/sailing/ships';
 import {
@@ -78,6 +80,28 @@ describe('the lookout by crew grade', () => {
     expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('veteran'), 2).lookoutMul)).toBeCloseTo(
       base * 1.3,
     );
+  });
+});
+
+describe('hideout work time by crew grade', () => {
+  const hours = 10;
+  const secs = (tier: number, grade?: CrewGrade) => {
+    const mul = grade ? crewEffect(crewOf(grade), 3).workTimeMul : 1;
+    return buildSeconds(hours, { crewTier: tier, crewMul: mul, gameSeconds: 0 });
+  };
+
+  it('builds slower with green hands and faster with veterans, on the hull’s own factor', () => {
+    const base = buildSeconds(hours, { crewTier: 3, gameSeconds: 0 });
+    expect(secs(3, 'green')).toBeGreaterThan(base);
+    expect(secs(3, 'seasoned')).toBe(base);
+    expect(secs(3, 'veteran')).toBeLessThan(base);
+    // A veteran T3 crew: 0.5 x 0.85 of the solo time.
+    expect(secs(3, 'veteran') / secs(1)).toBeCloseTo(0.5 * 0.85, 2);
+  });
+
+  it('scales a recipe’s craft time the same way', () => {
+    const r = { hours: 4 } as Parameters<typeof craftSeconds>[0];
+    expect(craftSeconds(r, 2, 3, 0.85)).toBe(Math.round(craftSeconds(r, 2, 3) * 0.85));
   });
 });
 

@@ -230,6 +230,7 @@ function workshop(opts: {
   sources: readonly Hold[];
   stores: ShipStores;
   crewTier: number;
+  crewMul?: number | undefined;
   gameSeconds: number;
   maps?: readonly MapRowView[] | undefined;
 }): WorkshopSnapshot {
@@ -281,7 +282,7 @@ function workshop(opts: {
         blurb: r.blurb,
         timeText: st.passive
           ? spanText(r.hours * 3600)
-          : spanText(craftSeconds(r, 1, opts.crewTier)),
+          : spanText(craftSeconds(r, 1, opts.crewTier, opts.crewMul)),
         inputs,
         water: !!r.inputs.water,
         outputText: r.recrate ? 'The same goods, unmarked' : out.join(', '),
@@ -329,12 +330,17 @@ function slipway(opts: {
   shipless: boolean;
   shipHere: boolean;
   crewTier: number;
+  crewMul?: number | undefined;
   gameSeconds: number;
   purse: number;
 }): SlipwaySnapshot {
   const { defs, hideout: h, ship } = opts;
   const onHand = materialsOnHand(opts.sources);
-  const work = { crewTier: opts.crewTier, gameSeconds: opts.gameSeconds };
+  const work = {
+    crewTier: opts.crewTier,
+    ...(opts.crewMul ? { crewMul: opts.crewMul } : {}),
+    gameSeconds: opts.gameSeconds,
+  };
   const away = 'Bring her into the anchorage or alongside first.';
   const hauled = !opts.shipless && !!ship;
   let repair: SlipwaySnapshot['repair'];
@@ -397,6 +403,7 @@ export function stashSnapshot(opts: {
   sources?: readonly Hold[];
   stores?: ShipStores;
   crewTier?: number;
+  crewMul?: number | undefined;
   /** Piece G: her ship, whether there's one, and whether she's moored here. */
   ship?: ShipState | undefined;
   shipName?: string;
@@ -437,6 +444,7 @@ export function stashSnapshot(opts: {
       sources,
       stores: opts.stores ?? {},
       crewTier: opts.crewTier ?? 1,
+      crewMul: opts.crewMul,
       gameSeconds: opts.gameSeconds,
       maps: opts.maps,
     }),
@@ -449,6 +457,7 @@ export function stashSnapshot(opts: {
       shipless: !!opts.shipless,
       shipHere: !!opts.shipHere,
       crewTier: opts.crewTier ?? 1,
+      crewMul: opts.crewMul,
       gameSeconds: opts.gameSeconds,
       purse: player.purse,
     }),

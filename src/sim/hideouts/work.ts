@@ -61,13 +61,15 @@ export function takeMaterials(sources: Hold[], good: string, qty: number): void 
 export interface WorkOptions {
   /** The crew's tier (1–3); shipless or solo is 1. */
   crewTier: number;
+  /** The grade's say in the work time (plan 05 §28.2): 1 alone, 1.1 green … 0.85 veteran. */
+  crewMul?: number;
   /** When the work starts, for the season. */
   gameSeconds: number;
 }
 
 /** Game seconds a set of pieces takes to build. */
 export function buildSeconds(hours: number, opts: WorkOptions): number {
-  const crew = CREW_FACTOR[opts.crewTier] ?? 1;
+  const crew = (CREW_FACTOR[opts.crewTier] ?? 1) * (opts.crewMul ?? 1);
   return Math.round(hours * 3600 * crew * seasonFactor(opts.gameSeconds));
 }
 

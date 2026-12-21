@@ -131,6 +131,8 @@ export const CRAFT_REFUSALS: Readonly<Record<CraftRefusal, string>> = {
 export interface CraftOptions {
   /** The crew's tier (1–3); solo or shipless is 1. */
   crewTier: number;
+  /** The grade's say in the work time (plan 05 §28.2). */
+  crewMul?: number;
   gameSeconds: number;
   /** Re-crating: the hot lot in the hideout's storage, by its index. */
   stackIndex?: number | undefined;
@@ -235,8 +237,8 @@ export function maxBatches(
 }
 
 /** Game seconds `batches` of a recipe take at an active station. */
-export function craftSeconds(r: RecipeDef, batches: number, crewTier: number): number {
-  return Math.round(r.hours * batches * 3600 * (CREW_FACTOR[crewTier] ?? 1));
+export function craftSeconds(r: RecipeDef, batches: number, crewTier: number, crewMul = 1): number {
+  return Math.round(r.hours * batches * 3600 * (CREW_FACTOR[crewTier] ?? 1) * crewMul);
 }
 
 /**
@@ -295,7 +297,7 @@ export function craft(
     ok: true,
     recipe: r.id,
     batches,
-    seconds: craftSeconds(r, batches, opts.crewTier),
+    seconds: craftSeconds(r, batches, opts.crewTier, opts.crewMul),
     goods,
     things: made,
     usedGoods,
