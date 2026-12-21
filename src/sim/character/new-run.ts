@@ -107,6 +107,8 @@ export function firstWeekContext(key: BackgroundKey): FirstWeekContext {
   const cargoGood = def.cargo[0]?.good ?? 'good.rope_canvas';
   return {
     portName: startingPort(key).portName,
+    // Only Bayfield and Duluth have warehouses: a Duluth start sees Duluth's, everyone else Bayfield's.
+    warehouseTown: startingPort(key).portName === 'Duluth' ? 'Duluth' : 'Bayfield',
     cargoGood,
     cargoName: gameEconomy().goods.get(cargoGood)?.name ?? 'cargo',
     hideoutName: hideoutPlace(def.hideout) ?? 'your hideout',
