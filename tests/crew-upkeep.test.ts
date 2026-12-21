@@ -21,7 +21,8 @@ const setup = (classId = 'ship.t2_schooner') => {
   const notices: string[] = [];
   const walked: GameEvents['CrewWalkedOff'][] = [];
   events.on('CrewWalkedOff', (e) => walked.push(e));
-  const crew = attachCrew({ ctx, notice: (t) => notices.push(t) });
+  const at: { port: string | undefined } = { port: undefined };
+  const crew = attachCrew({ ctx, notice: (t) => notices.push(t), dockedAt: () => at.port });
   const run = (days: number) => {
     const steps = Math.round((days * DAY) / 600);
     for (let i = 0; i < steps; i++) {
@@ -30,7 +31,7 @@ const setup = (classId = 'ship.t2_schooner') => {
     }
   };
   events.emit('WorldTick', { gameSeconds: state.environment.clock.gameSeconds });
-  return { state, crew, notices, run, walked };
+  return { state, crew, notices, run, walked, at };
 };
 
 describe('crew upkeep', () => {
@@ -49,9 +50,9 @@ describe('crew upkeep', () => {
     state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     run(3);
-    const lines = crew.dock('port.duluth');
+    crew.dock('port.duluth');
     // Six green hands at 50 cents, three days.
-    expect(lines[0]).toBe('Paid the crew $9.00 in wages.');
+    expect(crew.dockNotes()).toEqual(['Paid the crew $9.00 in wages.']);
     expect(state.player.purse).toBe(10_000 - 900);
   });
 
@@ -91,5 +92,42 @@ describe('crew upkeep', () => {
     state.player.ship = { ...defaultShipState() };
     run(0.1);
     expect(state.player.crew).toBeNull();
+  });
+
+  it('pays wages as the days pass while docked, so a long stay never runs up a debt', () => {
+    const { state, crew, run, at, walked } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    at.port = 'port.duluth';
+    crew.dock('port.duluth');
+    run(10);
+    expect(walked).toHaveLength(0);
+    // Ten days at 6 hands x 50 cents, settled a day at a time as it went.
+    expect(state.player.purse).toBeLessThanOrEqual(10_000 - 2700);
+    expect(state.player.purse).toBeGreaterThanOrEqual(10_000 - 3000);
+    expect(crew.dockNotes()[0]).toMatch(/^Paid the crew \$(2[7-9]|30)\.00 in wages\.$/);
+  });
+
+  it('says what is still owed when the purse runs dry while docked', () => {
+    const { state, crew, run, at } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    state.player.purse = 0;
+    at.port = 'port.duluth';
+    crew.dock('port.duluth');
+    run(2);
+    expect(crew.dockNotes()[0]).toMatch(/owed .* and you haven't a cent/);
+  });
+
+  it('tells the port screen when the crew walked off behind it', () => {
+    const { state, crew, run, at, walked } = setup();
+    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    state.player.purse = 0;
+    at.port = 'port.duluth';
+    crew.dock('port.duluth');
+    run(8);
+    expect(walked).toHaveLength(1);
+    expect(crew.dockNotes().some((l) => l.startsWith('Your crew has gone ashore'))).toBe(true);
   });
 });

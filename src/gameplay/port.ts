@@ -107,7 +107,7 @@ export interface PortControl {
 export interface PortControlOptions {
   ctx: GameContext;
   /** The hired crew's upkeep (plan 05 §28): wages are paid on docking. */
-  crew?: { dock(port: string): string[]; sync(): void } | undefined;
+  crew?: { dock(port: string): string[]; dockNotes(): string[]; sync(): void } | undefined;
   economy: GameEconomy;
   /** The freight agent (piece F); without it the screen has no freight tab. */
   contracts?: GameContracts | undefined;
@@ -336,7 +336,7 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const c = contractSources();
         return c && { ...c, board: opts.contracts?.board(port) ?? [] };
       })(),
-      notices: awayNote ? [awayNote, ...notices] : notices,
+      notices: [...(awayNote ? [awayNote] : []), ...notices, ...(opts.crew?.dockNotes() ?? [])],
       ship: opts.shipyard && {
         state: (opts.shipyard.sync(), opts.shipyard.ship),
         name: player.captain.shipName,

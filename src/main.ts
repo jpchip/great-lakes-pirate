@@ -2230,6 +2230,7 @@ async function boot(): Promise<void> {
     economy,
     crew: {
       dock: (port) => crewRef.current?.dock(port) ?? [],
+      dockNotes: () => crewRef.current?.dockNotes() ?? [],
       sync: () => crewRef.current?.sync(),
     },
     journal: () => discovery.journal(),
@@ -3788,6 +3789,7 @@ async function boot(): Promise<void> {
   crewRef.current = attachCrew({
     ctx,
     notice: (text) => showNotice(text),
+    dockedAt: () => ports.dockedPort,
     apply: ({ sailChangeMul, galeStrainMul }) => {
       if (playerShip.sailing) playerShip.sailing.state.crewSailScale = sailChangeMul;
       hazards.state.crewStrainMul = galeStrainMul;
