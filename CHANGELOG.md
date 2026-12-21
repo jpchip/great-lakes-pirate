@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Veterans watch by night:** a veteran crew's lookouts win back half of the range the dark takes from your sight on the chart, so you see ships and shoals further at night. Day sight is unchanged.
 - **The crew's lookout, tongue and nerve:** on the chart, seasoned hands spot ships 15% further off and veterans 30%. A harbor master's hold search finds more with a talkative crew aboard: green hands raise its odds by 60%, seasoned by 25%, veterans by 5%, and a captain alone by nothing. In a gale with canvas up, seasoned and veteran hands strain the rigging 20% and 40% less.
 - **Crew grade changes hideout work time:** with hands hired, green hands build and craft 10% slower than the hull's pace and veterans 15% faster (a veteran T3 crew builds in 0.43 of the solo time). Seasoned hands keep the hull's pace.
 - **A crew page in the ledger:** on a hull that takes a crew, the ledger's Hold page shows your crew: their grade and hands, wages a day and any owed, days of provisions aboard, and whether they're content, grumbling or about to walk. With nobody hired it says so. A T1 sees nothing.

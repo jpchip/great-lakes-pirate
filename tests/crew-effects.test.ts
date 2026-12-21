@@ -73,13 +73,24 @@ describe('the lookout by crew grade', () => {
 
   it('sees further with seasoned and veteran hands in the nest', () => {
     const base = playerSeesAtM(contact, 12, 1);
-    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('green'), 2).lookoutMul)).toBe(base);
-    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('seasoned'), 2).lookoutMul)).toBeCloseTo(
-      base * 1.15,
-    );
-    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('veteran'), 2).lookoutMul)).toBeCloseTo(
-      base * 1.3,
-    );
+    expect(
+      playerSeesAtM(contact, 12, 1, {
+        mul: crewEffect(crewOf('green'), 2).lookoutMul,
+        nightEase: 0,
+      }),
+    ).toBe(base);
+    expect(
+      playerSeesAtM(contact, 12, 1, {
+        mul: crewEffect(crewOf('seasoned'), 2).lookoutMul,
+        nightEase: 0,
+      }),
+    ).toBeCloseTo(base * 1.15);
+    expect(
+      playerSeesAtM(contact, 12, 1, {
+        mul: crewEffect(crewOf('veteran'), 2).lookoutMul,
+        nightEase: 0,
+      }),
+    ).toBeCloseTo(base * 1.3);
   });
 });
 
@@ -102,6 +113,21 @@ describe('hideout work time by crew grade', () => {
   it('scales a recipe’s craft time the same way', () => {
     const r = { hours: 4 } as Parameters<typeof craftSeconds>[0];
     expect(craftSeconds(r, 2, 3, 0.85)).toBe(Math.round(craftSeconds(r, 2, 3) * 0.85));
+  });
+});
+
+describe('the veteran’s lookout by night', () => {
+  const contact = { conspicuity: 1, radiusM: 0 } as Parameters<typeof playerSeesAtM>[0];
+
+  it('wins back half of the night’s lost range, and changes nothing by day', () => {
+    const vet = crewEffect(crewOf('veteran'), 2);
+    const look = { mul: 1, nightEase: vet.lookoutNight };
+    expect(vet.lookoutNight).toBe(0.5);
+    expect(playerSeesAtM(contact, 12, 1, look)).toBe(playerSeesAtM(contact, 12, 1));
+    const dark = playerSeesAtM(contact, 0, 1);
+    expect(playerSeesAtM(contact, 0, 1, look)).toBeGreaterThan(dark);
+    expect(playerSeesAtM(contact, 0, 1, look)).toBeLessThan(playerSeesAtM(contact, 12, 1));
+    expect(crewEffect(crewOf('seasoned'), 2).lookoutNight).toBe(0);
   });
 });
 

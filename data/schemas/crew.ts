@@ -23,6 +23,8 @@ export const crewEffectSchema = z.object({
   kitCap: z.number().min(0).max(1),
   /** On how far contacts, shoals and lights are seen. */
   lookoutMul: z.number().positive(),
+  /** The share of the night's lost sight the lookouts win back: 0 (none) to 1 (as by day). */
+  lookoutNight: z.number().min(0).max(1),
   /** Chance a search or a rival hears of your smuggling from the crew, 0 to 1. */
   leakChance: z.number().min(0).max(1),
   /** On the speed and rigging damage lost to carrying canvas in a gale. */
