@@ -39,6 +39,8 @@ export function createFirstWeek(): FirstWeekState {
 export interface FirstWeekContext {
   /** The starting port's name. */
   portName: string;
+  /** The town with a warehouse to burgle: only Bayfield and Duluth have them. */
+  warehouseTown: string;
   /** The starting cargo's good and its name. */
   cargoGood: string;
   cargoName: string;
@@ -74,7 +76,7 @@ export function firstWeekLines(state: FirstWeekState, c: FirstWeekContext): Firs
     rumor: ['Visit a saloon and hear a rumor', 'Buy a drink in a port with a saloon.'],
     voyage: ['Plot a voyage on the chart', 'At a zone edge press M, lay a course and set sail.'],
     warehouse: [
-      `A warehouse in ${c.portName} looks poorly watched...`,
+      `A warehouse in ${c.warehouseTown} looks poorly watched...`,
       'Optional, and a crime. Go ashore after dark, pick the lock and carry a crate to your ship.',
     ],
   };

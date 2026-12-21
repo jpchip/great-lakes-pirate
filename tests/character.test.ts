@@ -272,6 +272,11 @@ describe('the First Week', () => {
     expect(lines.every((l) => !l.done)).toBe(true);
   });
 
+  it('points the warehouse step at Bayfield or Duluth, never a town without one', () => {
+    expect(firstWeekContext('lumberjack').warehouseTown).toBe('Bayfield');
+    expect(firstWeekContext('saloon_keeper').warehouseTown).toBe('Duluth');
+  });
+
   it('matches the events that tick each step', () => {
     const fish = { cargoGood: 'good.salted_fish' };
     expect(stepForEvent('TradeCompleted', { side: 'sell', good: 'good.salted_fish' }, fish)).toBe(
