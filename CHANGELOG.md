@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **Saloon and ledger crew tidy-up:** the saloon now has separate "The bar", "Hiring desk" and "Talk heard" sections, with crew grades in a table. The ledger's crew block is a table too, and the wording no longer repeats "hands".
+
 ### Added
 
 - **The crew's lookout, tongue and nerve:** on the chart, seasoned hands spot ships 15% further off and veterans 30%. A harbor master's hold search finds more with a talkative crew aboard: green hands raise its odds by 60%, seasoned by 25%, veterans by 5%, and a captain alone by nothing. In a gale with canvas up, seasoned and veteran hands strain the rigging 20% and 40% less.

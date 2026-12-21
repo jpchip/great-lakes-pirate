@@ -329,6 +329,11 @@ export interface CrewOffer {
 }
 
 /** The saloon's crew desk: who is aboard, or who could be hired. */
+/** "Veteran hands" reads as "Veteran" where the line or column already says hands. */
+export function gradeLabel(name: string): string {
+  return name.replace(/ hands$/, '');
+}
+
 export interface CrewSnapshot {
   /** Hands the hull carries; 0 when it takes no crew. */
   hands: number;

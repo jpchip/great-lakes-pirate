@@ -16,8 +16,10 @@ import { Papers } from './Papers';
 import { Warehouse } from './Warehouse';
 import type { TallyEntry } from '../../sim/jobs/manifest';
 import { Fittings, Shipyard, ShipPanel } from './Shipyard';
+import { gradeLabel } from './model';
 import {
   CATEGORY_LABELS,
+  type CrewSnapshot,
   type ElsewhereSnapshot,
   type HoldRow,
   type MarketRow,
@@ -887,6 +889,81 @@ function Chandlery({
   );
 }
 
+/** The hiring desk at the saloon (plan 05 §28): its own section, apart from the bar. */
+function CrewDesk({
+  crew,
+  purse,
+  actions,
+  setMessage,
+}: {
+  crew: CrewSnapshot;
+  purse: number;
+  actions: PortActions;
+  setMessage(m: string | undefined): void;
+}) {
+  return (
+    <section class="saloon-section port-crew" data-testid="crew-desk">
+      <h3>Hiring desk</h3>
+      {crew.hired ? (
+        <p>
+          <span data-testid="crew-hired">
+            {gradeLabel(crew.hired.name)} crew aboard: {crew.hands} hands at{' '}
+            {formatCents(crew.hired.wageCents)} a day.
+          </span>{' '}
+          <button
+            type="button"
+            class="menu-button"
+            data-testid="crew-dismiss"
+            onClick={() => setMessage(actions.dismissCrew?.() ?? 'They collect their kit and go.')}
+          >
+            Pay them off
+          </button>
+        </p>
+      ) : (
+        <>
+          <p class="menu-note">
+            Your {crew.hands} hands are sailing short. Each eats a ration a day, from the chandlery,
+            and is paid when you dock.
+            {crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
+          </p>
+          <table class="port-table crew-offers">
+            <thead>
+              <tr>
+                <th>Crew</th>
+                <th class="num">Signing fee</th>
+                <th class="num">Wages a day</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {crew.offers.map((o) => (
+                <tr key={o.grade}>
+                  <td>{gradeLabel(o.name)}</td>
+                  <td class="num hud-num">{formatCents(o.feeCents)}</td>
+                  <td class="num hud-num">{formatCents(o.wageCents)}</td>
+                  <td class="num">
+                    <button
+                      type="button"
+                      class="menu-button"
+                      data-testid={`crew-hire-${o.grade}`}
+                      disabled={purse < o.feeCents}
+                      onClick={() =>
+                        setMessage(actions.hireCrew?.(o.grade) ?? `${o.name} signed on.`)
+                      }
+                    >
+                      Hire
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Saloon({
   port,
   actions,
@@ -903,119 +980,86 @@ function Saloon({
   const price = s.free ? 'on the house' : formatCents(s.roundCents);
   return (
     <div class="port-saloon" data-testid="saloon">
-      <p class="menu-note">
-        Stand a round and the talk comes easier. Some of it is true. A round here is{' '}
-        {formatCents(s.listCents)}
-        {s.free ? '; the keeper knows a fellow saloon man, and the first is on the house' : ''}.
-      </p>
-      <p>
-        <button
-          type="button"
-          class="menu-button primary"
-          data-testid="saloon-round"
-          disabled={s.roundsLeft <= 0 || port.purseCents < s.roundCents}
-          onClick={() => setMessage(actions.buyRound())}
-        >
-          Buy a round ({price})
-        </button>{' '}
-        <span class="port-dim" data-testid="saloon-left">
-          {s.roundsLeft > 0
-            ? `Talk enough for ${s.roundsLeft} more round${s.roundsLeft === 1 ? '' : 's'} today.`
-            : "The bar's talked out for today."}
-        </span>
-      </p>
-      {bottle && (
+      <section class="saloon-section" data-testid="saloon-bar">
+        <h3>The bar</h3>
+        <p class="menu-note">
+          Stand a round and the talk comes easier. Some of it is true. A round here is{' '}
+          {formatCents(s.listCents)}
+          {s.free ? '; the keeper knows a fellow saloon man, and the first is on the house' : ''}.
+        </p>
         <p>
           <button
             type="button"
-            class="menu-button"
-            data-testid="saloon-bottle"
-            disabled={bottle.maxBuy <= 0}
-            title={bottle.blurb}
-            onClick={() =>
-              setMessage(
-                actions.buyStores(bottle.id, 1) ?? 'A bottle across the bar, and into your coat.',
-              )
-            }
+            class="menu-button primary"
+            data-testid="saloon-round"
+            disabled={s.roundsLeft <= 0 || port.purseCents < s.roundCents}
+            onClick={() => setMessage(actions.buyRound())}
           >
-            Buy a bottle of whiskey ({formatCents(bottle.priceCents)})
+            Buy a round ({price})
           </button>{' '}
-          <span class="port-dim" data-testid="saloon-bottles">
-            {bottle.have} of {bottle.max} aboard.
+          <span class="port-dim" data-testid="saloon-left">
+            {s.roundsLeft > 0
+              ? `Talk enough for ${s.roundsLeft} more round${s.roundsLeft === 1 ? '' : 's'} today.`
+              : "The bar's talked out for today."}
           </span>
         </p>
-      )}
+        {bottle && (
+          <p>
+            <button
+              type="button"
+              class="menu-button"
+              data-testid="saloon-bottle"
+              disabled={bottle.maxBuy <= 0}
+              title={bottle.blurb}
+              onClick={() =>
+                setMessage(
+                  actions.buyStores(bottle.id, 1) ?? 'A bottle across the bar, and into your coat.',
+                )
+              }
+            >
+              Buy a bottle of whiskey ({formatCents(bottle.priceCents)})
+            </button>{' '}
+            <span class="port-dim" data-testid="saloon-bottles">
+              {bottle.have} of {bottle.max} aboard.
+            </span>
+          </p>
+        )}
+        {port.remarks?.saloon && (
+          <p class="menu-note" data-testid="remark-saloon">
+            {port.remarks.saloon}
+          </p>
+        )}
+        {port.backRoomHint && (
+          <p class="menu-note" data-testid="back-room-hint">
+            {port.backRoomHint}
+          </p>
+        )}
+        {port.cardsHint && (
+          <p class="menu-note" data-testid="cards-hint">
+            {port.cardsHint}
+          </p>
+        )}
+      </section>
       {port.crew && port.crew.hands > 0 && (
-        <div class="port-crew" data-testid="crew-desk">
-          {port.crew.hired ? (
-            <p>
-              <span data-testid="crew-hired">
-                {port.crew.hired.name} aboard, {port.crew.hands} hands, wages{' '}
-                {formatCents(port.crew.hired.wageCents)} a day.
-              </span>{' '}
-              <button
-                type="button"
-                class="menu-button"
-                data-testid="crew-dismiss"
-                onClick={() =>
-                  setMessage(actions.dismissCrew?.() ?? 'They collect their kit and go.')
-                }
-              >
-                Pay them off
-              </button>
-            </p>
-          ) : (
-            <>
-              <p class="menu-note">
-                Your {port.crew.hands} hands are sailing short. The keeper knows who is looking for
-                a berth. Each hand eats a ration of provisions a day, from the chandlery, and is
-                paid when you dock.
-                {port.crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
-              </p>
-              {port.crew.offers.map((o) => (
-                <p key={o.grade}>
-                  <button
-                    type="button"
-                    class="menu-button"
-                    data-testid={`crew-hire-${o.grade}`}
-                    disabled={port.purseCents + (port.stashedCents ?? 0) < o.feeCents}
-                    onClick={() =>
-                      setMessage(actions.hireCrew?.(o.grade) ?? `${o.name} signed on.`)
-                    }
-                  >
-                    Hire {o.name} ({formatCents(o.feeCents)})
-                  </button>{' '}
-                  <span class="port-dim">wages {formatCents(o.wageCents)} a day</span>
-                </p>
-              ))}
-            </>
-          )}
-        </div>
+        <CrewDesk
+          crew={port.crew}
+          purse={port.purseCents + (port.stashedCents ?? 0)}
+          actions={actions}
+          setMessage={setMessage}
+        />
       )}
-      {port.remarks?.saloon && (
-        <p class="menu-note" data-testid="remark-saloon">
-          {port.remarks.saloon}
-        </p>
-      )}
-      {port.backRoomHint && (
-        <p class="menu-note" data-testid="back-room-hint">
-          {port.backRoomHint}
-        </p>
-      )}
-      {port.cardsHint && (
-        <p class="menu-note" data-testid="cards-hint">
-          {port.cardsHint}
-        </p>
-      )}
-      {s.heard.length === 0 ? (
-        <p class="port-dim">Nobody's said anything worth writing down yet.</p>
-      ) : (
-        <ul class="ledger-list rumors">
-          {s.heard.map((r) => (
-            <RumorItem key={r.id} r={r} />
-          ))}
-        </ul>
-      )}
+      <section class="saloon-section">
+        <h3>Talk heard</h3>
+        {s.heard.length === 0 ? (
+          <p class="port-dim">Nobody's said anything worth writing down yet.</p>
+        ) : (
+          <ul class="ledger-list rumors">
+            {s.heard.map((r) => (
+              <RumorItem key={r.id} r={r} />
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

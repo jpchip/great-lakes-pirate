@@ -9,6 +9,7 @@ import { useState } from 'preact/hooks';
 import { formatCents } from '../../sim/economy/knowledge';
 import { Money } from './Money';
 import type { WinterWorkSnapshot } from './warehouse-model';
+import { gradeLabel } from './model';
 import {
   CONTRACT_OUTCOME_WORD,
   type LedgerContractRow,
@@ -244,30 +245,45 @@ function Crew({ crew }: { crew: LedgerCrew }) {
       {!crew.hired ? (
         <Empty text={`No crew hired. Any saloon will sign ${crew.hands} hands.`} />
       ) : (
-        <ul class="ledger-list">
-          <li data-testid="ledger-crew-grade">
-            {crew.gradeName}, {crew.hands} hands
-          </li>
-          <li data-testid="ledger-crew-wages">
-            Wages {formatCents(crew.wagePerDayCents ?? 0)} a day
-            {crew.owedCents ? (
-              <>
-                {' '}
-                · <strong>{formatCents(crew.owedCents)} owed</strong>
-              </>
-            ) : (
-              ' · paid up'
+        <table class="ledger-table crew-table">
+          <tbody>
+            <tr>
+              <th scope="row">Grade</th>
+              <td data-testid="ledger-crew-grade">
+                {gradeLabel(crew.gradeName ?? '')}, {crew.hands} hands
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Wages</th>
+              <td data-testid="ledger-crew-wages">
+                <span class="hud-num">{formatCents(crew.wagePerDayCents ?? 0)}</span> a day
+                {crew.owedCents ? (
+                  <>
+                    {' · '}
+                    <strong class="crew-owed">{formatCents(crew.owedCents)} owed</strong>
+                  </>
+                ) : (
+                  ' · paid up'
+                )}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Provisions</th>
+              <td data-testid="ledger-crew-food">
+                <span class="hud-num">{crew.provisionDays ?? 0}</span> day
+                {crew.provisionDays === 1 ? '' : 's'} aboard
+              </td>
+            </tr>
+            {crew.status && (
+              <tr>
+                <th scope="row">Mood</th>
+                <td class={`crew-${crew.status.tone}`} data-testid="ledger-crew-status">
+                  {crew.status.text}
+                </td>
+              </tr>
             )}
-          </li>
-          <li data-testid="ledger-crew-food">
-            Provisions for {crew.provisionDays ?? 0} day{crew.provisionDays === 1 ? '' : 's'}
-          </li>
-          {crew.status && (
-            <li class={`crew-${crew.status.tone}`} data-testid="ledger-crew-status">
-              {crew.status.text}
-            </li>
-          )}
-        </ul>
+          </tbody>
+        </table>
       )}
     </div>
   );
