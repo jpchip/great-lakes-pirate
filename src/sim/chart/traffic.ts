@@ -168,8 +168,8 @@ function reported(c: Contact, pref: LookoutPref): boolean {
 }
 
 /** Distance at which the player's lookouts see `c` (weather is seen at its edge). */
-export function playerSeesAtM(c: Contact, hour: number, weather: number): number {
-  return spotRangeM(hour) * weather * c.conspicuity + (c.radiusM ?? 0);
+export function playerSeesAtM(c: Contact, hour: number, weather: number, lookoutMul = 1): number {
+  return spotRangeM(hour) * weather * c.conspicuity * lookoutMul + (c.radiusM ?? 0);
 }
 
 /** Distance at which a hostile spots the player. */
@@ -201,6 +201,8 @@ export interface EncounterCheck {
    * it defaults to the stand-in `weatherFactor`.
    */
   weather?: number;
+  /** The hands in the crow's nest: scales how far the player's lookouts see (plan 05 §28). */
+  lookoutMul?: number;
   /**
    * The law's ships (Phase 5 piece C): whether a hostile hunts the player and how far her
    * lookout sees the ship, from Wanted and real detection. Undefined for a contact it
@@ -225,7 +227,7 @@ export function checkEncounters(
   for (const c of contacts) {
     if (c.inPort) continue;
     const d = distance(player, c.pos);
-    const seen = d <= playerSeesAtM(c, hour, weather);
+    const seen = d <= playerSeesAtM(c, hour, weather, check.lookoutMul);
     if (seen) c.lastSeen = { at: now, pos: { ...c.pos } };
     if (handled.has(c.id)) continue;
     const verdict = c.hostile ? check.hunter?.(c) : undefined;

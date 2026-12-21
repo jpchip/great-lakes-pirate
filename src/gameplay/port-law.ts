@@ -31,6 +31,15 @@ import {
 } from '../ui/port/harbor-model';
 import { runSeed, type GameEconomy } from './economy';
 import { emitLaw, type GameLaw } from './law';
+import { crewEffect } from '../sim/crew/crew';
+import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
+
+/** How far a hired crew's talk raises a search's odds: 0 alone, then by the grade's loyalty. */
+const crewLeakOf = (ctx: GameContext): number => {
+  const tier = sailShipRecord(ctx.state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1;
+  const e = crewEffect(ctx.state.player.crew, tier);
+  return e.crewed ? e.leakChance : 0;
+};
 
 /**
  * Port law in the running game (plan 06 §3.3, §5.2; Phase 5 piece E):
@@ -154,7 +163,11 @@ export function attachPortLaw(ctx: GameContext, law: GameLaw, economy: GameEcono
         const s = cargo[i] as CargoStack;
         const kind = offerKind(economy.defs, s);
         if (!kind) continue;
-        const chance = Math.min(0.95, detectionChance(economy.defs, s, port, now()) * factor);
+        // A crew talks: a green hand's loose tongue helps the search, a veteran's hardly (plan 05 §28.2).
+        const chance = Math.min(
+          0.95,
+          detectionChance(economy.defs, s, port, now()) * factor * (1 + crewLeakOf(ctx)),
+        );
         if (searchRoll(runSeed(ctx), port, now(), lotKey(s)) >= chance) continue;
         found.push({ good: s.good, qty: s.qty, kind });
         cargo.splice(i, 1);

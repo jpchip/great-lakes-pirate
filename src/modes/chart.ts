@@ -95,6 +95,8 @@ export interface ChartSession {
    * see `EncounterCheck.hunter`.
    */
   hunter?: EncounterCheck['hunter'];
+  /** The crew's lookout: scales the range the player's lookouts see at (plan 05 §28). */
+  lookoutMul?: () => number;
   /** Game seconds still to lose standing off something steered clear of (S8 finding 4). */
   detourS?: number;
   /**
@@ -364,6 +366,7 @@ export function createChartMode(
             hostilesHunt: session.hostilesHunt ?? false,
             ...(session.hunter ? { hunter: session.hunter } : {}),
             weather: sessionWeatherFactor(session),
+            lookoutMul: session.lookoutMul?.() ?? 1,
           },
         );
         if (enc) {

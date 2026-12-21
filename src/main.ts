@@ -3785,8 +3785,9 @@ async function boot(): Promise<void> {
   crewRef.current = attachCrew({
     ctx,
     notice: (text) => showNotice(text),
-    sailScale: (mul) => {
-      if (playerShip.sailing) playerShip.sailing.state.crewSailScale = mul;
+    apply: ({ sailChangeMul, galeStrainMul }) => {
+      if (playerShip.sailing) playerShip.sailing.state.crewSailScale = sailChangeMul;
+      hazards.state.crewStrainMul = galeStrainMul;
     },
   });
   // The voluntary endings (Phase 9 piece B): Retire and Turn Lawman, each offered by letter.
@@ -7207,6 +7208,12 @@ async function boot(): Promise<void> {
     seed: trafficSeed,
     contacts: traffic.contacts as Contact[],
     cutterHunts: params.get('cutter') === 'hunt',
+    // The hands in the crow's nest see further (plan 05 §28.2).
+    lookoutMul: () =>
+      crewEffect(
+        state.player.crew,
+        sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+      ).lookoutMul,
     // The Morrill and the tug hunt by Wanted and her lookout's real detection (piece C).
     hunter: (c, at, visibilityM) =>
       lawShips.hunter(c, at, state.environment.clock.gameSeconds, visibilityM),

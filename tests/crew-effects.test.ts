@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { boardingOdds, gameBoarding, handsOf, type BoardingSide } from '../src/sim/boarding/check';
-import { hireCrew, type CrewGrade } from '../src/sim/crew/crew';
+import { crewEffect, hireCrew, type CrewGrade } from '../src/sim/crew/crew';
+import { playerSeesAtM } from '../src/sim/chart/traffic';
 import { gameEconomy } from '../src/sim/economy/defs';
 import { T2_SCHOONER_ID } from '../src/sim/sailing/ships';
 import {
@@ -62,6 +63,21 @@ describe('boarding by crew grade', () => {
     const green = boardingOdds(rules, side({ crewed: true, boardingMul: 0.85 }), her);
     const vet = boardingOdds(rules, side({ crewed: true, boardingMul: 1.2 }), her);
     expect(vet.fight).toBeGreaterThanOrEqual(green.fight);
+  });
+});
+
+describe('the lookout by crew grade', () => {
+  const contact = { conspicuity: 1, radiusM: 0 } as Parameters<typeof playerSeesAtM>[0];
+
+  it('sees further with seasoned and veteran hands in the nest', () => {
+    const base = playerSeesAtM(contact, 12, 1);
+    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('green'), 2).lookoutMul)).toBe(base);
+    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('seasoned'), 2).lookoutMul)).toBeCloseTo(
+      base * 1.15,
+    );
+    expect(playerSeesAtM(contact, 12, 1, crewEffect(crewOf('veteran'), 2).lookoutMul)).toBeCloseTo(
+      base * 1.3,
+    );
   });
 });
 
