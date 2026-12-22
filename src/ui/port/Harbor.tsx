@@ -1,7 +1,7 @@
 import { formatCents } from '../../sim/economy/knowledge';
 import { WantedIcon } from '../hud/Wanted';
 import type { HarborSnapshot, PosterSnapshot } from './harbor-model';
-import type { PortTab } from './model';
+import { gradeLabel, type PortTab } from './model';
 import type { PortActions } from './PortScreen';
 import type { LetterView } from '../../gameplay/events';
 
@@ -202,7 +202,7 @@ export function Harbor({
                 title="The crew is paid off for the winter. A retainer keeps your seasoned or veteran hands for spring."
                 onClick={() => setMessage(actions.layUp?.(true))}
               >
-                Lay up and keep the {h.retainer.grade.toLowerCase()} crew on retainer (
+                Lay up and keep the {gradeLabel(h.retainer.grade).toLowerCase()} crew on retainer (
                 {formatCents(h.retainer.costCents)})
               </button>
             )}

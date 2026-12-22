@@ -27,6 +27,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **The winter retainer button works:** it now keeps the crew (the lay-up was dropping the choice and paying them off). The ledger only shows wages as owed once a full day is due, and the button reads "veteran crew", not "veteran hands crew".
+
 - **Crew wages while docked:** time spent tied up (waiting, working a shift) now pays the crew a day at a time, so a long stay no longer runs up wages until they walk off. The port screen says what was paid, what is still owed, and tells you if the crew went ashore behind it.
 
 - **The saloon's crew desk works:** the Hire and Pay them off buttons did nothing in the real game, though they said "signed on" and "They collect their kit and go". A veteran hired at Duluth never came aboard (you still had the free green crew an older save gets), and a paid-off crew stayed. Both now do what they say.

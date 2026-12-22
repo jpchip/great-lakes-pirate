@@ -1549,7 +1549,7 @@ async function boot(): Promise<void> {
       pokerCaught: (how) => portsRef.current?.actions.pokerCaught?.(how),
       // Piece E's harbor master tab offered Pay but nothing carried it to the game.
       payHarbor: (kind) => portsRef.current?.actions.payHarbor?.(kind),
-      layUp: () => portsRef.current?.actions.layUp?.(),
+      layUp: (retainer) => portsRef.current?.actions.layUp?.(retainer),
       workWinter: () => portsRef.current?.actions.workWinter?.(),
       buyPaper: (paper) => portsRef.current?.actions.buyPaper?.(paper),
       readLetter: (key) => portsRef.current?.actions.readLetter?.(key),

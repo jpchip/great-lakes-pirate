@@ -257,10 +257,11 @@ function Crew({ crew }: { crew: LedgerCrew }) {
               <th scope="row">Wages</th>
               <td data-testid="ledger-crew-wages">
                 <span class="hud-num">{formatCents(crew.wagePerDayCents ?? 0)}</span> a day
-                {crew.owedCents ? (
+                {(crew.owedCents ?? 0) > 0 &&
+                (crew.owedCents ?? 0) >= (crew.wagePerDayCents ?? 0) ? (
                   <>
                     {' · '}
-                    <strong class="crew-owed">{formatCents(crew.owedCents)} owed</strong>
+                    <strong class="crew-owed">{formatCents(crew.owedCents ?? 0)} owed</strong>
                   </>
                 ) : (
                   ' · paid up'
