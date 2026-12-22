@@ -2243,13 +2243,22 @@ async function boot(): Promise<void> {
     winter: {
       frozenUntil: (port) =>
         gameIce.harborClosed(port) ? aboutDate(gameIce.openAgainAt(port)) : undefined,
-      layUp: (port) => {
+      retainerQuote: (port) => {
+        const at = gameIce.openAgainAt(port);
+        const t = state.environment.clock.gameSeconds;
+        if (at === undefined || at <= t) return undefined;
+        return crewRef.current?.retainerQuote(at - t);
+      },
+      layUp: (port, retainer) => {
         const at = gameIce.openAgainAt(port);
         const t = state.environment.clock.gameSeconds;
         if (at === undefined || at <= t) return "The harbor's open.";
-        // Her crew is paid off for the winter, no wages and no penalty (plan 05 §28.3).
-        crewRef.current?.payOff();
+        // Her crew is paid off for the winter, no wages and no penalty, or kept on a retainer
+        // (plan 05 §28.3).
+        const refused = crewRef.current?.layUp(!!retainer, at - t);
+        if (refused) return refused;
         passWorldTime(at - t);
+        crewRef.current?.springUp();
         ctx.weather.tick(state.environment.clock.gameSeconds, shipPose(), ctx.sea);
         void saveControls.saveNow();
         return 'The winter passes ashore. The ice is going out of the harbor, and she lies ready at the dock.';

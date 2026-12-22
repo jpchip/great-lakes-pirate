@@ -1,5 +1,7 @@
+import { spendCash, spendableCash } from '../sim/cash';
 import {
   CREW,
+  type CrewState,
   canCrew,
   crewEffect,
   crewLeaves,
@@ -8,6 +10,7 @@ import {
   eatProvisions,
   payWages,
   rationDays,
+  retainerPerDayCents,
   wagePerDayCents,
   wagesOwedCents,
 } from '../sim/crew/crew';
@@ -48,6 +51,15 @@ export interface GameCrew {
   sync(): void;
   /** Paid off with no penalty (laying up for the winter). */
   payOff(): void;
+  /** What keeping a seasoned or veteran crew on retainer for `winterS` seconds would cost. */
+  retainerQuote(winterS: number): { grade: string; costCents: number } | undefined;
+  /**
+   * Laying up for `winterS` seconds: the crew is paid off, or with `retain` kept on a retainer
+   * (a share of wages, paid now). Returns a refusal, or undefined.
+   */
+  layUp(retain: boolean, winterS: number): string | undefined;
+  /** The ice is out: a crew kept on retainer is back aboard, paid up and fed as they left. */
+  springUp(): void;
   dispose(): void;
 }
 
@@ -64,6 +76,8 @@ export function attachCrew(opts: CrewOptions): GameCrew {
   /** Wages paid since the ship tied up, and a walkout while she lay there. */
   let paidDocked = 0;
   let walkedDocked: 'wages' | 'hunger' | undefined;
+  /** A crew waiting out the winter on retainer, off the books until the ice goes out. */
+  let waiting: CrewState | undefined;
 
   const tick = (gameSeconds: number): void => {
     const p = ctx.state.player;
@@ -166,6 +180,43 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     sync,
     payOff() {
       ctx.state.player.crew = null;
+      sync();
+    },
+    retainerQuote(winterS) {
+      const p = ctx.state.player;
+      const tier = tierNow();
+      if (!p.crew || !canCrew(tier) || p.crew.grade === 'green') return undefined;
+      return {
+        grade: CREW.grades[p.crew.grade].name,
+        costCents: Math.round((retainerPerDayCents(p.crew, tier) * winterS) / DAY),
+      };
+    },
+    layUp(retain, winterS) {
+      const p = ctx.state.player;
+      if (!retain) {
+        this.payOff();
+        return undefined;
+      }
+      const quote = this.retainerQuote(winterS);
+      if (!quote || !p.crew) return 'Only seasoned or veteran hands will wait out the winter.';
+      const tier = tierNow();
+      const owed = wagesOwedCents(p.crew, tier, now());
+      if (spendableCash(p, ctx.state.hideouts) < owed + quote.costCents)
+        return `You can't cover the retainer (${formatCents(quote.costCents)}) and the wages owed.`;
+      payWages(p.crew, tier, now(), p, ctx.state.hideouts);
+      spendCash(p, ctx.state.hideouts, quote.costCents);
+      waiting = p.crew;
+      p.crew = null;
+      sync();
+      return undefined;
+    },
+    springUp() {
+      const p = ctx.state.player;
+      if (!waiting) return;
+      waiting.paidThrough = now();
+      delete waiting.hungrySince;
+      p.crew = waiting;
+      waiting = undefined;
       sync();
     },
     dispose() {

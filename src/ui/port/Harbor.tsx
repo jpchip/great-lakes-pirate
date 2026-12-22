@@ -194,6 +194,18 @@ export function Harbor({
             >
               Lay up until the ice goes out
             </button>
+            {h.retainer && (
+              <button
+                type="button"
+                class="menu-button"
+                data-testid="harbor-lay-up-retainer"
+                title="The crew is paid off for the winter. A retainer keeps your seasoned or veteran hands for spring."
+                onClick={() => setMessage(actions.layUp?.(true))}
+              >
+                Lay up and keep the {h.retainer.grade.toLowerCase()} crew on retainer (
+                {formatCents(h.retainer.costCents)})
+              </button>
+            )}
             {h.workWinter && (
               <>
                 <button

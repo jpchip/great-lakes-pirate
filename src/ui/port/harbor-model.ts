@@ -75,6 +75,8 @@ export interface HarborSnapshot {
   frozenUntil?: string | undefined;
   /** Frozen in with the foreman's work open (plan 18 section 4): work the winter through, then lay up. */
   workWinter?: { label: string; warn?: string } | undefined;
+  /** A seasoned or veteran crew can be kept on a winter retainer (plan 05 §28.3). */
+  retainer?: { grade: string; costCents: number } | undefined;
   /** The foreman is taking on hands (plan 18): a line, and a link to the Warehouse tab. */
   hiring?: string | undefined;
   /**
