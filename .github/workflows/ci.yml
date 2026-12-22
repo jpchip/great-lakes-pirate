@@ -25,6 +25,10 @@ jobs:
         with:
           path: .git/lfs
           key: lfs-${{ hashFiles('.lfs-assets-id') }}
+          # Fall back to the newest cache when assets changed, so `git lfs pull`
+          # only downloads the new objects instead of the whole set.
+          restore-keys: |
+            lfs-
       - name: Pull LFS objects
         run: git lfs pull
 
