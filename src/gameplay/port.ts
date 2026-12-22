@@ -179,7 +179,9 @@ export interface PortControlOptions {
   winter?:
     | {
         frozenUntil(port: string): string | undefined;
-        layUp(port: string): string | undefined;
+        layUp(port: string, retainer?: boolean): string | undefined;
+        /** What keeping the hired crew on a winter retainer would cost, if it can be kept. */
+        retainerQuote?(port: string): { grade: string; costCents: number } | undefined;
         /** The ice road's word at its two ports in winter (piece M). */
         iceRoad?(port: string): string | undefined;
         /**
@@ -363,6 +365,8 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       if (snap.harbor) snap.tabs.splice(snap.tabs.indexOf('ledger'), 0, 'harbor');
       if (snap.harbor && opts.winter && !shop) {
         snap.harbor.frozenUntil = opts.winter.frozenUntil(port);
+        const keep = snap.harbor.frozenUntil ? opts.winter.retainerQuote?.(port) : undefined;
+        if (keep) snap.harbor.retainer = keep;
         const q = snap.harbor.frozenUntil ? opts.jobs?.winterQuote(port) : undefined;
         if (q) {
           snap.harbor.workWinter = {
@@ -899,10 +903,10 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         refresh();
         return r;
       },
-      layUp() {
+      layUp(retainer?: boolean) {
         const port = openPort;
         if (!port || !opts.winter) return 'The harbor master is out.';
-        const r = opts.winter.layUp(port);
+        const r = opts.winter.layUp(port, retainer);
         refresh();
         return r;
       },

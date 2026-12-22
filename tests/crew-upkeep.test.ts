@@ -130,4 +130,46 @@ describe('crew upkeep', () => {
     expect(walked).toHaveLength(1);
     expect(crew.dockNotes().some((l) => l.startsWith('Your crew has gone ashore'))).toBe(true);
   });
+
+  it('keeps a seasoned crew on retainer through the winter, for a quarter of wages', () => {
+    const { state, crew } = setup();
+    const t = state.environment.clock.gameSeconds;
+    state.player.crew = hireCrew('seasoned', t, 'port.duluth');
+    state.player.stores['store.provisions'] = 80;
+    const winter = 100 * DAY;
+    // Six seasoned hands at 80 cents is $4.80 a day; a quarter of it for 100 days.
+    expect(crew.retainerQuote(winter)).toEqual({ grade: 'Seasoned hands', costCents: 12_000 });
+    state.player.purse = 20_000;
+    expect(crew.layUp(true, winter)).toBeUndefined();
+    expect(state.player.purse).toBe(8_000);
+    expect(state.player.crew).toBeNull();
+    // The winter passes with nobody aboard to eat or be owed.
+    state.environment.clock.gameSeconds += winter;
+    crew.springUp();
+    expect(state.player.crew?.grade).toBe('seasoned');
+    expect(state.player.crew?.paidThrough).toBe(state.environment.clock.gameSeconds);
+    expect(state.player.stores['store.provisions']).toBe(80);
+  });
+
+  it('offers no retainer to green hands, and refuses one the purse cannot cover', () => {
+    const { state, crew } = setup();
+    const t = state.environment.clock.gameSeconds;
+    state.player.crew = hireCrew('green', t, 'port.duluth');
+    expect(crew.retainerQuote(100 * DAY)).toBeUndefined();
+    expect(crew.layUp(true, 100 * DAY)).toMatch(/seasoned or veteran/);
+    state.player.crew = hireCrew('veteran', t, 'port.duluth');
+    state.player.purse = 100;
+    expect(crew.layUp(true, 100 * DAY)).toMatch(/can't cover the retainer/);
+    expect(state.player.crew?.grade).toBe('veteran');
+    expect(state.player.purse).toBe(100);
+  });
+
+  it('pays a crew off with no retainer when laying up without one', () => {
+    const { state, crew } = setup();
+    state.player.crew = hireCrew('veteran', state.environment.clock.gameSeconds, 'port.duluth');
+    expect(crew.layUp(false, 100 * DAY)).toBeUndefined();
+    expect(state.player.crew).toBeNull();
+    crew.springUp();
+    expect(state.player.crew).toBeNull();
+  });
 });
