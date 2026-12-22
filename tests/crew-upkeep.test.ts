@@ -132,7 +132,7 @@ describe('crew upkeep', () => {
   });
 
   it('keeps a seasoned crew on retainer through the winter, for a quarter of wages', () => {
-    const { state, crew, run } = setup();
+    const { state, crew } = setup();
     const t = state.environment.clock.gameSeconds;
     state.player.crew = hireCrew('seasoned', t, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
