@@ -1,13 +1,15 @@
 {
   "provisionsStore": "store.provisions",
-  "hands": { "2": 6, "3": 8 },
+  "hands": {
+    "2": 6,
+    "3": 8
+  },
   "leaveAfterDays": 7,
   "warnAfterDays": 1,
   "rehireRepDays": 3,
   "rehireRepMultiplier": 1.5,
   "startingRationDays": 3,
   "retainerShare": 0.25,
-  "veteranPorts": ["port.duluth", "port.superior", "port.ashland"],
   "solo": {
     "sailChangeMul": 2,
     "boardingMul": 1,
@@ -25,7 +27,7 @@
     "green": {
       "name": "Green hands",
       "wagePerHandCents": 50,
-      "signingFeeCents": 1000,
+      "signingFeeCents": 200,
       "sailChangeMul": 1.15,
       "boardingMul": 0.85,
       "diveAirMin": 90,
@@ -41,7 +43,7 @@
     "seasoned": {
       "name": "Seasoned hands",
       "wagePerHandCents": 80,
-      "signingFeeCents": 4000,
+      "signingFeeCents": 700,
       "sailChangeMul": 1,
       "boardingMul": 1,
       "diveAirMin": 90,
@@ -57,7 +59,7 @@
     "veteran": {
       "name": "Veteran hands",
       "wagePerHandCents": 120,
-      "signingFeeCents": 10000,
+      "signingFeeCents": 1700,
       "sailChangeMul": 0.85,
       "boardingMul": 1.2,
       "diveAirMin": 90,
@@ -69,6 +71,269 @@
       "leakChance": 0.05,
       "galeStrainMul": 0.6,
       "workTimeMul": 0.85
+    }
+  },
+  "poolRefreshDays": 7,
+  "xp": {
+    "seasoned": 20,
+    "veteran": 60,
+    "perDay": 1,
+    "perFight": 2,
+    "perStorm": 2
+  },
+  "perkChance": {
+    "green": 0.5,
+    "seasoned": 0.85,
+    "veteran": 1
+  },
+  "secondPerkChance": {
+    "green": 0,
+    "seasoned": 0,
+    "veteran": 0.4
+  },
+  "levelPerkChance": 0.5,
+  "names": [
+    "Anders Lund",
+    "Tom Keogh",
+    "Pete Larsen",
+    "Ole Haugen",
+    "Jack Delisle",
+    "Frank Novak",
+    "Mike Doyle",
+    "Gus Halvorsen",
+    "Henri Cadotte",
+    "Will Brandt",
+    "Sam Ketchum",
+    "Nils Berg",
+    "Joe Kowalski",
+    "Ned Parrish",
+    "Ike Sorensen",
+    "Walt Tremblay",
+    "Lars Eide",
+    "Ben Gagnon",
+    "Hans Koski",
+    "Dan MacLeod",
+    "Roy Beaulieu",
+    "Otto Wick",
+    "Eli Brennan",
+    "Cal Dufresne",
+    "Abe Johansen",
+    "Emil Ranta",
+    "Fritz Mayer",
+    "Jim Kinney",
+    "Luke Bellanger",
+    "Stan Wisniewski",
+    "Olaf Strand",
+    "Amos Pike",
+    "Rene Gauthier",
+    "Matti Aho",
+    "Jed Collier",
+    "Carl Lindqvist",
+    "Silas Hart",
+    "Paddy Quinn",
+    "Nate Ojibwe-Smith",
+    "Axel Dahl"
+  ],
+  "perks": {
+    "hand.dock_rat": {
+      "name": "Dock rat",
+      "line": "Knows what one good fetches at one port.",
+      "effect": {}
+    },
+    "hand.grappler": {
+      "name": "Grappler",
+      "line": "Better boarding odds.",
+      "effect": {
+        "boardingAdd": 0.07
+      }
+    },
+    "hand.family_ties": {
+      "name": "Family ties",
+      "line": "Heat cools faster.",
+      "effect": {
+        "heatDecayAdd": 0.1
+      }
+    },
+    "hand.jailhouse_lawyer": {
+      "name": "Jailhouse lawyer",
+      "line": "Easier breakout, a shorter stay.",
+      "effect": {
+        "jailTimeMul": -0.15
+      }
+    },
+    "hand.cook": {
+      "name": "Cook",
+      "line": "Rations last longer.",
+      "effect": {
+        "provisionsMul": -0.1
+      }
+    },
+    "hand.carpenter": {
+      "name": "Carpenter",
+      "line": "Fewer yard hours, and kits mend more.",
+      "effect": {
+        "yardHoursMul": -0.1,
+        "kitShareAdd": 0.05
+      }
+    },
+    "hand.night_eyes": {
+      "name": "Night eyes",
+      "line": "Keeps a lookout after dark.",
+      "effect": {
+        "lookoutNight": 0.5
+      }
+    },
+    "hand.trapper": {
+      "name": "Trapper",
+      "line": "Better hunting yield ashore.",
+      "effect": {
+        "huntAdd": 0.1
+      }
+    }
+  },
+  "pools": {
+    "port.duluth": {
+      "slots": [3, 4],
+      "offsetDays": 0,
+      "grades": {
+        "green": 2,
+        "seasoned": 4,
+        "veteran": 3
+      },
+      "backgrounds": ["ore-dock hand", "lake-boat hand"],
+      "perks": {
+        "hand.dock_rat": 4,
+        "hand.grappler": 4,
+        "hand.family_ties": 1,
+        "hand.jailhouse_lawyer": 1,
+        "hand.cook": 1,
+        "hand.carpenter": 1,
+        "hand.night_eyes": 1,
+        "hand.trapper": 1
+      }
+    },
+    "port.superior": {
+      "slots": [3, 4],
+      "offsetDays": 2,
+      "grades": {
+        "green": 2,
+        "seasoned": 4,
+        "veteran": 3
+      },
+      "backgrounds": ["ore-dock hand", "lake-boat hand"],
+      "perks": {
+        "hand.dock_rat": 4,
+        "hand.grappler": 4,
+        "hand.family_ties": 1,
+        "hand.jailhouse_lawyer": 1,
+        "hand.cook": 1,
+        "hand.carpenter": 1,
+        "hand.night_eyes": 1,
+        "hand.trapper": 1
+      }
+    },
+    "port.ashland": {
+      "slots": [3, 3],
+      "offsetDays": 4,
+      "grades": {
+        "green": 2,
+        "seasoned": 4,
+        "veteran": 2
+      },
+      "backgrounds": ["lumber hand", "rail hand"],
+      "perks": {
+        "hand.carpenter": 4,
+        "hand.dock_rat": 1,
+        "hand.grappler": 1,
+        "hand.family_ties": 1,
+        "hand.jailhouse_lawyer": 1,
+        "hand.cook": 1,
+        "hand.night_eyes": 1,
+        "hand.trapper": 1
+      }
+    },
+    "port.two_harbors": {
+      "slots": [2, 3],
+      "offsetDays": 1,
+      "grades": {
+        "green": 2,
+        "seasoned": 5,
+        "veteran": 0
+      },
+      "backgrounds": ["ore-dock hand"],
+      "perks": {
+        "hand.dock_rat": 2,
+        "hand.grappler": 2,
+        "hand.carpenter": 1,
+        "hand.cook": 1,
+        "hand.family_ties": 1,
+        "hand.night_eyes": 1
+      }
+    },
+    "port.bayfield": {
+      "slots": [2, 3],
+      "offsetDays": 3,
+      "grades": {
+        "green": 4,
+        "seasoned": 3,
+        "veteran": 0
+      },
+      "backgrounds": ["fisherman", "packing-house hand"],
+      "perks": {
+        "hand.cook": 4,
+        "hand.trapper": 1,
+        "hand.carpenter": 1,
+        "hand.family_ties": 1,
+        "hand.dock_rat": 1
+      }
+    },
+    "port.la_pointe": {
+      "slots": [2, 2],
+      "offsetDays": 5,
+      "grades": {
+        "green": 5,
+        "seasoned": 1,
+        "veteran": 0
+      },
+      "backgrounds": ["islander"],
+      "perks": {
+        "hand.trapper": 3,
+        "hand.night_eyes": 3,
+        "hand.cook": 1,
+        "hand.family_ties": 1
+      }
+    },
+    "port.washburn": {
+      "slots": [2, 2],
+      "offsetDays": 6,
+      "grades": {
+        "green": 5,
+        "seasoned": 1,
+        "veteran": 0
+      },
+      "backgrounds": ["mainland local"],
+      "perks": {
+        "hand.trapper": 3,
+        "hand.night_eyes": 3,
+        "hand.cook": 1,
+        "hand.carpenter": 1
+      }
+    },
+    "port.red_cliff": {
+      "slots": [2, 2],
+      "offsetDays": 3,
+      "grades": {
+        "green": 5,
+        "seasoned": 1,
+        "veteran": 0
+      },
+      "backgrounds": ["mainland local"],
+      "perks": {
+        "hand.trapper": 3,
+        "hand.night_eyes": 3,
+        "hand.cook": 1,
+        "hand.family_ties": 1
+      }
     }
   }
 }

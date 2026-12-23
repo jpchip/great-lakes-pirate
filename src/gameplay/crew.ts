@@ -2,6 +2,9 @@ import { spendCash, spendableCash } from '../sim/cash';
 import {
   CREW,
   type CrewState,
+  crewGrade,
+  retainedHands,
+  trimRoster,
   canCrew,
   crewEffect,
   crewLeaves,
@@ -90,6 +93,7 @@ export function attachCrew(opts: CrewOptions): GameCrew {
       p.crew = null;
       return;
     }
+    trimRoster(p.crew, tier);
     eatProvisions(p.crew, p.stores, tier, gameSeconds, dt);
     // Tied up at a pier the wages are settled as the days pass, not only on arrival.
     // A day at a time, so the cents don't round away a little at every tick.
@@ -125,6 +129,7 @@ export function attachCrew(opts: CrewOptions): GameCrew {
   const sync = (): void => {
     const tier = tierNow();
     if (!canCrew(tier)) return opts.apply?.({ sailChangeMul: 1, galeStrainMul: 1 });
+    if (ctx.state.player.crew) trimRoster(ctx.state.player.crew, tier);
     const e = crewEffect(ctx.state.player.crew, tier);
     opts.apply?.({ sailChangeMul: e.sailChangeMul, galeStrainMul: e.galeStrainMul });
   };
@@ -185,9 +190,11 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     retainerQuote(winterS) {
       const p = ctx.state.player;
       const tier = tierNow();
-      if (!p.crew || !canCrew(tier) || p.crew.grade === 'green') return undefined;
+      if (!p.crew || !canCrew(tier)) return undefined;
+      const kept = retainedHands(p.crew);
+      if (kept.length === 0) return undefined;
       return {
-        grade: CREW.grades[p.crew.grade].name,
+        grade: CREW.grades[crewGrade({ ...p.crew, hands: kept }, tier)].name,
         costCents: Math.round((retainerPerDayCents(p.crew, tier) * winterS) / DAY),
       };
     },
@@ -205,7 +212,7 @@ export function attachCrew(opts: CrewOptions): GameCrew {
         return `You can't cover the retainer (${formatCents(quote.costCents)}) and the wages owed.`;
       payWages(p.crew, tier, now(), p, ctx.state.hideouts);
       spendCash(p, ctx.state.hideouts, quote.costCents);
-      waiting = p.crew;
+      waiting = { ...p.crew, hands: retainedHands(p.crew) };
       p.crew = null;
       sync();
       return undefined;

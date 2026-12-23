@@ -921,7 +921,7 @@ Wages are paid automatically at docking (purse first, then the strongbox at your
 
 1. This plan, with the decision recorded in 00. 2. A crew sim module and an optional save slice (no version bump). 3. The harness models crew upkeep, with acceptance: the T2 is still reached in 7 to 12 real hours, a T3 with its crew earns more than a T2, the explorer retires at about hour 38 and the 5-year soak has 0 price violations. 4. All the crew-size reads (sail change, boarding, dive air, reload and steering, hideout work, yard hours) move behind one helper. 5. Hiring at the saloon. 6. Wages, provisions, warnings and leaving. 7. The grade effects. 8. Lookout and loyalty. 9. The papers report a crew walking off.
 
-### 28.5 Recruiting individuals (decided 2026-12-23; not yet built)
+### 28.5 Recruiting individuals (decided 2026-12-23; roster, effects and pool generator built, saloon pool UI and perk readers to come)
 
 Booking a whole crew is replaced by hiring hands one at a time. Playtesting showed nobody booked green: a flat $100 veteran crew was always affordable. Sections 28.2 to 28.4 stand where this does not say otherwise (the grade table is the anchor for the effects, wages, provisions, winter and walk-off rules).
 
@@ -961,6 +961,8 @@ Later, as data: harbor gossip, smuggler's kin, quiet sort, ice pilot, lake pilot
 **Leveling.** A hand gains xp per game day aboard and for a fight or storm survived. Green becomes seasoned at 20 days of xp and seasoned veteran at 60, and a level-up may add a perk from the port-weighted table. The wage follows the grade. Veterans do not level.
 
 **Leaving.** Unchanged: at 7 days unpaid or unfed the **whole crew** leaves, with the bad name at the port. The retainer is per hand and keeps the seasoned and veteran hands.
+
+**Built decisions (PR 1).** Hands carry `perks?: string[]` (veterans may have two). Level marks are cumulative xp (seasoned 20, veteran 60), and a hired seasoned or veteran hand starts at its mark. `crewed` stays a boolean, so one hand unlocks fast reload. Boarding scales as the party of berths filled plus you, so a hand always helps. Until the pool UI lands the saloon's hire button fills all empty berths at one grade at the per-hand fee.
 
 **Saves.** No version bump (as with the free crew in 28 above). An old `{grade, ...}` crew becomes `handsOf(tier)` named hands of that grade with the same `paidThrough`, `rationS` and `port`.
 

@@ -322,9 +322,9 @@ export interface RumorRow {
 export interface CrewOffer {
   grade: 'green' | 'seasoned' | 'veteran';
   name: string;
-  /** The signing fee now, with a bad name at this port counted. */
+  /** The signing fee now for every open berth, with a bad name at this port counted. */
   feeCents: number;
-  /** Wages a game day for the whole crew on this hull. */
+  /** Wages a game day for the hands this offer fills. */
   wageCents: number;
 }
 
@@ -337,7 +337,15 @@ export function gradeLabel(name: string): string {
 export interface CrewSnapshot {
   /** Hands the hull carries; 0 when it takes no crew. */
   hands: number;
-  hired?: { grade: 'green' | 'seasoned' | 'veteran'; name: string; wageCents: number };
+  hired?: {
+    grade: 'green' | 'seasoned' | 'veteran';
+    name: string;
+    wageCents: number;
+    /** Hands aboard now (a crew may sail short-handed). */
+    count: number;
+  };
+  /** Berths still empty; offers fill them. */
+  open: number;
   offers: CrewOffer[];
   /** A crew walked off from this port and the saloon remembers. */
   badName: boolean;
@@ -382,6 +390,8 @@ export interface LedgerHoldRow {
 /** The crew as the ledger shows it (plan 05 §28): only on a hull that takes one. */
 export interface LedgerCrew {
   hands: number;
+  /** Hands aboard now, when hired. */
+  count?: number | undefined;
   /** No crew hired: the desk at any saloon will sign one. */
   hired: boolean;
   gradeName?: string | undefined;

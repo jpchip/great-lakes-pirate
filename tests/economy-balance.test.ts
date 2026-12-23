@@ -16,7 +16,7 @@ import {
 } from '../src/sim/economy/harness';
 import { buy, sell, type Trader } from '../src/sim/economy/trade';
 import { Rng } from '../src/core/rng';
-import { CREW, wagePerDayCents } from '../src/sim/crew/crew';
+import { CREW, fullCrew, wagePerDayCents } from '../src/sim/crew/crew';
 import { gameContracts } from '../src/sim/economy/contracts';
 import { gameJobs, jobDef } from '../src/sim/jobs/defs';
 import {
@@ -131,7 +131,7 @@ describe('the contracts bot (plan 05 §5.3)', () => {
 
 describe('crew upkeep against the contracts bot (plan 05 §28)', () => {
   const upkeep = (grade: 'green' | 'seasoned' | 'veteran', tier: 2 | 3): number =>
-    wagePerDayCents({ grade, paidThrough: 0, rationS: 0 }, tier) + (CREW.hands[tier] ?? 0) * 40; // provisions, $0.40 a hand a day
+    wagePerDayCents(fullCrew(grade, tier, 0), tier) + (CREW.hands[tier] ?? 0) * 40; // provisions, $0.40 a hand a day
   const earn = (capacity: number, perDay: number, seed: string) => {
     const run = runTrader(new EconomySim(defs, DAWN), legs, {
       start: 'port.duluth',

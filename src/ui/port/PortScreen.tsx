@@ -907,7 +907,7 @@ function CrewDesk({
       {crew.hired ? (
         <p>
           <span data-testid="crew-hired">
-            {gradeLabel(crew.hired.name)} crew aboard: {crew.hands} hands at{' '}
+            {gradeLabel(crew.hired.name)} crew aboard: {crew.hired.count} of {crew.hands} hands at{' '}
             {formatCents(crew.hired.wageCents)} a day.
           </span>{' '}
           <button
@@ -919,11 +919,14 @@ function CrewDesk({
             Pay them off
           </button>
         </p>
-      ) : (
+      ) : null}
+      {crew.offers.length > 0 && (
         <>
           <p class="menu-note">
-            Your {crew.hands} hands are sailing short. Each eats a ration a day, from the chandlery,
-            and is paid when you dock.
+            {crew.hired
+              ? `${crew.open} berth${crew.open === 1 ? ' is' : 's are'} empty.`
+              : `Your ${crew.hands} hands are sailing short.`}{' '}
+            Each eats a ration a day, from the chandlery, and is paid when you dock.
             {crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
           </p>
           <table class="port-table crew-offers">
