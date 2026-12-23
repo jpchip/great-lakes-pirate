@@ -389,6 +389,7 @@ All planned documents are drafted and their open questions answered. Next:
 | 2026-10-21 | Islands are fully walkable; the mainland is not (docks districts only). |
 | 2026-10-21 | Boarding is an intimidate-or-fight check driven by crew size; solo players can only loot ships that already surrendered. |
 | 2026-12-20 | A hired crew is optional from the T2: green, seasoned or veteran, paid wages and provisions, who leave if unpaid or unfed; the benefits are small enough to skip. Replaces the invisible crew ([05 §28](05-ports-economy-trading.md)). |
+| 2026-12-23 | Crew are hired one hand at a time from small saloon pools (2 to 4 a port, refreshed every 7 game days), each green, seasoned or veteran, with an optional perk and xp to level up; quality is the mean over berths ([05 §28.5](05-ports-economy-trading.md)). |
 | 2026-10-21 | Weapons: broadside cannons, a swivel gun, rifles/pistols; vary by ship type and are upgradable. |
 | 2026-10-21 | Execution only at the top Wanted level. |
 | 2026-10-21 | Jailbreak and bail are both options. |
@@ -446,6 +447,7 @@ All planned documents are drafted and their open questions answered. Next:
 ---
 
 ## Changelog
+- v0.16: Crew are recruited one hand at a time, with perks (05 §28.5; 2026-12-23).
 - v0.15: The tutorial is back in 1.0 as optional main-menu lessons ([13 §5.1](13-ui-ux.md)); §7.2 and Phase 10's row say so (2026-11-29).
 - v0.14: New §7.2 lists the planned features deferred past 1.0 (harbor launches, bounty hunters, a tutorial, four walkable districts); Phase 10's row drops the tutorial (2026-11-24).
 - v0.13: 1.0 is western Lake Superior only (2026-11-24). Expand the Lakes leaves the roadmap; Polish & Release becomes Phase 10; new §7.1 lists the expansion-pack ideas for after 1.0; §1 and §2 say Lake Superior.
