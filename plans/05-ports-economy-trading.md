@@ -909,7 +909,7 @@ A game day is an hour of real sailing but only about 27 minutes of a whole run, 
 | Loyalty: chance a search or rival hears of smuggling | none to tell | high | low | very low, and bribes against you fail more |
 | Gale strain: speed and rigging damage with canvas up in a gale | full | 1.0x | 0.8x | 0.6x, storm sails up faster |
 
-The hull sets the hands (6 on a T2, 8 on a T3). Provisions are a new store at $0.40 a hand a game day, bought at chandleries. A T3 veteran crew costs 8 x ($1.20 + $0.40) = $12.80 a game day, a T3 seasoned crew $9.60 and a T2 green crew about $5.40. Green and seasoned hands are at every saloon, veterans only at Duluth, Superior and Ashland. Gun reload and ripple fire read the same crew (plan 07). Hideout work already runs faster with a bigger hull's hands (`CREW_FACTOR` in `src/sim/hideouts/work.ts`); a hired crew keeps that and the grade scales it, so a veteran T3 crew builds in 0.5 x 0.85 = 0.43 of the solo time, and a hull with no crew builds as a solo captain does (plan 09 §6.3).
+The hull sets the hands (6 on a T2, 8 on a T3). Provisions are a new store at $0.40 a hand a game day, bought at chandleries. A T3 veteran crew costs 8 x ($1.20 + $0.40) = $12.80 a game day, a T3 seasoned crew $9.60 and a T2 green crew about $5.40. Green and seasoned hands are at every saloon, veterans only at Duluth, Superior and Ashland (superseded by per-hand recruiting, §28.5). Gun reload and ripple fire read the same crew (plan 07). Hideout work already runs faster with a bigger hull's hands (`CREW_FACTOR` in `src/sim/hideouts/work.ts`); a hired crew keeps that and the grade scales it, so a veteran T3 crew builds in 0.5 x 0.85 = 0.43 of the solo time, and a hull with no crew builds as a solo captain does (plan 09 §6.3).
 
 ### 28.3 Leaving, hunger and winter
 
@@ -921,7 +921,53 @@ Wages are paid automatically at docking (purse first, then the strongbox at your
 
 1. This plan, with the decision recorded in 00. 2. A crew sim module and an optional save slice (no version bump). 3. The harness models crew upkeep, with acceptance: the T2 is still reached in 7 to 12 real hours, a T3 with its crew earns more than a T2, the explorer retires at about hour 38 and the 5-year soak has 0 price violations. 4. All the crew-size reads (sail change, boarding, dive air, reload and steering, hideout work, yard hours) move behind one helper. 5. Hiring at the saloon. 6. Wages, provisions, warnings and leaving. 7. The grade effects. 8. Lookout and loyalty. 9. The papers report a crew walking off.
 
+### 28.5 Recruiting individuals (decided 2026-12-23; not yet built)
+
+Booking a whole crew is replaced by hiring hands one at a time. Playtesting showed nobody booked green: a flat $100 veteran crew was always affordable. Sections 28.2 to 28.4 stand where this does not say otherwise (the grade table is the anchor for the effects, wages, provisions, winter and walk-off rules).
+
+**The roster.** The hull's berths (6 on a T2, 8 on a T3) are filled by named hands, `{id, name, grade, perk?, xp}`. The crew slice becomes `{hands, paidThrough, rationS, hungrySince?, port?}`. A hull may sail short-handed. Wages and rations are per hand as before. Any hand can be paid off at any port, with no refund.
+
+**Signing fees** are per hand: the old flat fee divided by a T2's six hands (about $2 green, $7 seasoned, $17 veteran), so a full T2 crew costs about what it did. The fees are data in `data/crew.json`.
+
+**Quality is the mean.** A grade scores green 1, seasoned 2, veteran 3, and an empty berth 0. The crew's score is the mean over berths. Each effect in the grade table is interpolated linearly between solo (0), green (1), seasoned (2) and veteran (3), so a full crew of one grade matches 28.2 exactly. Exceptions inside `crewEffect`: the lookout's range and night sight read the best hand, dive air needs any hand aboard, and boarding strength scales with berths filled.
+
+**Each saloon has a small pool**, 2 to 4 hands, so a full crew takes several ports:
+
+| Port | Slots | Mix | Flavor |
+|---|---|---|---|
+| Duluth, Superior | 3 to 4 | veterans possible | ore-dock and lake-boat hands |
+| Ashland | 3 | veterans possible | lumber and rail hands |
+| Two Harbors | 2 to 3 | seasoned heavy | ore-dock hands |
+| Bayfield | 2 to 3 | green and seasoned | fishermen, packing-house hands |
+| La Pointe, Washburn, Red Cliff | 2 | mostly green | island and mainland locals |
+
+The pool is derived, not saved: it is seeded from (port, refresh epoch, slot) and refreshes every **7 game days**, staggered by port, so it cannot be rerolled by reloading. The save keeps only `crewPool: {port: {epoch, taken: slot[]}}` (optional, starts empty): a hired slot stays empty until the next refresh. `pools[port]` in `crew.json` holds the slot range, the grade weights (replacing `veteranPorts`), the names, the backgrounds and the perk weights.
+
+**Perks.** About half of green hands carry a perk, most seasoned hands one, and veterans one or two, so a green hand with a rare perk can be worth more than a plain seasoned one. A perk is a `crew.json` entry (`perks[id] = {name, line, effect}`) read through one helper, `crewPerk(crew, id)`. Numeric perks add and cap; knowledge perks work if any hand has them. The pool list shows grade, background and perk up front. First perks, each with an existing hook:
+
+| Perk | Effect |
+|---|---|
+| Dock rat | Shows the sell price of one good at one port (rolled with the hand) while the hand is aboard |
+| Grappler | Better grappling and boarding odds, +5 to 10% |
+| Family ties | Heat decays faster, or part of a crime's heat is not recorded in their home port's region (capped) |
+| Jailhouse lawyer | Easier breakout and shorter jail time |
+| Cook | Rations last longer, 10% less on provisions |
+| Carpenter | Fewer yard hours and kits repair more |
+| Night eyes | Lookout works at night, like a veteran's |
+| Trapper | Better hunting yield and odds ashore |
+
+Later, as data: harbor gossip, smuggler's kin, quiet sort, ice pilot, lake pilot, powder monkey, fast hands. Ports weight perks (Duluth and Superior dock rats and grapplers, Ashland carpenters, Bayfield cooks, the islands pilots and trappers) so hiring at different ports pays. A price-knowledge perk is limited to one good at one port so it does not remove market risk.
+
+**Leveling.** A hand gains xp per game day aboard and for a fight or storm survived. Green becomes seasoned at 20 days of xp and seasoned veteran at 60, and a level-up may add a perk from the port-weighted table. The wage follows the grade. Veterans do not level.
+
+**Leaving.** Unchanged: at 7 days unpaid or unfed the **whole crew** leaves, with the bad name at the port. The retainer is per hand and keeps the seasoned and veteran hands.
+
+**Saves.** No version bump (as with the free crew in 28 above). An old `{grade, ...}` crew becomes `handsOf(tier)` named hands of that grade with the same `paidThrough`, `rationS` and `port`.
+
+**Build order.** 1. This section and the decision in 00. 2. `crew.ts`: roster, score, interpolated `crewEffect`, per-hand fees, the pool generator, xp, migration. 3. `crew.json`: fees, `pools`, `perks`, names, thresholds. 4. Hire and pay off a hand, xp ticks, per-hand retainer. 5. Perk readers, in the order above. 6. Saloon roster and pool UI, and the ship card. 7. Harness acceptance as in 28.4 step 3, with a check that no perk breaks a cap. 8. More perks as data.
+
 ## Changelog
+- v0.15: Recruiting individual hands, perks and leveling (§28.5).
 - v0.14: The crew (§28).
 - v0.13: Bulk freight and a third offer at Duluth and Superior (§5.2).
 
