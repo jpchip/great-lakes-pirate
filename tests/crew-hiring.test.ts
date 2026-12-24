@@ -63,52 +63,102 @@ describe('the saloon crew desk', () => {
     const { ports, shown } = setup();
     ports.open('port.bayfield');
     expect(shown.at(-1)?.crew?.hands).toBe(0);
-    expect(shown.at(-1)?.crew?.offers).toEqual([]);
-    expect(ports.actions.hireCrew?.('green')).toBe('Your hull sails without a crew.');
+    expect(shown.at(-1)?.crew?.pool).toEqual([]);
+    expect(ports.actions.hireHand?.(0)).toBe('Your hull sails without a crew.');
   });
 
-  it('hires green and seasoned hands, but veterans only at the big northern ports', () => {
+  it('lists the saloon’s pool: 2 to 4 hands, with veterans only at the big northern ports', () => {
     const { ports, shown } = setup('ship.t2_schooner');
     ports.open('port.bayfield');
-    expect(shown.at(-1)?.crew?.offers.map((o) => o.grade)).toEqual(['green', 'seasoned']);
-    expect(ports.actions.hireCrew?.('veteran')).toBe('No veterans drink here.');
+    const bay = shown.at(-1)?.crew?.pool ?? [];
+    expect(bay.length).toBeGreaterThanOrEqual(2);
+    expect(bay.length).toBeLessThanOrEqual(3);
+    expect(bay.some((h) => h.grade === 'veteran')).toBe(false);
     ports.open('port.duluth');
-    expect(shown.at(-1)?.crew?.offers.map((o) => o.grade)).toEqual([
-      'green',
-      'seasoned',
-      'veteran',
-    ]);
+    const dul = shown.at(-1)?.crew?.pool ?? [];
+    expect(dul.length).toBeGreaterThanOrEqual(3);
+    expect(dul.every((h) => h.feeCents > 0 && h.wageCents > 0 && h.background)).toBe(true);
   });
 
-  it('takes the signing fee, signs the crew on at the port, and refuses a second', () => {
+  it('signs one hand at a time, takes the fee, and leaves their slot empty', () => {
     const { state, ports, shown } = setup('ship.t2_schooner');
     ports.open('port.duluth');
-    expect(ports.actions.hireCrew?.('veteran')).toBeUndefined();
-    expect(state.player.purse).toBe(100_000 - 6 * 1_700);
+    const first = shown.at(-1)?.crew?.pool[0];
+    const before = shown.at(-1)?.crew?.pool.length ?? 0;
+    expect(first).toBeDefined();
+    expect(ports.actions.hireHand?.(first?.slot ?? -1)).toBeUndefined();
+    expect(state.player.purse).toBe(100_000 - (first?.feeCents ?? 0));
+    expect(state.player.crew?.hands).toHaveLength(1);
+    expect(state.player.crew?.hands[0]?.name).toBe(first?.name);
     expect(state.player.crew).toMatchObject({ port: 'port.duluth' });
-    expect(state.player.crew?.hands.map((h) => h.grade)).toEqual(Array(6).fill('veteran'));
-    expect(shown.at(-1)?.crew?.hired?.grade).toBe('veteran');
-    expect(ports.actions.hireCrew?.('green')).toBe('Every berth is filled. Pay a hand off first.');
+    const desk = shown.at(-1)?.crew;
+    expect(desk?.pool).toHaveLength(before - 1);
+    expect(desk?.roster).toHaveLength(1);
+    expect(desk?.open).toBe(5);
+    expect(ports.actions.hireHand?.(first?.slot ?? -1)).toBe(
+      'That hand has signed with someone else.',
+    );
   });
 
-  it("refuses a fee the purse can't cover, and pays a crew off for nothing", () => {
-    const { state, ports } = setup('ship.t2_schooner', 500);
+  it('a hired slot stays empty after a reload, and fills again at the next refresh', () => {
+    const { state, ports, shown } = setup('ship.t2_schooner');
+    ports.open('port.duluth');
+    const slot = shown.at(-1)?.crew?.pool[0]?.slot ?? -1;
+    ports.actions.hireHand?.(slot);
+    ports.open('port.duluth');
+    expect(shown.at(-1)?.crew?.pool.some((h) => h.slot === slot)).toBe(false);
+    state.environment.clock.gameSeconds += 8 * DAY;
+    ports.open('port.duluth');
+    expect(shown.at(-1)?.crew?.pool.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('refuses when every berth is filled, and pays hands off one by one', () => {
+    const { state, ports, shown } = setup('ship.t2_schooner');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
+    ports.open('port.duluth');
+    expect(ports.actions.hireHand?.(0)).toBe('Every berth is filled. Pay a hand off first.');
+    const id = state.player.crew.hands[0]?.id ?? '';
+    expect(ports.actions.payOffHand?.(id)).toBeUndefined();
+    expect(state.player.crew?.hands).toHaveLength(5);
+    expect(shown.at(-1)?.crew?.open).toBe(1);
+    expect(ports.actions.payOffHand?.(id)).toBe('No such hand aboard.');
+  });
+
+  it("refuses a fee the purse can't cover, and pays the crew off for nothing", () => {
+    const { state, ports, shown } = setup('ship.t2_schooner', 1);
     ports.open('port.bayfield');
-    expect(ports.actions.hireCrew?.('green')).toBe("You can't cover the signing fee.");
-    expect(state.player.purse).toBe(500);
+    const slot = shown.at(-1)?.crew?.pool[0]?.slot ?? 0;
+    expect(ports.actions.hireHand?.(slot)).toBe("You can't cover the signing fee.");
+    expect(state.player.purse).toBe(1);
     state.player.purse = 50_000;
-    expect(ports.actions.hireCrew?.('green')).toBeUndefined();
+    expect(ports.actions.hireHand?.(slot)).toBeUndefined();
     expect(ports.actions.dismissCrew?.()).toBeUndefined();
     expect(state.player.crew).toBeNull();
     expect(ports.actions.dismissCrew?.()).toBe('You have no crew to pay off.');
   });
 
+  it('settles owed wages before a new hand joins', () => {
+    const { state, ports, shown } = setup('ship.t2_schooner');
+    const now = state.environment.clock.gameSeconds;
+    state.player.crew = { ...fullCrew('seasoned', 2, now - 2 * DAY, 'port.duluth') };
+    state.player.crew.hands.length = 3;
+    ports.open('port.duluth');
+    const slot = shown.at(-1)?.crew?.pool[0]?.slot ?? 0;
+    const purse = state.player.purse;
+    const fee = shown.at(-1)?.crew?.pool[0]?.feeCents ?? 0;
+    expect(ports.actions.hireHand?.(slot)).toBeUndefined();
+    expect(state.player.purse).toBe(purse - fee - 2 * 3 * 80);
+    expect(state.player.crew?.paidThrough).toBe(now);
+  });
+
   it('charges a rehire premium at a port a crew walked off from', () => {
     const { state, ports, shown } = setup('ship.t2_schooner');
+    ports.open('port.bayfield');
+    const normal = shown.at(-1)?.crew?.pool[0]?.feeCents ?? 0;
     state.player.saloonRep = { 'port.bayfield': state.environment.clock.gameSeconds + DAY };
     ports.open('port.bayfield');
     expect(shown.at(-1)?.crew?.badName).toBe(true);
-    expect(shown.at(-1)?.crew?.offers[0]?.feeCents).toBe(1800);
+    expect(shown.at(-1)?.crew?.pool[0]?.feeCents).toBe(Math.round(normal * 1.5));
   });
 });
 

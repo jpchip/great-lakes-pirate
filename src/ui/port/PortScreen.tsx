@@ -49,7 +49,8 @@ export interface PortActions {
   /** Buys a round in the saloon for a rumor (piece K); the refusal, or undefined. */
   buyRound(): string | undefined;
   /** Signs a crew at the saloon, or pays it off (plan 05 §28); the refusal, or undefined. */
-  hireCrew?(grade: 'green' | 'seasoned' | 'veteran'): string | undefined;
+  hireHand?(slot: number): string | undefined;
+  payOffHand?(id: string): string | undefined;
   dismissCrew?(): string | undefined;
   /**
    * Offers a whole hot or contraband lot (a stack of the hold, by its index) to the port's
@@ -904,63 +905,106 @@ function CrewDesk({
   return (
     <section class="saloon-section port-crew" data-testid="crew-desk">
       <h3>Hiring desk</h3>
-      {crew.hired ? (
-        <p>
-          <span data-testid="crew-hired">
-            {gradeLabel(crew.hired.name)} crew aboard: {crew.hired.count} of {crew.hands} hands at{' '}
-            {formatCents(crew.hired.wageCents)} a day.
-          </span>{' '}
-          <button
-            type="button"
-            class="menu-button"
-            data-testid="crew-dismiss"
-            onClick={() => setMessage(actions.dismissCrew?.() ?? 'They collect their kit and go.')}
-          >
-            Pay them off
-          </button>
-        </p>
-      ) : null}
-      {crew.offers.length > 0 && (
+      {crew.roster.length > 0 && (
         <>
-          <p class="menu-note">
-            {crew.hired
-              ? `${crew.open} berth${crew.open === 1 ? ' is' : 's are'} empty.`
-              : `Your ${crew.hands} hands are sailing short.`}{' '}
-            Each eats a ration a day, from the chandlery, and is paid when you dock.
-            {crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
+          <p data-testid="crew-hired">
+            Crew aboard: {crew.roster.length} of {crew.hands} hands at{' '}
+            {formatCents(crew.hired?.wageCents ?? 0)} a day.
           </p>
-          <table class="port-table crew-offers">
-            <thead>
-              <tr>
-                <th>Crew</th>
-                <th class="num">Signing fee</th>
-                <th class="num">Wages a day</th>
-                <th />
-              </tr>
-            </thead>
+          <table class="port-table crew-roster" data-testid="crew-roster">
             <tbody>
-              {crew.offers.map((o) => (
-                <tr key={o.grade}>
-                  <td>{gradeLabel(o.name)}</td>
-                  <td class="num hud-num">{formatCents(o.feeCents)}</td>
-                  <td class="num hud-num">{formatCents(o.wageCents)}</td>
+              {crew.roster.map((h) => (
+                <tr key={h.id}>
+                  <td>{h.name}</td>
+                  <td>{gradeLabel(h.gradeName)}</td>
+                  <td>{h.perks.map((k) => k.name).join(', ')}</td>
                   <td class="num">
                     <button
                       type="button"
                       class="menu-button"
-                      data-testid={`crew-hire-${o.grade}`}
-                      disabled={purse < o.feeCents}
+                      data-testid={`crew-payoff-${h.id}`}
                       onClick={() =>
-                        setMessage(actions.hireCrew?.(o.grade) ?? `${o.name} signed on.`)
+                        setMessage(actions.payOffHand?.(h.id) ?? `${h.name} collects his kit.`)
                       }
                     >
-                      Hire
+                      Pay off
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <button
+            type="button"
+            class="menu-button"
+            data-testid="crew-dismiss"
+            onClick={() => setMessage(actions.dismissCrew?.() ?? 'They collect their kit and go.')}
+          >
+            Pay them all off
+          </button>
+        </>
+      )}
+      {crew.open > 0 && (
+        <>
+          <p class="menu-note">
+            {crew.roster.length > 0
+              ? `${crew.open} berth${crew.open === 1 ? ' is' : 's are'} empty.`
+              : `Your ${crew.hands} hands are sailing short.`}{' '}
+            Each eats a ration a day, from the chandlery, and is paid when you dock.
+            {crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
+          </p>
+          {crew.pool.length === 0 ? (
+            <p class="menu-note" data-testid="crew-pool-empty">
+              Nobody here is looking for a berth. New faces in about{' '}
+              {Math.max(1, Math.ceil(crew.refreshInDays))} day
+              {Math.ceil(crew.refreshInDays) <= 1 ? '' : 's'}.
+            </p>
+          ) : (
+            <table class="port-table crew-offers" data-testid="crew-pool">
+              <thead>
+                <tr>
+                  <th>Hand</th>
+                  <th>Grade</th>
+                  <th>Background and perks</th>
+                  <th class="num">Signing fee</th>
+                  <th class="num">Wages a day</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {crew.pool.map((h) => (
+                  <tr key={h.slot}>
+                    <td>{h.name}</td>
+                    <td>{gradeLabel(h.gradeName)}</td>
+                    <td>
+                      {h.background}
+                      {h.perks.map((k) => (
+                        <span key={k.name} class="crew-perk" title={k.line}>
+                          {' · '}
+                          {k.name}
+                        </span>
+                      ))}
+                    </td>
+                    <td class="num hud-num">{formatCents(h.feeCents)}</td>
+                    <td class="num hud-num">{formatCents(h.wageCents)}</td>
+                    <td class="num">
+                      <button
+                        type="button"
+                        class="menu-button"
+                        data-testid={`crew-hire-${h.slot}`}
+                        disabled={purse < h.feeCents}
+                        onClick={() =>
+                          setMessage(actions.hireHand?.(h.slot) ?? `${h.name} signed on.`)
+                        }
+                      >
+                        Hire
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </>
       )}
     </section>

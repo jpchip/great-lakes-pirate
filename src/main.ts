@@ -1529,7 +1529,8 @@ async function boot(): Promise<void> {
       buyStores: (item, qty) => portsRef.current?.actions.buyStores(item, qty),
       buyRound: () => portsRef.current?.actions.buyRound(),
       // The saloon's crew desk: without these the buttons said "signed on" and did nothing.
-      hireCrew: (grade) => portsRef.current?.actions.hireCrew?.(grade),
+      hireHand: (slot) => portsRef.current?.actions.hireHand?.(slot),
+      payOffHand: (id) => portsRef.current?.actions.payOffHand?.(id),
       dismissCrew: () => portsRef.current?.actions.dismissCrew?.(),
       offer: (index) => portsRef.current?.actions.offer(index),
       acceptContract: (id) => portsRef.current?.actions.acceptContract(id),
