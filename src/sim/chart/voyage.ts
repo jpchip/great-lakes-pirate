@@ -7,6 +7,7 @@ import {
   toWorldChart,
   lerpChart,
   rectEntry,
+  rectExit,
   zoneAt,
   type ChartGeography,
   type ChartZone,
@@ -138,6 +139,48 @@ export interface PlannedCourse {
   destinationZone: ChartZone | undefined;
   lengthM: number;
   problem: CourseProblem | undefined;
+}
+
+/** How fast a schooner sails in a zone at the helm, nm per real minute (plan 03 §3.3). */
+export const ZONE_NM_PER_REAL_MIN = 13 / 4;
+
+/** Meters in a nautical mile. */
+const NM_M = 1852;
+
+/**
+ * Where a course leaves the zone the ship is in, and how long that takes at the helm.
+ * Undefined when she's in no zone, the course has a problem before it gets out, or it
+ * never leaves. Measured along the plotted legs.
+ */
+export function courseExit(
+  geo: ChartGeography,
+  course: PlannedCourse | undefined,
+): { point: Chart; distanceM: number; realMinutes: number; zone: ChartZone } | undefined {
+  if (!course || course.legs.length === 0) return undefined;
+  const zone = zoneAt(geo, course.points[0] as Chart);
+  if (!zone) return undefined;
+  let along = 0;
+  for (const leg of course.legs) {
+    const t = rectExit(leg.from, leg.to, zone);
+    const stop =
+      leg.landAt === undefined
+        ? leg.iceAt
+        : leg.iceAt === undefined
+          ? leg.landAt
+          : Math.min(leg.landAt, leg.iceAt);
+    if (t !== undefined && (stop === undefined || t < stop)) {
+      const distanceM = along + leg.lengthM * t;
+      return {
+        point: lerpChart(leg.from, leg.to, t),
+        distanceM,
+        realMinutes: distanceM / (ZONE_NM_PER_REAL_MIN * NM_M),
+        zone,
+      };
+    }
+    if (stop !== undefined) return undefined;
+    along += leg.lengthM;
+  }
+  return undefined;
 }
 
 /**

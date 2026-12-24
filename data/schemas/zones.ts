@@ -135,6 +135,11 @@ export const zoneSchema = z.object({
      * it from just outside their harbors, so leaving doesn't take a long sail to the edge.
      */
     chartFromM: z.number().positive().optional(),
+    /**
+     * Also offered this far inside the edge, on top of the outer half of the fog fade (the
+     * Apostles' gates, so an arrival at an entry can take to the chart at once).
+     */
+    chartAlsoFromM: z.number().positive().optional(),
   }),
   /** Where a new run starts, in zone meters, and the heading in degrees from north. */
   spawn: z.object({ x: z.number(), z: z.number(), headingDeg: z.number() }),

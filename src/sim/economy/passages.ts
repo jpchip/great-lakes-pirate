@@ -3,6 +3,7 @@ import portsJson from '../../../data/ports.json';
 import { chartFileSchema } from '../../../data/schemas/chart';
 import { portsFileSchema } from '../../../data/schemas/ports';
 import { R_SAILING } from '../../core/time';
+import { ZONE_NM_PER_REAL_MIN } from '../chart/voyage';
 
 /**
  * How long a passage between two ports takes, in real and game time, from the chart's
@@ -12,7 +13,6 @@ import { R_SAILING } from '../../core/time';
  */
 
 /** In a zone, 13 nm takes ~4 real minutes (plan 03 §3.3: Bayfield → Ashland). */
-const ZONE_NM_PER_REAL_MIN = 13 / 4;
 /** On the chart, ~2.5 real seconds per game hour (plan 03 §5.3). */
 const CHART_REAL_S_PER_GAME_HOUR = 2.5;
 /** A T1 averaging this through a mixed passage, game knots (plan 02 §3). */

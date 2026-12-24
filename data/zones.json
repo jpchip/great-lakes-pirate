@@ -26,7 +26,8 @@
     },
     "edge": {
       "fogFadeM": 1000,
-      "edgeVisibilityM": 350
+      "edgeVisibilityM": 350,
+      "chartAlsoFromM": 700
     },
     "spawn": {
       "x": -640,

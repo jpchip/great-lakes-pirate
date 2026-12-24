@@ -343,6 +343,22 @@ export function rectEntry(a: Chart, b: Chart, r: Rect): number | undefined {
   return t0 <= t1 ? t0 : undefined;
 }
 
+/**
+ * Fraction along a → b where it leaves `r`, starting inside it, or undefined if a is
+ * outside or b stays inside.
+ */
+export function rectExit(a: Chart, b: Chart, r: Rect): number | undefined {
+  if (!inRect(a, r) || inRect(b, r)) return undefined;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  let t = 1;
+  if (dx > 0) t = Math.min(t, (r.max.x - a.x) / dx);
+  else if (dx < 0) t = Math.min(t, (r.min.x - a.x) / dx);
+  if (dy > 0) t = Math.min(t, (r.max.y - a.y) / dy);
+  else if (dy < 0) t = Math.min(t, (r.min.y - a.y) / dy);
+  return Math.max(0, t);
+}
+
 export function zoneAt(geo: ChartGeography, p: Chart): ChartZone | undefined {
   return geo.zones.find((z) => inRect(p, z));
 }

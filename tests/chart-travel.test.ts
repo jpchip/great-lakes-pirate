@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { zoneToChart, type Chart } from '../src/core/coords';
 import { CHART_TIME_SCALE, type ChartSession } from '../src/modes/chart';
 import { westernSuperiorChart } from '../src/sim/chart/chart-data';
-import { clearToZoneEdge, fromWorldChart, toWorldChart } from '../src/sim/chart/geography';
+import {
+  clearToZoneEdge,
+  fromWorldChart,
+  rectExit,
+  toWorldChart,
+  zoneAt,
+} from '../src/sim/chart/geography';
 import { offersChart } from '../src/sim/terrain/zone-edge';
 import type { Contact, Encounter } from '../src/sim/chart/traffic';
 import {
+  courseExit,
   estimateSeconds,
   planCourse,
   PROTOTYPE_SCHOONER,
@@ -267,6 +274,37 @@ describe('taking to the chart in the small North Shore zones', () => {
       true,
     );
     expect(zoneDef('zone.apostles').edge.chartFromM).toBeUndefined();
+  });
+
+  it('offers the chart at each Apostles gate on arrival, but not from Ashland or Washburn', () => {
+    const def = zoneDef('zone.apostles');
+    const hx = (def.bake.tilesX * def.bake.tileSamples * def.bake.sailingSampleM) / 2;
+    const hz = (def.bake.tilesY * def.bake.tileSamples * def.bake.sailingSampleM) / 2;
+    const bounds = { minX: -hx, maxX: hx, minZ: -hz, maxZ: hz };
+    for (const e of def.entries) expect(offersChart(bounds, def.edge, e.x, e.z), e.id).toBe(true);
+    // The harbors stand well inside the edge.
+    for (const piece of ['setpiece.ashland', 'setpiece.washburn']) {
+      const p = off('zone.apostles', piece, 0);
+      expect(offersChart(bounds, def.edge, p.x, p.z), piece).toBe(false);
+    }
+  });
+
+  it('marks where a course leaves the zone, and how long it takes at the helm', () => {
+    const z = zoneAt(geo, bayfield) as NonNullable<ReturnType<typeof zoneAt>>;
+    const start = at(47.0, -91.0);
+    const out = { x: start.x, y: z.max.y + 20000 };
+    // Heading north, the course leaves at the zone's north edge.
+    const course = planCourse(geo, start, [out]);
+    const exit = courseExit(geo, course);
+    expect(exit?.point.y).toBeCloseTo(z.max.y, 0);
+    expect(exit?.distanceM).toBeCloseTo(z.max.y - start.y, 0);
+    expect(exit?.realMinutes).toBeGreaterThan(0);
+    // A course that stays in the zone has no exit; neither does one from the open lake.
+    expect(courseExit(geo, planCourse(geo, start, [{ x: start.x, y: start.y + 1000 }]))).toBe(
+      undefined,
+    );
+    expect(courseExit(geo, planCourse(geo, northOfSand, [offDuluth]))).toBeUndefined();
+    expect(rectExit(start, start, z)).toBeUndefined();
   });
 
   it('in the Twin Ports: just out of the Duluth canal, but not in the harbor behind it', () => {
