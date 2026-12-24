@@ -11,6 +11,7 @@ import {
   fullCrew,
   gainXp,
   migrateCrew,
+  perkTotal,
   plainHands,
   signOn,
   trimRoster,
@@ -293,5 +294,35 @@ describe('dock rat tips', () => {
       expect(poolOf(`rat${t}`, 'port.duluth', 0)).toEqual(poolOf(`rat${t}`, 'port.duluth', 0));
     }
     expect(found).toBeGreaterThan(0);
+  });
+});
+
+describe('the perk data', () => {
+  it('every numeric perk effect has a cap, and a full stack of any perk stays within it', () => {
+    for (const [id, perk] of Object.entries(CREW.perks)) {
+      for (const key of Object.keys(perk.effect)) {
+        const cap = CREW.perkCaps[key];
+        expect(cap, `${id} ${key}`).toBeDefined();
+        const crew = {
+          hands: Array.from({ length: 8 }, (_, i) => ({
+            id: `h${i}`,
+            name: `H${i}`,
+            grade: 'veteran' as const,
+            xp: 60,
+            perks: [id],
+          })),
+          paidThrough: 0,
+          rationS: 0,
+        };
+        const total = perkTotal(crew, key, 3);
+        if ((cap ?? 0) < 0) expect(total).toBeGreaterThanOrEqual(cap ?? 0);
+        else expect(total).toBeLessThanOrEqual(cap ?? 0);
+      }
+    }
+  });
+
+  it('every perk a pool can roll exists', () => {
+    for (const pool of Object.values(CREW.pools))
+      for (const id of Object.keys(pool.perks)) expect(CREW.perks[id]).toBeDefined();
   });
 });

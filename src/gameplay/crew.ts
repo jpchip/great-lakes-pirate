@@ -84,6 +84,21 @@ export function attachCrew(opts: CrewOptions): GameCrew {
   /** A crew waiting out the winter on retainer, off the books until the ice goes out. */
   let waiting: CrewState | undefined;
 
+  /** Experience for every hand aboard; a level-up is told once, seeded so a reload agrees. */
+  const award = (xp: number): void => {
+    const p = ctx.state.player;
+    if (!p.crew || xp <= 0) return;
+    const seed = `run-${ctx.state.environment.weather.noiseSeed}`;
+    const berths = handsOf(tierNow());
+    const crew = p.crew;
+    crew.hands = crew.hands.map((h, i) => {
+      if (i >= berths) return h;
+      const next = gainXp(h, xp, seed, crew.port);
+      if (next.grade !== h.grade) opts.notice(`${h.name} has become a ${next.grade} hand.`);
+      return next;
+    });
+  };
+
   const tick = (gameSeconds: number): void => {
     const p = ctx.state.player;
     const dt = last === undefined ? 0 : gameSeconds - last;
@@ -97,13 +112,7 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     }
     trimRoster(p.crew, tier);
     // A day aboard is experience; a level-up is seeded so a reload doesn't reroll it.
-    if (dt > 0) {
-      const seed = `run-${ctx.state.environment.weather.noiseSeed}`;
-      const days = (dt / DAY) * CREW.xp.perDay;
-      p.crew.hands = p.crew.hands.map((h, i) =>
-        i < handsOf(tier) ? gainXp(h, days, seed, p.crew?.port) : h,
-      );
-    }
+    if (dt > 0) award((dt / DAY) * CREW.xp.perDay);
     eatProvisions(p.crew, p.stores, tier, gameSeconds, dt);
     // Tied up at a pier the wages are settled as the days pass, not only on arrival.
     // A day at a time, so the cents don't round away a little at every tick.
@@ -149,6 +158,11 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     sync();
   });
   sync();
+  // A fight come through or a knockdown ridden out is worth more than a quiet day.
+  const offFight = ctx.events.on('ArenaExited', (e) => {
+    if (e.result === 'resolved') award(CREW.xp.perFight);
+  });
+  const offStorm = ctx.events.on('ShipKnockedDown', () => award(CREW.xp.perStorm));
 
   return {
     dock() {
@@ -238,6 +252,8 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     },
     dispose() {
       offTick();
+      offFight();
+      offStorm();
     },
   };
 }
