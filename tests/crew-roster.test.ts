@@ -272,11 +272,19 @@ describe('perks on the ship', () => {
     const crew = withPerk('seasoned', [['hand.cook'], [], [], [], [], []]);
     eatProvisions(crew, stores, 2, 0, 1);
     expect(crew.rationS).toBeGreaterThan(DAY - 1);
-    expect(crew.rationS).toBeCloseTo(DAY / 0.9 - 1, 3);
+    expect(crew.rationS).toBeCloseTo(DAY / 0.8 - 1, 3);
     const plainCrew = plain(6);
     expect(rationDays(crew, { [CREW.provisionsStore]: 12 }, 2)).toBeGreaterThan(
       rationDays(plainCrew, { [CREW.provisionsStore]: 12 }, 2),
     );
+  });
+
+  it('cooks trim the wage bill, to a cap', () => {
+    const none = wagePerDayCents(withPerk('seasoned', Array(6).fill([])), 2);
+    const one = wagePerDayCents(withPerk('seasoned', [['hand.cook'], [], [], [], [], []]), 2);
+    expect(one).toBeLessThan(none);
+    const six = wagePerDayCents(withPerk('seasoned', Array(6).fill(['hand.cook'])), 2);
+    expect(six).toBe(Math.round(none * 0.88));
   });
 });
 

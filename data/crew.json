@@ -163,9 +163,10 @@
     },
     "hand.cook": {
       "name": "Cook",
-      "line": "Rations last longer.",
+      "line": "Rations last longer, and the mess costs less in wages.",
       "effect": {
-        "provisionsMul": -0.1
+        "provisionsMul": -0.2,
+        "wageMul": -0.04
       }
     },
     "hand.carpenter": {
@@ -350,7 +351,8 @@
     "yardHoursMul": -0.2,
     "kitShareAdd": 0.1,
     "lookoutNight": 0.5,
-    "provisionsMul": -0.2,
+    "provisionsMul": -0.4,
+    "wageMul": -0.12,
     "heatDecayAdd": 0.25,
     "jailTimeMul": -0.3,
     "huntAdd": 0.2

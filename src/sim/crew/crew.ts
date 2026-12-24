@@ -373,7 +373,12 @@ export function migrateCrew(raw: unknown, tier: number, defs: CrewFile = CREW): 
 
 /** Cents a game day the crew's wages come to. */
 export function wagePerDayCents(crew: CrewState, tier: number, defs: CrewFile = CREW): number {
-  return aboard(crew, tier, defs).reduce((n, h) => n + defs.grades[h.grade].wagePerHandCents, 0);
+  const base = aboard(crew, tier, defs).reduce(
+    (n, h) => n + defs.grades[h.grade].wagePerHandCents,
+    0,
+  );
+  // A good cook keeps the mess cheap: a small, capped cut to the wage bill (plan 05 §28.5).
+  return Math.round(base * (1 + perkTotal(crew, 'wageMul', tier, defs)));
 }
 
 /** Game days of wages owed at `now`. */
