@@ -14,7 +14,7 @@ import { gameTraffic } from '../src/sim/traffic/cargo';
 import { defaultShipState } from '../src/sim/shipyard/shipyard';
 import { createWorldState } from '../src/sim/world-state';
 import type { LedgerSnapshot, PortSnapshot } from '../src/ui/port/model';
-import { hireCrew } from '../src/sim/crew/crew';
+import { fullCrew } from '../src/sim/crew/crew';
 
 /** Hiring a crew at the saloon (plan 05 §28). */
 
@@ -84,12 +84,11 @@ describe('the saloon crew desk', () => {
     const { state, ports, shown } = setup('ship.t2_schooner');
     ports.open('port.duluth');
     expect(ports.actions.hireCrew?.('veteran')).toBeUndefined();
-    expect(state.player.purse).toBe(100_000 - 10_000);
-    expect(state.player.crew).toMatchObject({ grade: 'veteran', port: 'port.duluth' });
+    expect(state.player.purse).toBe(100_000 - 6 * 1_700);
+    expect(state.player.crew).toMatchObject({ port: 'port.duluth' });
+    expect(state.player.crew?.hands.map((h) => h.grade)).toEqual(Array(6).fill('veteran'));
     expect(shown.at(-1)?.crew?.hired?.grade).toBe('veteran');
-    expect(ports.actions.hireCrew?.('green')).toBe(
-      'You have a crew aboard already. Pay them off first.',
-    );
+    expect(ports.actions.hireCrew?.('green')).toBe('Every berth is filled. Pay a hand off first.');
   });
 
   it("refuses a fee the purse can't cover, and pays a crew off for nothing", () => {
@@ -109,7 +108,7 @@ describe('the saloon crew desk', () => {
     state.player.saloonRep = { 'port.bayfield': state.environment.clock.gameSeconds + DAY };
     ports.open('port.bayfield');
     expect(shown.at(-1)?.crew?.badName).toBe(true);
-    expect(shown.at(-1)?.crew?.offers[0]?.feeCents).toBe(1500);
+    expect(shown.at(-1)?.crew?.offers[0]?.feeCents).toBe(1800);
   });
 });
 
@@ -129,7 +128,7 @@ describe('the ledger crew block', () => {
   it('shows grade, wages owed, provisions and how the crew feels', () => {
     const { state, ports, journals } = setup('ship.t2_schooner');
     const now = state.environment.clock.gameSeconds;
-    state.player.crew = hireCrew('seasoned', now - 3 * DAY, 'port.duluth');
+    state.player.crew = fullCrew('seasoned', 2, now - 3 * DAY, 'port.duluth');
     state.player.stores['store.provisions'] = 12;
     ports.openJournal();
     expect(journals.at(-1)?.crew).toMatchObject({

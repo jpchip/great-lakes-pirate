@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Crew is now individual hands (first step):** a crew is named hands, one a berth, and its quality is the average over the berths, so a half-full crew is worth less than a full one. Signing fees are per hand ($2 green, $7 seasoned, $17 veteran) and the saloon's hire button fills every empty berth at that grade. Saloon pools of hands, perks and leveling follow in later releases; old saves convert on load.
 - **Saloon and ledger crew tidy-up:** the saloon now has separate "The bar", "Hiring desk" and "Talk heard" sections, with crew grades in a table. The ledger's crew block is a table too, and the wording no longer repeats "hands".
 
 ### Added

@@ -19,8 +19,9 @@ import { freshContrabandState } from './economy/smuggler';
 import { startingHideouts, syncHideouts } from './hideouts/stash';
 import { firstWeekSchema } from './character/first-week';
 import { ambitionsStateSchema } from './character/ambitions';
-import { canCrew, crewStateSchema, freeCrew } from './crew/crew';
-import { sailShipRecord } from './sailing/ships';
+import { canCrew, crewStateSchema, freeCrew, migrateCrew } from './crew/crew';
+import { crewPoolSchema } from './crew/pool';
+import { sailShipRecord, T1_SCHOONER_ID } from './sailing/ships';
 import { defaultShipState } from './shipyard/shipyard';
 import {
   createLawState,
@@ -606,6 +607,8 @@ export const worldStateSchema = z.object({
      */
     crew: crewStateSchema.nullable().optional(),
     saloonRep: z.record(z.string(), z.number()).optional(),
+    /** Which of a saloon's pooled hands were hired this refresh period (plan 05 §28.5). */
+    crewPool: crewPoolSchema.optional(),
     /** The running lights and the oil in the lamps (Phase 5 piece B); absent until first lit. */
     lantern: lanternStateSchema.optional(),
     /**
@@ -885,8 +888,18 @@ export function createWorldState(seed: string, startSeconds = 0): WorldState {
 }
 
 /** Validates a loaded save and gives any port or good it lacks a market (plan 05 §11). */
+/** An old `{grade, ...}` crew becomes named hands before the schema sees it (plan 05 §28.5). */
+function migrateCrewSlice(state: unknown): unknown {
+  const s = state as { player?: { crew?: unknown; ship?: { classId?: string } } } | null;
+  if (!s || typeof s !== 'object' || !s.player || !s.player.crew) return state;
+  const tier = sailShipRecord(s.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1;
+  const crew = migrateCrew(s.player.crew, tier);
+  if (crew === s.player.crew) return state;
+  return { ...s, player: { ...s.player, crew } };
+}
+
 export function parseWorldState(state: unknown): WorldState {
-  const parsed = worldStateSchema.parse(state);
+  const parsed = worldStateSchema.parse(migrateCrewSlice(state));
   syncMarkets(gameEconomy(), parsed.markets, parsed.environment.clock.gameSeconds);
   parsed.traffic ??= { deliveredTo: parsed.environment.clock.gameSeconds, ships: {} };
   parsed.contraband ??= freshContrabandState(parsed.environment.clock.gameSeconds);
@@ -913,7 +926,10 @@ export function parseWorldState(state: unknown): WorldState {
     parsed.player.crew === undefined &&
     canCrew(sailShipRecord(parsed.player.ship.classId).tier ?? 1)
   ) {
-    parsed.player.crew = freeCrew(parsed.environment.clock.gameSeconds);
+    parsed.player.crew = freeCrew(
+      parsed.environment.clock.gameSeconds,
+      sailShipRecord(parsed.player.ship.classId).tier ?? 1,
+    );
   }
   parsed.stats ??= freshStats(parsed.environment.clock.gameSeconds);
   parsed.logbook ??= [];

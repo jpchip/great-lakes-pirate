@@ -40,9 +40,13 @@ import {
   crewStatus,
   handsOf,
   rationDays,
+  payWages,
   wagesOwedCents,
   hireCostCents,
-  hireCrew,
+  aboard,
+  crewGrade,
+  plainHands,
+  signOn,
   hiresVeterans,
   wagePerDayCents,
   type CrewGrade,
@@ -487,23 +491,27 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     const tier = hullTier();
     const hands = handsOf(tier);
     const badName = (p.saloonRep?.[port] ?? 0) > now();
-    const desk: CrewSnapshot = { hands, offers: [], badName };
+    const desk: CrewSnapshot = { hands, offers: [], badName, open: 0 };
     if (!canCrew(tier)) return desk;
-    if (p.crew) {
+    const aboardNow = aboard(p.crew, tier).length;
+    desk.open = hands - aboardNow;
+    if (p.crew && aboardNow > 0) {
+      const g = crewGrade(p.crew, tier);
       desk.hired = {
-        grade: p.crew.grade,
-        name: CREW.grades[p.crew.grade].name,
+        grade: g,
+        name: CREW.grades[g].name,
         wageCents: wagePerDayCents(p.crew, tier),
+        count: aboardNow,
       };
-      return desk;
     }
+    if (desk.open <= 0) return desk;
     for (const grade of GRADES) {
       if (grade === 'veteran' && !hiresVeterans(port)) continue;
       desk.offers.push({
         grade,
         name: CREW.grades[grade].name,
-        feeCents: hireCostCents(grade, port, p.saloonRep, now()),
-        wageCents: wagePerDayCents({ grade, paidThrough: 0, rationS: 0 }, tier),
+        feeCents: hireCostCents(grade, port, p.saloonRep, now()) * desk.open,
+        wageCents: CREW.grades[grade].wagePerHandCents * desk.open,
       });
     }
     return desk;
@@ -521,7 +529,8 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     return {
       hands,
       hired: true,
-      gradeName: CREW.grades[p.crew.grade].name,
+      count: aboard(p.crew, tier).length,
+      gradeName: CREW.grades[crewGrade(p.crew, tier)].name,
       wagePerDayCents: wagePerDayCents(p.crew, tier),
       owedCents: wagesOwedCents(p.crew, tier, t),
       provisionDays: Math.floor(rationDays(p.crew, p.stores, tier)),
@@ -787,11 +796,20 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const p = ctx.state.player;
         if (!port || !portInfo(port)?.services.includes('tavern')) return 'The saloon is closed.';
         if (!canCrew(hullTier())) return 'Your hull sails without a crew.';
-        if (p.crew) return 'You have a crew aboard already. Pay them off first.';
+        const tier = hullTier();
+        const open = handsOf(tier) - aboard(p.crew, tier).length;
+        if (open <= 0) return 'Every berth is filled. Pay a hand off first.';
         if (grade === 'veteran' && !hiresVeterans(port)) return 'No veterans drink here.';
-        const fee = hireCostCents(grade, port, p.saloonRep, now());
+        const fee = hireCostCents(grade, port, p.saloonRep, now()) * open;
+        // Wages run from one date for the whole roster: settle them before new hands join.
+        if (p.crew && wagesOwedCents(p.crew, tier, now()) > 0) {
+          payWages(p.crew, tier, now(), p, ctx.state.hideouts);
+          if (wagesOwedCents(p.crew, tier, now()) > 0)
+            return 'Pay the wages you owe before signing more hands.';
+        }
         if (!spendCash(p, ctx.state.hideouts, fee)) return "You can't cover the signing fee.";
-        p.crew = hireCrew(grade, now(), port);
+        const hired = plainHands(grade, open, `${port}${now()}${grade}`);
+        p.crew = signOn(p.crew, hired, tier, now(), port);
         opts.crew?.sync();
         refresh();
         return undefined;

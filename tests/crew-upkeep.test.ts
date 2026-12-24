@@ -3,7 +3,7 @@ import { EventBus } from '../src/core/events';
 import { SECONDS_PER_GAME_DAY } from '../src/core/time';
 import { attachCrew } from '../src/gameplay/crew';
 import type { GameContext, GameEvents } from '../src/modes/context';
-import { hireCrew } from '../src/sim/crew/crew';
+import { fullCrew } from '../src/sim/crew/crew';
 import { defaultShipState } from '../src/sim/shipyard/shipyard';
 import { createWorldState } from '../src/sim/world-state';
 
@@ -37,7 +37,7 @@ const setup = (classId = 'ship.t2_schooner') => {
 describe('crew upkeep', () => {
   it('eats provisions from the lockers as days pass', () => {
     const { state, run } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 6 * 3;
     run(2);
     // Six hands, two days: twelve rations, the open day still burning.
@@ -47,7 +47,7 @@ describe('crew upkeep', () => {
 
   it('pays the wages owed when docking, and says how much', () => {
     const { state, crew, run } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     run(3);
     crew.dock('port.duluth');
@@ -58,7 +58,7 @@ describe('crew upkeep', () => {
 
   it('warns after a day unpaid, and the crew walks off at seven, with a bad name', () => {
     const { state, notices, run, walked } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     run(2);
     expect(notices.some((n) => n.includes('wages owed'))).toBe(true);
@@ -73,7 +73,7 @@ describe('crew upkeep', () => {
 
   it('walks off a week after the food runs out', () => {
     const { state, notices, run } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     for (let d = 0; d < 9; d++) {
       if (state.player.crew) state.player.crew.paidThrough = state.environment.clock.gameSeconds;
       run(1);
@@ -84,11 +84,11 @@ describe('crew upkeep', () => {
 
   it('pays a crew off with no penalty, and drops it from a hull that takes none', () => {
     const { state, crew, run } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     crew.payOff();
     expect(state.player.crew).toBeNull();
     expect(state.player.saloonRep).toBeUndefined();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds);
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds);
     state.player.ship = { ...defaultShipState() };
     run(0.1);
     expect(state.player.crew).toBeNull();
@@ -96,7 +96,7 @@ describe('crew upkeep', () => {
 
   it('pays wages as the days pass while docked, so a long stay never runs up a debt', () => {
     const { state, crew, run, at, walked } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     at.port = 'port.duluth';
     crew.dock('port.duluth');
@@ -110,7 +110,7 @@ describe('crew upkeep', () => {
 
   it('says what is still owed when the purse runs dry while docked', () => {
     const { state, crew, run, at } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     state.player.purse = 0;
     at.port = 'port.duluth';
@@ -121,7 +121,7 @@ describe('crew upkeep', () => {
 
   it('tells the port screen when the crew walked off behind it', () => {
     const { state, crew, run, at, walked } = setup();
-    state.player.crew = hireCrew('green', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     state.player.purse = 0;
     at.port = 'port.duluth';
@@ -134,7 +134,7 @@ describe('crew upkeep', () => {
   it('keeps a seasoned crew on retainer through the winter, for a quarter of wages', () => {
     const { state, crew } = setup();
     const t = state.environment.clock.gameSeconds;
-    state.player.crew = hireCrew('seasoned', t, 'port.duluth');
+    state.player.crew = fullCrew('seasoned', 2, t, 'port.duluth');
     state.player.stores['store.provisions'] = 80;
     const winter = 100 * DAY;
     // Six seasoned hands at 80 cents is $4.80 a day; a quarter of it for 100 days.
@@ -146,7 +146,7 @@ describe('crew upkeep', () => {
     // The winter passes with nobody aboard to eat or be owed.
     state.environment.clock.gameSeconds += winter;
     crew.springUp();
-    expect(state.player.crew?.grade).toBe('seasoned');
+    expect(state.player.crew?.hands.map((h) => h.grade)).toEqual(Array(6).fill('seasoned'));
     expect(state.player.crew?.paidThrough).toBe(state.environment.clock.gameSeconds);
     expect(state.player.stores['store.provisions']).toBe(80);
   });
@@ -154,19 +154,19 @@ describe('crew upkeep', () => {
   it('offers no retainer to green hands, and refuses one the purse cannot cover', () => {
     const { state, crew } = setup();
     const t = state.environment.clock.gameSeconds;
-    state.player.crew = hireCrew('green', t, 'port.duluth');
+    state.player.crew = fullCrew('green', 2, t, 'port.duluth');
     expect(crew.retainerQuote(100 * DAY)).toBeUndefined();
     expect(crew.layUp(true, 100 * DAY)).toMatch(/seasoned or veteran/);
-    state.player.crew = hireCrew('veteran', t, 'port.duluth');
+    state.player.crew = fullCrew('veteran', 2, t, 'port.duluth');
     state.player.purse = 100;
     expect(crew.layUp(true, 100 * DAY)).toMatch(/can't cover the retainer/);
-    expect(state.player.crew?.grade).toBe('veteran');
+    expect(state.player.crew?.hands.map((h) => h.grade)).toEqual(Array(6).fill('veteran'));
     expect(state.player.purse).toBe(100);
   });
 
   it('pays a crew off with no retainer when laying up without one', () => {
     const { state, crew } = setup();
-    state.player.crew = hireCrew('veteran', state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.crew = fullCrew('veteran', 2, state.environment.clock.gameSeconds, 'port.duluth');
     expect(crew.layUp(false, 100 * DAY)).toBeUndefined();
     expect(state.player.crew).toBeNull();
     crew.springUp();

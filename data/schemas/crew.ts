@@ -38,34 +38,93 @@ export const crewGradeSchema = crewEffectSchema.extend({
   name: z.string().min(1),
   /** Cents a hand a game day. */
   wagePerHandCents: z.number().int().positive(),
-  /** What it costs to hire them, cents. */
+  /** What it costs to sign one hand, cents. */
   signingFeeCents: z.number().int().positive(),
 });
 export type CrewGradeDef = z.infer<typeof crewGradeSchema>;
 
-export const crewFileSchema = z.object({
-  /** The store the crew eats: one unit feeds one hand for a game day. */
-  provisionsStore: idOf('store'),
-  /** Hands by hull tier. */
-  hands: z.record(z.string(), z.number().int().positive()),
-  /** A crew leaves after this many game days of unpaid wages or empty larders. */
-  leaveAfterDays: z.number().positive(),
-  /** The warning starts at this many game days. */
-  warnAfterDays: z.number().positive(),
-  /** A crew that walked off leaves a bad name at the port you left: rehiring there costs more. */
-  rehireRepDays: z.number().positive(),
-  rehireRepMultiplier: z.number().min(1),
-  /** A fresh or free crew starts with this many game days of rations. */
-  startingRationDays: z.number().positive(),
-  /** The share of wages a winter retainer costs (plan 05 §28.3). */
-  retainerShare: z.number().min(0).max(1),
-  /** Only these ports hire veterans. */
-  veteranPorts: z.array(idOf('port')),
-  solo: crewEffectSchema,
-  grades: z.object({
-    green: crewGradeSchema,
-    seasoned: crewGradeSchema,
-    veteran: crewGradeSchema,
-  }),
+const gradeNumbers = z.object({
+  green: z.number().min(0).max(1),
+  seasoned: z.number().min(0).max(1),
+  veteran: z.number().min(0).max(1),
 });
+
+/** A hand's perk: a line for the roster, and numbers the readers pick up (plan 05 §28.5). */
+export const perkSchema = z.object({
+  name: z.string().min(1),
+  line: z.string().min(1),
+  effect: z.record(z.string(), z.number()),
+});
+export type PerkDef = z.infer<typeof perkSchema>;
+
+/** One saloon's pool of hands for hire. */
+export const poolSchema = z.object({
+  slots: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
+  /** Staggers the refresh day between ports. */
+  offsetDays: z.number().min(0),
+  /** Weights by grade; 0 means none of that grade drinks here. */
+  grades: z.object({
+    green: z.number().min(0),
+    seasoned: z.number().min(0),
+    veteran: z.number().min(0),
+  }),
+  backgrounds: z.array(z.string().min(1)).min(1),
+  /** Perk weights, by perk id. */
+  perks: z.record(z.string(), z.number().positive()),
+});
+export type PoolDef = z.infer<typeof poolSchema>;
+
+export const crewFileSchema = z
+  .object({
+    /** The store the crew eats: one unit feeds one hand for a game day. */
+    provisionsStore: idOf('store'),
+    /** Hands by hull tier. */
+    hands: z.record(z.string(), z.number().int().positive()),
+    /** A crew leaves after this many game days of unpaid wages or empty larders. */
+    leaveAfterDays: z.number().positive(),
+    /** The warning starts at this many game days. */
+    warnAfterDays: z.number().positive(),
+    /** A crew that walked off leaves a bad name at the port you left: rehiring there costs more. */
+    rehireRepDays: z.number().positive(),
+    rehireRepMultiplier: z.number().min(1),
+    /** A fresh or free crew starts with this many game days of rations. */
+    startingRationDays: z.number().positive(),
+    /** The share of wages a winter retainer costs (plan 05 §28.3). */
+    retainerShare: z.number().min(0).max(1),
+    /** Pools refresh this often, game days (plan 05 §28.5). */
+    poolRefreshDays: z.number().positive(),
+    /** Game days of experience to reach a grade (cumulative), and what earns it. */
+    xp: z.object({
+      seasoned: z.number().positive(),
+      veteran: z.number().positive(),
+      perDay: z.number().nonnegative(),
+      perFight: z.number().nonnegative(),
+      perStorm: z.number().nonnegative(),
+    }),
+    /** Chance a new hand of a grade carries a perk, and a second one. */
+    perkChance: gradeNumbers,
+    secondPerkChance: gradeNumbers,
+    /** Chance a level-up adds a perk. */
+    levelPerkChance: z.number().min(0).max(1),
+    names: z.array(z.string().min(1)).min(8),
+    perks: z.record(z.string(), perkSchema),
+    pools: z.record(idOf('port'), poolSchema),
+    solo: crewEffectSchema,
+    grades: z.object({
+      green: crewGradeSchema,
+      seasoned: crewGradeSchema,
+      veteran: crewGradeSchema,
+    }),
+  })
+  .superRefine((f, ctx) => {
+    for (const [port, pool] of Object.entries(f.pools)) {
+      if (pool.slots[0] > pool.slots[1])
+        ctx.addIssue({ code: 'custom', message: `${port}: slots min exceeds max` });
+      const g = pool.grades;
+      if (g.green + g.seasoned + g.veteran <= 0)
+        ctx.addIssue({ code: 'custom', message: `${port}: no grade weights` });
+      for (const id of Object.keys(pool.perks))
+        if (!f.perks[id]) ctx.addIssue({ code: 'custom', message: `${port}: unknown perk ${id}` });
+    }
+  });
 export type CrewFile = z.infer<typeof crewFileSchema>;

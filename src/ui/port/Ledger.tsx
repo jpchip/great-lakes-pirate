@@ -250,7 +250,7 @@ function Crew({ crew }: { crew: LedgerCrew }) {
             <tr>
               <th scope="row">Grade</th>
               <td data-testid="ledger-crew-grade">
-                {gradeLabel(crew.gradeName ?? '')}, {crew.hands} hands
+                {gradeLabel(crew.gradeName ?? '')}, {crew.count ?? crew.hands} of {crew.hands} hands
               </td>
             </tr>
             <tr>

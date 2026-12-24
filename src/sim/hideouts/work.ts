@@ -1,4 +1,5 @@
 import { calendarDate } from '../../core/time';
+import { CREW_FACTOR } from '../crew/crew';
 import { reduceStack, type Hold } from '../economy/hold';
 import { addGoods, pieceCost, type Goods } from './edit';
 import { BuildGrid, type BuildSite } from './grid';
@@ -16,7 +17,7 @@ import { stands } from './validity';
  */
 
 /** How the crew's tier speeds the work (plan 09 §6.3: solo T1 is slowest). */
-export const CREW_FACTOR: Readonly<Record<number, number>> = { 1: 1, 2: 0.7, 3: 0.5 };
+export { CREW_FACTOR };
 
 /** The season's drag on the work, by the calendar's month (0 = January). */
 export function seasonFactor(gameSeconds: number): number {

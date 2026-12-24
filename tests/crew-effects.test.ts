@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardingOdds, gameBoarding, handsOf, type BoardingSide } from '../src/sim/boarding/check';
-import { crewEffect, hireCrew, type CrewGrade } from '../src/sim/crew/crew';
+import { crewEffect, fullCrew, type CrewGrade } from '../src/sim/crew/crew';
 import { playerSeesAtM } from '../src/sim/chart/traffic';
 import { buildSeconds } from '../src/sim/hideouts/work';
 import { craftSeconds } from '../src/sim/hideouts/crafting';
@@ -29,7 +29,7 @@ const side = (extra: Partial<BoardingSide> = {}): BoardingSide => ({
   ...extra,
 });
 
-const crewOf = (grade: CrewGrade) => hireCrew(grade, 0);
+const crewOf = (grade: CrewGrade) => fullCrew(grade, 3, 0);
 const owner = (grade?: CrewGrade): Owner => ({
   purse: 1_000_000,
   cargo: [],
