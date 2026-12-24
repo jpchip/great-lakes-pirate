@@ -63,6 +63,8 @@ export interface ChartHudSnapshot {
   underWay: boolean;
   canSail: boolean;
   sailLabel: string;
+  /** Why she can't set out from here among the islands, when that's the question. */
+  departureText?: string | undefined;
   canEdit: boolean;
   canHeave: boolean;
   /** "Back to the helm" and the like; undefined when there's no way back from here. */
@@ -120,6 +122,8 @@ export interface ChartHudSources {
   sailingOn?: boolean | undefined;
   notice: ChartNotice | undefined;
   locked: boolean;
+  /** Setting out from a look among the Apostles (plan 03 §30); absent elsewhere. */
+  departure?: { applies: boolean; refusal: string | undefined } | undefined;
   /** Hours ahead the chart draws the weather for. */
   forecastLead?: number;
   /** The captain's forecasting (1, or less for the Fisherman's weather eye). */
@@ -312,8 +316,15 @@ export function chartHud(src: ChartHudSources): ChartHudSnapshot {
     etaText: eta,
     problem,
     underWay: !!voyage,
-    canSail: trip === 'sea' && sailable && !src.locked,
-    sailLabel: trip === 'sea' ? 'Set sail' : 'Sail out to the zone edge to set out',
+    canSail:
+      !src.locked &&
+      sailable &&
+      (trip === 'sea' || (trip === 'look' && !!src.departure?.applies && !src.departure.refusal)),
+    sailLabel:
+      trip === 'sea' || src.departure?.applies
+        ? 'Set sail'
+        : 'Sail out to the zone edge to set out',
+    departureText: trip === 'look' && src.departure?.applies ? src.departure.refusal : undefined,
     canEdit: free,
     canHeave: !!voyage && !pending,
     backLabel: pending ? undefined : src.backLabel,

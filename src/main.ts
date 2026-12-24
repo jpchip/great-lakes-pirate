@@ -7212,6 +7212,33 @@ async function boot(): Promise<void> {
     // A look at the chart from on foot (plan 08 §20.4 follow-up): where you stand ashore,
     // and the rowboat if you left it, alongside the schooner.
     ashorePositions: () => ashoreRef.current?.chartPositions(),
+    // Setting out on the chart from a look among the islands (plan 03 §30).
+    shipFacts: () => ({
+      moored: hazards.state.anchor !== 'up' || hazards.state.mooring !== 'free',
+      aground: hazards.state.aground,
+      inHarbor: inHarbor(),
+    }),
+    // Heaving to mid-voyage in this zone puts her back where she is: the nearest deep water
+    // outside the harbors, searched outward from the chart's point.
+    safeSpot: (x, z, heading) => {
+      const t = ctx.terrain;
+      if (!t) return undefined;
+      const frame = zoneFrame(zone, zoneData);
+      for (let r = 0; r <= 2000; r += r < 400 ? 200 : 400) {
+        const n = r === 0 ? 1 : 8;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const px = x + Math.sin(a) * r;
+          const pz = z - Math.cos(a) * r;
+          if (!t.bounds || px < t.bounds.minX + 200 || px > t.bounds.maxX - 200) continue;
+          if (pz < t.bounds.minZ + 200 || pz > t.bounds.maxZ - 200) continue;
+          if (t.depthAt(px, pz) < 8) continue;
+          if (setPieceAt(zoneData, frame, { x: px, z: pz })) continue;
+          return { x: px, z: pz, heading };
+        }
+      }
+      return undefined;
+    },
     // Engage, or a failed avoid, meets them here; leaving reloads the zone and resumes the voyage.
     enterArena: (enc, travel) => {
       const zoneId = zoneData.id;

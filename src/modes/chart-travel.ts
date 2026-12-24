@@ -1,8 +1,9 @@
-import { zoneToChart, type Chart, type Geo, type ZoneFrame } from '../core/coords';
+import { chartToZone, zoneToChart, type Chart, type Geo, type ZoneFrame } from '../core/coords';
 import { dayAndHour } from '../core/time';
 import { ChartView, type ChartMarkKind } from '../render/chart/chart-view';
 import { westernSuperiorChart } from '../sim/chart/chart-data';
 import {
+  courseWeather,
   createChartSky,
   weatherPicture,
   type ChartWeatherPicture,
@@ -16,6 +17,16 @@ import {
   type ChartZone,
 } from '../sim/chart/geography';
 import { tradeLaneLines } from '../sim/chart/director';
+import {
+  KNOWN_WATERS_ZONE,
+  LAKE_PILOT,
+  departureRefusal,
+  knownWatersProgress,
+  recordGate,
+  recordPortCall,
+} from '../sim/chart/known-waters';
+import { crewPerk } from '../sim/crew/crew';
+import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
 import { placeTraffic } from '../sim/chart/routes';
 import {
   createContacts,
@@ -169,6 +180,16 @@ export interface ChartTravelHost {
    * ask: see the island and the ship from the chart). Undefined at the helm.
    */
   ashorePositions?: (() => { captain: Pose; boat?: Pose } | undefined) | undefined;
+  /**
+   * What the helm says about the ship for setting out from a look (plan 03 §30): moored,
+   * aground, or in a harbor.
+   */
+  shipFacts?: (() => { moored: boolean; aground: boolean; inHarbor: boolean }) | undefined;
+  /**
+   * A safe place for the ship near a zone point: open water of a depth she floats in,
+   * outside a harbor, searched outward a little. Undefined when there's none.
+   */
+  safeSpot?: ((x: number, z: number, heading: number) => Pose | undefined) | undefined;
 }
 
 export interface ChartTravel {
@@ -239,6 +260,8 @@ interface Departure {
   zoneId: string;
   pose: Pose;
   chartPos: Chart;
+  /** Set out from a look among the islands, not from a gate. */
+  fromLook?: boolean;
 }
 
 /** "Apostle Islands" reads "the Apostle Islands" in a sentence; "Twin Ports" too. */
@@ -250,6 +273,11 @@ function placeName(zone: ChartZone): string {
 export function createChartTravel(host: ChartTravelHost): ChartTravel {
   const { ctx, machine } = host;
   const geo = westernSuperiorChart();
+  // A call at an Apostles port: the next gate sailed out of counts (plan 03 §30).
+  ctx.events.on('ShipDocked', () => {
+    if (host.zone().def.id === KNOWN_WATERS_ZONE)
+      ctx.state.knownWaters = recordPortCall(ctx.state.knownWaters);
+  });
   /** The captain's hideouts on the chart (Phase 4 piece E), at their set pieces. */
   const chartHideouts = (): { id: string; name: string; pos: Chart }[] =>
     Object.entries(ctx.state.hideouts ?? {}).flatMap(([id, h]) => {
@@ -396,6 +424,36 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
     return zone ? `Into ${placeName(zone)}` : undefined;
   };
 
+  /**
+   * Why the ship can't set out from a look in the Apostles, or undefined when she can (and
+   * when it isn't the Apostles). Plan 03 §30.
+   */
+  const lookDeparture = (): { applies: boolean; refusal: string | undefined } => {
+    const { def } = host.zone();
+    if (def.id !== KNOWN_WATERS_ZONE || openedFrom !== 'sailing' || trip !== 'look')
+      return { applies: false, refusal: undefined };
+    const facts = host.shipFacts?.() ?? { moored: false, aground: false, inHarbor: false };
+    const course = session.course;
+    const courseOk = !!course && !course.problem && course.legs.length > 0;
+    const tier = sailShipRecord(ctx.state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1;
+    const refusal = departureRefusal({
+      zoneId: def.id,
+      pilot: crewPerk(ctx.state.player.crew, LAKE_PILOT, tier) > 0,
+      progress: knownWatersProgress(ctx.state.discovery, ctx.state.knownWaters),
+      moored: facts.moored,
+      aground: facts.aground,
+      inHarbor: facts.inHarbor,
+      iceHere: !!host.ice?.closed(session.position),
+      windKn: session.wind.speedKn,
+      courseOk,
+      weather:
+        courseOk && session.sky
+          ? courseWeather(session.sky.state, geo, course, sessionShip(session), clock.gameSeconds)
+          : undefined,
+    });
+    return { applies: true, refusal };
+  };
+
   const toHelm = (): void => {
     trip = undefined;
     notice = undefined;
@@ -421,6 +479,21 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
     hudFocus = false;
     padPlot.cursor.x = padPlot.cursor.y = 0;
     chart.replot();
+    // Told once when the islands are known (plan 03 §30).
+    const kw = ctx.state.knownWaters;
+    if (
+      kind === 'look' &&
+      from === 'sailing' &&
+      host.zone().def.id === KNOWN_WATERS_ZONE &&
+      kw?.toldAt === undefined &&
+      knownWatersProgress(ctx.state.discovery, kw).learned
+    ) {
+      ctx.state.knownWaters = { ...(kw ?? { gates: [] }), toldAt: clock.gameSeconds };
+      notice = {
+        title: 'Known waters',
+        text: "You know the islands well enough now to set out on the chart from open water among them, in fair weather. Plot your course and press Set sail here, instead of sailing out to the zone's edge.",
+      };
+    }
     machine.transition('chart');
   };
 
@@ -627,11 +700,15 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           void host.save();
           return;
         }
-        // A voyage carried the chart off while the zone ship stayed: in at the nearest entry.
-        const left =
-          departure?.zoneId === def.id && distance(departure.chartPos, session.position) < 1
-            ? departure.pose
-            : entryPose(entryNear(def));
+        // A voyage carried the chart off while the zone ship stayed: back where she is on
+        // the chart if that's safe water in this zone, else in at the nearest entry.
+        let left: Pose;
+        if (departure?.zoneId === def.id && distance(departure.chartPos, session.position) < 1) {
+          left = departure.pose;
+        } else {
+          const at = chartToZone(toWorldChart(geo, session.position), frame);
+          left = host.safeSpot?.(at.x, at.z, session.heading) ?? entryPose(entryNear(def));
+        }
         host.placeShip(left);
         departure = undefined;
         toHelm();
@@ -649,10 +726,41 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
       toHelm();
     },
     setSail() {
+      // From a look among the Apostles: the islands known and fair going (plan 03 §30).
+      if (trip === 'look' && openedFrom === 'sailing') {
+        const { applies, refusal } = lookDeparture();
+        if (!applies || refusal !== undefined || session.voyage || session.pending) return false;
+        if (host.pursued()) return false;
+        const { def, frame } = host.zone();
+        const pose = host.shipPose();
+        departure = {
+          zoneId: def.id,
+          pose: { ...pose },
+          chartPos: onChart(pose, frame),
+          fromLook: true,
+        };
+        session.position = departure.chartPos;
+        session.heading = pose.heading;
+        trip = 'sea';
+        if (!chart.setSail()) {
+          trip = 'look';
+          departure = undefined;
+          return false;
+        }
+        notice = undefined;
+        void host.save();
+        return true;
+      }
       if (trip !== 'sea' || session.voyage || session.pending || arriving || host.pursued()) {
         return false;
       }
       if (!chart.setSail()) return false;
+      // Sailing out of a gate teaches the islands (plan 03 §30), once a port's been called at.
+      if (departure?.zoneId === KNOWN_WATERS_ZONE && !departure.fromLook) {
+        const { def } = host.zone();
+        const gate = nearestEntry(def, toWorldChart(geo, departure.chartPos));
+        ctx.state.knownWaters = recordGate(ctx.state.knownWaters, gate.id);
+      }
       notice = undefined;
       void host.save();
       return true;
@@ -774,6 +882,7 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
           sailingOn: openedFrom === 'sailing' && host.sailTick ? sailingOn() : undefined,
           notice,
           locked: host.pursued(),
+          departure: lookDeparture(),
           forecastLead: Math.min(forecastLead, host.forecastHours?.() ?? Infinity),
           forecastHours: host.forecastHours?.(),
           forecastSkill: forecastSkill(ctx.state.player.captain),

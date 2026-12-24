@@ -771,6 +771,17 @@ export const worldStateSchema = z.object({
    * absent, a run from before it is charted on load with what it has visited.
    */
   discovery: discoveryStateSchema.optional(),
+  /**
+   * What the captain has learned of the Apostles' waters (plan 03 §30): the gates sailed
+   * out of, and whether a port has been called at since. Optional, so no version bump.
+   */
+  knownWaters: z
+    .object({
+      gates: z.array(z.string()),
+      fromPort: z.boolean().optional(),
+      toldAt: z.number().optional(),
+    })
+    .optional(),
   /** Leads with their search circles and clues (plan 11 §14 `leads[]`; piece O). */
   leads: leadsSchema.optional(),
   /** Curios owned and where each is set out (plan 11 §14 `curios[]`; piece O). */
