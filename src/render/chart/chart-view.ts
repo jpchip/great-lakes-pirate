@@ -59,6 +59,8 @@ export interface ChartFrame {
   hoverWaypoint: number | undefined;
   /** A controller's cursor, in canvas pixels; `snapped` over a port or waypoint. */
   padCursor?: { x: number; y: number; grabbing: boolean; snapped: boolean } | undefined;
+  /** Where the plotted course leaves the zone the ship is in, with its label (a look). */
+  exitMark?: { pos: Chart; label: string } | undefined;
   /** Text by the destination, e.g. "ETA 03:40 (9 h 20 m)". */
   etaLabel: string | undefined;
   /** The weather to draw (Phase 3 piece E): as it stands, or a forecast. */
@@ -1110,6 +1112,8 @@ export class ChartView {
       ctx.restore();
     }
 
+    if (frame.exitMark) this.drawExitMark(frame.exitMark.pos, frame.exitMark.label);
+
     // Waypoints (index 0 is the ship itself).
     course.points.slice(1).forEach((p, i) => {
       const s = this.toScreen(p);
@@ -1147,6 +1151,26 @@ export class ChartView {
       ctx.lineTo(c.x + dx * 17, c.y + dy * 17);
     }
     ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Where the course leaves the islands: a ring on the zone's edge and how long it takes. */
+  private drawExitMark(p: Chart, label: string): void {
+    const { ctx } = this;
+    const s = this.toScreen(p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 7, 0, Math.PI * 2);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = CHART_COLORS.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = `600 12px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = CHART_COLORS.ink;
+    haloText(ctx, label, s.x + 12, s.y - 12);
     ctx.restore();
   }
 

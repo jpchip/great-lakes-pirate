@@ -29,6 +29,7 @@ import {
   type CrewLookout,
 } from '../sim/chart/traffic';
 import {
+  courseExit,
   estimateSeconds,
   PROTOTYPE_SCHOONER,
   remainingSeconds,
@@ -52,7 +53,7 @@ import {
 } from '../ui/chart/model';
 import { attachPlotting } from '../ui/chart/plotting';
 import { PadPlotter, stepCursor, stepView } from '../ui/chart/pad-cursor';
-import { durationText } from '../ui/chart/text';
+import { durationText, exitLabel } from '../ui/chart/text';
 import type { Arrival } from '../ui/loading/model';
 import {
   allContacts,
@@ -507,6 +508,10 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
               course.legs.length > 0
             ? durationText(estimateSeconds(course, session.wind, ship))
             : undefined;
+        const exit =
+          !session.voyage && (!course?.problem || course.problem === 'insideDestination')
+            ? courseExit(geo, course)
+            : undefined;
         const h = hour();
         const weather = sessionWeatherFactor(session);
         const contacts = allContacts(session);
@@ -553,6 +558,11 @@ export function createChartTravel(host: ChartTravelHost): ChartTravel {
                 }
               : undefined,
           etaLabel: eta,
+          // Where the course leaves the islands, so the way out is plain on a look.
+          exitMark:
+            exit && exit.distanceM > 400
+              ? { pos: exit.point, label: exitLabel(exit.realMinutes) }
+              : undefined,
           marks: (host.marks?.() ?? []).map((m) => ({
             pos: geo.projection.geoToChart(m.at),
             label: m.label,

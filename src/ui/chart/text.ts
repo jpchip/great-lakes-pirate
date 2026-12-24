@@ -61,6 +61,12 @@ export function weekText(gameSeconds: number): string {
   return `Wk of ${month} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 }
 
+/** "Out of the zone here, about 4 min at the helm": where a course takes the open lake. */
+export function exitLabel(realMinutes: number): string {
+  const when = realMinutes < 1 ? 'under a minute' : `about ${Math.round(realMinutes)} min`;
+  return `Out of the zone here, ${when} at the helm`;
+}
+
 export function durationText(seconds: number): string {
   const minutes = Math.round(seconds / 60);
   const h = Math.floor(minutes / 60);

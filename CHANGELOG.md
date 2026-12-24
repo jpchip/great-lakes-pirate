@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **The chart shows the way out of the islands:** with a course plotted from among the Apostles, the chart marks where it leaves the zone and says how long the sail there takes at the helm, so you can pick the nearest gate. Arriving at any of the Apostles' three gates now offers the chart at once.
 - **Hands learn from fights and storms:** every hand aboard gains experience from a fight you come through or a knockdown you ride out, on top of each day at sea, and you are told when one moves up a grade.
 - **Dock rat and trapper perks:** a dock rat aboard tells you what one good sells for at one port, shown on the ledger's crew block. A trapper makes your rifle shots on the islands hit more often.
 - **Crew perks start to work:** a grappler adds to boarding odds, a carpenter cuts yard hours and lets repair kits mend more, night eyes give a night lookout even to a green crew, and a cook makes a ration last about a tenth longer. Stacks are capped. A hand with family ties cools your heat faster, and a jailhouse lawyer shortens a sentence. Dock rat and trapper are still to come.
