@@ -6,6 +6,8 @@ import {
   aboard,
   crewEffect,
   crewScore,
+  eatProvisions,
+  rationDays,
   fullCrew,
   gainXp,
   migrateCrew,
@@ -227,5 +229,52 @@ describe('old saves', () => {
       expect(parseWorldState(JSON.parse(JSON.stringify(a))).player.crew).toEqual(a.player.crew);
       expect(parseWorldState(raw).player.crew).toEqual(a.player.crew);
     }
+  });
+});
+
+describe('perks on the ship', () => {
+  const withPerk = (grade: 'green' | 'seasoned' | 'veteran', perks: string[][]): CrewState => ({
+    hands: perks.map((p, i) => ({ id: `p${i}`, name: `P${i}`, grade, xp: 0, perks: p })),
+    paidThrough: 0,
+    rationS: 0,
+  });
+  const plain = (n: number) => withPerk('seasoned', Array(n).fill([]));
+
+  it('a grappler helps boarding, and several stack only to the cap', () => {
+    const base = crewEffect(plain(6), 2).boardingMul;
+    const one = crewEffect(withPerk('seasoned', [['hand.grappler'], [], [], [], [], []]), 2);
+    expect(one.boardingMul).toBeCloseTo(base + 0.07, 10);
+    const many = crewEffect(withPerk('seasoned', Array(6).fill(['hand.grappler'])), 2);
+    expect(many.boardingMul).toBeCloseTo(base + (CREW.perkCaps.boardingAdd ?? 0), 10);
+  });
+
+  it('a carpenter cuts yard hours and lets kits mend more, within the cap', () => {
+    const base = crewEffect(plain(6), 2);
+    const two = crewEffect(
+      withPerk('seasoned', [['hand.carpenter'], ['hand.carpenter'], [], [], [], []]),
+      2,
+    );
+    expect(two.yardRepairHoursMul).toBeCloseTo(base.yardRepairHoursMul - 0.2, 10);
+    expect(two.kitShare).toBeCloseTo(base.kitShare + 0.1, 10);
+    const six = crewEffect(withPerk('seasoned', Array(6).fill(['hand.carpenter'])), 2);
+    expect(six.yardRepairHoursMul).toBeCloseTo(base.yardRepairHoursMul - 0.2, 10);
+  });
+
+  it('night eyes give a night lookout to a crew that has none', () => {
+    expect(crewEffect(plain(6), 2).lookoutNight).toBe(0);
+    const e = crewEffect(withPerk('seasoned', [['hand.night_eyes'], [], [], [], [], []]), 2);
+    expect(e.lookoutNight).toBe(0.5);
+  });
+
+  it('a cook makes the rations last longer', () => {
+    const stores = { [CREW.provisionsStore]: 6 };
+    const crew = withPerk('seasoned', [['hand.cook'], [], [], [], [], []]);
+    eatProvisions(crew, stores, 2, 0, 1);
+    expect(crew.rationS).toBeGreaterThan(DAY - 1);
+    expect(crew.rationS).toBeCloseTo(DAY / 0.9 - 1, 3);
+    const plainCrew = plain(6);
+    expect(rationDays(crew, { [CREW.provisionsStore]: 12 }, 2)).toBeGreaterThan(
+      rationDays(plainCrew, { [CREW.provisionsStore]: 12 }, 2),
+    );
   });
 });

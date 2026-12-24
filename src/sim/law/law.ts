@@ -542,6 +542,7 @@ function decayHeat(
   now: number,
   events: LawEvent[],
   layLow?: string,
+  heatRate = 1,
 ): void {
   const { decay } = defs.wanted;
   for (const [region, w] of Object.entries(law.wanted)) {
@@ -554,7 +555,9 @@ function decayHeat(
     const tier = tierDef(defs, wantedTier(defs, w.heat));
     // Asleep at a hideout there, the region cools faster than with you away (§3.3).
     const rate =
-      tier.decayPerHour * (lyingLow ? decay.layLowFactor : present ? decay.presentFactor : 1);
+      tier.decayPerHour *
+      (lyingLow ? decay.layLowFactor : present ? decay.presentFactor : 1) *
+      heatRate;
     const floor = Math.min(w.heat, Math.max(tier.decayFloor, w.floor ?? 0));
     const next = Math.max(floor, w.heat - rate * hours);
     if (next === w.heat) continue;
@@ -609,10 +612,12 @@ export function tickLaw(
   hours: number,
   here: string | undefined,
   layLow?: string,
+  /** Multiplier on how fast heat cools (a hand with family ties; plan 05 §28.5). */
+  heatRate = 1,
 ): LawEvent[] {
   const events = fileDue(defs, world, now);
   spreadNews(defs, world, now, events);
-  decayHeat(defs, world.law, hours, here, now, events, layLow);
+  decayHeat(defs, world.law, hours, here, now, events, layLow, heatRate);
   decayFame(defs, world.law, hours, now, events);
   decayGrudges(defs, world, hours);
   return events;

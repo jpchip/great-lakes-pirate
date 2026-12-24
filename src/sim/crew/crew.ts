@@ -95,6 +95,24 @@ export function crewGrade(
   return GRADES[Math.min(2, Math.max(0, Math.round(mean) - 1))] as CrewGrade;
 }
 
+/**
+ * The sum of a perk effect over the hands aboard, held to its cap (plan 05 §28.5: numeric
+ * perks add and cap). Negative caps bound a reduction.
+ */
+export function perkTotal(
+  crew: CrewState | null | undefined,
+  key: string,
+  tier: number,
+  defs: CrewFile = CREW,
+): number {
+  let sum = 0;
+  for (const h of aboard(crew, tier, defs))
+    for (const id of h.perks ?? []) sum += defs.perks[id]?.effect[key] ?? 0;
+  const cap = defs.perkCaps[key];
+  if (cap === undefined) return sum;
+  return cap < 0 ? Math.max(sum, cap) : Math.min(sum, cap);
+}
+
 /** How many hands aboard carry a perk. */
 export function crewPerk(
   crew: CrewState | null | undefined,
@@ -151,13 +169,21 @@ export function crewEffect(
   const workTimeMul = score >= 1 ? at('workTimeMul') : lerp(1, factor * greenWork, score) / factor;
   const effect: CrewEffect = {
     sailChangeMul: at('sailChangeMul'),
-    boardingMul: gradeRow('boardingMul') * ((1 + hands.length) / (1 + berths)),
+    boardingMul:
+      (gradeRow('boardingMul') + perkTotal(crew, 'boardingAdd', tier, defs)) *
+      ((1 + hands.length) / (1 + berths)),
     diveAirMin: defs.grades.green.diveAirMin,
-    yardRepairHoursMul: at('yardRepairHoursMul'),
-    kitShare: at('kitShare'),
+    yardRepairHoursMul: at('yardRepairHoursMul') + perkTotal(crew, 'yardHoursMul', tier, defs),
+    kitShare: at('kitShare') + perkTotal(crew, 'kitShareAdd', tier, defs),
     kitCap: at('kitCap'),
     lookoutMul: defs.grades[GRADES[best - 1] as CrewGrade].lookoutMul,
-    lookoutNight: defs.grades[GRADES[best - 1] as CrewGrade].lookoutNight,
+    lookoutNight: Math.min(
+      1,
+      Math.max(
+        defs.grades[GRADES[best - 1] as CrewGrade].lookoutNight,
+        perkTotal(crew, 'lookoutNight', tier, defs),
+      ),
+    ),
     leakChance: at('leakChance'),
     galeStrainMul: at('galeStrainMul'),
     workTimeMul,
@@ -392,7 +418,8 @@ export function eatProvisions(
     const have = stores[defs.provisionsStore] ?? 0;
     if (have >= hands) {
       stores[defs.provisionsStore] = have - hands;
-      crew.rationS = DAY;
+      // A cook makes a ration go further: the same unit feeds the mess a little longer.
+      crew.rationS = DAY / (1 + perkTotal(crew, 'provisionsMul', tier, defs));
       delete crew.hungrySince;
       continue;
     }
@@ -410,7 +437,8 @@ export function rationDays(
 ): number {
   const hands = aboard(crew, tier, defs).length;
   if (hands <= 0) return 0;
-  return crew.rationS / DAY + Math.floor((stores[defs.provisionsStore] ?? 0) / hands);
+  const stretch = 1 / (1 + perkTotal(crew, 'provisionsMul', tier, defs));
+  return crew.rationS / DAY + Math.floor((stores[defs.provisionsStore] ?? 0) / hands) * stretch;
 }
 
 export type CrewStatus =

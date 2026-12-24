@@ -12,6 +12,8 @@ import { offerKind } from '../economy/contraband';
 import { gameEconomy, type EconomyDefs } from '../economy/defs';
 import type { CargoStack } from '../economy/hold';
 import type { WorldState } from '../world-state';
+import { perkTotal } from '../crew/crew';
+import { sailShipRecord, T1_SCHOONER_ID } from '../sailing/ships';
 import { regionWanted, setHeat } from './law';
 import { tierDef, wantedTier, type LawDefs } from './defs';
 import type { LawEvent } from './law';
@@ -162,7 +164,14 @@ export function imprison(
   state.player.purse -= cashCents;
   state.voyage = null;
   const execution = outcome.kind === 'execution';
-  const weeks = outcome.kind === 'jail' ? outcome.sentenceWeeks : 0;
+  // A jailhouse lawyer aboard talks the sentence down (plan 05 §28.5).
+  const lawyer = perkTotal(
+    state.player.crew,
+    'jailTimeMul',
+    sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+  );
+  const weeks =
+    outcome.kind === 'jail' ? Math.max(1, Math.round(outcome.sentenceWeeks * (1 + lawyer))) : 0;
   const jailed: Jailed = {
     region: input.region,
     port: lockupFor(jail, input.region).port,

@@ -32,6 +32,8 @@ import {
   type WitnessSource,
 } from '../sim/law/witness';
 import type { WorldState } from '../sim/world-state';
+import { perkTotal } from '../sim/crew/crew';
+import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
 
 /**
  * The law in the running game (plan 06 §2–4; Phase 5 piece A). It turns Phase 4's crimes
@@ -288,6 +290,12 @@ export function attachLaw(
           WORLD_TICK_GAME_SECONDS / 3600,
           law.region(),
           law.layLow,
+          1 +
+            perkTotal(
+              ctx.state.player.crew,
+              'heatDecayAdd',
+              sailShipRecord(ctx.state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+            ),
         ),
       );
     }),
