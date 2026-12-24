@@ -345,5 +345,33 @@
     "heatDecayAdd": 0.25,
     "jailTimeMul": -0.3,
     "huntAdd": 0.2
+  },
+  "dockRat": {
+    "ports": [
+      "port.duluth",
+      "port.superior",
+      "port.ashland",
+      "port.two_harbors",
+      "port.bayfield",
+      "port.la_pointe",
+      "port.washburn"
+    ],
+    "goods": [
+      "good.iron_ore",
+      "good.coal",
+      "good.grain",
+      "good.lumber",
+      "good.salted_fish",
+      "good.fresh_fish",
+      "good.flour",
+      "good.hardware",
+      "good.kerosene",
+      "good.rope_canvas",
+      "good.dry_goods",
+      "good.tobacco",
+      "good.whiskey",
+      "good.furs",
+      "good.copper"
+    ]
   }
 }

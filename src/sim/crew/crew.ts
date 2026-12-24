@@ -30,6 +30,8 @@ export const handSchema = z.object({
   perks: z.array(z.string()).optional(),
   /** Game days of experience; a hired seasoned hand starts at the seasoned mark. */
   xp: z.number().nonnegative(),
+  /** A dock rat's tip: the one good at the one port whose price they watch. */
+  tip: z.object({ port: z.string(), good: z.string() }).optional(),
 });
 export type Hand = z.infer<typeof handSchema>;
 
@@ -111,6 +113,18 @@ export function perkTotal(
   const cap = defs.perkCaps[key];
   if (cap === undefined) return sum;
   return cap < 0 ? Math.max(sum, cap) : Math.min(sum, cap);
+}
+
+/** The dock rat perk id: its hand carries a `tip`, rolled with them. */
+export const DOCK_RAT = 'hand.dock_rat';
+
+/** One good at one port, for a dock rat; seeded so a reload does not reroll it. */
+export function rollTip(seed: string, defs: CrewFile = CREW): { port: string; good: string } {
+  const rng = Rng.fromSeed(`${seed}|tip`);
+  return {
+    port: defs.dockRat.ports[rng.int(0, defs.dockRat.ports.length - 1)] as string,
+    good: defs.dockRat.goods[rng.int(0, defs.dockRat.goods.length - 1)] as string,
+  };
 }
 
 /** How many hands aboard carry a perk. */
@@ -240,7 +254,10 @@ export function gainXp(
   if (rng.next() < defs.levelPerkChance) {
     const weights = (port && defs.pools[port]?.perks) || perkWeightsAll(defs);
     const perk = pickWeighted(rng, weights, hand.perks ?? []);
-    if (perk) out.perks = [...(hand.perks ?? []), perk];
+    if (perk) {
+      out.perks = [...(hand.perks ?? []), perk];
+      if (perk === DOCK_RAT) out.tip = rollTip(`${seed}|${hand.id}`, defs);
+    }
   }
   return out;
 }

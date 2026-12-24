@@ -1,5 +1,5 @@
 import { Raycaster, Vector2, Vector3 } from 'three';
-import { crewEffect } from './sim/crew/crew';
+import { crewEffect, perkTotal } from './sim/crew/crew';
 import { chartToZone, zoneToChart } from './core/coords';
 import { SECONDS_PER_GAME_DAY, dayAndHour, parseTimeWarp } from './core/time';
 import { EventBus } from './core/events';
@@ -5167,6 +5167,12 @@ async function boot(): Promise<void> {
         state: () => (state.wildlife ??= { taken: {}, traps: {} }),
         stores: state.player.stores,
         hasRifle: () => !!state.player.ship?.weapons.some((w) => w.weapon === 'weapon.rifle'),
+        huntBonus: () =>
+          perkTotal(
+            state.player.crew,
+            'huntAdd',
+            sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+          ),
         woodcraft: () => hasPerk(state.player.captain, 'perk.woodcraft'),
         light01: () => daylight01(sunAt(now()).elevationRad),
         fogM: () => ctx.weather.fogVisibilityAt(now()),

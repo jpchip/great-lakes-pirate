@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Dock rat and trapper perks:** a dock rat aboard tells you what one good sells for at one port, shown on the ledger's crew block. A trapper makes your rifle shots on the islands hit more often.
 - **Crew perks start to work:** a grappler adds to boarding odds, a carpenter cuts yard hours and lets repair kits mend more, night eyes give a night lookout even to a green crew, and a cook makes a ration last about a tenth longer. Stacks are capped. A hand with family ties cools your heat faster, and a jailhouse lawyer shortens a sentence. Dock rat and trapper are still to come.
 - **Hire crew one hand at a time:** each saloon now lists 2 to 4 named hands (grade, background, perks, fee and wage) that change every 7 game days. Hire one, and their place stays empty until the next change. Pay off any single hand, or the whole crew. Hands gain experience aboard: green becomes seasoned after 20 game days and seasoned becomes veteran after 60.
 - **Crew is now individual hands (first step):** a crew is named hands, one a berth, and its quality is the average over the berths, so a half-full crew is worth less than a full one. Signing fees are per hand ($2 green, $7 seasoned, $17 veteran) and the saloon's hire button fills every empty berth at that grade. Saloon pools of hands, perks and leveling follow in later releases; old saves convert on load.
