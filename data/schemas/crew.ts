@@ -108,6 +108,8 @@ export const crewFileSchema = z
     levelPerkChance: z.number().min(0).max(1),
     names: z.array(z.string().min(1)).min(8),
     perks: z.record(z.string(), perkSchema),
+    /** Most (or least, when negative) a stack of perks may add up to, by effect key. */
+    perkCaps: z.record(z.string(), z.number()),
     pools: z.record(idOf('port'), poolSchema),
     solo: crewEffectSchema,
     grades: z.object({

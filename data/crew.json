@@ -335,5 +335,15 @@
         "hand.family_ties": 1
       }
     }
+  },
+  "perkCaps": {
+    "boardingAdd": 0.15,
+    "yardHoursMul": -0.2,
+    "kitShareAdd": 0.1,
+    "lookoutNight": 0.5,
+    "provisionsMul": -0.2,
+    "heatDecayAdd": 0.25,
+    "jailTimeMul": -0.3,
+    "huntAdd": 0.2
   }
 }
