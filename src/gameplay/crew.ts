@@ -11,6 +11,8 @@ import {
   crewStatus,
   daysOwed,
   eatProvisions,
+  gainXp,
+  handsOf,
   payWages,
   rationDays,
   retainerPerDayCents,
@@ -94,6 +96,14 @@ export function attachCrew(opts: CrewOptions): GameCrew {
       return;
     }
     trimRoster(p.crew, tier);
+    // A day aboard is experience; a level-up is seeded so a reload doesn't reroll it.
+    if (dt > 0) {
+      const seed = `run-${ctx.state.environment.weather.noiseSeed}`;
+      const days = (dt / DAY) * CREW.xp.perDay;
+      p.crew.hands = p.crew.hands.map((h, i) =>
+        i < handsOf(tier) ? gainXp(h, days, seed, p.crew?.port) : h,
+      );
+    }
     eatProvisions(p.crew, p.stores, tier, gameSeconds, dt);
     // Tied up at a pier the wages are settled as the days pass, not only on arrival.
     // A day at a time, so the cents don't round away a little at every tick.

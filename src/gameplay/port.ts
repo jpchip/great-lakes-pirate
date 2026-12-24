@@ -35,7 +35,6 @@ import type { GameFeuds } from './feuds';
 import { yardDiscount } from '../sim/rewards';
 import {
   CREW,
-  GRADES,
   canCrew,
   crewStatus,
   handsOf,
@@ -45,19 +44,18 @@ import {
   hireCostCents,
   aboard,
   crewGrade,
-  plainHands,
   signOn,
-  hiresVeterans,
+  type Hand,
   wagePerDayCents,
-  type CrewGrade,
 } from '../sim/crew/crew';
+import { openSlots, poolOf, secondsToRefresh, takeSlot } from '../sim/crew/pool';
 import { spendCash } from '../sim/cash';
 import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
 import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
 import type { GameJobs } from './jobs';
 import { papersSnapshot } from '../ui/port/papers-model';
-import type { CrewSnapshot, LedgerCrew } from '../ui/port/model';
+import type { CrewSnapshot, LedgerCrew, PerkLine } from '../ui/port/model';
 
 /**
  * Ports at the pier (plan 05 §7, Phase 4 piece B). Docking at a berth on one of a port's
@@ -484,6 +482,9 @@ export function attachPorts(opts: PortControlOptions): PortControl {
   const hullTier = (): number =>
     sailShipRecord(ctx.state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1;
 
+  /** The run's seed for saloon pools: stable across reloads (plan 05 §28.5). */
+  const crewSeed = (): string => `run-${ctx.state.environment.weather.noiseSeed}`;
+
   /** The saloon's crew desk: who is aboard, or who is for hire here (plan 05 §28). */
   const crewDesk = (port: string): CrewSnapshot | undefined => {
     if (!portInfo(port)?.services.includes('tavern')) return undefined;
@@ -491,28 +492,52 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     const tier = hullTier();
     const hands = handsOf(tier);
     const badName = (p.saloonRep?.[port] ?? 0) > now();
-    const desk: CrewSnapshot = { hands, offers: [], badName, open: 0 };
+    const desk: CrewSnapshot = { hands, roster: [], pool: [], refreshInDays: 0, badName, open: 0 };
     if (!canCrew(tier)) return desk;
-    const aboardNow = aboard(p.crew, tier).length;
-    desk.open = hands - aboardNow;
-    if (p.crew && aboardNow > 0) {
+    const mine = aboard(p.crew, tier);
+    desk.open = hands - mine.length;
+    const perkLines = (ids: readonly string[] | undefined): PerkLine[] =>
+      (ids ?? []).flatMap((id) => {
+        const perk = CREW.perks[id];
+        return perk ? [{ name: perk.name, line: perk.line }] : [];
+      });
+    desk.roster = mine.map((h) => {
+      const next =
+        h.grade === 'green' ? CREW.xp.seasoned : h.grade === 'seasoned' ? CREW.xp.veteran : 0;
+      return {
+        id: h.id,
+        name: h.name,
+        grade: h.grade,
+        gradeName: CREW.grades[h.grade].name,
+        perks: perkLines(h.perks),
+        ...(next > 0 ? { daysToLevel: Math.max(0, next - h.xp) } : {}),
+      };
+    });
+    if (p.crew && mine.length > 0) {
       const g = crewGrade(p.crew, tier);
       desk.hired = {
         grade: g,
         name: CREW.grades[g].name,
         wageCents: wagePerDayCents(p.crew, tier),
-        count: aboardNow,
+        count: mine.length,
       };
     }
-    if (desk.open <= 0) return desk;
-    for (const grade of GRADES) {
-      if (grade === 'veteran' && !hiresVeterans(port)) continue;
-      desk.offers.push({
-        grade,
-        name: CREW.grades[grade].name,
-        feeCents: hireCostCents(grade, port, p.saloonRep, now()) * desk.open,
-        wageCents: CREW.grades[grade].wagePerHandCents * desk.open,
-      });
+    const pool = poolOf(crewSeed(), port, now());
+    desk.refreshInDays = secondsToRefresh(port, now()) / SECONDS_PER_GAME_DAY;
+    if (desk.open > 0) {
+      for (const slot of openSlots(pool, port, p.crewPool)) {
+        const h = pool.hands[slot] as Hand;
+        desk.pool.push({
+          slot,
+          name: h.name,
+          grade: h.grade,
+          gradeName: CREW.grades[h.grade].name,
+          background: pool.backgrounds[slot] ?? '',
+          perks: perkLines(h.perks),
+          feeCents: hireCostCents(h.grade, port, p.saloonRep, now()),
+          wageCents: CREW.grades[h.grade].wagePerHandCents,
+        });
+      }
     }
     return desk;
   };
@@ -791,25 +816,42 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         refresh();
         return r.ok ? undefined : r.reason;
       },
-      hireCrew(grade: CrewGrade) {
+      hireHand(slot: number) {
         const port = openPort;
         const p = ctx.state.player;
         if (!port || !portInfo(port)?.services.includes('tavern')) return 'The saloon is closed.';
-        if (!canCrew(hullTier())) return 'Your hull sails without a crew.';
         const tier = hullTier();
+        if (!canCrew(tier)) return 'Your hull sails without a crew.';
         const open = handsOf(tier) - aboard(p.crew, tier).length;
         if (open <= 0) return 'Every berth is filled. Pay a hand off first.';
-        if (grade === 'veteran' && !hiresVeterans(port)) return 'No veterans drink here.';
-        const fee = hireCostCents(grade, port, p.saloonRep, now()) * open;
-        // Wages run from one date for the whole roster: settle them before new hands join.
+        const pool = poolOf(crewSeed(), port, now());
+        const hand = pool.hands[slot];
+        if (!hand || !openSlots(pool, port, p.crewPool).includes(slot))
+          return 'That hand has signed with someone else.';
+        // Wages run from one date for the whole roster: settle them before a new hand joins.
         if (p.crew && wagesOwedCents(p.crew, tier, now()) > 0) {
           payWages(p.crew, tier, now(), p, ctx.state.hideouts);
           if (wagesOwedCents(p.crew, tier, now()) > 0)
             return 'Pay the wages you owe before signing more hands.';
         }
+        const fee = hireCostCents(hand.grade, port, p.saloonRep, now());
         if (!spendCash(p, ctx.state.hideouts, fee)) return "You can't cover the signing fee.";
-        const hired = plainHands(grade, open, `${port}${now()}${grade}`);
-        p.crew = signOn(p.crew, hired, tier, now(), port);
+        p.crew = signOn(p.crew, [hand], tier, now(), port);
+        p.crewPool ??= {};
+        takeSlot(p.crewPool, port, pool.epoch, slot);
+        opts.crew?.sync();
+        refresh();
+        return undefined;
+      },
+      payOffHand(id: string) {
+        const p = ctx.state.player;
+        if (!openPort) return 'The saloon is closed.';
+        const crew = p.crew;
+        if (!crew || !crew.hands.some((h) => h.id === id)) return 'No such hand aboard.';
+        // Settle what they are owed first, so the rest of the roster isn't paid for their days.
+        payWages(crew, hullTier(), now(), p, ctx.state.hideouts);
+        crew.hands = crew.hands.filter((h) => h.id !== id);
+        if (crew.hands.length === 0) p.crew = null;
         opts.crew?.sync();
         refresh();
         return undefined;

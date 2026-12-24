@@ -318,14 +318,35 @@ export interface RumorRow {
   where: string;
 }
 
-/** A crew on offer at the saloon (plan 05 §28). */
-export interface CrewOffer {
-  grade: 'green' | 'seasoned' | 'veteran';
+/** A perk as the list shows it. */
+export interface PerkLine {
   name: string;
-  /** The signing fee now for every open berth, with a bad name at this port counted. */
+  line: string;
+}
+
+/** A hand drinking at the saloon, for hire (plan 05 §28.5). */
+export interface PoolHand {
+  slot: number;
+  name: string;
+  grade: 'green' | 'seasoned' | 'veteran';
+  gradeName: string;
+  background: string;
+  perks: PerkLine[];
+  /** The signing fee now, with a bad name at this port counted. */
   feeCents: number;
-  /** Wages a game day for the hands this offer fills. */
+  /** Wages a game day. */
   wageCents: number;
+}
+
+/** A hand aboard, for the roster. */
+export interface RosterHand {
+  id: string;
+  name: string;
+  grade: 'green' | 'seasoned' | 'veteran';
+  gradeName: string;
+  perks: PerkLine[];
+  /** Game days of experience to the next grade, when there is one. */
+  daysToLevel?: number | undefined;
 }
 
 /** The saloon's crew desk: who is aboard, or who could be hired. */
@@ -344,9 +365,14 @@ export interface CrewSnapshot {
     /** Hands aboard now (a crew may sail short-handed). */
     count: number;
   };
-  /** Berths still empty; offers fill them. */
+  /** Berths still empty. */
   open: number;
-  offers: CrewOffer[];
+  /** The hands aboard. */
+  roster: RosterHand[];
+  /** Who is for hire here now, taken slots left out. */
+  pool: PoolHand[];
+  /** Game days until this saloon's hands change. */
+  refreshInDays: number;
   /** A crew walked off from this port and the saloon remembers. */
   badName: boolean;
 }

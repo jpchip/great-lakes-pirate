@@ -173,3 +173,17 @@ describe('crew upkeep', () => {
     expect(state.player.crew).toBeNull();
   });
 });
+
+describe('experience aboard', () => {
+  it('green hands become seasoned after 20 game days, and not before', () => {
+    const { state, run, at } = setup();
+    at.port = 'port.duluth';
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
+    state.player.stores['store.provisions'] = 1000;
+    state.player.purse = 1_000_000;
+    run(19);
+    expect(state.player.crew?.hands.every((h) => h.grade === 'green')).toBe(true);
+    run(2);
+    expect(state.player.crew?.hands.every((h) => h.grade === 'seasoned')).toBe(true);
+  });
+});
