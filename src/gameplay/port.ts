@@ -3,7 +3,7 @@ import { buyStores } from '../sim/economy/chandlery';
 import { fameTier, gameLaw } from '../sim/law/defs';
 import { portInfo } from '../sim/economy/defs';
 import { recordPrices } from '../sim/economy/knowledge';
-import type { TradeSide } from '../sim/economy/market';
+import { unitPrices, type TradeSide } from '../sim/economy/market';
 import type { TradeRefusal } from '../sim/economy/trade';
 import { SECONDS_PER_GAME_DAY } from '../core/time';
 import { pierPort } from '../sim/harbors';
@@ -555,6 +555,14 @@ export function attachPorts(opts: PortControlOptions): PortControl {
       hands,
       hired: true,
       count: aboard(p.crew, tier).length,
+      tips: aboard(p.crew, tier).flatMap((h) => {
+        if (!h.tip) return [];
+        const price = unitPrices(economy.defs, ctx.state.markets, h.tip.port, h.tip.good, t);
+        const good = economy.defs.goods.get(h.tip.good)?.name;
+        const where = portInfo(h.tip.port)?.name;
+        if (!price || !good || !where) return [];
+        return [`${h.name}: ${good} sells for ${formatCents(price.sellCents)} at ${where}.`];
+      }),
       gradeName: CREW.grades[crewGrade(p.crew, tier)].name,
       wagePerDayCents: wagePerDayCents(p.crew, tier),
       owedCents: wagesOwedCents(p.crew, tier, t),

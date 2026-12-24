@@ -191,3 +191,22 @@ describe('the ledger crew block', () => {
     });
   });
 });
+
+describe('a dock rat in the ledger', () => {
+  it('tells what one good sells for at one port while aboard', () => {
+    const { state, ports, journals } = setup('ship.t2_schooner');
+    const now = state.environment.clock.gameSeconds;
+    const crew = fullCrew('seasoned', 2, now, 'port.duluth');
+    crew.hands[0] = {
+      ...(crew.hands[0] as (typeof crew.hands)[number]),
+      name: 'Pete',
+      perks: ['hand.dock_rat'],
+      tip: { port: 'port.duluth', good: 'good.iron_ore' },
+    };
+    state.player.crew = crew;
+    ports.openJournal();
+    const tips = journals.at(-1)?.crew?.tips ?? [];
+    expect(tips).toHaveLength(1);
+    expect(tips[0]).toMatch(/^Pete: .* sells for \$[\d.,]+ at Duluth/);
+  });
+});

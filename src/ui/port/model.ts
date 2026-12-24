@@ -416,6 +416,8 @@ export interface LedgerHoldRow {
 /** The crew as the ledger shows it (plan 05 §28): only on a hull that takes one. */
 export interface LedgerCrew {
   hands: number;
+  /** What a dock rat aboard has heard: a good's price at a port. */
+  tips?: string[] | undefined;
   /** Hands aboard now, when hired. */
   count?: number | undefined;
   /** No crew hired: the desk at any saloon will sign one. */

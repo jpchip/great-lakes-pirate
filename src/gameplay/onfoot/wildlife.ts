@@ -86,6 +86,8 @@ export interface WildlifeOptions {
   /** The ship's lockers (the traps), and whether the ship carries the rifle. */
   stores: Record<string, number>;
   hasRifle(): boolean;
+  /** Added to the chance a ball hits: a trapper aboard (plan 05 §28.5). */
+  huntBonus?(): number;
   /** The Poacher's woodcraft. */
   woodcraft(): boolean;
   /** How lit it is, 0 (moonless night) to 1 (day), and fog visibility, m. */
@@ -461,7 +463,7 @@ export function createIslandWildlife(opts: WildlifeOptions): IslandWildlife {
         },
         file,
       );
-      hit = rng.chance(pHit);
+      hit = rng.chance(Math.min(0.98, pHit + (pHit > 0 ? (opts.huntBonus?.() ?? 0) : 0)));
       if (hit) {
         killed = shootAnimal(target, from, rng, events, {
           killChance: file.hunt.killChance,

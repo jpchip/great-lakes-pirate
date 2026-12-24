@@ -278,3 +278,20 @@ describe('perks on the ship', () => {
     );
   });
 });
+
+describe('dock rat tips', () => {
+  it('a dock rat comes with one good at one port, the same every time', () => {
+    let found = 0;
+    for (let t = 0; t < 80; t++) {
+      for (const h of poolOf(`rat${t}`, 'port.duluth', 0).hands) {
+        if (h.perks?.includes('hand.dock_rat')) {
+          found++;
+          expect(CREW.dockRat.ports).toContain(h.tip?.port);
+          expect(CREW.dockRat.goods).toContain(h.tip?.good);
+        } else expect(h.tip).toBeUndefined();
+      }
+      expect(poolOf(`rat${t}`, 'port.duluth', 0)).toEqual(poolOf(`rat${t}`, 'port.duluth', 0));
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+});

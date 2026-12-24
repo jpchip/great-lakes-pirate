@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { Rng } from '../../core/rng';
 import { SECONDS_PER_GAME_DAY } from '../../core/time';
-import { CREW, startXp, pickWeighted, type CrewGrade, type Hand } from './crew';
+import { CREW, DOCK_RAT, rollTip, startXp, pickWeighted, type CrewGrade, type Hand } from './crew';
 import type { CrewFile } from '../../../data/schemas/crew';
 
 /**
@@ -71,12 +71,14 @@ export function poolOf(seed: string, port: string, now: number, defs: CrewFile =
       }
     }
     const background = def.backgrounds[rng.int(0, def.backgrounds.length - 1)] as string;
+    const id = `hand.${port.replace('port.', '')}.${epoch}.${slot}`;
     hands.push({
-      id: `hand.${port.replace('port.', '')}.${epoch}.${slot}`,
+      id,
       name,
       grade,
       xp: startXp(grade, defs),
       ...(perks.length ? { perks } : {}),
+      ...(perks.includes(DOCK_RAT) ? { tip: rollTip(`${base}|${slot}`, defs) } : {}),
     });
     backgrounds.push(background);
   }

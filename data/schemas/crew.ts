@@ -110,6 +110,8 @@ export const crewFileSchema = z
     perks: z.record(z.string(), perkSchema),
     /** Most (or least, when negative) a stack of perks may add up to, by effect key. */
     perkCaps: z.record(z.string(), z.number()),
+    /** Where a dock rat's tip may come from: one good at one port, rolled with the hand. */
+    dockRat: z.object({ ports: z.array(idOf('port')).min(1), goods: z.array(idOf('good')).min(1) }),
     pools: z.record(idOf('port'), poolSchema),
     solo: crewEffectSchema,
     grades: z.object({

@@ -275,6 +275,16 @@ function Crew({ crew }: { crew: LedgerCrew }) {
                 {crew.provisionDays === 1 ? '' : 's'} aboard
               </td>
             </tr>
+            {(crew.tips?.length ?? 0) > 0 && (
+              <tr>
+                <th scope="row">Dock talk</th>
+                <td data-testid="ledger-crew-tips">
+                  {crew.tips?.map((t) => (
+                    <div key={t}>{t}</div>
+                  ))}
+                </td>
+              </tr>
+            )}
             {crew.status && (
               <tr>
                 <th scope="row">Mood</th>
