@@ -189,6 +189,11 @@
       "effect": {
         "huntAdd": 0.1
       }
+    },
+    "hand.lake_pilot": {
+      "name": "Lake pilot",
+      "line": "Knows the islands' waters: lets you set out on the chart from among the Apostles.",
+      "effect": {}
     }
   },
   "pools": {
@@ -284,7 +289,8 @@
         "hand.trapper": 1,
         "hand.carpenter": 1,
         "hand.family_ties": 1,
-        "hand.dock_rat": 1
+        "hand.dock_rat": 1,
+        "hand.lake_pilot": 2
       }
     },
     "port.la_pointe": {
@@ -300,7 +306,8 @@
         "hand.trapper": 3,
         "hand.night_eyes": 3,
         "hand.cook": 1,
-        "hand.family_ties": 1
+        "hand.family_ties": 1,
+        "hand.lake_pilot": 2
       }
     },
     "port.washburn": {
@@ -316,7 +323,8 @@
         "hand.trapper": 3,
         "hand.night_eyes": 3,
         "hand.cook": 1,
-        "hand.carpenter": 1
+        "hand.carpenter": 1,
+        "hand.lake_pilot": 1
       }
     },
     "port.red_cliff": {
@@ -332,7 +340,8 @@
         "hand.trapper": 3,
         "hand.night_eyes": 3,
         "hand.cook": 1,
-        "hand.family_ties": 1
+        "hand.family_ties": 1,
+        "hand.lake_pilot": 2
       }
     }
   },

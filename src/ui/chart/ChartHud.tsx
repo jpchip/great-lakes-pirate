@@ -71,6 +71,11 @@ export function ChartHud({
             {c.problem}
           </div>
         )}
+        {c.departureText && (
+          <div class="chart-problem" data-testid="chart-departure">
+            {c.departureText}
+          </div>
+        )}
         <div class="chart-row">
           {!c.underWay && (
             <button
@@ -78,7 +83,7 @@ export function ChartHud({
               class="menu-button primary"
               data-testid="chart-sail"
               disabled={!c.canSail}
-              title={c.trip === 'sea' ? 'Enter' : undefined}
+              title={c.canSail ? 'Enter' : undefined}
               onClick={actions.sail}
             >
               {c.sailLabel}

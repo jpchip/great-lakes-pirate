@@ -16,6 +16,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **Known waters:** once you've seen 10 of the Apostles' 16 landmarks and wonders and sailed out of two of the three gates yourself (each after a call at an Apostles port), or with a lake pilot aboard, you can set sail on the chart from open water among the islands: plot a course on the chart (M) and press Set sail. It takes fair going: no squall, fog or gale on the course, wind under 25 knots, no ice, not moored or in a harbor. It runs at the normal chart speed, by day or night. Lake pilots turn up for hire at Bayfield, La Pointe, Red Cliff and Washburn. Heaving to mid-voyage now puts the ship back where she is on the chart if the water is safe.
 - **Winter retainer:** when the harbor freezes in, a seasoned or veteran crew can be kept on retainer for a quarter of their wages, paid up front, instead of being paid off. They are back aboard, paid up and fed, when the ice goes out. Green hands can't be kept.
 
 - **Veterans watch by night:** a veteran crew's lookouts win back half of the range the dark takes from your sight on the chart, so you see ships and shoals further at night. Day sight is unchanged.
