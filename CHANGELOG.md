@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Hands learn from fights and storms:** every hand aboard gains experience from a fight you come through or a knockdown you ride out, on top of each day at sea, and you are told when one moves up a grade.
 - **Dock rat and trapper perks:** a dock rat aboard tells you what one good sells for at one port, shown on the ledger's crew block. A trapper makes your rifle shots on the islands hit more often.
 - **Crew perks start to work:** a grappler adds to boarding odds, a carpenter cuts yard hours and lets repair kits mend more, night eyes give a night lookout even to a green crew, and a cook makes a ration last about a tenth longer. Stacks are capped. A hand with family ties cools your heat faster, and a jailhouse lawyer shortens a sentence. Dock rat and trapper are still to come.
 - **Hire crew one hand at a time:** each saloon now lists 2 to 4 named hands (grade, background, perks, fee and wage) that change every 7 game days. Hire one, and their place stays empty until the next change. Pay off any single hand, or the whole crew. Hands gain experience aboard: green becomes seasoned after 20 game days and seasoned becomes veteran after 60.

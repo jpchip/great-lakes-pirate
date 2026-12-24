@@ -3,7 +3,7 @@ import { EventBus } from '../src/core/events';
 import { SECONDS_PER_GAME_DAY } from '../src/core/time';
 import { attachCrew } from '../src/gameplay/crew';
 import type { GameContext, GameEvents } from '../src/modes/context';
-import { fullCrew } from '../src/sim/crew/crew';
+import { CREW, fullCrew } from '../src/sim/crew/crew';
 import { defaultShipState } from '../src/sim/shipyard/shipyard';
 import { createWorldState } from '../src/sim/world-state';
 
@@ -31,7 +31,7 @@ const setup = (classId = 'ship.t2_schooner') => {
     }
   };
   events.emit('WorldTick', { gameSeconds: state.environment.clock.gameSeconds });
-  return { state, crew, notices, run, walked, at };
+  return { state, crew, notices, run, walked, at, events };
 };
 
 describe('crew upkeep', () => {
@@ -185,5 +185,20 @@ describe('experience aboard', () => {
     expect(state.player.crew?.hands.every((h) => h.grade === 'green')).toBe(true);
     run(2);
     expect(state.player.crew?.hands.every((h) => h.grade === 'seasoned')).toBe(true);
+  });
+});
+
+describe('experience from fights and storms', () => {
+  it('a fight come through and a knockdown ridden out each give every hand experience', () => {
+    const { state, events } = setup();
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
+    events.emit('ArenaExited', { contactId: 'c', result: 'resolved', elapsedS: 60 });
+    expect(state.player.crew?.hands.every((h) => h.xp === CREW.xp.perFight)).toBe(true);
+    events.emit('ShipKnockedDown', { shipId: undefined, riggingDamage: 1, hullDamage: 1 });
+    expect(
+      state.player.crew?.hands.every((h) => h.xp === CREW.xp.perFight + CREW.xp.perStorm),
+    ).toBe(true);
+    events.emit('ArenaExited', { contactId: 'c', result: 'left', elapsedS: 60 });
+    expect(state.player.crew?.hands[0]?.xp).toBe(CREW.xp.perFight + CREW.xp.perStorm);
   });
 });
