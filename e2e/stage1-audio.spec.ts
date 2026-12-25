@@ -83,7 +83,7 @@ test("Raspberry's lamp by night: the clockwork on the gallery, and a rival's sti
   test.setTimeout(150_000);
   const errors = collectErrors(page);
   const body = page.locator('body');
-  await page.goto('/?renderer=null&debug&play&newrun=deckhand&zone=zone.apostles');
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand&weather=calm&zone=zone.apostles');
   await page.waitForFunction(() => '__glpStation' in window);
   await page.keyboard.press('Escape');
   await page.evaluate(() => (window as unknown as W).__glpFoot.hour(23));

@@ -34,7 +34,7 @@ interface Hooks {
 
 /** Anchored in the cove and over the side into the boat. */
 async function rowOut(page: Page, query: string): Promise<void> {
-  await page.goto(`/?renderer=null&debug&play&newrun=deckhand&weather=clear&${query}`);
+  await page.goto(`/?renderer=null&debug&play&newrun=deckhand&weather=calm&${query}`);
   await page.waitForFunction(() => '__glpOddities' in window && '__glpFoot' in window);
   await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
