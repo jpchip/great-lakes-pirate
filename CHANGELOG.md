@@ -37,6 +37,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 ### Fixed
 
 - **Zone loads give back the trees' GPU memory:** every load built new pine, birch and rock models and never released their geometry, so each zone change kept a little more graphics memory.
+- **Zone loads give back the ice-shelter map too:** the water kept pointing at the last zone's shelter map after it was freed, so the next frame uploaded it again and each zone change kept one more on the graphics card.
 - **Reloading or closing the page no longer loses your last couple of minutes:** the autosave on the way out couldn't finish (the page was gone first, and Firefox logged "Navigated away from page"), so a reload came back at the previous autosave. The game now keeps a synchronous copy in the browser as the page goes and picks it up on the next load if it is newer.
 - **The winter retainer button works:** it now keeps the crew (the lay-up was dropping the choice and paying them off). The ledger only shows wages as owed once a full day is due, and the button reads "veteran crew", not "veteran hands crew".
 

@@ -13,7 +13,7 @@ interface Hooks {
   __glpZones: {
     enter(id: string, entry?: string, fresh?: boolean): Promise<void>;
     gpu(): { geometries: number; textures: number } | undefined;
-    gpuLive(label?: string): unknown[] | undefined;
+    gpuLive(label?: string): unknown;
   };
   gc?: () => void;
 }
@@ -85,10 +85,7 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
     heapMb: { start: +heapStart.toFixed(1), end: +heapEnd.toFixed(1), samples },
     gpu: { start: gpuStart, end: gpuEnd },
     // What is still live, by when it was made, size and origin; 'baseline' ones are expected.
-    live: (await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive()))?.slice(
-      0,
-      60,
-    ),
+    live: await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive()),
   };
   const text = JSON.stringify(results, null, 2);
   console.log(text);

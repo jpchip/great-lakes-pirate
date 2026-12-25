@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 /**
  * A debug-only census of the GPU objects the game's WebGL context holds, for finding what a
  * leak bench says is never given back (`__glpZones.gpuLive()`). three.js's own counts say how
@@ -95,6 +97,80 @@ export function traceGl(gl: WebGL2RenderingContext): GlTrace {
         const have = groups.get(key);
         if (have) have.count++;
         else groups.set(key, { ...o, count: 1 });
+      }
+      return [...groups.values()].sort((a, b) => b.count - a.count);
+    },
+  };
+}
+
+/** Geometries made but not yet disposed, by where they were made (their builder's frames). */
+export interface GeometryTrace {
+  mark(label: string): void;
+  live(): { label: string; where: string; vertices: number; bytes: number; count: number }[];
+}
+
+/**
+ * Remembers each BufferGeometry from its first attribute call (label and stack, which names
+ * the builder; the GL census only sees the first render) until `dispose()`. Once only.
+ */
+export function traceGeometries(): GeometryTrace {
+  let label = 'start';
+  const made = new Map<WeakRef<THREE.BufferGeometry>, { label: string; where: string }>();
+  const info = new WeakMap<THREE.BufferGeometry, { ref: WeakRef<THREE.BufferGeometry> }>();
+  const proto = THREE.BufferGeometry.prototype as unknown as Record<
+    string,
+    (this: THREE.BufferGeometry, ...a: unknown[]) => unknown
+  >;
+  const remember = (g: THREE.BufferGeometry): void => {
+    if (info.has(g)) return;
+    const ref = new WeakRef(g);
+    info.set(g, { ref });
+    made.set(ref, { label, where: whereFrom(new Error().stack) });
+  };
+  for (const name of ['setAttribute', 'setIndex']) {
+    const original = proto[name];
+    if (!original) continue;
+    proto[name] = function (this: THREE.BufferGeometry, ...a: unknown[]) {
+      remember(this);
+      return original.apply(this, a);
+    };
+  }
+  const dispose = proto['dispose'];
+  if (dispose) {
+    proto['dispose'] = function (this: THREE.BufferGeometry) {
+      const i = info.get(this);
+      if (i) made.delete(i.ref);
+      return dispose.call(this);
+    };
+  }
+  return {
+    mark(next) {
+      label = next;
+    },
+    live() {
+      const groups = new Map<string, ReturnType<GeometryTrace['live']>[number]>();
+      for (const [ref, o] of made) {
+        const g = ref.deref();
+        if (!g) {
+          made.delete(ref);
+          continue;
+        }
+        const position = g.getAttribute('position');
+        let bytes = 0;
+        for (const a of Object.values(g.attributes)) {
+          bytes += (a as THREE.BufferAttribute).array.byteLength;
+        }
+        const key = `${o.label}|${o.where}|${position?.count}|${bytes}`;
+        const have = groups.get(key);
+        if (have) have.count++;
+        else
+          groups.set(key, {
+            label: o.label,
+            where: o.where,
+            vertices: position?.count ?? 0,
+            bytes,
+            count: 1,
+          });
       }
       return [...groups.values()].sort((a, b) => b.count - a.count);
     },
