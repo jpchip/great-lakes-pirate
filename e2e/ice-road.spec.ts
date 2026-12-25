@@ -167,6 +167,30 @@ test('a reload out on the ice wakes you on the ice, not in the water off the doc
   expect(errors).toEqual([]);
 });
 
+test('the ladder up from the road lands you at the dock your ship lies at, to go aboard', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand');
+  await page.waitForFunction(() => '__glpFoot' in window && '__glpCold' in window);
+  await expect
+    .poll(() => hooks(page, (w) => w.__glpFoot.dock('bayfield_fish')), { timeout: 60_000 })
+    .toBe(true);
+  await hooks(page, (w) => w.__glpIce.skipTo('1901-02-05'));
+  expect((await hooks(page, (w) => w.__glpCold.road()))?.marked).toBe(true);
+  await hooks(page, (w) => void w.__glpFoot.land());
+  await expect.poll(() => hooks(page, (w) => w.__glpFoot.state().active)).toBe(true);
+  expect(await hooks(page, (w) => w.__glpCold.toRoad())).toBeUndefined();
+  await expect.poll(async () => (await cold(page)).onIce).toBe(true);
+  // Back at the Bayfield end of the road, up the ladder: onto her dock, not the city dock.
+  await hooks(page, (w) => w.__glpCold.walk(0));
+  await expect.poll(() => prompt(page)).toBe('Up the ladder into Bayfield');
+  await hooks(page, (w) => w.__glpFoot.interact());
+  await expect.poll(async () => (await cold(page)).onIce).toBe(false);
+  expect(await hooks(page, (w) => w.__glpFoot.state().swimming)).toBe(false);
+  await expect.poll(() => prompt(page)).toBe('Go aboard');
+});
+
 test("no hand sled offered on Stockton's pier in May, with open water and no ice road", async ({
   page,
 }) => {
