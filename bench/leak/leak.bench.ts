@@ -13,6 +13,7 @@ interface Hooks {
   __glpZones: {
     enter(id: string, entry?: string, fresh?: boolean): Promise<void>;
     gpu(): { geometries: number; textures: number } | undefined;
+    gpuLive(label?: string): unknown[] | undefined;
   };
   gc?: () => void;
 }
@@ -61,8 +62,14 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
   const heapStart = await heapMb(page);
   const gpuStart = await gpu(page);
 
+  // Start the census of live GPU objects, so what lap's loads leave can be named.
+  await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive('baseline'));
   const samples: { round: number; heapMb: number; gpu: unknown }[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
+    await page.evaluate(
+      (label) => (window as unknown as Hooks).__glpZones.gpuLive(label),
+      `lap ${round}`,
+    );
     for (const [id, entry] of ROUTE) await visit(id, entry);
     if (round % 10 === 0)
       samples.push({ round, heapMb: +(await heapMb(page)).toFixed(1), gpu: await gpu(page) });
@@ -77,6 +84,11 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
     zonesLoaded: ROUNDS * ROUTE.length,
     heapMb: { start: +heapStart.toFixed(1), end: +heapEnd.toFixed(1), samples },
     gpu: { start: gpuStart, end: gpuEnd },
+    // What is still live, by when it was made, size and origin; 'baseline' ones are expected.
+    live: (await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive()))?.slice(
+      0,
+      60,
+    ),
   };
   const text = JSON.stringify(results, null, 2);
   console.log(text);
