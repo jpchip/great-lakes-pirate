@@ -42,7 +42,12 @@ import {
 } from './core/settings';
 import { createWorkerEncoder } from './core/save/encoder';
 import { loadRun, type LoadedRun } from './core/save/load';
-import { adoptPending, browserStorage, clearPending, writePending } from './core/save/pending';
+import {
+  adoptPending,
+  clearPending,
+  pendingBrowserStorage,
+  writePending,
+} from './core/save/pending';
 import { parseRunFile, runFileName, serializeRunFile } from './core/save/transfer';
 import { SaveCorruptError } from './core/save/decode';
 import type { SaveEnvelope } from './core/save/envelope';
@@ -397,7 +402,7 @@ async function prepareRun(): Promise<PreparedRun> {
     // A save the last page left in localStorage as it went, if newer than IndexedDB's.
     return {
       db,
-      loaded: await adoptPending(db, browserStorage(), loaded, parseWorldState),
+      loaded: await adoptPending(db, pendingBrowserStorage(), loaded, parseWorldState),
       problem: undefined,
     };
   } catch (err) {
@@ -441,7 +446,7 @@ async function openRun(
   }
   // One run at a time (plan 16 §3): a new captain clears every slot of the old one, and
   // the last run's end screen goes with it.
-  clearPending(browserStorage());
+  clearPending(pendingBrowserStorage());
   if (loaded) await deleteRun(db);
   await clearLastRun(db).catch(() => undefined);
   // `?seed=abc` starts a new run from that seed, so the same weather can be revisited.
@@ -1291,7 +1296,7 @@ async function boot(): Promise<void> {
       prepareSave();
       try {
         const saved = await saver.save(state);
-        clearPending(browserStorage(), saved.savedAt);
+        clearPending(pendingBrowserStorage(), saved.savedAt);
         const at = state.player.location;
         document.body.dataset['savedMode'] = at.mode;
         if (at.mode === 'zone' && at.pose) {
@@ -1321,7 +1326,7 @@ async function boot(): Promise<void> {
     if (!saver || run.over || run.inDanger) return false;
     try {
       prepareSave();
-      return writePending(browserStorage(), saver.snapshot(state));
+      return writePending(pendingBrowserStorage(), saver.snapshot(state));
     } catch (err) {
       console.warn('Could not keep a pending save', err);
       return false;
@@ -3731,7 +3736,7 @@ async function boot(): Promise<void> {
       window.setTimeout(() => goLesson(tutorialLesson.id), 2500);
       return;
     }
-    clearPending(browserStorage());
+    clearPending(pendingBrowserStorage());
     const now = state.environment.clock.gameSeconds;
     const last = buildLastRun(law.defs, state, cause, now, new Date(), detail);
     ctx.events.emit('RunEnded', { cause });

@@ -18,7 +18,7 @@ export const PENDING_SAVE_KEY = 'glp.pendingSave';
 export type PendingStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** The browser's storage, or `undefined` if it is blocked (private modes, policy). */
-export function browserStorage(): PendingStorage | undefined {
+export function pendingBrowserStorage(): PendingStorage | undefined {
   try {
     return window.localStorage;
   } catch {
