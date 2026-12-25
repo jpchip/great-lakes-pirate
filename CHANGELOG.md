@@ -23,6 +23,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **A retro player guide:** `public/guide/great-lakes-pirate-faq.txt` is a GameFAQs-style FAQ and walkthrough in plain text: controls, a first-week guide, a getting-started section for each of the six backgrounds, every legend with its clues and payoff, a curio checklist, caches, caves, Old Grigg's cove, wrecks, winter and ASCII maps of the lake and the Apostles. It is served with the site and linked from the README.
 - **Known waters:** once you've seen 10 of the Apostles' 16 landmarks and wonders and sailed out of two of the three gates yourself (each after a call at an Apostles port), or with a lake pilot aboard, you can set sail on the chart from open water among the islands: plot a course on the chart (M) and press Set sail. It takes fair going: no squall, fog or gale on the course, wind under 25 knots, no ice, not moored or in a harbor. It runs at the normal chart speed, by day or night. Lake pilots turn up for hire at Bayfield, La Pointe, Red Cliff and Washburn. Heaving to mid-voyage now puts the ship back where she is on the chart if the water is safe.
 - **Winter retainer:** when the harbor freezes in, a seasoned or veteran crew can be kept on retainer for a quarter of their wages, paid up front, instead of being paid off. They are back aboard, paid up and fed, when the ice goes out. Green hands can't be kept.
 
