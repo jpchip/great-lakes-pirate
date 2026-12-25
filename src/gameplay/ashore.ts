@@ -2197,7 +2197,22 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
           );
         }
       }
-      if (character.swimming) hurt(coldDrainPerS(waterC()) * dt, 'drowned');
+      // Off a dock into a frozen-in harbor: the district draws no ice, but the lake has it, so
+      // the swimmer is put out on the road's ice instead of drowning.
+      const frozenIn =
+        !!district &&
+        !!winter &&
+        character.swimming &&
+        !busy &&
+        winter.roadOpen() &&
+        (() => {
+          const z = toZone(character.position.x, character.position.z);
+          return iceUnderfoot(winter.iceAt(z.x, z.z));
+        })();
+      if (frozenIn) {
+        deps.notice('You scramble out onto the ice');
+        void goIceRoad();
+      } else if (character.swimming) hurt(coldDrainPerS(waterC()) * dt, 'drowned');
       // In a sea cave (piece S): coming in and going out, and the surge on a swimmer.
       if (deps.caves) {
         const surge = deps.caves.tick(character.position, character.swimming ? 'swimming' : 'foot');
