@@ -58,7 +58,7 @@ export function traceGl(gl: WebGL2RenderingContext): GlTrace {
   make('vertexArray', 'createVertexArray', 'deleteVertexArray');
 
   // Sizes: what each texture and buffer was given when it was filled.
-  const bound: { texture?: object; buffer?: object } = {};
+  const bound: { texture?: object | undefined; buffer?: object | undefined } = {};
   const g = gl as unknown as Record<string, (...a: unknown[]) => unknown>;
   const wrap = (name: string, after: (a: unknown[]) => void): void => {
     const f = g[name]?.bind(gl);
