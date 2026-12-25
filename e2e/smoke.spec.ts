@@ -273,6 +273,11 @@ test('continues from where the ship was saved', async ({ page }) => {
   await page.keyboard.press('KeyW');
   await page.keyboard.press('KeyW');
   await page.waitForTimeout(3000);
+  // Hold her (J, then P) so the reload's own save finds her where this one does.
+  await page.keyboard.press('KeyJ');
+  await expect(page.getByTestId('journal')).toHaveAttribute('data-sailing', 'on');
+  await page.keyboard.press('KeyP');
+  await expect(page.getByTestId('journal')).toHaveAttribute('data-sailing', 'held');
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   await expect(body).toHaveAttribute('data-saved-pose', /.+/);
   const saved = await body.getAttribute('data-saved-pose');
@@ -281,9 +286,7 @@ test('continues from where the ship was saved', async ({ page }) => {
   await page.reload();
   await expect(body).toHaveAttribute('data-save', 'loaded');
   await expect(body).toHaveAttribute('data-start', 'saved');
-  // She is still moving when the reload saves her again, so she comes back a little on from
-  // the pose saved by hand, never at the spawn.
-  await expect(body).not.toHaveAttribute('data-start-pose', spawn ?? '');
+  await expect(body).toHaveAttribute('data-start-pose', saved ?? '');
   expect(errors).toEqual([]);
 });
 

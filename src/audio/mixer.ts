@@ -240,16 +240,42 @@ export function unlockAudio(
 ): () => void {
   let unlocked = ctx.state === 'running';
   const report = (): void => onState(ctx.state === 'running' ? 'running' : 'locked');
+  // A reload or close fires `visibilitychange` (hidden) and the context's suspend() is then
+  // still pending as the page goes: Firefox rejects it with "InvalidStateError: Navigated away
+  // from page" and logs it. So nothing is asked of the context once the page is leaving, and
+  // a rejection after that is of no interest; a page restored from the back/forward cache
+  // (`pageshow`) picks up again.
+  let leaving = false;
+  const quiet = (): void => {};
   const resume = (): void => {
-    void ctx.resume().then(() => {
-      unlocked = ctx.state === 'running';
-      if (unlocked) for (const type of GESTURES) target.removeEventListener(type, resume, true);
-    });
+    if (leaving) return;
+    void ctx
+      .resume()
+      .then(() => {
+        unlocked = ctx.state === 'running';
+        if (unlocked) for (const type of GESTURES) target.removeEventListener(type, resume, true);
+      })
+      .catch(quiet);
   };
   const visibility = (): void => {
-    if (target.document.visibilityState === 'hidden') void ctx.suspend();
-    else if (unlocked) void ctx.resume();
+    if (leaving) return;
+    if (target.document.visibilityState === 'hidden') {
+      // A moment's grace: a reload fires this just before the page goes, and the timer
+      // never runs then, so no suspend() is left pending.
+      target.setTimeout(() => {
+        if (!leaving && target.document.visibilityState === 'hidden') ctx.suspend().catch(quiet);
+      }, 300);
+    } else if (unlocked) ctx.resume().catch(quiet);
   };
+  const leave = (): void => {
+    leaving = true;
+  };
+  const back = (): void => {
+    leaving = false;
+    visibility();
+  };
+  target.addEventListener('pagehide', leave);
+  target.addEventListener('pageshow', back);
   const GESTURES = ['pointerdown', 'keydown', 'touchend'] as const;
   for (const type of GESTURES) target.addEventListener(type, resume, true);
   target.document.addEventListener('visibilitychange', visibility);
@@ -258,6 +284,8 @@ export function unlockAudio(
   return () => {
     for (const type of GESTURES) target.removeEventListener(type, resume, true);
     target.document.removeEventListener('visibilitychange', visibility);
+    target.removeEventListener('pagehide', leave);
+    target.removeEventListener('pageshow', back);
     ctx.removeEventListener('statechange', report);
   };
 }
