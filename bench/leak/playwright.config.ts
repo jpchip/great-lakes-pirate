@@ -3,13 +3,14 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Runs the zone leak bench in Chromium: `npm run bench:leak`. Kept apart from the
  * e2e suite so CI never runs it. Headless Chromium renders with SwiftShader on the CPU and
- * compiles shaders slowly, so its times read high; run it on the laptop for the real
- * numbers (`PW_CHROMIUM_PATH` for a local Chrome, `HEADED=1` to watch).
+ * compiles shaders slowly, which is far too slow for 150 zone loads. Run it on the laptop's
+ * GPU with `HEADED=1 npm run bench:leak` (about 7 minutes; `PW_CHROMIUM_PATH` for a local
+ * Chrome). The test's timeout is 30 minutes.
  */
 export default defineConfig({
   testDir: '.',
   testMatch: 'leak.bench.ts',
-  timeout: 600_000,
+  timeout: 1_800_000,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4197',
