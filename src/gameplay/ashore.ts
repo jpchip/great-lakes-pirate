@@ -34,6 +34,7 @@ import {
   type Sled,
 } from '../sim/cold/sled';
 import { TrackLog } from '../sim/cold/tracks';
+import { ladderPier, pierHead } from '../sim/cold/landing';
 import { roadDistance } from '../sim/cold/road';
 import { holeReach, iceGround, punchHole, type AshoreWinter } from './cold';
 import type { GameContext } from '../modes/context';
@@ -1774,7 +1775,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     const shipPier = h.mooring === 'docked' ? pierOf(h.berthId) : undefined;
     const piers = deps.harbors().flatMap((l) => l.piers);
     const cityPier = winter && piers.find((p) => p.id === winter.roadPier);
-    const pier = shipPier && !islandPier(shipPier) ? shipPier : cityPier;
+    const pier = ladderPier(shipPier, cityPier, islandPier);
     if (!road || !pier || busy) return;
     busy = true;
     try {
@@ -1789,14 +1790,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         enterDistrict(landing);
         const m = landing.model;
         // The dock's head: the city dock's is the road's own, any other is measured out along it.
-        const l = landing.frame.toLocal(
-          onCity
-            ? road.fromHead
-            : {
-                x: pier.root.x + Math.sin(pier.bearing) * (pier.lengthM - 3),
-                z: pier.root.z - Math.cos(pier.bearing) * (pier.lengthM - 3),
-              },
-        );
+        const l = landing.frame.toLocal(onCity ? road.fromHead : pierHead(pier));
         // The kit's pier can sit a step off the harbor's: the nearest dry deck.
         let at = { x: l.x, z: l.z };
         search: for (let r = 0; r <= 8; r += 0.5) {
