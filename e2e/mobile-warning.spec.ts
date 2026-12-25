@@ -14,6 +14,10 @@ function like(name: string): Omit<(typeof devices)[string], 'defaultBrowserType'
 
 test.describe('on a phone', () => {
   test.use(like('Pixel 7'));
+  test.skip(
+    ({ browserName }) => browserName === 'firefox',
+    "Playwright's Firefox can't emulate a mobile device (isMobile, a coarse pointer)",
+  );
 
   test('warns, carries on to the menu, and remembers', async ({ page }) => {
     await page.goto('/?renderer=null');
@@ -30,6 +34,10 @@ test.describe('on a phone', () => {
 
 test.describe('on a tablet', () => {
   test.use(like('Galaxy Tab S4'));
+  test.skip(
+    ({ browserName }) => browserName === 'firefox',
+    "Playwright's Firefox can't emulate a mobile device (isMobile, a coarse pointer)",
+  );
 
   test('warns', async ({ page }) => {
     await page.goto('/?renderer=null');

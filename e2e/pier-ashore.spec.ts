@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clearStartingPort } from './helpers';
 
 /**
  * Going ashore straight from a hideout's pier: alongside the Stockton landing or the
@@ -46,6 +47,7 @@ for (const site of [
     pier: 'stockton_landing',
     hideout: 'hideout.stockton',
     island: 'island.stockton',
+    startsAtPort: true,
   },
   {
     name: 'Siskiwit',
@@ -62,6 +64,8 @@ for (const site of [
     const errors = collectErrors(page);
     await page.goto(site.url);
     await page.waitForFunction(() => '__glpFoot' in window && '__glpPort' in window);
+    // A new captain's own start (port screen at the starting pier) comes first.
+    if ('startsAtPort' in site) await clearStartingPort(page);
     // Once the zone's berths are in, dock as F would.
     await expect
       .poll(
@@ -70,8 +74,10 @@ for (const site of [
       )
       .toBe(true);
     // Alongside, the stash opens, and it offers going ashore.
+    // `dock` starts the ship's docking manoeuvre (mooring 'docking'); it finishes as frames
+    // run, and a slow browser takes a while.
     await expect(page.locator('body')).toHaveAttribute('data-stash', site.hideout, {
-      timeout: 60_000,
+      timeout: 120_000,
     });
     const button = page.getByTestId('stash-go-ashore');
     await expect(button).toBeVisible();

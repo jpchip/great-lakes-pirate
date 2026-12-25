@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clearStartingPort } from './helpers';
 
 /**
  * Phase 9 piece M (plan 11 §18.3 criterion 11): on the ice and in the cold. Frozen in at
@@ -24,6 +25,7 @@ interface Hooks {
   __glpFoot: {
     dock(key: string): boolean;
     land(): Promise<string | undefined>;
+    refusal(): string | undefined;
     interact(): void;
     state(): {
       active: boolean;
@@ -171,6 +173,8 @@ test("no hand sled offered on Stockton's pier in May, with open water and no ice
   test.setTimeout(180_000);
   await page.goto('/?renderer=null&debug&play&newrun=deckhand');
   await page.waitForFunction(() => '__glpPort' in window && '__glpCold' in window);
+  // The new captain's own start (port screen at the starting pier) comes first.
+  await clearStartingPort(page);
   await expect
     .poll(
       () =>
@@ -183,6 +187,12 @@ test("no hand sled offered on Stockton's pier in May, with open water and no ice
     )
     .toBe(true);
   await hooks(page, (w) => w.__glpIce.skipTo('1901-05-07'));
+  // `__glpPort.dock` starts the docking manoeuvre (mooring 'docking'), which finishes as
+  // frames run; a slow browser takes a while. Docking again would restart it, so wait.
+  // If the button doesn't come, the failure says why she can't go ashore.
+  await expect
+    .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 120_000 })
+    .toBeUndefined();
   await page.getByTestId('stash-go-ashore').click();
   await expect(page.locator('body')).toHaveAttribute('data-ashore', 'foot', { timeout: 30_000 });
   // On the pier at her gangway, and a few steps along it each way beside her: nowhere to

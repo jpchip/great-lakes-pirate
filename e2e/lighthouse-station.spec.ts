@@ -70,7 +70,7 @@ async function goTo(page: Page, part: 'house' | 'oil' | 'gallery'): Promise<void
 }
 
 async function landAt(page: Page, hour: number): Promise<void> {
-  await page.goto('/?renderer=null&debug&play&newrun=deckhand');
+  await page.goto('/?renderer=null&debug&play&newrun=deckhand&weather=calm');
   await page.waitForFunction(() => '__glpStation' in window);
   await page.keyboard.press('Escape');
   await page.evaluate(`window.__glpFoot.hour(${hour})`);

@@ -112,13 +112,18 @@ test('at anchor away from a built island: no go ashore', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
-  await page.evaluate(() => {
-    const f = (window as unknown as Hooks).__glpFoot;
-    f.place(-620.4, -49.04, 225);
-    f.anchor();
-  });
-  const why = await page.evaluate(() => (window as unknown as Hooks).__glpFoot.land());
-  expect(why).toBe('Nothing ashore here to walk');
+  // The zone's load puts her back at its spawn with a fresh hazard state; on a slow browser
+  // it can land after the first try, so lay her out again until it has settled.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const f = (window as unknown as Hooks).__glpFoot;
+        f.place(-620.4, -49.04, 225);
+        f.anchor();
+        return f.land();
+      }),
+    )
+    .toBe('Nothing ashore here to walk');
   await expect(page.locator('body')).toHaveAttribute('data-ashore', 'aboard');
   await expect(page.getByRole('button', { name: /Go ashore/i })).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -183,12 +188,17 @@ test('in Bayfield at night the watch walks the district, and a constable takes y
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
-  await page.evaluate(() => {
-    const f = (window as unknown as Hooks).__glpFoot;
-    f.hour(23);
-    f.dock('bayfield_fish');
-  });
-  expect(await page.evaluate(() => (window as unknown as Hooks).__glpFoot.land())).toBeUndefined();
+  // Tie up at the pier and land, again until the zone's berths are in and its load has
+  // settled (a slow browser tries before then, and the load resets her mooring).
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const f = (window as unknown as Hooks).__glpFoot;
+        f.hour(23);
+        return f.dock('bayfield_fish') ? f.land() : 'no berth yet';
+      }),
+    )
+    .toBeUndefined();
   await expect(page.locator('body')).toHaveAttribute('data-ashore', 'foot');
   const watch = () => page.evaluate(() => (window as unknown as Hooks).__glpFoot.watch());
   const w = await watch();
@@ -225,12 +235,17 @@ test('in Bayfield the tool belt is in hand: a cosh from behind drops the constab
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
-  await page.evaluate(() => {
-    const f = (window as unknown as Hooks).__glpFoot;
-    f.hour(23);
-    f.dock('bayfield_fish');
-  });
-  expect(await page.evaluate(() => (window as unknown as Hooks).__glpFoot.land())).toBeUndefined();
+  // Tie up at the pier and land, again until the zone's berths are in and its load has
+  // settled (a slow browser tries before then, and the load resets her mooring).
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const f = (window as unknown as Hooks).__glpFoot;
+        f.hour(23);
+        return f.dock('bayfield_fish') ? f.land() : 'no berth yet';
+      }),
+    )
+    .toBeUndefined();
   const tools = () => page.evaluate(() => (window as unknown as Hooks).__glpFoot.tools());
   // The purse is in hand to start, and walking the pier is nothing to anyone.
   expect(await tools()).toMatchObject({ selected: 'tool.purse', conduct: undefined });
@@ -265,12 +280,17 @@ test('in Bayfield at night: pick the warehouse lock, carry a crate of its fish a
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
-  await page.evaluate(() => {
-    const f = (window as unknown as Hooks).__glpFoot;
-    f.hour(23);
-    f.dock('bayfield_fish');
-  });
-  expect(await page.evaluate(() => (window as unknown as Hooks).__glpFoot.land())).toBeUndefined();
+  // Tie up at the pier and land, again until the zone's berths are in and its load has
+  // settled (a slow browser tries before then, and the load resets her mooring).
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const f = (window as unknown as Hooks).__glpFoot;
+        f.hour(23);
+        return f.dock('bayfield_fish') ? f.land() : 'no berth yet';
+      }),
+    )
+    .toBeUndefined();
   const heist = () => page.evaluate(() => (window as unknown as Hooks).__glpFoot.heist());
   // The watch looks the other way: this is about the lock and the crates.
   await page.evaluate(() => {
