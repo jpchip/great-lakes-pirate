@@ -178,6 +178,10 @@ test('the ladder up from the road lands you at the dock your ship lies at, to go
     .toBe(true);
   await hooks(page, (w) => w.__glpIce.skipTo('1901-02-05'));
   expect((await hooks(page, (w) => w.__glpCold.road()))?.marked).toBe(true);
+  // Docking finishes as frames run; land only once she can be left.
+  await expect
+    .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 120_000 })
+    .toBeUndefined();
   await hooks(page, (w) => void w.__glpFoot.land());
   await expect.poll(() => hooks(page, (w) => w.__glpFoot.state().active)).toBe(true);
   expect(await hooks(page, (w) => w.__glpCold.toRoad())).toBeUndefined();
