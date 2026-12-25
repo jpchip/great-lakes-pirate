@@ -42,6 +42,7 @@ import {
 } from './core/settings';
 import { createWorkerEncoder } from './core/save/encoder';
 import { loadRun, type LoadedRun } from './core/save/load';
+import { adoptPending, browserStorage, clearPending, writePending } from './core/save/pending';
 import { parseRunFile, runFileName, serializeRunFile } from './core/save/transfer';
 import { SaveCorruptError } from './core/save/decode';
 import type { SaveEnvelope } from './core/save/envelope';
@@ -392,7 +393,13 @@ async function prepareRun(): Promise<PreparedRun> {
     return { db: undefined, loaded: undefined, problem: 'unavailable' };
   }
   try {
-    return { db, loaded: await loadRun(db, parseWorldState), problem: undefined };
+    const loaded = await loadRun(db, parseWorldState);
+    // A save the last page left in localStorage as it went, if newer than IndexedDB's.
+    return {
+      db,
+      loaded: await adoptPending(db, browserStorage(), loaded, parseWorldState),
+      problem: undefined,
+    };
   } catch (err) {
     // Never silently delete an unreadable run (plan 16 §6.3); play this session unsaved.
     console.warn('Could not load the saved run', err);
@@ -434,6 +441,7 @@ async function openRun(
   }
   // One run at a time (plan 16 §3): a new captain clears every slot of the old one, and
   // the last run's end screen goes with it.
+  clearPending(browserStorage());
   if (loaded) await deleteRun(db);
   await clearLastRun(db).catch(() => undefined);
   // `?seed=abc` starts a new run from that seed, so the same weather can be revisited.
@@ -1280,19 +1288,10 @@ async function boot(): Promise<void> {
     lastError: undefined,
     async saveNow(): Promise<void> {
       if (!saver || run.over || run.inDanger) return;
-      state.environment.rng = ctx.rng.getState();
-      // Where the ship is, so Continue comes back here (Phase 3 piece A): on the chart with
-      // the voyage (piece D), including while an arena entered from it is in play, or in the
-      // zone. Not mid-load: the location already names the zone being entered. An arena
-      // entered from a zone keeps the place recorded on the way in; its frame isn't the zone's.
-      if (!changingZone && !travelRef.current?.record(state) && !inArenaSpace)
-        recordZonePose(state, zoneData.id, shipPose());
-      // Ashore (Phase 7 piece A): where you stand, the boat and your health.
-      ashoreRef.current?.record(state);
-      // Her damage as it stands (piece G).
-      shipyard.sync();
+      prepareSave();
       try {
-        await saver.save(state);
+        const saved = await saver.save(state);
+        clearPending(browserStorage(), saved.savedAt);
         const at = state.player.location;
         document.body.dataset['savedMode'] = at.mode;
         if (at.mode === 'zone' && at.pose) {
@@ -1314,6 +1313,20 @@ async function boot(): Promise<void> {
     },
   };
   const saveNow = (): void => void saveControls.saveNow();
+  /**
+   * The page is going: a synchronous copy to localStorage, since the IndexedDB write that
+   * follows may not finish before the page is gone (see core/save/pending.ts).
+   */
+  const savePending = (): boolean => {
+    if (!saver || run.over || run.inDanger) return false;
+    try {
+      prepareSave();
+      return writePending(browserStorage(), saver.snapshot(state));
+    } catch (err) {
+      console.warn('Could not keep a pending save', err);
+      return false;
+    }
+  };
 
   let view: SailingView | undefined;
   let renderer: GameRenderer | undefined;
@@ -3718,6 +3731,7 @@ async function boot(): Promise<void> {
       window.setTimeout(() => goLesson(tutorialLesson.id), 2500);
       return;
     }
+    clearPending(browserStorage());
     const now = state.environment.clock.gameSeconds;
     const last = buildLastRun(law.defs, state, cause, now, new Date(), detail);
     ctx.events.emit('RunEnded', { cause });
@@ -7436,11 +7450,23 @@ async function boot(): Promise<void> {
   // Autosaves every couple of minutes and when the tab goes; saveNow skips them in danger.
   window.setInterval(saveNow, AUTOSAVE_INTERVAL_MS);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') saveNow();
+    if (document.visibilityState === 'hidden') {
+      savePending();
+      // A reload or close fires this too, and an IndexedDB write begun then is aborted (Firefox
+      // logs "Navigated away from page"); the pending save covers that. A tab that is only
+      // hidden is still there a moment later, and saves properly.
+      window.setTimeout(() => {
+        if (document.visibilityState === 'hidden') saveNow();
+      }, 300);
+    }
   });
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', (e) => {
     pageLeaving.value = true;
-    saveNow();
+    // The synchronous copy is what survives a reload. A real unload then skips the IndexedDB
+    // write, which would be cut off (Firefox logs "Navigated away from page"); a page kept
+    // alive (back/forward cache), a script's own event or a failed copy still saves normally.
+    const kept = savePending();
+    if (!kept || e.persisted || !e.isTrusted) saveNow();
   });
   // Back from the back/forward cache: the page is live again.
   window.addEventListener('pageshow', () => {

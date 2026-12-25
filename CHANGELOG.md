@@ -36,7 +36,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
-- **Reloading the page in Firefox** no longer logs an error: a save the reload cuts off is expected, the write is a single transaction so the last autosave stands, and it is noted as a warning, not a failed save.
+- **Reloading or closing the page no longer loses your last couple of minutes:** the autosave on the way out couldn't finish (the page was gone first, and Firefox logged "Navigated away from page"), so a reload came back at the previous autosave. The game now keeps a synchronous copy in the browser as the page goes and picks it up on the next load if it is newer.
 - **The winter retainer button works:** it now keeps the crew (the lay-up was dropping the choice and paying them off). The ledger only shows wages as owed once a full day is due, and the button reads "veteran crew", not "veteran hands crew".
 
 - **Crew wages while docked:** time spent tied up (waiting, working a shift) now pays the crew a day at a time, so a long stay no longer runs up wages until they walk off. The port screen says what was paid, what is still owed, and tells you if the crew went ashore behind it.
