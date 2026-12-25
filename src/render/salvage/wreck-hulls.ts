@@ -47,13 +47,16 @@ export function createWreckHulls(): WreckHullView {
     );
     return geo.clone().applyMatrix4(m);
   };
-  const owned: THREE.BufferGeometry[] = [];
+  /** Each wreck's own geometry (hull and merged timbers), freed when she is taken off. */
+  const owned = new Map<string, THREE.BufferGeometry[]>();
 
   const make = (id: string, mast: boolean): THREE.Group => {
     const root = new THREE.Group();
     root.name = `wreck-${id}`;
+    const mine: THREE.BufferGeometry[] = [];
+    owned.set(id, mine);
     const hull = new THREE.Mesh(placed(hullGeo, [0, 0.4, 0], [0, 0, 0.12]), dark);
-    owned.push(hull.geometry);
+    mine.push(hull.geometry);
     root.add(hull);
     const timbers: THREE.BufferGeometry[] = [];
     for (let i = -5; i <= 5; i++) {
@@ -70,7 +73,7 @@ export function createWreckHulls(): WreckHullView {
     const merged = mergeGeometries(timbers, false);
     for (const g of timbers) g.dispose();
     if (merged) {
-      owned.push(merged);
+      mine.push(merged);
       root.add(new THREE.Mesh(merged, wood));
     }
     root.rotation.y = headingOf(id);
@@ -86,6 +89,9 @@ export function createWreckHulls(): WreckHullView {
         if (keep.has(id)) continue;
         group.remove(g);
         shown.delete(id);
+        // Another zone's wrecks, or one salvaged: her geometry goes with her.
+        for (const geo of owned.get(id) ?? []) geo.dispose();
+        owned.delete(id);
       }
       for (const w of list) {
         const g = shown.get(w.id) ?? make(w.id, w.mast);
@@ -96,7 +102,8 @@ export function createWreckHulls(): WreckHullView {
     dispose() {
       shown.clear();
       group.clear();
-      for (const g of owned) g.dispose();
+      for (const list of owned.values()) for (const g of list) g.dispose();
+      owned.clear();
       wood.dispose();
       dark.dispose();
       hullGeo.dispose();

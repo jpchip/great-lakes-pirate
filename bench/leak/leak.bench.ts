@@ -4,7 +4,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * The leak test (plan 17 §4.4): load and unload zones 50 times in a row; the heap and the
- * GPU's geometry and texture counts must come back to baseline, within 10%. The zones are
+ * GPU's geometry and texture counts must stay at where they were after the first ten laps,
+ * within 10% (each ten-lap sample against the first). The zones are
  * the sailing water, a harbor, the docks' town and the Apostles, so every kind of zone
  * load is visited; the chart and arena round trips are `bench:transitions`.
  */
@@ -13,6 +14,7 @@ interface Hooks {
   __glpZones: {
     enter(id: string, entry?: string, fresh?: boolean): Promise<void>;
     gpu(): { geometries: number; textures: number } | undefined;
+    gpuLive(label?: string): unknown;
   };
   gc?: () => void;
 }
@@ -37,7 +39,9 @@ async function heapMb(page: Page): Promise<number> {
   });
 }
 
-const gpu = (page: Page) => page.evaluate(() => (window as unknown as Hooks).__glpZones.gpu());
+type Gpu = { geometries: number; textures: number } | undefined;
+const gpu = (page: Page): Promise<Gpu> =>
+  page.evaluate(() => (window as unknown as Hooks).__glpZones.gpu());
 
 test('50 zone loads and unloads give the memory back', async ({ page }) => {
   const quality = process.env.QUALITY ?? 'medium';
@@ -61,10 +65,17 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
   const heapStart = await heapMb(page);
   const gpuStart = await gpu(page);
 
-  const samples: { round: number; heapMb: number }[] = [];
+  // Start the census of live GPU objects, so what lap's loads leave can be named.
+  await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive('baseline'));
+  const samples: { round: number; heapMb: number; gpu: Gpu }[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
+    await page.evaluate(
+      (label) => (window as unknown as Hooks).__glpZones.gpuLive(label),
+      `lap ${round}`,
+    );
     for (const [id, entry] of ROUTE) await visit(id, entry);
-    if (round % 10 === 0) samples.push({ round, heapMb: +(await heapMb(page)).toFixed(1) });
+    if (round % 10 === 0)
+      samples.push({ round, heapMb: +(await heapMb(page)).toFixed(1), gpu: await gpu(page) });
   }
   await page.waitForTimeout(62_000);
   const heapEnd = await heapMb(page);
@@ -76,14 +87,32 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
     zonesLoaded: ROUNDS * ROUTE.length,
     heapMb: { start: +heapStart.toFixed(1), end: +heapEnd.toFixed(1), samples },
     gpu: { start: gpuStart, end: gpuEnd },
+    // What is still live, by when it was made, size and origin; 'baseline' ones are expected.
+    live: await page.evaluate(() => (window as unknown as Hooks).__glpZones.gpuLive()),
   };
   const text = JSON.stringify(results, null, 2);
   console.log(text);
   writeFileSync(join(import.meta.dirname, `last-run-${quality}.json`), text + '\n');
 
-  if (Number.isFinite(heapStart)) expect(heapEnd).toBeLessThanOrEqual(heapStart * (1 + TOLERANCE));
-  if (gpuStart && gpuEnd) {
-    expect(gpuEnd.geometries).toBeLessThanOrEqual(Math.ceil(gpuStart.geometries * (1 + TOLERANCE)));
-    expect(gpuEnd.textures).toBeLessThanOrEqual(Math.ceil(gpuStart.textures * (1 + TOLERANCE)));
+  // Like with like: every sample is taken straight after a lap's last load, in the same zone
+  // and state, so each later one is held to the first (lap 10, once what is meant to stay has
+  // loaded) within the plan's 10%. The start and end figures above come from the idle minute
+  // before and after, when other things (ships, wakes) are on the water; they are for reading.
+  // A leak of one geometry per load (60 per 10 laps) or one texture per load (30) fails this
+  // by the second sample.
+  expect(samples.length, 'ROUNDS must be 20 or more to compare laps').toBeGreaterThanOrEqual(2);
+  const [first, ...later] = samples as [(typeof samples)[number], ...typeof samples];
+  const within = (base: number): number => Math.ceil(base * (1 + TOLERANCE));
+  for (const sample of later) {
+    const at = `at lap ${sample.round} against lap ${first.round}`;
+    if (Number.isFinite(first.heapMb)) {
+      expect(sample.heapMb, `heap MB ${at}`).toBeLessThanOrEqual(first.heapMb * (1 + TOLERANCE));
+    }
+    if (first.gpu && sample.gpu) {
+      expect(sample.gpu.geometries, `geometries ${at}`).toBeLessThanOrEqual(
+        within(first.gpu.geometries),
+      );
+      expect(sample.gpu.textures, `textures ${at}`).toBeLessThanOrEqual(within(first.gpu.textures));
+    }
   }
 });

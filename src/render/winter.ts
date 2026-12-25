@@ -132,7 +132,12 @@ export function createWinterView(opts: {
     weather.setSeaCalm(undefined);
   };
 
+  // What the water's shelter sampler holds with no grid. The water shader samples it whether
+  // or not ice is on, so a grid let go while it was still the uniform's value was uploaded
+  // again by the next frame and never freed: one texture kept per zone load.
+  const noShelter = new THREE.Texture();
   const dropGrid = (): void => {
+    u.uIceShelter.value = noShelter;
     gridTexture?.dispose();
     gridTexture = undefined;
     grid = undefined;
@@ -267,6 +272,7 @@ export function createWinterView(opts: {
     },
     dispose() {
       dropGrid();
+      noShelter.dispose();
       lutTexture.dispose();
       floes.dispose();
     },

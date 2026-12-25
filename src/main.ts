@@ -48,6 +48,7 @@ import {
   pendingBrowserStorage,
   writePending,
 } from './core/save/pending';
+import { traceGeometries, traceGl, type GeometryTrace, type GlTrace } from './render/gl-trace';
 import { parseRunFile, runFileName, serializeRunFile } from './core/save/transfer';
 import { SaveCorruptError } from './core/save/decode';
 import type { SaveEnvelope } from './core/save/envelope';
@@ -7129,6 +7130,28 @@ async function boot(): Promise<void> {
       gpu: () => {
         const m = renderer?.renderer.info.memory;
         return m ? { geometries: m.geometries, textures: m.textures } : undefined;
+      },
+      /**
+       * Which GPU objects are live, by what made them (see render/gl-trace.ts): the first call
+       * starts the census, so make it before the loads; `label` names what follows.
+       */
+      gpuLive: (label?: string) => {
+        const gl = renderer?.renderer.getContext() as WebGL2RenderingContext | undefined;
+        if (!gl) return undefined;
+        const win = window as unknown as { __glpGl?: GlTrace; __glpGeo?: GeometryTrace };
+        win.__glpGl ??= traceGl(gl);
+        win.__glpGeo ??= traceGeometries();
+        if (label !== undefined) {
+          win.__glpGl.mark(label);
+          win.__glpGeo.mark(label);
+        }
+        const all = win.__glpGl.live();
+        return {
+          textures: all.filter((o) => o.kind === 'texture'),
+          // Made and not disposed, by builder (the geometry's own frames).
+          geometries: win.__glpGeo.live().slice(0, 60),
+          otherGl: all.filter((o) => o.kind !== 'texture').slice(0, 30),
+        };
       },
     };
     (window as unknown as { __glpZones: typeof hook }).__glpZones = hook;
