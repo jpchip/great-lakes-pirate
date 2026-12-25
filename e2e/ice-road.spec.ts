@@ -172,21 +172,22 @@ test("no hand sled offered on Stockton's pier in May, with open water and no ice
   test.setTimeout(180_000);
   await page.goto('/?renderer=null&debug&play&newrun=deckhand');
   await page.waitForFunction(() => '__glpPort' in window && '__glpCold' in window);
+  await hooks(page, (w) => w.__glpIce.skipTo('1901-05-07'));
+  // Dock as F would, again until she can go ashore: the zone's berths come in as it loads and
+  // the load can reset her mooring after a first try, more so in a slow browser. If the
+  // button doesn't come, the failure says why she can't go ashore.
   await expect
     .poll(
       () =>
-        page.evaluate(() =>
-          (window as unknown as { __glpPort: { dock(k: string): boolean } }).__glpPort.dock(
-            'stockton_landing',
-          ),
-        ),
-      { timeout: 60_000 },
+        page.evaluate(() => {
+          const w = window as unknown as {
+            __glpPort: { dock(k: string): boolean };
+            __glpFoot: { refusal(): string | undefined };
+          };
+          return w.__glpPort.dock('stockton_landing') ? w.__glpFoot.refusal() : 'no berth yet';
+        }),
+      { timeout: 60_000, intervals: [500, 1000, 2000] },
     )
-    .toBe(true);
-  await hooks(page, (w) => w.__glpIce.skipTo('1901-05-07'));
-  // If the button doesn't come, the failure says why she can't go ashore.
-  await expect
-    .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 30_000 })
     .toBeUndefined();
   await page.getByTestId('stash-go-ashore').click();
   await expect(page.locator('body')).toHaveAttribute('data-ashore', 'foot', { timeout: 30_000 });

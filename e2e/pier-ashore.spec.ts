@@ -62,17 +62,18 @@ for (const site of [
     const errors = collectErrors(page);
     await page.goto(site.url);
     await page.waitForFunction(() => '__glpFoot' in window && '__glpPort' in window);
-    // Once the zone's berths are in, dock as F would.
+    // Dock as F would, again until the stash opens: the zone's berths come in as it loads and
+    // the load can reset her mooring after a first try, more so in a slow browser.
     await expect
       .poll(
-        () => page.evaluate((key) => (window as unknown as Hooks).__glpPort.dock(key), site.pier),
-        { timeout: 60_000 },
+        () =>
+          page.evaluate((key) => {
+            const docked = (window as unknown as Hooks).__glpPort.dock(key);
+            return docked ? document.body.dataset['stash'] : 'no berth yet';
+          }, site.pier),
+        { timeout: 60_000, intervals: [500, 1000, 2000] },
       )
-      .toBe(true);
-    // Alongside, the stash opens, and it offers going ashore.
-    await expect(page.locator('body')).toHaveAttribute('data-stash', site.hideout, {
-      timeout: 60_000,
-    });
+      .toBe(site.hideout);
     const button = page.getByTestId('stash-go-ashore');
     await expect(button).toBeVisible();
     await button.click();
