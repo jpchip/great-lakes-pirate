@@ -1,5 +1,5 @@
 import type { ContactKind } from '../sim/chart/traffic';
-import type { SoundBank } from './bank';
+import { LiveBank, type SoundBank } from './bank';
 import { PRIORITY, type AudioMixer } from './mixer';
 import type { MusicPlayer } from './music';
 
@@ -118,7 +118,12 @@ export class ChartCues {
   /** Plays a stinger over the theme, which dips under it, `delay` seconds from now. */
   stinger(id: StingerId, delay = 0): void {
     const buffer = this.bank.get(CHART_SOUND.stinger[id]);
-    if (!buffer) return;
+    if (!buffer) {
+      if (this.bank instanceof LiveBank) {
+        this.bank.afterLoad(CHART_SOUND.stinger[id], () => this.stinger(id, delay));
+      }
+      return;
+    }
     this.last = id;
     this.music.duck(delay + buffer.duration);
     this.mixer.play({ buffer, bus: 'music', delay, priority: PRIORITY.critical });

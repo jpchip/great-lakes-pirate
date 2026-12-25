@@ -213,18 +213,21 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
     loadSoundBank(
       ctx,
       {
-        first: [SAILING_AUDIO_BUNDLE, WORLD_AUDIO_BUNDLE],
-        rest: [
+        first: [
+          SAILING_AUDIO_BUNDLE,
+          WORLD_AUDIO_BUNDLE,
           CHART_AUDIO_BUNDLE,
+          COMBAT_AUDIO_BUNDLE,
+          UI_AUDIO_BUNDLE,
+        ],
+        rest: [
           HARBOR_AUDIO_BUNDLE,
           PORT_AUDIO_BUNDLE,
           LAW_AUDIO_BUNDLE,
-          COMBAT_AUDIO_BUNDLE,
           COMBAT_MUSIC_BUNDLE,
           FOOT_AUDIO_BUNDLE,
           SALOON_MUSIC_BUNDLE,
           HIDEOUT_AUDIO_BUNDLE,
-          UI_AUDIO_BUNDLE,
           SANDBOX_AUDIO_BUNDLE,
           WINTER_AUDIO_BUNDLE,
           ISLAND_AUDIO_BUNDLE,

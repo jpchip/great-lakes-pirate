@@ -23,9 +23,16 @@ const BACKGROUND_PARALLEL = 4;
 export class LiveBank extends Map<string, AudioBuffer> {
   private readonly known = new Set<string>();
   private readonly attempted = new Set<string>();
+  private readonly failures = new Map<string, { count: number; atMs: number }>();
   private readonly pending = new Set<Promise<void>>();
+  private readonly waiting = new Map<string, (() => void)[]>();
+  private urgent = 0;
+  private urgentDone: (() => void)[] = [];
 
-  constructor(private readonly fetchSound: (id: string) => Promise<AudioBuffer>) {
+  constructor(
+    private readonly fetchSound: (id: string) => Promise<AudioBuffer>,
+    private readonly now: () => number = () => Date.now(),
+  ) {
     super();
   }
 
@@ -36,24 +43,68 @@ export class LiveBank extends Map<string, AudioBuffer> {
 
   override get(id: string): AudioBuffer | undefined {
     const have = super.get(id);
-    if (have === undefined && this.known.has(id)) void this.request(id);
+    if (have === undefined && this.known.has(id)) void this.request(id, true);
     return have;
   }
 
-  /** Fetch `id` now unless it was already tried; settles when it has loaded or failed. */
-  request(id: string): Promise<void> {
-    if (this.attempted.has(id)) return Promise.resolve();
+  /**
+   * Run `play` when `id` arrives, if that is within `maxWaitMs`; a one-shot that comes
+   * too late to make sense is dropped. Starts an urgent fetch if the sound isn't here.
+   */
+  afterLoad(id: string, play: () => void, maxWaitMs = 3000): void {
+    if (super.get(id) !== undefined || !this.known.has(id)) return;
+    let live = true;
+    const timer = setTimeout(() => (live = false), maxWaitMs);
+    const list = this.waiting.get(id) ?? [];
+    list.push(() => {
+      clearTimeout(timer);
+      if (live) play();
+    });
+    this.waiting.set(id, list);
+    void this.request(id, true);
+  }
+
+  /** Resolves when no urgent fetch is in flight; the background queue waits on this. */
+  quiet(): Promise<void> {
+    return this.urgent === 0 ? Promise.resolve() : new Promise((r) => this.urgentDone.push(r));
+  }
+
+  /**
+   * Fetch `id` now unless it was already tried (a failed one may be tried again, a few
+   * times, a few seconds apart); settles when it has loaded or failed.
+   */
+  request(id: string, urgent = false): Promise<void> {
+    if (this.attempted.has(id)) {
+      const failed = this.failures.get(id);
+      if (!failed || failed.count >= 3 || this.now() - failed.atMs < 3000) {
+        return Promise.resolve();
+      }
+    }
     this.attempted.add(id);
+    if (urgent) this.urgent++;
     const job = this.fetchSound(id).then(
       (buffer) => {
+        this.failures.delete(id);
         this.set(id, buffer);
+        const waiters = this.waiting.get(id);
+        this.waiting.delete(id);
+        for (const play of waiters ?? []) play();
       },
       (err: unknown) => {
+        const count = (this.failures.get(id)?.count ?? 0) + 1;
+        this.failures.set(id, { count, atMs: this.now() });
         console.warn(`Sound ${id} unavailable`, err);
       },
     );
     this.pending.add(job);
-    void job.then(() => this.pending.delete(job));
+    void job.then(() => {
+      this.pending.delete(job);
+      if (urgent && --this.urgent === 0) {
+        const done = this.urgentDone;
+        this.urgentDone = [];
+        for (const r of done) r();
+      }
+    });
     return job;
   }
 
@@ -106,7 +157,11 @@ export async function loadSoundBank(
     started ??= (async () => {
       const queue = [...rest];
       const worker = async (): Promise<void> => {
-        for (let id = queue.shift(); id !== undefined; id = queue.shift()) await bank.request(id);
+        for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+          // An early request for a sound goes first: the queue holds still while it loads.
+          await bank.quiet();
+          await bank.request(id);
+        }
       };
       await Promise.all(Array.from({ length: BACKGROUND_PARALLEL }, worker));
       await bank.settled();

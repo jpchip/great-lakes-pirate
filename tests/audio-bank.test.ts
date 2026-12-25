@@ -64,3 +64,43 @@ describe('loadSoundBank', () => {
     expect(calls.filter((c) => c === 'bad.ogg')).toHaveLength(1);
   });
 });
+
+describe('early requests', () => {
+  it('holds the background queue while an early request loads, then plays it on arrival', async () => {
+    const { calls, fetchFn, ctx } = setup();
+    const { bank, loadRest } = await loadSoundBank(
+      ctx,
+      { first: 'a', rest: ['b'] },
+      'http://x/',
+      fetchFn,
+    );
+    const live = bank as import('../src/audio/bank').LiveBank;
+    const played = vi.fn();
+    live.afterLoad('b.two', played);
+    await loadRest();
+    expect(played).toHaveBeenCalledTimes(1);
+    expect(calls.indexOf('b2.ogg')).toBeLessThan(calls.indexOf('b1.ogg'));
+  });
+
+  it('tries a failed sound again later, but not every frame', async () => {
+    let now = 0;
+    let ok = false;
+    const { LiveBank } = await import('../src/audio/bank');
+    const fetchSound = vi.fn(async () => {
+      if (!ok) throw new Error('boom');
+      return { duration: 1 } as AudioBuffer;
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const bank = new LiveBank(fetchSound, () => now);
+    bank.allow(['x']);
+    bank.get('x');
+    await bank.settled();
+    bank.get('x');
+    expect(fetchSound).toHaveBeenCalledTimes(1);
+    now = 4000;
+    ok = true;
+    bank.get('x');
+    await bank.settled();
+    expect(bank.get('x')).toBeDefined();
+  });
+});
