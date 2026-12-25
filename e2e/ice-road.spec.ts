@@ -175,13 +175,17 @@ test('the ladder up from the road lands you at the dock your ship lies at, to go
   await page.waitForFunction(() => '__glpFoot' in window && '__glpCold' in window);
   // The new captain's own start (port screen at the starting pier) comes first.
   await clearStartingPort(page);
+  // Tie up as F would, and again whenever the traffic's berthing has cast her off (the hook
+  // is instant, so repeating it is harmless): she must be moored before the ice comes.
   await expect
-    .poll(() => hooks(page, (w) => w.__glpFoot.dock('bayfield_fish')), { timeout: 60_000 })
-    .toBe(true);
-  // Docking finishes as frames run; she must be moored before the ice
-  // comes, or it stops her short of the pier.
-  await expect
-    .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 120_000 })
+    .poll(
+      () =>
+        hooks(page, (w) => {
+          const docked = w.__glpFoot.dock('bayfield_fish');
+          return docked ? w.__glpFoot.refusal() : 'not in the zone yet';
+        }),
+      { timeout: 120_000 },
+    )
     .toBeUndefined();
   await hooks(page, (w) => w.__glpIce.skipTo('1901-02-05'));
   await expect.poll(async () => (await hooks(page, (w) => w.__glpCold.road()))?.marked).toBe(true);
