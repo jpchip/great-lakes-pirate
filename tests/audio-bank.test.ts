@@ -21,7 +21,9 @@ function setup() {
     if (url.endsWith('bad.ogg')) return new Response('', { status: 404 });
     return new Response(new ArrayBuffer(4));
   }) as unknown as typeof fetch;
-  const ctx = { decodeAudioData: async () => ({ duration: 1 }) as AudioBuffer } as BaseAudioContext;
+  const ctx = {
+    decodeAudioData: async () => ({ duration: 1 }) as AudioBuffer,
+  } as unknown as BaseAudioContext;
   return { calls, fetchFn, ctx };
 }
 
