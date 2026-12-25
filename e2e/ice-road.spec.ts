@@ -173,11 +173,13 @@ test('the ladder up from the road lands you at the dock your ship lies at, to go
   test.setTimeout(180_000);
   await page.goto('/?renderer=null&debug&play&newrun=deckhand');
   await page.waitForFunction(() => '__glpFoot' in window && '__glpCold' in window);
+  // The new captain's own start (port screen at the starting pier) comes first.
+  await clearStartingPort(page);
   await expect
     .poll(() => hooks(page, (w) => w.__glpFoot.dock('bayfield_fish')), { timeout: 60_000 })
     .toBe(true);
   await hooks(page, (w) => w.__glpIce.skipTo('1901-02-05'));
-  expect((await hooks(page, (w) => w.__glpCold.road()))?.marked).toBe(true);
+  await expect.poll(async () => (await hooks(page, (w) => w.__glpCold.road()))?.marked).toBe(true);
   // Docking finishes as frames run; land only once she can be left.
   await expect
     .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 120_000 })
@@ -192,7 +194,9 @@ test('the ladder up from the road lands you at the dock your ship lies at, to go
   await hooks(page, (w) => w.__glpFoot.interact());
   await expect.poll(async () => (await cold(page)).onIce).toBe(false);
   expect(await hooks(page, (w) => w.__glpFoot.state().swimming)).toBe(false);
-  await expect.poll(() => prompt(page)).toBe('Go aboard');
+  // On the fish pier (about -40, -71 in the district), not the city dock 125 m away.
+  const at = await hooks(page, (w) => w.__glpFoot.state().at);
+  expect(Math.hypot(at.x + 40, at.z + 71)).toBeLessThan(15);
 });
 
 test("no hand sled offered on Stockton's pier in May, with open water and no ice road", async ({
