@@ -1173,7 +1173,6 @@ async function boot(): Promise<void> {
     document.body.dataset['audio'] = 'unavailable';
     return undefined;
   });
-  if (audio) document.body.dataset['audioBank'] = String(audio.bank.size);
   // `?debug`: sound the nearest fog signal now, for the captions' e2e test (piece J).
   if (audio && params.has('debug')) {
     const hook = {
@@ -8171,6 +8170,17 @@ async function boot(): Promise<void> {
   }
   document.body.dataset['startPose'] = poseText(spawn);
   loop.start();
+  // The sounds sailing doesn't need yet load once the first frame is up, so they don't
+  // compete with the terrain for bandwidth; `data-audio-bank` reports the full count.
+  if (audio) {
+    void window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        void audio.loadRest().then(() => {
+          document.body.dataset['audioBank'] = String(audio.bank.size);
+        });
+      }),
+    );
+  }
 
   // A run saved in the lockup or awaiting the rope opens on the jail screen (piece D).
   if (state.jail) capture.resume();

@@ -95,6 +95,8 @@ export interface ListenerPose {
 export interface GameAudio {
   mixer: AudioMixer;
   bank: SoundBank;
+  /** Begin loading the sounds not needed to start sailing; resolves when they have all settled. */
+  loadRest(): Promise<void>;
   sailing: SailingSoundscape;
   world: WorldSoundscape;
   whistles: ShipWhistles;
@@ -205,26 +207,32 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
       console.warn(`Music ${bundle} unavailable`, err);
       return new Map<string, string>();
     });
-  const [bank, musicUrls, chartUrls, endingUrls] = await Promise.all([
+  // Sailing and the world (the rain bed is read as the soundscape is built) load before the
+  // game starts; the rest load in the background after the first frame (`loadRest`).
+  const [{ bank, loadRest }, musicUrls, chartUrls, endingUrls] = await Promise.all([
     loadSoundBank(
       ctx,
-      [
-        SAILING_AUDIO_BUNDLE,
-        WORLD_AUDIO_BUNDLE,
-        CHART_AUDIO_BUNDLE,
-        HARBOR_AUDIO_BUNDLE,
-        PORT_AUDIO_BUNDLE,
-        LAW_AUDIO_BUNDLE,
-        COMBAT_AUDIO_BUNDLE,
-        COMBAT_MUSIC_BUNDLE,
-        FOOT_AUDIO_BUNDLE,
-        SALOON_MUSIC_BUNDLE,
-        HIDEOUT_AUDIO_BUNDLE,
-        UI_AUDIO_BUNDLE,
-        SANDBOX_AUDIO_BUNDLE,
-        WINTER_AUDIO_BUNDLE,
-        ISLAND_AUDIO_BUNDLE,
-      ],
+      {
+        first: [
+          SAILING_AUDIO_BUNDLE,
+          WORLD_AUDIO_BUNDLE,
+          CHART_AUDIO_BUNDLE,
+          COMBAT_AUDIO_BUNDLE,
+          UI_AUDIO_BUNDLE,
+        ],
+        rest: [
+          HARBOR_AUDIO_BUNDLE,
+          PORT_AUDIO_BUNDLE,
+          LAW_AUDIO_BUNDLE,
+          COMBAT_MUSIC_BUNDLE,
+          FOOT_AUDIO_BUNDLE,
+          SALOON_MUSIC_BUNDLE,
+          HIDEOUT_AUDIO_BUNDLE,
+          SANDBOX_AUDIO_BUNDLE,
+          WINTER_AUDIO_BUNDLE,
+          ISLAND_AUDIO_BUNDLE,
+        ],
+      },
       baseUrl,
     ),
     urlsOf(MUSIC_BUNDLE),
@@ -724,6 +732,7 @@ export async function createGameAudio(options: GameAudioOptions): Promise<GameAu
   return {
     mixer,
     bank,
+    loadRest,
     sailing,
     world,
     whistles,

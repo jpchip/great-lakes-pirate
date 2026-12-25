@@ -225,7 +225,8 @@ test('keeps sailing with the journal or a look at the chart open, and P holds th
   expect(errors).toEqual([]);
 });
 
-// Plan 15 §8: the sailing (14), world (19, with the ships' whistles), chart (7: the
+// Plan 15 §8: the sailing (14) and world (19) sounds decode before play and the rest in the
+// background once the first frame is up; data-audio-bank reports the full count. Chart (7: the
 // stingers and the fade to fog), harbor (5), port (7), law (13), combat (15, and the
 // chase layer's 2 stems), on-foot (45), hideout (13) and UI (6) sounds decode up front and
 // audio starts on the first key.

@@ -1,4 +1,4 @@
-import type { SoundBank } from './bank';
+import { LiveBank, type SoundBank } from './bank';
 import type { CaptionFeed } from './captions';
 import { FOOT_SOUND } from './foot-audio';
 import { PRIORITY, setPosition, type AudioMixer, type AudioPoint } from './mixer';
@@ -322,10 +322,18 @@ export class SandboxSounds {
     }
   }
 
+  /** A one-shot asked for before its sound has loaded plays on arrival if that's soon enough. */
+  private later(id: string, play: () => void): void {
+    if (this.bank instanceof LiveBank) this.bank.afterLoad(id, play);
+  }
+
   private sound(id: string, bus: BusId, gain: number, rate = 1, delay = 0): void {
     this.levels.last = id;
     const buffer = this.bank.get(id);
-    if (!buffer) return;
+    if (!buffer) {
+      this.later(id, () => this.sound(id, bus, gain, rate, delay));
+      return;
+    }
     this.mixer.play({
       buffer,
       bus,
@@ -347,7 +355,10 @@ export class SandboxSounds {
   ): void {
     this.levels.last = id;
     const buffer = this.bank.get(id);
-    if (!buffer) return;
+    if (!buffer) {
+      this.later(id, () => this.place(id, bus, gain, lowpassHz, at, rate, delay));
+      return;
+    }
     this.mixer.play({
       buffer,
       bus,
