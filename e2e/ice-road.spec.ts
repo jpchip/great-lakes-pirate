@@ -24,6 +24,7 @@ interface Hooks {
   __glpFoot: {
     dock(key: string): boolean;
     land(): Promise<string | undefined>;
+    refusal(): string | undefined;
     interact(): void;
     state(): {
       active: boolean;
@@ -183,6 +184,10 @@ test("no hand sled offered on Stockton's pier in May, with open water and no ice
     )
     .toBe(true);
   await hooks(page, (w) => w.__glpIce.skipTo('1901-05-07'));
+  // If the button doesn't come, the failure says why she can't go ashore.
+  await expect
+    .poll(() => hooks(page, (w) => w.__glpFoot.refusal()), { timeout: 30_000 })
+    .toBeUndefined();
   await page.getByTestId('stash-go-ashore').click();
   await expect(page.locator('body')).toHaveAttribute('data-ashore', 'foot', { timeout: 30_000 });
   // On the pier at her gangway, and a few steps along it each way beside her: nowhere to

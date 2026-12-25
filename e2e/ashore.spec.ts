@@ -78,6 +78,9 @@ test('ashore at a berth: the pier underfoot, the save remembers, and back aboard
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   expect(
     await page.evaluate(() => (window as unknown as Hooks).__glpFoot.dock('bayfield_city')),
   ).toBe(true);
@@ -96,6 +99,9 @@ test('ashore at a berth: the pier underfoot, the save remembers, and back aboard
   // Reload: you wake where you were, ashore.
   await page.reload();
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await expect(page.locator('body')).toHaveAttribute('data-start', 'ashore');
   await expect.poll(async () => (await foot(page)).active).toBe(true);
 
@@ -112,6 +118,9 @@ test('at anchor away from a built island: no go ashore', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
     const f = (window as unknown as Hooks).__glpFoot;
     f.place(-620.4, -49.04, 225);
@@ -149,6 +158,9 @@ test('abandoning a foundering ship near land puts you in the boat to row ashore'
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
     const w = window as unknown as Hooks;
     w.__glpFoot.place(-620.4, -49.04, 225);
@@ -183,6 +195,9 @@ test('in Bayfield at night the watch walks the district, and a constable takes y
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
     const f = (window as unknown as Hooks).__glpFoot;
     f.hour(23);
@@ -225,6 +240,9 @@ test('in Bayfield the tool belt is in hand: a cosh from behind drops the constab
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
     const f = (window as unknown as Hooks).__glpFoot;
     f.hour(23);
@@ -265,6 +283,9 @@ test('in Bayfield at night: pick the warehouse lock, carry a crate of its fish a
   const errors = collectErrors(page);
   await page.goto('/?renderer=null&debug&play');
   await page.waitForFunction(() => '__glpFoot' in window);
+  // The zone's berths and her hazard state are set when it has loaded; moving her sooner
+  // (a slow browser) is undone by that load.
+  await expect(page.locator('body')).toHaveAttribute('data-terrain', 'loaded');
   await page.evaluate(() => {
     const f = (window as unknown as Hooks).__glpFoot;
     f.hour(23);
