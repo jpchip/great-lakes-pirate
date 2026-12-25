@@ -128,23 +128,24 @@ export function createAudioPanel(options: AudioPanelOptions): { update(): void }
       audio.combat.forceChase(v === 'game' ? undefined : (Number(v) as 0 | 1 | 2)),
     );
 
-  // Phase 7 piece I: the sounds ashore, by ear.
-  const footIds = [...audio.bank.keys()]
-    .filter((id) => /\.(foot|stinger\.spotted)/.test(id))
-    .sort();
-  const footPick = { sound: footIds[0] ?? '' };
-  events.add(footPick, 'sound', footIds).name('Ashore: sound');
-  events.add({ play: () => audio.foot.audition(footPick.sound) }, 'play').name('Ashore: play it');
-
-  // Phase 8 piece I: building, crafting and the UI set, by ear.
-  const hideoutIds = [...audio.bank.keys()]
-    .filter((id) => /\.(build|craft)\.|^ui\.(stamp|newspaper|telegraph|page|chime)/.test(id))
-    .sort();
-  const hideoutPick = { sound: hideoutIds[0] ?? '' };
-  events.add(hideoutPick, 'sound', hideoutIds).name('Hideout: sound');
-  events
-    .add({ play: () => audio.hideout.audition(hideoutPick.sound) }, 'play')
-    .name('Hideout: play it');
+  // Phases 7 and 8: the sounds ashore and the hideout's, by ear. They load in the
+  // background, so the pickers appear once the bank is full.
+  void audio.loadRest().then(() => {
+    const footIds = [...audio.bank.keys()]
+      .filter((id) => /\.(foot|stinger\.spotted)/.test(id))
+      .sort();
+    const footPick = { sound: footIds[0] ?? '' };
+    events.add(footPick, 'sound', footIds).name('Ashore: sound');
+    events.add({ play: () => audio.foot.audition(footPick.sound) }, 'play').name('Ashore: play it');
+    const hideoutIds = [...audio.bank.keys()]
+      .filter((id) => /\.(build|craft)\.|^ui\.(stamp|newspaper|telegraph|page|chime)/.test(id))
+      .sort();
+    const hideoutPick = { sound: hideoutIds[0] ?? '' };
+    events.add(hideoutPick, 'sound', hideoutIds).name('Hideout: sound');
+    events
+      .add({ play: () => audio.hideout.audition(hideoutPick.sound) }, 'play')
+      .name('Hideout: play it');
+  });
 
   // Phase 9 piece J: stage 1's sounds, by ear.
   const sandboxIds = Object.values(SANDBOX_SOUND).flat().sort();
@@ -213,6 +214,7 @@ export function createAudioPanel(options: AudioPanelOptions): { update(): void }
     update() {
       status.context = (audio.mixer.ctx as BaseAudioContext).state;
       readout.voices = audio.mixer.voiceCount;
+      readout.sounds = audio.bank.size;
       const w = audio.world.levels;
       readout.rain = round(w.rain);
       readout.fogHush = round(w.hush);

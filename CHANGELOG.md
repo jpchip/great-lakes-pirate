@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Quicker first load:** only the sailing and weather sounds load before you can sail; the other 190-odd sounds (about 7 MB) load in the background once the first frame is up, so the terrain gets the bandwidth first.
 - **Cooks are worth a berth:** each cook now makes a ration last a fifth longer (stack capped at two fifths) and trims about 4% off the crew wage bill (capped at 12%), so a green hand with a cook's skill pays their own way.
 - **Rumor and crew name tidied:** the saloon rumor about the singing cove on Cat Island now comes from a Duluth man, not a Red Cliff man, and one hand's name in the hiring pool was changed.
 - **The chart shows the way out of the islands:** with a course plotted from among the Apostles, the chart marks where it leaves the zone and says how long the sail there takes at the helm, so you can pick the nearest gate. Arriving at any of the Apostles' three gates now offers the chart at once.

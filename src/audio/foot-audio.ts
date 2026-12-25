@@ -665,13 +665,20 @@ export class FootSounds {
     if (typeof ctx.createBufferSource !== 'function') return;
     const wanted = sound ?? def.sound;
     // Another saloon's tune: start it over rather than play the last town's.
-    if (this.beds.get(id)?.sound !== undefined && this.beds.get(id)?.sound !== wanted) {
+    // A fallback tune (the wanted one not loaded yet) is swapped once the wanted one arrives.
+    const playing = this.beds.get(id)?.sound;
+    if (
+      playing !== undefined &&
+      playing !== wanted &&
+      (playing !== def.sound || this.bank.has(wanted))
+    ) {
       this.dispose(id);
     }
     let bed = this.beds.get(id);
     if (!bed) {
       if (want <= 0.001) return;
-      const buffer = this.bank.get(wanted) ?? (sound ? this.bank.get(def.sound) : undefined);
+      const exact = this.bank.get(wanted);
+      const buffer = exact ?? (sound ? this.bank.get(def.sound) : undefined);
       if (!buffer) return;
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -685,7 +692,7 @@ export class FootSounds {
       // The tune and the layer from the top; the beds from anywhere, so they never line up.
       const musical = id === 'tune' || id === 'nightTune' || id === 'tension';
       source.start(ctx.currentTime, musical ? 0 : this.random() * buffer.duration);
-      bed = { sound: wanted, source, filter, gain, silentS: 0 };
+      bed = { sound: exact ? wanted : def.sound, source, filter, gain, silentS: 0 };
       this.beds.set(id, bed);
     }
     const now = ctx.currentTime;
