@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ice road from every dock:** with Bayfield frozen in and the ice road marked, any pier now offers the way down onto the ice and out to the road, not only the city dock's end, so you needn't step into the water to reach it.
+
 ### Changed
 
 - **Cooks are worth a berth:** each cook now makes a ration last a fifth longer (stack capped at two fifths) and trims about 4% off the crew wage bill (capped at 12%), so a green hand with a cook's skill pays their own way.

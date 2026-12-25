@@ -1363,13 +1363,20 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       const cold = winterPrompt();
       if (cold) return cold;
     }
-    // Bayfield's city dock, frozen in: down its ladder onto the ice road (piece M).
+    // Any of Bayfield's docks, frozen in: down a ladder onto the ice, out to the road (piece M).
     if (district && winter && c.grounded && !c.swimming && !watch?.pursued && !jailbreak) {
       const road = winter.road();
-      const head = road && toScene(road.fromHead);
-      if (road && head && Math.hypot(c.position.x - head.x, c.position.z - head.z) < 5) {
-        if (winter.roadOpen()) {
-          return { text: 'Down onto the ice road to La Pointe', act: () => void goIceRoad() };
+      if (road && winter.roadOpen()) {
+        const here = toZone(c.position.x, c.position.z);
+        const head = toScene(road.fromHead);
+        const atHead = Math.hypot(c.position.x - head.x, c.position.z - head.z) < 5;
+        if (atHead || onAnyPier(here)) {
+          return {
+            text: atHead
+              ? 'Down onto the ice road to La Pointe'
+              : 'Down onto the ice, out to the road to La Pointe',
+            act: () => void goIceRoad(),
+          };
         }
       }
     }
@@ -1699,6 +1706,23 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       }
     }
   };
+
+  /** Standing on the deck of any pier in the harbor (zone meters). */
+  const onAnyPier = (p: { x: number; z: number }): boolean =>
+    deps
+      .harbors()
+      .flatMap((l) => l.piers)
+      .some((pier) => {
+        const dx = p.x - pier.root.x;
+        const dz = p.z - pier.root.z;
+        const along = dx * Math.sin(pier.bearing) - dz * Math.cos(pier.bearing);
+        const across = dx * Math.cos(pier.bearing) + dz * Math.sin(pier.bearing);
+        return (
+          along >= pier.shoreM - 1 &&
+          along <= pier.lengthM + 0.5 &&
+          Math.abs(across) <= pier.widthM / 2 + 0.5
+        );
+      });
 
   /** Down onto the ice road (from Bayfield's city dock, or the dev hook), its length built. */
   const goIceRoad = async (): Promise<string | undefined> => {
