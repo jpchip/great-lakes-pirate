@@ -1272,6 +1272,8 @@ async function boot(): Promise<void> {
     ashoreRef.current?.record(state);
     shipyard.sync();
   };
+  /** Set when the page is going away (reload, close, navigation), so a cut-off save is expected. */
+  const pageLeaving = { value: false };
   const saveControls: SaveControls = {
     status,
     lastSavedAt: undefined,
@@ -1299,6 +1301,13 @@ async function boot(): Promise<void> {
         saveControls.lastSavedAt = new Date();
         saveControls.lastError = undefined;
       } catch (err) {
+        // A reload or close aborts a write still in flight (Firefox: "InvalidStateError:
+        // Navigated away from page"). The write is one transaction, so the last good save
+        // stands untouched; that isn't a failure to report to the player or the console.
+        if (pageLeaving.value && err instanceof DOMException) {
+          console.warn('Save cut off by the page closing; the last autosave stands.', err);
+          return;
+        }
         saveControls.lastError = String(err);
         console.error('Autosave failed', err);
       }
@@ -7097,6 +7106,11 @@ async function boot(): Promise<void> {
       /** Where the ship is and the game clock, to see her sail on behind the journal. */
       pose: () => ({ ...shipPose(), kn: speedKn(sailing.state) }),
       clock: () => state.environment.clock.gameSeconds,
+      /** What the GPU holds (three.js's own count), for the leak bench. */
+      gpu: () => {
+        const m = renderer?.renderer.info.memory;
+        return m ? { geometries: m.geometries, textures: m.textures } : undefined;
+      },
     };
     (window as unknown as { __glpZones: typeof hook }).__glpZones = hook;
     // `__glpArena.enter('cutter')` drops into an arena, `__glpArena.state()` reads it.
@@ -7424,7 +7438,14 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') saveNow();
   });
-  window.addEventListener('pagehide', saveNow);
+  window.addEventListener('pagehide', () => {
+    pageLeaving.value = true;
+    saveNow();
+  });
+  // Back from the back/forward cache: the page is live again.
+  window.addEventListener('pageshow', () => {
+    pageLeaving.value = false;
+  });
 
   /** The stash's name for the HUD's P button while moored there (piece E). */
   const stashHereName = (): string | undefined => {

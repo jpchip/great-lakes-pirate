@@ -100,7 +100,8 @@ test('chart, zone and arena transitions', async ({ page }) => {
   await page.goto(`/?debug&quality=${quality}&zone=zone.apostles&spawn=-3350,-2450,270`);
   await expect(body).toHaveAttribute('data-mode', 'sailing', { timeout: 120_000 });
   await page.waitForTimeout(2000);
-  await page.keyboard.press('KeyM');
+  // Take the ship to the chart from the edge (the M key only looks from the zone), then sail.
+  await page.getByTestId('take-to-chart').click();
   await expect(body).toHaveAttribute('data-mode', 'chart');
   await page.evaluate(() =>
     (window as unknown as Hooks).__glpChart.plot([
@@ -109,6 +110,7 @@ test('chart, zone and arena transitions', async ({ page }) => {
     ]),
   );
   await page.keyboard.press('Enter');
+  await expect(page.getByTestId('chart-status')).toContainText('Under way');
   const arena: { toArenaMs: number; toChartMs: number }[] = [];
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => (window as unknown as Hooks).__glpChart.meet('freighter'));
