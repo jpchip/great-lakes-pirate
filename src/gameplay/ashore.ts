@@ -34,6 +34,7 @@ import {
   type Sled,
 } from '../sim/cold/sled';
 import { TrackLog } from '../sim/cold/tracks';
+import { ladderPier, pierHead } from '../sim/cold/landing';
 import { roadDistance } from '../sim/cold/road';
 import { holeReach, iceGround, punchHole, type AshoreWinter } from './cold';
 import type { GameContext } from '../modes/context';
@@ -1363,13 +1364,20 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
       const cold = winterPrompt();
       if (cold) return cold;
     }
-    // Bayfield's city dock, frozen in: down its ladder onto the ice road (piece M).
+    // Any of Bayfield's docks, frozen in: down a ladder onto the ice, out to the road (piece M).
     if (district && winter && c.grounded && !c.swimming && !watch?.pursued && !jailbreak) {
       const road = winter.road();
-      const head = road && toScene(road.fromHead);
-      if (road && head && Math.hypot(c.position.x - head.x, c.position.z - head.z) < 5) {
-        if (winter.roadOpen()) {
-          return { text: 'Down onto the ice road to La Pointe', act: () => void goIceRoad() };
+      if (road && winter.roadOpen()) {
+        const here = toZone(c.position.x, c.position.z);
+        const head = toScene(road.fromHead);
+        const atHead = Math.hypot(c.position.x - head.x, c.position.z - head.z) < 5;
+        if (atHead || onAnyPier(here)) {
+          return {
+            text: atHead
+              ? 'Down onto the ice road to La Pointe'
+              : 'Down onto the ice, out to the road to La Pointe',
+            act: () => void goIceRoad(),
+          };
         }
       }
     }
@@ -1700,6 +1708,23 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     }
   };
 
+  /** Standing on the deck of any pier in the harbor (zone meters). */
+  const onAnyPier = (p: { x: number; z: number }): boolean =>
+    deps
+      .harbors()
+      .flatMap((l) => l.piers)
+      .some((pier) => {
+        const dx = p.x - pier.root.x;
+        const dz = p.z - pier.root.z;
+        const along = dx * Math.sin(pier.bearing) - dz * Math.cos(pier.bearing);
+        const across = dx * Math.cos(pier.bearing) + dz * Math.sin(pier.bearing);
+        return (
+          along >= pier.shoreM - 1 &&
+          along <= pier.lengthM + 0.5 &&
+          Math.abs(across) <= pier.widthM / 2 + 0.5
+        );
+      });
+
   /** Down onto the ice road (from Bayfield's city dock, or the dev hook), its length built. */
   const goIceRoad = async (): Promise<string | undefined> => {
     const road = winter?.road();
@@ -1740,15 +1765,17 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     return undefined;
   };
 
-  /** Up the city dock's ladder into Bayfield from the road's end. */
+  /**
+   * Up a ladder into Bayfield from the road's end: onto the dock your ship lies at if she's
+   * at one of the town's piers (so you can walk back to her), else the city dock.
+   */
   const upIntoTown = async (): Promise<void> => {
     const road = winter?.road();
-    const pier =
-      winter &&
-      deps
-        .harbors()
-        .flatMap((l) => l.piers)
-        .find((p) => p.id === winter.roadPier);
+    const h = hazards().state;
+    const shipPier = h.mooring === 'docked' ? pierOf(h.berthId) : undefined;
+    const piers = deps.harbors().flatMap((l) => l.piers);
+    const cityPier = winter && piers.find((p) => p.id === winter.roadPier);
+    const pier = ladderPier(shipPier, cityPier, islandPier);
     if (!road || !pier || busy) return;
     busy = true;
     try {
@@ -1757,11 +1784,13 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         deps.notice('No way up into the town here');
         return;
       }
-      await deps.fade('Bayfield', 'Up the ladder onto the city dock', () => {
+      const onCity = pier === cityPier;
+      await deps.fade('Bayfield', `Up the ladder onto the ${onCity ? 'city dock' : 'dock'}`, () => {
         hitched = false;
         enterDistrict(landing);
         const m = landing.model;
-        const l = landing.frame.toLocal(road.fromHead);
+        // The dock's head: the city dock's is the road's own, any other is measured out along it.
+        const l = landing.frame.toLocal(onCity ? road.fromHead : pierHead(pier));
         // The kit's pier can sit a step off the harbor's: the nearest dry deck.
         let at = { x: l.x, z: l.z };
         search: for (let r = 0; r <= 8; r += 0.5) {
@@ -2173,7 +2202,22 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
           );
         }
       }
-      if (character.swimming) hurt(coldDrainPerS(waterC()) * dt, 'drowned');
+      // Off a dock into a frozen-in harbor: the district draws no ice, but the lake has it, so
+      // the swimmer is put out on the road's ice instead of drowning.
+      const frozenIn =
+        !!district &&
+        !!winter &&
+        character.swimming &&
+        !busy &&
+        winter.roadOpen() &&
+        (() => {
+          const z = toZone(character.position.x, character.position.z);
+          return iceUnderfoot(winter.iceAt(z.x, z.z));
+        })();
+      if (frozenIn) {
+        deps.notice('You scramble out onto the ice');
+        void goIceRoad();
+      } else if (character.swimming) hurt(coldDrainPerS(waterC()) * dt, 'drowned');
       // In a sea cave (piece S): coming in and going out, and the surge on a swimmer.
       if (deps.caves) {
         const surge = deps.caves.tick(character.position, character.swimming ? 'swimming' : 'foot');
