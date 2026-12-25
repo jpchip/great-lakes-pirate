@@ -360,6 +360,11 @@ export function createVegetationView(
       meshMaterial.dispose();
       rockMaterial.dispose();
       models.atlas.dispose();
+      // The models are built for this view alone (a zone load makes new ones), so their
+      // geometry goes with it; left, each load kept three geometries on the GPU.
+      models.pine.geometry.dispose();
+      models.birch.geometry.dispose();
+      models.rock.geometry.dispose();
     },
   };
 }

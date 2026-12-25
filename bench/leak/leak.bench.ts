@@ -61,10 +61,11 @@ test('50 zone loads and unloads give the memory back', async ({ page }) => {
   const heapStart = await heapMb(page);
   const gpuStart = await gpu(page);
 
-  const samples: { round: number; heapMb: number }[] = [];
+  const samples: { round: number; heapMb: number; gpu: unknown }[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
     for (const [id, entry] of ROUTE) await visit(id, entry);
-    if (round % 10 === 0) samples.push({ round, heapMb: +(await heapMb(page)).toFixed(1) });
+    if (round % 10 === 0)
+      samples.push({ round, heapMb: +(await heapMb(page)).toFixed(1), gpu: await gpu(page) });
   }
   await page.waitForTimeout(62_000);
   const heapEnd = await heapMb(page);
