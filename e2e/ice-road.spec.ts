@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clearStartingPort } from './helpers';
 
 /**
  * Phase 9 piece M (plan 11 §18.3 criterion 11): on the ice and in the cold. Frozen in at
@@ -172,6 +173,8 @@ test("no hand sled offered on Stockton's pier in May, with open water and no ice
   test.setTimeout(180_000);
   await page.goto('/?renderer=null&debug&play&newrun=deckhand');
   await page.waitForFunction(() => '__glpPort' in window && '__glpCold' in window);
+  // The new captain's own start (port screen at the starting pier) comes first.
+  await clearStartingPort(page);
   await expect
     .poll(
       () =>

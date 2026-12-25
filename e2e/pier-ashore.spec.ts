@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clearStartingPort } from './helpers';
 
 /**
  * Going ashore straight from a hideout's pier: alongside the Stockton landing or the
@@ -46,6 +47,7 @@ for (const site of [
     pier: 'stockton_landing',
     hideout: 'hideout.stockton',
     island: 'island.stockton',
+    startsAtPort: true,
   },
   {
     name: 'Siskiwit',
@@ -62,6 +64,8 @@ for (const site of [
     const errors = collectErrors(page);
     await page.goto(site.url);
     await page.waitForFunction(() => '__glpFoot' in window && '__glpPort' in window);
+    // A new captain's own start (port screen at the starting pier) comes first.
+    if ('startsAtPort' in site) await clearStartingPort(page);
     // Once the zone's berths are in, dock as F would.
     await expect
       .poll(
