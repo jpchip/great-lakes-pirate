@@ -1,6 +1,6 @@
 import { writeCurrent, writeDanger, type GlpDatabase } from './db';
 import type { SaveEncoder } from './encoder';
-import type { SaveEnvelope, SaveHeader } from './envelope';
+import { encodeSave, type SaveEnvelope, type SaveHeader } from './envelope';
 import type { SavePayload } from './migrations';
 
 /** Identity of the run being played; carried into every envelope (plan 16 §5.1). */
@@ -34,13 +34,22 @@ export class RunSaver {
     return this.priorPlayTimeMs + (this.now() - this.startedAtMs);
   }
 
-  save(state: SavePayload, kind: 'current' | 'danger' = 'current'): Promise<SaveEnvelope> {
-    const header: SaveHeader = {
+  private header(kind: 'current' | 'danger'): SaveHeader {
+    return {
       ...this.run,
       savedAt: new Date(this.now()).toISOString(),
       playTimeMs: this.playTimeMs,
       kind,
     };
+  }
+
+  /** Encodes on the calling thread, right now: for the pending save as the page goes. */
+  snapshot(state: SavePayload): SaveEnvelope {
+    return encodeSave(state, this.header('current'));
+  }
+
+  save(state: SavePayload, kind: 'current' | 'danger' = 'current'): Promise<SaveEnvelope> {
+    const header = this.header(kind);
     const job = this.queue.then(async () => {
       const envelope = await this.encode(state, header);
       await (kind === 'danger' ? writeDanger : writeCurrent)(this.db, envelope);

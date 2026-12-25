@@ -36,6 +36,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Reloading or closing the page no longer loses your last couple of minutes:** the autosave on the way out couldn't finish (the page was gone first, and Firefox logged "Navigated away from page"), so a reload came back at the previous autosave. The game now keeps a synchronous copy in the browser as the page goes and picks it up on the next load if it is newer.
 - **The winter retainer button works:** it now keeps the crew (the lay-up was dropping the choice and paying them off). The ledger only shows wages as owed once a full day is due, and the button reads "veteran crew", not "veteran hands crew".
 
 - **Crew wages while docked:** time spent tied up (waiting, working a shift) now pays the crew a day at a time, so a long stay no longer runs up wages until they walk off. The port screen says what was paid, what is still owed, and tells you if the crew went ashore behind it.
@@ -191,7 +192,7 @@ Phase 9, Seasons & Secrets, and the Beta line: the year turns and the lake freez
 ### Known limitations
 
 - **On foot in a big hideout's yard** the frame can reach about 167 draw calls (over the 150 of an on-foot frame). The fix is coming in a patch.
-- **Frame budgets** in a storm, on a hero island and in a cave aren't benched yet: `bench:island` reports draw calls, not frame times. The leak test (50 zone loads and unloads) isn't built.
+- **Frame budgets** in a storm, on a hero island and in a cave aren't benched yet: `bench:island` reports draw calls, not frame times. The leak test (`npm run bench:leak`, 50 zone loads and unloads) is built but hasn't been run on the baseline laptop yet.
 - **Beta checklist** ([plan 17 §9](plans/17-testing-performance-release.md)): the Ojibwe content review hasn't started; colourblind modes, the plain font, reduce motion and rebinding aren't checked; only Chromium has been smoke-tested; the tool terms and `assets/LICENSES.json` still need their release check.
 - The islands audio is a first draft, still to be listened to in the game (plan 15 §24). The ending air plays on if a new run starts before it ends.
 - In the full e2e run the bear-warning test in `wildlife.spec.ts` can time out (it passes alone), and the `boarding` and `winters-look` specs are flaky under CI load.
