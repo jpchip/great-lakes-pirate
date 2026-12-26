@@ -64,18 +64,21 @@ export interface WarmthInput {
   /** Under a roof: out of the wind and the weather. */
   indoors: boolean;
   running: boolean;
+  /** The Poacher's woodcraft: the share of the cold's pull that tells (chill and water); 1 when absent. */
+  lossMul?: number;
 }
 
 /** Warmth gained (+) or lost (−) a real second, and the wetting, for these conditions. */
 export function warmthRate(w: Warmth, input: WarmthInput): number {
   const c = COLD.warmth;
   if (input.heat) return c.heatS;
-  if (input.swimming) return -Math.max(1, 16 - input.waterC) * c.waterLossPerDegreeS;
+  const lossMul = input.lossMul ?? 1;
+  if (input.swimming) return -Math.max(1, 16 - input.waterC) * c.waterLossPerDegreeS * lossMul;
   const feels = input.indoors ? Math.max(input.airC, 5) : feelsLikeC(input.airC, input.windKn);
   const chill = Math.max(0, c.comfortC - feels);
   if (chill <= 0) return c.recoverS * (1 - 0.7 * w.wet);
   const wetMul = 1 + (c.wetMul - 1) * w.wet;
-  return -chill * c.lossPerDegreeS * wetMul * (input.running ? c.runWarmMul : 1);
+  return -chill * c.lossPerDegreeS * wetMul * (input.running ? c.runWarmMul : 1) * lossMul;
 }
 
 /** Wet through by the water or rain, drying by heat or mild air (never freezing air). */

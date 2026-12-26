@@ -271,11 +271,16 @@ export function salvageLeft(
  * the season's stock is gone. Salvage belongs to the hideout's claim: the stock is counted
  * on its state.
  */
-export function takeSalvage(site: SiteDef, h: HideoutState, now: number): number {
+export function takeSalvage(
+  site: SiteDef,
+  h: HideoutState,
+  now: number,
+  most = site.salvage?.loadCu ?? 0,
+): number {
   const s = site.salvage;
   if (!s) return 0;
   const left = salvageLeft(site, h, now);
-  const n = Math.min(s.loadCu, left);
+  const n = Math.min(most, left);
   if (n <= 0) return 0;
   const season = salvageSeason(now);
   const taken = h.salvage && h.salvage.season === season ? h.salvage.taken : 0;

@@ -427,6 +427,32 @@ describe('the work session (plan 09 §6.3)', () => {
     expect(q).toMatchObject({ pieces: 2, needs: { 'good.lumber': 8 }, have: { 'good.lumber': 1 } });
   });
 
+  it('charges the Builder 15% of the whole session, rounded up, and no more than the queue showed', () => {
+    const opts = { crewTier: 1, gameSeconds: MAY, materialMul: 0.85 };
+    const queued = () => {
+      const g = new BuildGrid();
+      for (let c = 0; c < 5; c++) placePiece(g, flat, P('foundation', c, 0));
+      return g;
+    };
+    // Five foundations list at 20 lumber; the Builder pays 17.
+    expect(queueSummary(queued(), [[lumber(17)]], opts).needs).toEqual({ 'good.lumber': 17 });
+    const stock = [lumber(17)];
+    const r = runWorkSession(queued(), flat, [stock], opts);
+    expect(r.built).toHaveLength(5);
+    expect(r.used).toEqual({ 'good.lumber': 17 });
+    expect(stock).toEqual([]);
+    // Sixteen builds four, for fourteen.
+    const short = runWorkSession(queued(), flat, [[lumber(16)]], opts);
+    expect(short.built).toHaveLength(4);
+    expect(short.used).toEqual({ 'good.lumber': 14 });
+    // Without the perk nothing changes.
+    expect(
+      runWorkSession(queued(), flat, [[lumber(20)]], { crewTier: 1, gameSeconds: MAY }).used,
+    ).toEqual({
+      'good.lumber': 20,
+    });
+  });
+
   it('goes faster with a crew and slower in late autumn', () => {
     expect(buildSeconds(10, { crewTier: 3, gameSeconds: MAY })).toBe(5 * 3600);
     expect(seasonFactor(MAY)).toBe(1);

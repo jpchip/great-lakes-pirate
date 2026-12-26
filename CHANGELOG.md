@@ -10,6 +10,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Background perks do what they say:** the Lumberjack's Builder perk now takes 15% off a hideout work session's materials (rounded up per good) and cuts the work time a fifth, and Strong back lifts one more CU of salvage into the rowboat with each load. The Poacher's Woodcraft slows warmth loss by a quarter, and the Boot lockpick makes your footsteps carry a quarter less far.
 - **Ice road from every dock:** with Bayfield frozen in and the ice road marked, any pier now offers the way down onto the ice and out to the road, not only the city dock's end, so you needn't step into the water to reach it. Stepping off a dock into a frozen-in harbor now puts you out on the ice instead of drowning you. The ladder back up from the road lands you on the dock your ship lies at, so you can walk back aboard.
 
 ### Changed

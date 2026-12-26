@@ -213,6 +213,11 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
                 </span>
               ))}
             </span>
+            {s.queue.perk && (
+              <span class="port-dim" data-testid="build-perk">
+                {s.queue.perk}
+              </span>
+            )}
             {s.message && <span class="port-dim">{s.message}</span>}
           </>
         )}

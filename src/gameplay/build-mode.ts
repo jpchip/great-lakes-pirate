@@ -30,7 +30,14 @@ import {
   structure,
 } from '../sim/hideouts/structures';
 import { canPlace, dependentsOf, REFUSAL_TEXT } from '../sim/hideouts/validity';
-import { materialsOnHand, queueSummary, runWorkSession } from '../sim/hideouts/work';
+import {
+  discounted,
+  listWorth,
+  materialsOnHand,
+  queueSummary,
+  runWorkSession,
+  type WorkOptions,
+} from '../sim/hideouts/work';
 import { addToHold, holdUsed, type Hold } from '../sim/economy/hold';
 import type { StructureCategory, StructureDef } from '../../data/schemas/structures';
 import type { BuildActions, BuildPanelSnapshot } from '../ui/build/model';
@@ -72,6 +79,8 @@ export interface BuildModeDeps {
   crewTier(): number;
   /** The grade's say in the work time (plan 05 §28.2); absent, 1. */
   crewMul?(): number;
+  /** The Builder's perk: the share of the list price a work session charges, and of its time. */
+  builder?(): { materialMul: number; timeMul: number };
   goodName(id: string): string;
   /** Why build mode can't open now (pursued, a screen open), or undefined. */
   blocked(): string | undefined;
@@ -310,7 +319,11 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     const bad = ghosts.find((g) => !g.ok);
     const okCount = ghosts.filter((g) => g.ok).length;
     if (okCount === 0) return { text: bad?.reason ?? "Can't go here", ok: false };
-    const cost = costOf(ghosts.filter((g) => g.ok).map((g) => g.piece));
+    const list = costOf(ghosts.filter((g) => g.ok).map((g) => g.piece));
+    // A Builder pays for the queue as a whole, so a piece costs what it adds to the total.
+    const mul = deps.builder?.().materialMul ?? 1;
+    const queued = costOf(grid?.planned().map((p) => p.piece) ?? []);
+    const cost = discountedAdd(queued, list, mul);
     const n = okCount > 1 ? `${okCount} × ` : '';
     const skip = bad ? ` (${ghosts.length - okCount} can't: ${bad.reason})` : '';
     return {
@@ -441,17 +454,35 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     ctx.weather.tick(clock.gameSeconds, at, ctx.sea);
   };
 
+  const discountedAdd = (queued: Goods, more: Goods, mul: number): Goods => {
+    if (mul >= 1) return more;
+    const before = discounted(queued, mul);
+    const after = discounted(addGoods({ ...queued }, more), mul);
+    const out: Goods = {};
+    for (const [g, n] of Object.entries(after)) {
+      const d = n - (before[g] ?? 0);
+      if (d > 0) out[g] = d;
+    }
+    return out;
+  };
+
+  const workOpts = (): WorkOptions => {
+    const perk = deps.builder?.();
+    return {
+      crewTier: deps.crewTier(),
+      crewMul: (deps.crewMul?.() ?? 1) * (perk?.timeMul ?? 1),
+      gameSeconds: ctx.state.environment.clock.gameSeconds,
+      materialMul: perk?.materialMul ?? 1,
+    };
+  };
+
   const build = (): void => {
     if (!site || !grid) return;
     const a = allow();
     if (a && !a.build) return;
     const before = grid.planned().length;
     if (before === 0) return;
-    const r = runWorkSession(grid, site.build, sources(), {
-      crewTier: deps.crewTier(),
-      crewMul: deps.crewMul?.() ?? 1,
-      gameSeconds: ctx.state.environment.clock.gameSeconds,
-    });
+    const r = runWorkSession(grid, site.build, sources(), workOpts());
     if (r.built.length === 0) {
       message = 'Nothing can be built yet: short of materials, or nothing to stand on';
       deps.sounds?.refused();
@@ -490,11 +521,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     queueRev = rev;
     const empty = { pieces: 0, needs: [], time: '', buildable: 0 };
     if (!site || !grid) return (queueCache = empty);
-    const opts = {
-      crewTier: deps.crewTier(),
-      crewMul: deps.crewMul?.() ?? 1,
-      gameSeconds: ctx.state.environment.clock.gameSeconds,
-    };
+    const opts = workOpts();
     const q = queueSummary(grid, sources(), opts);
     // What a session would build now, tried on copies.
     const trial = runWorkSession(grid.clone(), site.build, sources().map(cloneHold), opts);
@@ -508,6 +535,11 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       })),
       time: hoursText(q.seconds),
       buildable: trial.built.length,
+      ...((deps.builder?.().materialMul ?? 1) < 1
+        ? {
+            perk: `Builder: ${Math.round((1 - (deps.builder?.().materialMul ?? 1)) * 100)}% off materials`,
+          }
+        : {}),
     });
   };
 
@@ -537,6 +569,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     if (!site || !grid) return undefined;
     const onHand = materialsOnHand(sources());
     const needs = costOf(grid.planned().map((p) => p.piece));
+    const worth = listWorth(onHand, deps.builder?.().materialMul ?? 1);
     const d = def();
     const c = cursorText();
     const a = allow();
@@ -559,7 +592,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
           index,
           material: v.material,
           cost: goodsText(v.cost, deps.goodName),
-          afford: affordable(v.cost, onHand, needs),
+          afford: affordable(v.cost, worth, needs),
           ...(pieceAllowed(a, p.id, index) ? {} : { locked: true }),
         })),
       })),
@@ -1017,7 +1050,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
         // last used on it, else the one the piece in hand was in, else the first affordable.
         const heldMat = (held && findStructure(held.id)?.variants[held.variant]?.material) || '';
         const byMat = d.variants.findIndex((v) => v.material === heldMat);
-        const onHand = materialsOnHand(sources());
+        const onHand = listWorth(materialsOnHand(sources()), deps.builder?.().materialMul ?? 1);
         const needs = costOf(grid?.planned().map((p) => p.piece) ?? []);
         const first = d.variants.findIndex((v) => affordable(v.cost, onHand, needs) > 0);
         variant =

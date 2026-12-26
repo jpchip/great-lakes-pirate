@@ -16,6 +16,7 @@ import {
   freshWarmth,
   heatedAt,
   stepWarmth,
+  warmthRate,
   warmAboard,
   warmthStage,
   coldHealthDrainS,
@@ -178,6 +179,16 @@ describe('warmth', () => {
     expect(windy).toBeLessThan(calm);
     expect(soaked).toBeLessThan(calm / 2);
     expect(feelsLikeC(-12, 20)).toBeLessThan(-20);
+  });
+
+  it('woodcraft slows the chill and the water, not the fire or mild air', () => {
+    const lose = (input: WarmthInput): number => warmthRate(freshWarmth(), input);
+    expect(lose({ ...january, lossMul: 0.75 })).toBeCloseTo(lose(january) * 0.75, 9);
+    const swim = { ...january, swimming: true, waterC: 4 };
+    expect(lose({ ...swim, lossMul: 0.75 })).toBeCloseTo(lose(swim) * 0.75, 9);
+    expect(lose({ ...january, heat: true, lossMul: 0.75 })).toBe(lose({ ...january, heat: true }));
+    const mild = { ...january, airC: 15 };
+    expect(lose({ ...mild, lossMul: 0.75 })).toBe(lose(mild));
   });
 
   it('warns three times before it runs out, and only then costs health', () => {
