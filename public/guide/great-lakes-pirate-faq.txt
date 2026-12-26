@@ -1556,7 +1556,8 @@ DEEP WRECKS need the hard-hat diving suit ($600). You work them from an
 anchored ship in a calm (waves 0.6 m or less). A dive takes 30 minutes to
 dress, then you have 30 minutes of air alone or 90 with a crew to tend the
 line (a crew comes with a bigger ship, so early on it is the 30). Dive
-wrecks yield 3 to 6 CU of cargo and a 45 percent chance of a find. There is a 12 percent chance of snagging the line on each trip.
+wrecks yield 3 to 6 CU of cargo and a 45 percent chance of a find. There is a 12 percent chance of snagging
+the line on each trip.
 
 THE FOUR NAMED WRECKS
 
