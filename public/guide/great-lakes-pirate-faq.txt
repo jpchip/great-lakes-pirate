@@ -74,10 +74,13 @@ There is one save and one captain. Death is permanent and a finished run stays
 finished, so nothing in here assumes you can reload your way out of a bad
 evening.
 
-This guide covers version 0.10.54. The game is still changing quickly, and the
-data files change with it, so if your version is newer, trust the in-game
-journal over any coordinate in here. Every number in the legend and cache
-sections was checked against the files for 0.10.54 on 12/25/2026.
+This guide covers version 0.10.54, plus a few changes that are due in the
+release after it: the Lumberjack and Poacher perks, and the richer deep wrecks
+with their two extra curios. Where a section describes one of those, it says
+so. The game is still changing quickly and the data files change with it, so if
+your version is newer, trust the in-game journal over any coordinate in here.
+Every number in the legend and cache sections was checked against the files on
+12/25/2026.
 
 I don't try to tell you how to win, because there isn't a way to win. There are
 only endings. Where I give advice about how to play, I mark it (OPINION).
@@ -1283,10 +1286,11 @@ HOW TO GET IT
  [S11]  CURIO CHECKLIST
 =============================================================================
 
-Twelve curios. Each is a small permanent bonus while you own it. A hideout
-shelf shows them off, and the lanterns light up at night. Having them all
-gives you The Collector's Cabinet: +5 percent look range, +5 percent chart
-speed, and 15 Fame.
+Fourteen curios. Each is a small permanent bonus while you own it. A hideout
+shelf shows them off, and the lanterns light up at night. Having them all gives
+you The Collector's Cabinet: +5 percent look range, +5 percent chart speed, and
+15 Fame. In 0.10.54 there are twelve curios, and the speaking trumpet and the
+steam gauge arrive in the release after it.
 
    [ ] A smuggler's brass compass     chart work goes a little faster
          WHERE: Stockton Island quarry cache (see [S12])
@@ -1311,19 +1315,24 @@ speed, and 15 Fame.
          WHERE: the Copycat's Hoard (Legend 6)
    [ ] A smuggler's dark lantern      searches turn up a little less
          WHERE: the Dark Light (Legend 3)
-   [ ] A ship's chronometer           chart work goes a little faster
-         WHERE: one of the deep wrecks, by diving suit ([S14])
+   [ ] A ship's chronometer           chart work goes faster (8 percent)
+         WHERE: one of the two seeded deep wrecks, by diving suit ([S14])
+   [ ] A master's speaking trumpet    the crew shortens sail faster
+         WHERE: the other seeded deep wreck, by diving suit ([S14])
+   [ ] A sidewheeler's steam gauge    a small leak costs you less
+         WHERE: the wreck of the Antelope, by diving suit ([S14])
 
 The fur-trade medal and the dark lantern both read "searches turn up a little
 less". What they do is lower, by 5 percent each, the chance that a revenue
 search of your hold finds something. They multiply together, and they stack
 with a hidden compartment.
 
-Six of the twelve come from legends: the watch, the pick, the lens prism, the
+Six of the fourteen come from legends: the watch, the pick, the lens prism, the
 spyglass, the nameboard and the dark lantern. The Townsite Money pays no curio.
-The other six come from a clue (the glass float), from the Stockton and Otter
-caches (the compass and the medal) and from wrecks (the bell, the side lantern
-and the chronometer). The set bonus needs all twelve.
+The other eight come from a clue (the glass float), from the Stockton and Otter
+caches (the compass and the medal) and from wrecks (the bell, the side lantern,
+the chronometer, the speaking trumpet and the steam gauge). The set bonus needs
+all fourteen.
 
 =============================================================================
  [S12]  CACHES
@@ -1512,8 +1521,11 @@ of it by pressing F to cast the grapple.
 Deep wrecks need the hard-hat diving suit ($600) and a calm (waves 0.6 m or
 less). A dive takes 30 minutes to dress, and then you have 30 minutes of air
 alone or 90 with a crew to tend the line. A crew comes with a bigger ship, so
-early on it is the 30. A dive brings up 3 to 6 CU of cargo with a 45 percent
+early on it is the 30. A dive brings up 5 to 8 CU of cargo with a 45 percent
 chance of a find, and each trip has a 12 percent chance of snagging the line.
+The cargo is good enough that working a deep wreck clean repays the suit with
+room to spare. The bigger hauls and the richer cargo described here arrive in
+the release after 0.10.54, which brings up 3 to 6 CU a dive.
 
 THE FOUR NAMED WRECKS
 
@@ -1530,12 +1542,14 @@ THE FOUR NAMED WRECKS
                                                     off the Port Wing Quarry
 
    Cargo: Lucerne 60 iron ore; R.G. Stewart 6 hardware, 4 provisions, 3
-   kerosene; Antelope 40 coal; Ella Dahl 30 brownstone.
+   kerosene; Antelope 12 coal and 16 copper; Ella Dahl 30 brownstone.
 
    The Lucerne is Legend 1, and the Ella Dahl's tin dispatch box is a clue to
    Legend 7. Those two are the wrecks whose papers feed a legend. The R.G.
-   Stewart is the one the data tags with a curio, the ship's bell. The Antelope
-   lies too deep for a grapple and is a diver's job.
+   Stewart is the one tagged with the ship's bell. The Antelope lies too deep
+   for a grapple and is a diver's job. The dock men say she carried a few tons
+   of copper that was never on her manifest, and her find is a sidewheeler's
+   steam gauge.
 
 THE SEEDED WRECKS (new each run)
 
@@ -1561,10 +1575,11 @@ THE SEEDED WRECKS (new each run)
       Deep water north of North Twin Island    47.0940 N  90.5603 W
       Off Madeline's east shore, deep          46.8134 N  90.6348 W
 
-   Shallow seeded wrecks can carry a ship's side lantern. Deep ones can
-   carry the chronometer. Those are the only places the data lists those two
-   curios. If a later version moves a spot, trust the in-game chart over
-   this list.
+   Shallow seeded wrecks can carry a ship's side lantern. Each of the two deep
+   seeded wrecks carries a find of its own, one the ship's chronometer and the
+   other a master's speaking trumpet. Their cargo is copper (18 to 26 CU),
+   whiskey (20 to 28 CU), or 10 to 14 CU of each. If a later version moves a
+   spot, trust the in-game chart over this list.
 
 =============================================================================
  [S15]  LANDMARKS AND ANCHORAGES
@@ -1756,9 +1771,10 @@ Q. Why does the grotto say "nothing but wet rock"?
 A. You are searching in daylight. The sun has to be below the horizon and the
    moon at 30 percent or less, so wait for a night near the new moon.
 
-Q. Can I get all twelve curios in one run?
-A. Yes, but it depends on the seed. The side lantern and the chronometer come
-   from seeded wrecks (and the chronometer needs the $600 diving suit), and the
+Q. Can I get all fourteen curios in one run?
+A. Yes, but it depends on the seed. The side lantern, the chronometer and the
+   speaking trumpet all come from seeded wrecks, and the chronometer and
+   trumpet need the $600 diving suit, as does the Antelope's steam gauge. The
    fur-trade medal needs the Otter cache to be one of the four your seed
    stocks.
 
