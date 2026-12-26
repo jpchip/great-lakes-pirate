@@ -31,6 +31,7 @@ import {
 } from '../sim/hideouts/structures';
 import { canPlace, dependentsOf, REFUSAL_TEXT } from '../sim/hideouts/validity';
 import {
+  discounted,
   listWorth,
   materialsOnHand,
   queueSummary,
@@ -318,7 +319,11 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     const bad = ghosts.find((g) => !g.ok);
     const okCount = ghosts.filter((g) => g.ok).length;
     if (okCount === 0) return { text: bad?.reason ?? "Can't go here", ok: false };
-    const cost = costOf(ghosts.filter((g) => g.ok).map((g) => g.piece));
+    const list = costOf(ghosts.filter((g) => g.ok).map((g) => g.piece));
+    // A Builder pays for the queue as a whole, so a piece costs what it adds to the total.
+    const mul = deps.builder?.().materialMul ?? 1;
+    const queued = costOf(grid?.planned().map((p) => p.piece) ?? []);
+    const cost = discountedAdd(queued, list, mul);
     const n = okCount > 1 ? `${okCount} × ` : '';
     const skip = bad ? ` (${ghosts.length - okCount} can't: ${bad.reason})` : '';
     return {
@@ -449,6 +454,18 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
     ctx.weather.tick(clock.gameSeconds, at, ctx.sea);
   };
 
+  const discountedAdd = (queued: Goods, more: Goods, mul: number): Goods => {
+    if (mul >= 1) return more;
+    const before = discounted(queued, mul);
+    const after = discounted(addGoods({ ...queued }, more), mul);
+    const out: Goods = {};
+    for (const [g, n] of Object.entries(after)) {
+      const d = n - (before[g] ?? 0);
+      if (d > 0) out[g] = d;
+    }
+    return out;
+  };
+
   const workOpts = (): WorkOptions => {
     const perk = deps.builder?.();
     return {
@@ -518,6 +535,11 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       })),
       time: hoursText(q.seconds),
       buildable: trial.built.length,
+      ...((deps.builder?.().materialMul ?? 1) < 1
+        ? {
+            perk: `Builder: ${Math.round((1 - (deps.builder?.().materialMul ?? 1)) * 100)}% off materials`,
+          }
+        : {}),
     });
   };
 
