@@ -1020,6 +1020,53 @@ body[data-mode='chart'] .chart-layer {
   font-weight: 600;
 }
 
+.chart-departure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-help {
+  position: relative;
+  display: inline-block;
+}
+
+.chart-help-button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: help;
+}
+
+.chart-help-tip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 260px;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--signal-red);
+  background: #f2e6c6;
+  color: var(--signal-red);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+}
+
+.chart-help:hover .chart-help-tip,
+.chart-help:focus-within .chart-help-tip {
+  display: block;
+}
+
 .chart-row {
   display: flex;
   flex-wrap: wrap;

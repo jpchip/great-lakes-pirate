@@ -72,8 +72,27 @@ export function ChartHud({
           </div>
         )}
         {c.departureText && (
-          <div class="chart-problem" data-testid="chart-departure">
-            {c.departureText}
+          <div class="chart-problem chart-departure" data-testid="chart-departure">
+            <span>Can't set sail from here.</span>
+            <span class="chart-help">
+              <button
+                type="button"
+                class="chart-help-button"
+                data-testid="chart-departure-help"
+                aria-label="Why can't I set sail from here?"
+                aria-describedby="chart-departure-why"
+              >
+                ?
+              </button>
+              <span
+                id="chart-departure-why"
+                role="tooltip"
+                class="chart-help-tip"
+                data-testid="chart-departure-why"
+              >
+                {c.departureText}
+              </span>
+            </span>
           </div>
         )}
         <div class="chart-row">
