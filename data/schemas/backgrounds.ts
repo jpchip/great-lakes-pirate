@@ -7,6 +7,27 @@ import { idOf } from './common';
  * when a perk starts to do something; the ones for later phases are stored on the
  * captain and wait for their systems.
  */
+/**
+ * What a perk does, as numbers the systems read through `perkEffect` (perks.ts). Every key
+ * is optional; a perk sets the ones it needs.
+ */
+export const perkEffectSchema = z
+  .object({
+    /** The Builder: materials a work session charges, as a share of the list price. */
+    materialMul: z.number().positive().max(1),
+    /** The Builder: the work time of a session, as a share. */
+    buildTimeMul: z.number().positive().max(1),
+    /** The Poacher's woodcraft: the cold's pull on warmth, as a share. */
+    chillLossMul: z.number().positive().max(1),
+    /** The Poacher's boot: how far his footsteps carry, as a share. */
+    footstepMul: z.number().positive().max(1),
+    /** The Lumberjack's strong back: extra CU of salvage a load puts in the rowboat. */
+    rowboatExtraCu: z.number().int().nonnegative(),
+  })
+  .partial()
+  .strict();
+export type PerkEffect = z.infer<typeof perkEffectSchema>;
+
 export const perkSchema = z.object({
   id: idOf('perk'),
   name: z.string().min(1),
@@ -14,6 +35,7 @@ export const perkSchema = z.object({
   text: z.string().min(1),
   /** The phase that wires it (plan 00 §7). */
   phase: z.number().int().min(4),
+  effect: perkEffectSchema.optional(),
 });
 
 export const backgroundSchema = z.object({

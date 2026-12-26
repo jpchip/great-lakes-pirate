@@ -150,6 +150,10 @@ export interface AshoreDeps {
   /** Her hull for the on-foot scene: length, beam, deck height. */
   hull: { lengthM: number; beamM: number; deckM: number };
   terrain(): ZoneTerrain | undefined;
+  /** The captain's perks on foot: the share of the cold's pull on warmth (woodcraft), 1 absent. */
+  warmthLossMul?(): number;
+  /** The captain's perks on foot: the share of a footstep's radius that carries (boot), 1 absent. */
+  footstepMul?(): number;
   harbors(): readonly HarborLayout[];
   /** Every berth in the zone, free or taken. */
   berths(): readonly MooringBerth[];
@@ -1557,6 +1561,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         heat,
         indoors,
         running: !inBoat && c.gait === 'run',
+        lossMul: deps.warmthLossMul?.() ?? 1,
       },
       dt,
     );
@@ -2167,6 +2172,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
         character.position.z = cz;
         character.velocity.x = character.velocity.z = 0;
       }
+      character.footstepMul = deps.footstepMul?.() ?? 1;
       if (deps.sounds || wild) {
         const p = character.position;
         const moved = strideFrom.fresh ? Math.hypot(p.x - strideFrom.x, p.z - strideFrom.z) : 0;
@@ -2183,6 +2189,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
             character.gait,
             surface === 'water' ? 'dirt' : surface,
             carrying,
+            character.footstepMul,
           );
           if (r > 0) deps.sounds?.step(surface, character.gait, r, winterGround(surface));
           strideM = r;

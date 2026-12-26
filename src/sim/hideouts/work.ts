@@ -36,6 +36,25 @@ export function materialsOnHand(sources: readonly Hold[]): Goods {
   return out;
 }
 
+/**
+ * What a session charges for goods at list price when a perk takes a share off the whole
+ * (the Builder's 15%): rounded up per good over the total, so small buys save nothing.
+ */
+export function discounted(goods: Goods, mul: number): Goods {
+  if (mul >= 1) return { ...goods };
+  const out: Goods = {};
+  for (const [g, n] of Object.entries(goods)) out[g] = Math.ceil(n * mul - 1e-9);
+  return out;
+}
+
+/** The list price of work that goods on hand can pay for at this share (the inverse of `discounted`). */
+export function listWorth(onHand: Goods, mul: number): Goods {
+  if (mul >= 1) return { ...onHand };
+  const out: Goods = {};
+  for (const [g, n] of Object.entries(onHand)) out[g] = Math.floor(n / mul + 1e-9);
+  return out;
+}
+
 function hasAll(have: Goods, need: Goods): boolean {
   return Object.entries(need).every(([g, n]) => (have[g] ?? 0) >= n);
 }
@@ -66,6 +85,8 @@ export interface WorkOptions {
   crewMul?: number;
   /** When the work starts, for the season. */
   gameSeconds: number;
+  /** The Builder's perk: the share of the list price a session charges; 1 when absent. */
+  materialMul?: number;
 }
 
 /** Game seconds a set of pieces takes to build. */
@@ -100,7 +121,12 @@ export function queueSummary(
   const onHand = materialsOnHand(sources);
   const have: Goods = {};
   for (const g of Object.keys(needs)) have[g] = onHand[g] ?? 0;
-  return { pieces: planned.length, needs, have, seconds: buildSeconds(hours, opts) };
+  return {
+    pieces: planned.length,
+    needs: discounted(needs, opts.materialMul ?? 1),
+    have,
+    seconds: buildSeconds(hours, opts),
+  };
 }
 
 export interface WorkResult {
@@ -125,7 +151,9 @@ export function runWorkSession(
   sources: Hold[],
   opts: WorkOptions,
 ): WorkResult {
-  const have = materialsOnHand(sources);
+  const mul = opts.materialMul ?? 1;
+  const have = listWorth(materialsOnHand(sources), mul);
+  const listTotal: Goods = {};
   const used: Goods = {};
   const built: number[] = [];
   let hours = 0;
@@ -138,11 +166,17 @@ export function runWorkSession(
       const cost = pieceCost(p.piece);
       if (!hasAll(have, cost)) continue;
       if (!stands(standing, site, p.piece).ok) continue;
-      for (const [g, n] of Object.entries(cost)) {
-        have[g] = (have[g] ?? 0) - n;
-        takeMaterials(sources, g, n);
+      // Charged against the running total, so a session pays what the queue showed.
+      const before = discounted(listTotal, mul);
+      addGoods(listTotal, cost);
+      const after = discounted(listTotal, mul);
+      for (const [g, n] of Object.entries(cost)) have[g] = (have[g] ?? 0) - n;
+      for (const [g, n] of Object.entries(after)) {
+        const pay = n - (before[g] ?? 0);
+        if (pay <= 0) continue;
+        takeMaterials(sources, g, pay);
+        used[g] = (used[g] ?? 0) + pay;
       }
-      addGoods(used, cost);
       grid.setBuilt(p.uid, true);
       standing.add(p.piece, true);
       built.push(p.uid);

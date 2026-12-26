@@ -96,10 +96,10 @@ export const EVENT_NOISE_M: Record<Exclude<NoiseKind, 'footstep' | 'landing'>, n
 export const CARRY_NOISE_M = 7;
 
 /** The footstep radius for a gait on a surface, meters, before the weather. */
-export function footstepRadiusM(gait: Gait, surface: Surface, carrying = false): number {
+export function footstepRadiusM(gait: Gait, surface: Surface, carrying = false, mul = 1): number {
   const base = carrying && gait !== 'idle' && gait !== 'swim' ? CARRY_NOISE_M : GAIT_NOISE_M[gait];
   // Swimming is quiet whatever the bottom.
-  return gait === 'swim' ? base : base * SURFACE_NOISE[surface];
+  return (gait === 'swim' ? base : base * SURFACE_NOISE[surface]) * mul;
 }
 
 /** A hard landing thumps: nothing below 4 m/s, a run's worth by 9 m/s. */
@@ -143,12 +143,12 @@ export class Footsteps {
   private travelled = 0;
 
   /** Distance walked this tick, the gait and the ground: a footstep radius, or 0. */
-  step(distanceM: number, gait: Gait, surface: Surface, carrying = false): number {
+  step(distanceM: number, gait: Gait, surface: Surface, carrying = false, mul = 1): number {
     const stride = STRIDE_M[gait];
     if (!stride || distanceM <= 0) return 0;
     this.travelled += distanceM;
     if (this.travelled < stride) return 0;
     this.travelled %= stride;
-    return footstepRadiusM(gait, surface, carrying);
+    return footstepRadiusM(gait, surface, carrying, mul);
   }
 }

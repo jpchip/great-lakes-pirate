@@ -143,6 +143,10 @@ describe('lines of sight and hearing', () => {
     expect(footstepRadiusM('run', 'wood')).toBeGreaterThan(15);
     expect(footstepRadiusM('sneak', 'grass')).toBeLessThan(1);
     expect(footstepRadiusM('sneak', 'stone', true)).toBe(7);
+    // The Poacher's boot: a quarter less carries.
+    expect(footstepRadiusM('run', 'dirt', false, 0.75)).toBeCloseTo(
+      footstepRadiusM('run', 'dirt') * 0.75,
+    );
     const steps = new Footsteps();
     let made = 0;
     for (let k = 0; k < 100; k++) if (steps.step(0.1, 'walk', 'dirt') > 0) made++;

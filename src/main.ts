@@ -238,6 +238,7 @@ import {
   allPortraits,
   backgroundDef,
   hasPerk,
+  perkEffect,
   type BackgroundKey,
 } from './sim/character/backgrounds';
 import { createNewRun, startingPort, type IntroView } from './sim/character/new-run';
@@ -4605,6 +4606,7 @@ async function boot(): Promise<void> {
   let contextBeforeSled: InputContext = 'onFoot';
   const life = attachHideoutLife({
     ctx,
+    rowboatExtraCu: () => perkEffect(state.player.captain, 'rowboatExtraCu') ?? 0,
     law,
     hideouts,
     zone: () =>
@@ -4920,6 +4922,8 @@ async function boot(): Promise<void> {
   if (scene) scene.funkGulls.source = () => oddities.gulls();
   const ashore = attachAshore({
     ctx,
+    warmthLossMul: () => perkEffect(state.player.captain, 'chillLossMul') ?? 1,
+    footstepMul: () => perkEffect(state.player.captain, 'footstepMul') ?? 1,
     caves,
     oddities,
     legends,
@@ -5624,6 +5628,10 @@ async function boot(): Promise<void> {
       const e = crewEffect(state.player.crew, tier);
       return e.crewed ? e.workTimeMul : 1;
     },
+    builder: () => ({
+      materialMul: perkEffect(state.player.captain, 'materialMul') ?? 1,
+      timeMul: perkEffect(state.player.captain, 'buildTimeMul') ?? 1,
+    }),
     goodName: (good) => economy.defs.goods.get(good)?.name ?? good,
     blocked: () => {
       if (ashore.pursued || run.inDanger) return 'Not with the law on your tail';
