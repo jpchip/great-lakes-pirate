@@ -194,9 +194,10 @@ them. Background-specific advice is in [S04].
    clue in the game.
 
 7. Make your first week dull on purpose. (OPINION: a few honest runs get you
-   a barometer and a hand to hire. A green hand signs for $2, a seasoned one
-   for $7, a veteran for $17, and each gets better with days at sea. Nothing
-   about the first week gets more exciting by hurrying it.)
+   a barometer and a heavy anchor. Crew comes much later: you will not be
+   hiring hands until you have a bigger ship, so the small schooner is a
+   one-captain show for a good while. Nothing about the first week gets more
+   exciting by hurrying it.)
 
 8. Know where your hideout is. It is an abandoned site on an island or on
    the mainland, not a port. You get there by anchoring offshore and going
@@ -1554,8 +1555,8 @@ anchored ship within 35 meters: F casts the grapple.
 DEEP WRECKS need the hard-hat diving suit ($600). You work them from an
 anchored ship in a calm (waves 0.6 m or less). A dive takes 30 minutes to
 dress, then you have 30 minutes of air alone or 90 with a crew to tend the
-line. Dive wrecks yield 3 to 6 CU of cargo and a 45 percent chance of a
-find. There is a 12 percent chance of snagging the line on each trip.
+line (a crew comes with a bigger ship, so early on it is the 30). Dive
+wrecks yield 3 to 6 CU of cargo and a 45 percent chance of a find. There is a 12 percent chance of snagging the line on each trip.
 
 THE FOUR NAMED WRECKS
 
@@ -1678,7 +1679,8 @@ You have four things to do and one to avoid.
    3. WORK a warehouse. You must be at the port (the ship frozen in at its
       dock, or on foot across the ice road). Ten honest shifts is the
       A winter's hand ambition in [S17].
-   4. KEEP YOUR CREW on a retainer. A seasoned or veteran crew can be kept
+   4. KEEP YOUR CREW on a retainer, once you have one (that is a bigger-ship
+      matter, well into a run). A seasoned or veteran crew can be kept
       for a quarter of their wages, paid up front, when the harbor freezes
       in. Green hands cannot be kept.
 
