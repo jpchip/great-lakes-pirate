@@ -38,7 +38,7 @@
       },
       "tripMinutes": 15,
       "chance": 0.7,
-      "haulCu": [3, 6],
+      "haulCu": [5, 8],
       "haulShare": [0.05, 0.1],
       "haulMaxCu": 18,
       "findChance": 0.45,
@@ -135,11 +135,16 @@
       "cargo": [
         {
           "good": "good.coal",
-          "qty": 40
+          "qty": 12
+        },
+        {
+          "good": "good.copper",
+          "qty": 16
         }
       ],
-      "lore": "The schooner-barge Antelope, an old sidewheeler cut down to a tow, sprang a leak under the tug's line and went down north of Michigan Island in 1897 with her coal. She lies far deeper than any grapple reaches: a diver's work.",
-      "confidence": "verify"
+      "lore": "The schooner-barge Antelope, an old sidewheeler cut down to a tow, sprang a leak under the tug's line and went down north of Michigan Island in 1897 with her coal and, the dock men say, a few tons of copper nobody put on the manifest. She lies far deeper than any grapple reaches: a diver's work.",
+      "confidence": "verify",
+      "curio": "curio.steam_gauge"
     },
     {
       "id": "wreck.ella_dahl",
@@ -338,35 +343,27 @@
         [
           {
             "good": "good.copper",
-            "qty": [10, 18]
-          },
-          {
-            "good": "good.hardware",
-            "qty": [4, 8]
+            "qty": [18, 26]
           }
         ],
         [
           {
             "good": "good.whiskey",
-            "qty": [8, 14]
-          },
-          {
-            "good": "good.dry_goods",
-            "qty": [4, 8]
+            "qty": [20, 28]
           }
         ],
         [
           {
-            "good": "good.iron_ore",
-            "qty": [20, 30]
+            "good": "good.copper",
+            "qty": [10, 14]
           },
           {
-            "good": "good.hardware",
-            "qty": [4, 8]
+            "good": "good.whiskey",
+            "qty": [10, 14]
           }
         ]
       ],
-      "curios": ["curio.chronometer"]
+      "curios": ["curio.chronometer", "curio.speaking_trumpet"]
     }
   }
 }

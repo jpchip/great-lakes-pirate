@@ -116,6 +116,17 @@ const CURIOS: Record<string, Builder> = {
     frustum(0.06, 0.06, 0.004, 14, 0, 0.132, 0, 0xeee6cc),
     box(0.2, 0.18, 0.015, 0, 0.12, 0.105, 0x5a3a24),
   ],
+  // Deep wrecks again: a master's speaking trumpet, and the Antelope's steam gauge.
+  'curio.speaking_trumpet': () => [
+    frustum(0.015, 0.07, 0.3, 10, 0, 0, 0, BRASS),
+    frustum(0.02, 0.02, 0.04, 8, 0, 0.3, 0, IRON),
+  ],
+  'curio.steam_gauge': () => [
+    frustum(0.07, 0.07, 0.04, 14, 0, 0, 0, BRASS),
+    frustum(0.058, 0.058, 0.004, 14, 0, 0.04, 0, 0xeee6cc),
+    box(0.004, 0.003, 0.05, 0, 0.045, 0.02, IRON),
+    frustum(0.015, 0.015, 0.05, 8, 0, -0.05, 0, BRASS),
+  ],
 };
 
 /** A curio not in the list: a small wrapped bundle. */
