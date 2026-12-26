@@ -5,6 +5,7 @@ import {
   portraitsFileSchema,
   type BackgroundDef,
   type PerkDef,
+  type PerkEffect,
   type PortraitDef,
 } from '../../../data/schemas/backgrounds';
 import type { Captain } from '../world-state';
@@ -70,4 +71,16 @@ export function perksOf(captain: Pick<Captain, 'background'>): readonly PerkDef[
 /** True when the captain's background has this perk (`perk.quick_hands`). */
 export function hasPerk(captain: Pick<Captain, 'background'>, perkId: string): boolean {
   return perksOf(captain).some((p) => p.id === perkId);
+}
+
+/** A number a perk sets (`materialMul`, `footstepMul`…), or undefined when the captain has none. */
+export function perkEffect<K extends keyof PerkEffect>(
+  captain: Pick<Captain, 'background'>,
+  key: K,
+): PerkEffect[K] | undefined {
+  for (const p of perksOf(captain)) {
+    const v = p.effect?.[key];
+    if (v !== undefined) return v;
+  }
+  return undefined;
 }

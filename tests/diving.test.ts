@@ -10,6 +10,7 @@ import {
   oldWrecks,
   progressOf,
   SALVAGE_RULES,
+  soundShare,
 } from '../src/sim/salvage';
 import { hasDivingSuit, upgradeDef } from '../src/sim/shipyard/fit';
 import { defaultShipState, installUpgrade, soldAt } from '../src/sim/shipyard/shipyard';
@@ -80,9 +81,30 @@ describe('deep wrecks', () => {
     expect(deep.map((w) => w.id)).toEqual(['wreck.antelope', 'wreck.deep_1', 'wreck.deep_2']);
     // Richer than the shallow ones, and one carries the chronometer.
     expect(deep.some((w) => w.curio === 'curio.chronometer')).toBe(true);
+    // Every deep wreck has a find of her own, all different.
+    const curios = deep.map((w) => w.curio);
+    expect(curios.every((c) => !!c)).toBe(true);
+    expect(new Set(curios).size).toBe(curios.length);
     expect(beyondGrapple(R, true, 5)).toBe(true);
     expect(beyondGrapple(R, false, R.maxDepthM + 1)).toBe(true);
     expect(beyondGrapple(R, false, R.maxDepthM - 1)).toBe(false);
+  });
+
+  it('hold enough sound cargo that working one clean repays the suit with room to spare', () => {
+    const suit = upgradeDef(SUIT)?.priceCents ?? 0;
+    const price = (good: string) => gameEconomy().goods.get(good)?.basePriceCents ?? 0;
+    const worth = (cargo: readonly { good: string; qty: number }[], ageDays: number) =>
+      cargo.reduce((n, l) => n + l.qty * price(l.good) * soundShare(l.good, ageDays), 0);
+    const old = 32 * 365;
+    for (const c of salvageFile.seeded.deep.cargoes)
+      expect(
+        worth(
+          c.map((l) => ({ good: l.good, qty: l.qty[0] as number })),
+          old,
+        ),
+      ).toBeGreaterThan(suit * 1.25);
+    const antelope = salvageFile.historical.find((w) => w.id === 'wreck.antelope');
+    expect(worth(antelope?.cargo ?? [], 3 * 365)).toBeGreaterThan(suit * 1.25);
   });
 
   it('refuses a dive too deep, picked clean, in a sea, or with a full hold', () => {

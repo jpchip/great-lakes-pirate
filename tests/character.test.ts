@@ -10,6 +10,7 @@ import {
   allPortraits,
   backgroundDef,
   hasPerk,
+  perkEffect,
 } from '../src/sim/character/backgrounds';
 import {
   createFirstWeek,
@@ -215,6 +216,16 @@ describe('the starting piers', () => {
 
 describe('perks', () => {
   const t1 = createSchooner(0, 0, 0).sailing.cls;
+
+  it('reads the numbers behind the Lumberjack’s and Poacher’s perks', () => {
+    const lumberjack = { background: 'lumberjack' } as never;
+    const poacher = { background: 'poacher' } as never;
+    expect(perkEffect(lumberjack, 'materialMul')).toBe(0.85);
+    expect(perkEffect(lumberjack, 'rowboatExtraCu')).toBe(1);
+    expect(perkEffect(poacher, 'chillLossMul')).toBe(0.75);
+    expect(perkEffect(poacher, 'footstepMul')).toBe(0.75);
+    expect(perkEffect(lumberjack, 'footstepMul')).toBeUndefined();
+  });
 
   it('gives the Deckhand quicker sail changes and a wider, faster trim', () => {
     const deck = withSailingPerks(t1, { background: 'deckhand' });

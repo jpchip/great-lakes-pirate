@@ -49,6 +49,8 @@ export interface BuildPanelSnapshot {
     time: string;
     /** How many of the ghosts the materials on hand would build now. */
     buildable: number;
+    /** The captain's building perk, noted by the queue's materials ("Builder: 15% off materials"). */
+    perk?: string;
   };
   /** Materials on hand: the hideout's storage, and the hold if she's moored here. */
   onHand: { name: string; qty: number }[];

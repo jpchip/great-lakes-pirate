@@ -135,6 +135,8 @@ export interface CharacterState {
   gait: Gait;
   /** What's underfoot (plan 08 §3.2): a prop's surface or the terrain's; `water` swimming. */
   surface: Surface | 'water';
+  /** The Poacher's boot (`perk.boot_lockpick`): the share of a footstep's radius that carries; 1 when absent. */
+  footstepMul?: number;
   /**
    * How fast you were falling when you landed this tick, m/s, and whether into water
    * (fall damage, plan 11 §3.2); 0 on every other tick.

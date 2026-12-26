@@ -61,13 +61,15 @@
         "id": "perk.strong_back",
         "name": "Strong back",
         "text": "Carries crates faster on foot, and one more CU in the rowboat.",
-        "phase": 7
+        "phase": 7,
+        "effect": { "rowboatExtraCu": 1 }
       },
       {
         "id": "perk.builder",
         "name": "Builder",
         "text": "Building materials cost 15% less and go up faster.",
-        "phase": 8
+        "phase": 8,
+        "effect": { "materialMul": 0.85, "buildTimeMul": 0.8 }
       }
     ]
   },
@@ -133,13 +135,15 @@
         "id": "perk.woodcraft",
         "name": "Woodcraft",
         "text": "Tracking, better trap yields, faster carcass carrying and slower warmth loss.",
-        "phase": 7
+        "phase": 7,
+        "effect": { "chillLossMul": 0.75 }
       },
       {
         "id": "perk.boot_lockpick",
         "name": "Boot lockpick",
         "text": "A lockpick hidden in your boot, and quieter on foot.",
-        "phase": 5
+        "phase": 5,
+        "effect": { "footstepMul": 0.75 }
       }
     ]
   }

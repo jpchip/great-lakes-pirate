@@ -442,7 +442,7 @@ export function createStealth(
     const surface = inputs.surface ?? (pl.surface === 'water' ? 'dirt' : (pl.surface ?? 'dirt'));
     if (prevPlayer) {
       const moved = Math.hypot(p.x - prevPlayer.x, p.z - prevPlayer.z);
-      const r = footsteps.step(moved, pl.gait, surface, inputs.carrying);
+      const r = footsteps.step(moved, pl.gait, surface, inputs.carrying, pl.footstepMul ?? 1);
       if (r > 0) raise({ kind: 'footstep', x: p.x, y: p.y, z: p.z, radiusM: r, source: 'player' });
       if (pl.grounded && !prevPlayer.grounded) {
         const land = landingRadiusM(-prevPlayer.vy, surface);

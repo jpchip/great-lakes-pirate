@@ -78,6 +78,8 @@ export interface HideoutLifeDeps {
   iceOutAt?(hideoutId: string): number | undefined;
   /** Why sleeping is refused now (the law on your tail), or undefined. */
   blocked(): string | undefined;
+  /** The Lumberjack's strong back: extra CU of salvage a load puts in the rowboat. */
+  rowboatExtraCu?(): number;
   /** The ship's hold and its capacity, for a load put in the rowboat. */
   hold(): { cargo: Hold; capacity: number };
   showSleep(view: SleepView | undefined): void;
@@ -406,16 +408,24 @@ export function attachHideoutLife(deps: HideoutLifeDeps): HideoutLife {
       );
       return;
     }
-    addToHold(cargo, { good: load.good, qty: load.qty });
+    // A strong back lifts one more into the boat, if the pile and the hold have it.
+    const h = states()[load.hideout];
+    const site = siteOf(load.hideout);
+    const extra =
+      via === 'boat' && h && site
+        ? takeSalvage(site, h, now(), Math.min(deps.rowboatExtraCu?.() ?? 0, free - load.qty))
+        : 0;
+    const qty = load.qty + extra;
+    addToHold(cargo, { good: load.good, qty });
     ctx.events.emit('SalvageTaken', {
       hideout: load.hideout,
       good: load.good,
-      qty: load.qty,
+      qty,
       to: 'hold',
     });
     deps.notice(
       via === 'boat'
-        ? `You lay the ${load.name} in the boat; it goes into the hold.`
+        ? `You lay the ${load.name} in the boat${extra > 0 ? `, and your strong back finds room for ${extra} CU more` : ''}; it goes into the hold.`
         : `You carry the ${load.name} up the gangway and stow it in the hold.`,
     );
     load = undefined;
