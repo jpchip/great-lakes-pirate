@@ -5,7 +5,7 @@
 =============================================================================
 
    Game:         Great Lakes Pirate (browser, PC)
-   Version:      0.10.54 (Beta, Phase 9 build)
+   Version:      0.10.57 (Beta, Phase 9 build)
    Author:       lakehand
    Guide ver.:   1.0
    Last update:  12/25/2026
@@ -74,13 +74,10 @@ There is one save and one captain. Death is permanent and a finished run stays
 finished, so nothing in here assumes you can reload your way out of a bad
 evening.
 
-This guide covers version 0.10.54, plus a few changes that are due in the
-release after it: the Lumberjack and Poacher perks, and the richer deep wrecks
-with their two extra curios. Where a section describes one of those, it says
-so. The game is still changing quickly and the data files change with it, so if
-your version is newer, trust the in-game journal over any coordinate in here.
-Every number in the legend and cache sections was checked against the files on
-12/25/2026.
+This guide covers version 0.10.57. The game is still changing quickly and the
+data files change with it, so if your version is newer, trust the in-game
+journal over any coordinate in here. Every number in the legend and cache
+sections was checked against the files on 12/26/2026.
 
 I don't try to tell you how to win, because there isn't a way to win. There are
 only endings. Where I give advice about how to play, I mark it (OPINION).
@@ -217,10 +214,7 @@ applies to all of them. Advice that depends on who you are starts in [S04].
 =============================================================================
 
 There are six backgrounds. Each one sets your starting money, your cargo, the
-dock you start at and the hideout you begin with, and each has two perks. The
-perks below are described the way they behave from the release after 0.10.54.
-In 0.10.54 itself, Builder and Boot lockpick do nothing, Strong back only helps
-with carrying crates, and Woodcraft has no effect on the cold.
+dock you start at and the hideout you begin with, and each has two perks.
 
 "Harder start" is the game's own tag. It means the start port is busier and
 better policed than the others.
@@ -1289,8 +1283,7 @@ HOW TO GET IT
 Fourteen curios. Each is a small permanent bonus while you own it. A hideout
 shelf shows them off, and the lanterns light up at night. Having them all gives
 you The Collector's Cabinet: +5 percent look range, +5 percent chart speed, and
-15 Fame. In 0.10.54 there are twelve curios, and the speaking trumpet and the
-steam gauge arrive in the release after it.
+15 Fame.
 
    [ ] A smuggler's brass compass     chart work goes a little faster
          WHERE: Stockton Island quarry cache (see [S12])
@@ -1524,8 +1517,7 @@ alone or 90 with a crew to tend the line. A crew comes with a bigger ship, so
 early on it is the 30. A dive brings up 5 to 8 CU of cargo with a 45 percent
 chance of a find, and each trip has a 12 percent chance of snagging the line.
 The cargo is good enough that working a deep wreck clean repays the suit with
-room to spare. The bigger hauls and the richer cargo described here arrive in
-the release after 0.10.54, which brings up 3 to 6 CU a dive.
+room to spare.
 
 THE FOUR NAMED WRECKS
 
@@ -1659,10 +1651,10 @@ You have four things you can do with the winter.
 THE ICE ROAD
 
    When Bayfield freezes in and the ice road is marked, you can walk it between
-   Bayfield and La Pointe. In 0.10.54 any pier at Bayfield offers the way down
-   onto the ice, not just the end of the city dock, and the ladder back up
-   lands you on the dock your ship lies at. Walking the road once earns the
-   Over the ice road ambition.
+   Bayfield and La Pointe. Any pier at Bayfield offers the way down onto the
+   ice, not just the end of the city dock, and the ladder back up lands you on
+   the dock your ship lies at. Walking the road once earns the Over the ice
+   road ambition.
 
 WARMTH
 
@@ -1794,10 +1786,8 @@ Q. Is Old Grigg a bug?
 A. No. See [S13].
 
 Q. Do the Builder and Boot lockpick perks do anything?
-A. From the release after 0.10.54, yes. Builder cuts material costs to 85
-   percent and work time to 80 percent, and Boot lockpick makes your footsteps
-   carry 25 percent less far. In 0.10.54 they are only listed on the character
-   screen.
+A. Yes. Builder cuts material costs to 85 percent and work time to 80 percent,
+   and Boot lockpick makes your footsteps carry 25 percent less far.
 
 Q. Can I trust the cash numbers?
 A. The ranges come straight from the data files. Your own figure is a draw
@@ -1830,7 +1820,7 @@ Thanks to:
 
 Version history:
 
-   1.0  12/25/2026   First full guide, for game version 0.10.54.
+   1.0  12/26/2026   First full guide, for game version 0.10.57.
 
 =============================================================================
                                   END OF FILE
