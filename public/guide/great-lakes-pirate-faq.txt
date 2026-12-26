@@ -1,0 +1,1838 @@
+=============================================================================
+                         G R E A T   L A K E S   P I R A T E
+                    A Western Lake Superior Captain's Handbook
+                     (the unofficial FAQ / Walkthrough / Map Guide)
+=============================================================================
+
+   Game:         Great Lakes Pirate (browser, PC)
+   Version:      0.10.54 (Beta, Phase 9 build)
+   Author:       lakehand
+   Guide ver.:   1.0
+   Last update:  12/25/2026
+   Format:       plain text, 79 columns, ASCII only
+
+   Search this file for the section codes in brackets, like [S10].
+
+-----------------------------------------------------------------------------
+ SPOILER WARNING
+-----------------------------------------------------------------------------
+
+This guide gives away where the treasure is. All of it. There is no
+"hints only" mode. If you would rather stumble on the Hermit Island payroll
+on your own, read [S01] to [S05] for controls and getting started, then close
+the file and go sailing. The game is built around not knowing, and I mean
+that as a compliment.
+
+I also didn't learn all of this by sailing around with a spade. Great Lakes
+Pirate is open source, and the treasure lists, cash ranges, clue texts and cave
+layouts sit in plain JSON files in the repo. I read those, then read the source
+to see how they are used. That is why the cash figures below are ranges
+straight from the files, and why I can tell you that a map takes three clues.
+Where something is my opinion, I say so.
+
+-----------------------------------------------------------------------------
+ TABLE OF CONTENTS
+-----------------------------------------------------------------------------
+
+   [S01]  About this guide, and the version it covers
+   [S02]  Controls
+   [S03]  The first week, whoever you are
+   [S04]  Starting backgrounds
+            [S04a] Deckhand
+            [S04b] Fisherman
+            [S04c] Lumberjack / Teamster
+            [S04d] Saloon Keeper
+            [S04e] Ex-Navy
+            [S04f] Poacher / Trapper
+   [S05]  Sailing, weather and the chart
+   [S06]  Ports, trade and contracts
+   [S07]  Ships and upgrades
+   [S08]  The law, boarding, and wrecking
+   [S09]  Maps
+   [S10]  The Legends (the big treasures)
+   [S11]  Curio checklist
+   [S12]  Caches
+   [S13]  Caves, Old Grigg and other oddities
+   [S14]  Wrecks and diving
+   [S15]  Landmarks and anchorages
+   [S16]  Winter
+   [S17]  Ambitions and endings
+   [S18]  Frequently asked questions
+   [S19]  Credits and legal
+
+=============================================================================
+ [S01]  ABOUT THIS GUIDE
+=============================================================================
+
+Great Lakes Pirate is a one-captain sandbox set on western Lake Superior in the
+spring of 1900. You start with a small schooner and not much money. You can
+haul fish and grain honestly, or you can wait for dark and haul other people's
+fish and grain, and most captains end up doing both. The game doesn't mind
+either way.
+
+There is one save and one captain. Death is permanent and a finished run stays
+finished, so nothing in here assumes you can reload your way out of a bad
+evening.
+
+This guide covers version 0.10.54, plus a few changes that are due in the
+release after it: the Lumberjack and Poacher perks, and the richer deep wrecks
+with their two extra curios. Where a section describes one of those, it says
+so. The game is still changing quickly and the data files change with it, so if
+your version is newer, trust the in-game journal over any coordinate in here.
+Every number in the legend and cache sections was checked against the files on
+12/25/2026.
+
+I don't try to tell you how to win, because there isn't a way to win. There are
+only endings. Where I give advice about how to play, I mark it (OPINION).
+Everything else is a fact you can check.
+
+Coordinates are latitude north and longitude west, taken straight from the
+game's data. A degree of latitude is about 60 nautical miles, and at 47 north a
+degree of longitude is about 41. The maps in [S09] are drawn from the game's
+own coastline file, so the shapes are right, but they are coarse. One character
+on the Apostles overview map is roughly 0.4 nautical miles wide, and since
+characters are about twice as tall as they are wide, it is roughly twice that
+from top to bottom.
+
+=============================================================================
+ [S02]  CONTROLS
+=============================================================================
+
+Keyboard and mouse, or a controller. The lists below are the keyboard
+defaults from the README for this version. The game also has a settings menu
+(Esc) where you can look up what your pad does.
+
+--- Under sail ---------------------------------------------------------------
+
+   A / D              steer
+   W / S              raise / lower sail
+   Q / E              trim (when manual trim is on in settings)
+   X                  anchor
+   F                  dock or cast off. Also comes alongside the smuggler.
+   L                  light or douse the lantern
+   P                  the port screen, while docked
+   J                  journal and ledger
+   K                  a patch kit or a mend kit
+   R                  sweeps (oars)
+   H                  hail
+   Z                  lie at anchor
+   G                  go ashore (from a berth), or into the boat at anchor
+   Tab                aim. 1 = swivel, 2 = broadside, 3 = rifle.
+                      C = the shot. Left mouse fires.
+   M                  the chart. At the edge fog of a zone: sail on.
+                      Anywhere else: just a look.
+   mouse drag         orbit the camera
+   wheel              zoom
+   right mouse        spyglass
+   Esc                settings
+
+--- On foot ------------------------------------------------------------------
+
+   W A S D            walk
+   Shift              sprint
+   C                  crouch
+   Space              hop
+   Q / E              lean
+   F                  use. Hold it to dig, to haul yourself out of ice
+                      water, to search.
+   1 - 9              your tools (cosh, lockpicks, spade and so on)
+   B                  build mode, at a hideout
+   M                  a look at the chart
+   J                  the journal. Its Messages page keeps every notice.
+
+The thing that catches people: F does almost everything. It docks the ship,
+digs the hole, reads the carving and picks the lock. When a prompt appears,
+it is F.
+
+--- Handy URL switches (for the curious and the cautious) ---------------------
+
+   ?play                      skip the menu
+   ?newrun=<background>       deckhand, fisherman, lumberjack, saloon_keeper,
+                              ex_navy, poacher
+   ?harbor=bayfield           start in a harbor (also ashland, washburn,
+                              la_pointe, stockton, duluth, superior,
+                              two_harbors, duluth_canal, superior_entry)
+   ?ashore=<island>           land you on a walkable island
+   ?date=1901-02-10           jump to a date (for winter)
+   ?timewarp=<n>              speed up the clock, up to 120x
+
+These exist for testing. I list them because they make it much quicker to
+stand where a guide says to stand. Using them does not break anything, but
+the satisfaction of finding a spot yourself is not the same thing.
+
+=============================================================================
+ [S03]  THE FIRST WEEK, WHOEVER YOU ARE
+=============================================================================
+
+Every background starts you in the small schooner, with a little money, a few
+units of cargo, and a hideout somewhere on the lake. The advice in this section
+applies to all of them. Advice that depends on who you are starts in [S04].
+
+1. Learn to leave the dock. F casts you off and docks you again. Harbor fees
+   are real, so take the first approach slowly and don't scrape the pier.
+
+2. Cargo is counted in CU. The small schooner holds 20 CU, the schooner (T2)
+   holds 45, and the three-master (T3) holds 90. A CU of lumber is worth about
+   $7 and a CU of furs about $70, and either one takes up the same room in the
+   hold.
+
+3. Check the port screen (P) before you leave. Each port's market shows what it
+   exports, which is cheap to buy there, and what it imports, which pays a
+   premium. Almost all of the early money is made by buying at an export and
+   selling at an import. See [S06].
+
+4. You begin with no Wanted heat. The first time you pick some up, sit quiet in
+   a harbor and let it cool. Heat fades by the hour, quickest at the bottom
+   tiers: a full point an hour when you are Clean, a tenth of a point an hour
+   at Most Wanted.
+
+5. Fame and Wanted are separate meters. Fame opens up fences and contacts.
+   Wanted closes doors and sends the cutter Morrill after you. Early on you
+   want a little of the first and none of the second.
+
+6. Read the saloon. Every port's tavern sells talk. A round costs $0.25 in the
+   tiniest port and $2.00 in Duluth, and there are three rounds a day. The talk
+   covers weather, shipments and, now and then, the tales in [S10]. Hearing a
+   tale counts as one clue toward a legend, which makes it the cheapest clue in
+   the game.
+
+7. Make your first week dull on purpose. (OPINION: a few honest runs will pay
+   for an aneroid barometer and a heavy anchor, and both are worth having. You
+   won't be able to hire a crew until you own a bigger ship, so for a good
+   while you sail alone.)
+
+8. Find your hideout. It is an abandoned site on an island or the mainland, not
+   a port. Anchor offshore and press G to row in. Build mode (B) lets you put
+   up walls, a stove, a bunk and a strongbox, and the strongbox is where your
+   money should live when it shouldn't be on you.
+
+9. Night is for the things you'll regret. The Bayfield docks district turns
+   into a walkable stealth map after dark, with guards, a watch bell, a
+   constable and locked doors. Daytime belongs to the honest captain, and the
+   honest captain is the one who gets the good contracts. See [S08] for the
+   night side.
+
+=============================================================================
+ [S04]  STARTING BACKGROUNDS
+=============================================================================
+
+There are six backgrounds. Each one sets your starting money, your cargo, the
+dock you start at and the hideout you begin with, and each has two perks. The
+perks below are described the way they behave from the release after 0.10.54.
+In 0.10.54 itself, Builder and Boot lockpick do nothing, Strong back only helps
+with carrying crates, and Woodcraft has no effect on the cold.
+
+"Harder start" is the game's own tag. It means the start port is busier and
+better policed than the others.
+
+SUMMARY TABLE
+
+   Background       Purse   Cargo            Start dock          Hideout
+   --------------   -----   --------------   -----------------   ----------
+   Deckhand         $150    5 rope & canvas  Bayfield city dock  Stockton
+   Fisherman        $100    8 salted fish    Bayfield fish dock  Outer
+   Lumberjack       $120    12 lumber        Washburn mill dock  Siskiwit
+   Saloon Keeper    $180    2 whiskey        Duluth city dock    Minn. Point
+   Ex-Navy          $130    3 powder & shot  Two Harbors         N. Shore
+   Poacher          $100    2 furs           Bayfield city dock  Devils Is.
+
+   (Saloon Keeper and Ex-Navy are the two harder starts.)
+
+Your choice also decides which caches are out. Each of the three mainland
+caches in [S12] is missing for the captain who starts at that site. The
+Siskiwit clerk's strongbox isn't there if you start as a Lumberjack, the
+Minnesota Point cairn isn't there for a Saloon Keeper, and the North Shore cove
+cairn isn't there for an Ex-Navy man. Everyone else finds all three.
+
+-----------------------------------------------------------------------------
+ [S04a]  DECKHAND
+-----------------------------------------------------------------------------
+
+   "Twenty seasons before the mast on other men's schooners. Now the deck is
+   yours."
+
+You start with $150, 5 CU of rope and canvas, a berth at the Bayfield city
+dock, and a hideout on the old Presque Isle bay site on Stockton Island.
+
+PERKS
+   Quick hands   Sail changes take a quarter less time.
+   Sail trimmer  A wider sweet spot when you trim by hand, and 5 percent more
+                 speed when the sheets are right.
+
+OPENING ROUTE
+
+   Bayfield imports rope and canvas, so your five units are worth the most
+   right where you are standing. Sell them there. Bayfield exports both fish
+   and lumber, and Duluth imports both, so buy one of those with the money and
+   carry it up the lake. By the gazetteer it is about 11 hours to Duluth at 6
+   knots, give or take a sixth. On the way home Duluth sells flour, and
+   Bayfield imports flour, so you don't have to come back empty.
+
+   Quick hands and the trim bonus never show up as a number on any screen. You
+   notice them when you tack out of the way of an ore freighter and get there a
+   minute sooner than you should have.
+
+   The gripe: the Deckhand starts with the dullest cargo of the six, so don't
+   get clever and carry the rope anywhere else.
+
+-----------------------------------------------------------------------------
+ [S04b]  FISHERMAN
+-----------------------------------------------------------------------------
+
+   "You know every reef from Sand Island to Outer, and what whitefish fetch in
+   every port."
+
+You start with $100, 8 CU of salted fish, a berth at the Bayfield fish company
+dock, and a hideout in the old fish station on Outer Island.
+
+PERKS
+   Fish market   You always know this week's fish prices in every port.
+   Weather eye   The chart's forecasts are a third tighter.
+
+OPENING ROUTE
+
+   Bayfield exports salted fish, and Duluth and Superior both import it. So the
+   plan is to carry your eight units to the Twin Ports. Fish market means you
+   can see what each of those ports is paying before you commit to a leg, so
+   you can pick the better price instead of finding out at the dock. Duluth
+   exports flour and Bayfield imports it, so bring flour home.
+
+   The freight board in Bayfield is worth reading too. Hollister Fish and
+   Packing posts contracts for salted fish going to the commission houses, for
+   fresh trout that has to arrive quickly (in spring, summer and fall only),
+   and for salt coming back from Duluth or Superior to the packing house. [S06]
+   has the details.
+
+   Your hideout is on Outer Island, which is the home of the Ghost Net legend
+   ([S10]). The sandspit fish camp and its fish house are a short walk from
+   your site, and the island's lighthouse keeper, John Irvine, keeps a logbook
+   with a clue in it.
+
+   The gripe: the first run to Duluth is a long one. Weather eye tightens the
+   forecasts, so use it before you cross open water ([S05]).
+
+-----------------------------------------------------------------------------
+ [S04c]  LUMBERJACK / TEAMSTER
+-----------------------------------------------------------------------------
+
+   "Logs down the Sioux River and the mill's lumber to the dock. You can carry
+   more than most."
+
+You start with $120, 12 CU of lumber, a berth at the Washburn mill dock, and a
+hideout in the abandoned logging camp at Siskiwit Bay.
+
+PERKS
+   Strong back   Carrying a crate on foot slows your run to 65 percent of
+                 normal, and Strong back raises that to 78 percent. When you
+                 load salvage from a hideout pile into the rowboat for the
+                 hold, one extra CU rides along, as long as the pile and the
+                 hold have room.
+   Builder       Building materials cost 85 percent of the list price, and a
+                 work session takes 80 percent of the time.
+
+OPENING ROUTE
+
+   Washburn exports lumber and coal and imports provisions and dry goods.
+   Twelve units of lumber is a modest cargo, because lumber is cheap, but
+   Duluth and Superior both import it. Duluth also exports dry goods, which
+   Washburn imports, so that covers the trip home.
+
+   Your hideout is the Siskiwit camp, at 46.851 N, 91.208 W on the mainland
+   shore west of the Apostles. The camp clerk hid the men's unpaid wages there,
+   under the bunkhouse floor or in the log deck ([S12]). Every captain except a
+   Lumberjack can find that cache, because the game leaves it out of a run that
+   starts at the camp.
+
+-----------------------------------------------------------------------------
+ [S04d]  SALOON KEEPER (harder start)
+-----------------------------------------------------------------------------
+
+   "You poured for every dockhand on Minnesota Point and heard everything they
+   said."
+
+You start with $180, the biggest purse of the six, plus 2 CU of whiskey, a
+berth at the Duluth city dock, and a hideout in the old light on Minnesota
+Point.
+
+PERKS
+   Saloon talk   The rumors you buy are more reliable, your first round of talk
+                 each day in a port is free, and bribes and fines to the harbor
+                 master cost a quarter less.
+   Whiskey trick At night you can stand a moored ship's crew whiskey so the man
+                 on watch passes out. With this perk they go under twice as
+                 fast.
+
+OPENING ROUTE
+
+   Duluth is the biggest port on the lake, and the game calls this start busier
+   and better policed than the rest. It is also the market everyone else sells
+   into. Duluth exports grain, flour, hardware, dry goods and coal, and it
+   imports fish, lumber, furs and whiskey. Whiskey is on that import list, so
+   your two units sell best right where you are. After that, buy flour for
+   Bayfield or dry goods for Washburn or Two Harbors, since all three import
+   them.
+
+   Your hideout sits in the setting of the Dark Light of Minnesota Point legend
+   ([S10]). The cairn cache on the Point isn't stocked for you, but the legend
+   is the better prize and you are standing on it.
+
+   The gripe: Duluth has a jail. So do Superior and Ashland, but you are
+   starting in the biggest. Keep your head down for the first week.
+
+-----------------------------------------------------------------------------
+ [S04e]  EX-NAVY (harder start)
+-----------------------------------------------------------------------------
+
+   "Gunner's mate on the Michigan until the Navy had no more use for you."
+
+You start with $130, 3 CU of black powder and shot, a berth at Two Harbors, and
+a hideout in a cove up the shore from Two Harbors.
+
+PERKS
+   Gunnery       Better aim with the cannon and the swivel, and a faster swivel
+                 reload.
+   Quarterdeck voiceMore intimidating when boarding. It adds 2 points to your
+                 side of the boarding check.
+
+OPENING ROUTE
+
+   Two Harbors is a small ore port. It exports iron ore and imports provisions,
+   whiskey, tobacco and dry goods. Powder and shot isn't on its import list, so
+   your starting cargo isn't a quick sale at the dock.
+
+   (OPINION: this is the one background where your first move might not be a
+   trade run. You have the gunnery and the boarding voice, and ore freighters
+   work the water right outside the harbor. Don't start by taking on the
+   cutter.)
+
+   Your hideout is a mainland site with a concealment rating of 0.65. Its cairn
+   cache ([S12]) is stocked for everyone but you.
+
+   The gripe: you start farther from the Apostles than any other captain, and
+   the Apostles are where almost every secret in this guide is. Plan on a long
+   first sail.
+
+-----------------------------------------------------------------------------
+ [S04f]  POACHER / TRAPPER
+-----------------------------------------------------------------------------
+
+   "Winters on the traplines of the mainland, and a pair of furs nobody asked
+   you about."
+
+You start with $100, 2 CU of furs, a berth at the Bayfield city dock, and a
+hideout on the clifftop over the sea caves of Devils Island.
+
+PERKS
+   Woodcraft     You dress a carcass in 5 seconds, trap better, read animal
+                 sign more clearly, run faster with a carcass on your back, and
+                 lose warmth 25 percent more slowly to the cold and to cold
+                 water.
+   Boot lockpick A lockpick hidden in your boot, and your footsteps carry 25
+                 percent less far.
+
+OPENING ROUTE
+
+   A CU of furs is worth about $70 at base price, far more than anyone else's
+   starting cargo. Duluth imports furs and Red Cliff exports them, so take your
+   two units to Duluth. Poached venison is the other trade. It is illegal and
+   it pays, and one of the ambitions in [S17] is for selling fifty units of it.
+
+   Devils Island has the highest concealment rating of the seven hideout sites,
+   0.85. (OPINION: it is also the best hideout, and I will argue that with
+   anyone.) It sits above the sea caves ([S13]), right beside the Devil's
+   Grotto legend ([S10]).
+
+   The gripe: the building plot on Devils Island is tiny, a 10 by 10 grid on a
+   clifftop, against 20 by 24 on Stockton.
+
+=============================================================================
+ [S05]  SAILING, WEATHER AND THE CHART
+=============================================================================
+
+SAILING
+
+   The small schooner tops out at 10.8 knots and makes no way closer than about
+   40 degrees to the wind, so don't steer straight at it. She is fastest on a
+   broad reach, with the wind 120 to 135 degrees off the bow. A sail change
+   takes 4 seconds before any perks.
+
+   X drops the anchor. Z lies at anchor, which is a different thing: it lets
+   time pass until dawn, dusk, a change in the wind, the next hour or the next
+   watch, whichever you pick. To put the boat over the side, anchor first and
+   then press G.
+
+WEATHER
+
+   The lake has its own weather, seasons and moon. Fog, squalls and gales are
+   all real hazards, and the November gale is the worst of them. Making port
+   through one with the storm signal flying is an ambition in [S17]. The
+   aneroid barometer ([S07]) pushes the chart's forecast out to a full day, and
+   if you can afford one early upgrade, that is the one I'd choose.
+
+THE CHART
+
+   M opens the chart, and it does two jobs. If you sail into the fog at the
+   edge of a zone, the chart offers to carry you across to the next one. The
+   Apostles are one zone with three gates, and the Twin Ports, Two Harbors and
+   Siskiwit are the others.
+
+   Anywhere else, M is just a look at the map. Once you have seen ten of the
+   Apostles' sixteen landmarks and wonders, and have sailed out of two of the
+   three gates yourself (each after a call at an Apostles port), or have a lake
+   pilot aboard, you can also plot a course from open water among the islands
+   and set sail. It has to be fair going, with no squall, fog or gale on the
+   course and wind under 25 knots. The chart isn't offered in a harbor.
+
+   When you find the Eagle Island castaway cache ([S12]), the hidden gap in
+   Eagle's reef goes onto your chart. The game says a cutter that watches you
+   go in will lose you among the rocks.
+
+=============================================================================
+ [S06]  PORTS, TRADE AND CONTRACTS
+=============================================================================
+
+THE PORTS
+
+   Port         Zone        Services
+   ----------   ---------   ------------------------------------------------
+   Bayfield     Apostles    market, chandlery, freight, tavern
+   Ashland      Apostles    market, chandlery, freight, shipyard, tavern, jail
+   Washburn     Apostles    market, chandlery, freight, tavern
+   La Pointe    Apostles    market, tavern
+   Red Cliff    Apostles    market (trade only)
+   Duluth       Twin Ports  market, chandlery, freight, shipyard, tavern, jail
+   Superior     Twin Ports  market, chandlery, freight, shipyard, tavern, jail
+   Two Harbors  Two Harbors market, chandlery, freight, tavern
+
+WHAT EACH PORT SELLS AND BUYS
+
+   Duluth        (huge)    exports: grain, flour, hardware, dry goods, coal
+                           imports: salted fish, fresh fish, lumber, furs,
+                                    whiskey
+   Superior      (large)   exports: grain, coal, rope and canvas, hardware
+                           imports: lumber, salted fish, fresh fish,
+                                    provisions
+   Two Harbors   (small)   exports: iron ore
+                           imports: provisions, whiskey, tobacco, dry goods
+   Ashland       (medium)  exports: iron ore, lumber, brownstone
+                           imports: provisions, hardware, kerosene
+   Washburn      (medium)  exports: lumber, coal
+                           imports: provisions, dry goods
+   Bayfield      (medium)  exports: salted fish, fresh fish, lumber
+                           imports: salt, flour, kerosene, rope and canvas
+   La Pointe     (tiny)    exports: nothing (furs and salted fish when the
+                           ice is in)
+                           imports: flour, provisions, kerosene, salt,
+                                    dry goods, hardware, coal, whiskey,
+                                    tobacco, rope and canvas
+   Red Cliff     (small)   exports: fresh fish, salted fish, maple sugar,
+                           wild rice, furs
+                           imports: flour, dry goods, hardware, kerosene
+
+BASE PRICES PER CU
+
+   iron ore $3          coal $5            grain $8        lumber $7
+   brownstone $6        salted fish $12    fresh fish $9   flour $10
+   provisions $14       salt $6            hardware $30    kerosene $18
+   rope and canvas $22  dry goods $28      tobacco $40     powder and shot $35
+   whiskey $45          furs $70           wild rice $35   maple sugar $30
+   copper $60           untaxed whiskey $70   venison $25  smoked venison $60
+
+   Those are base prices from the goods file. Real prices move with stock and
+   the season. What the list does make plain is that a hold full of cheap bulk
+   goods like ore, coal or lumber takes up exactly as much room as a hold full
+   of something dear. (OPINION: on a small schooner, 20 CU of lumber is about
+   $140 at base price and 20 CU of furs is about $1,400. Furs are harder to
+   come by, but the hold is the same size.)
+
+FREIGHT AND CONTRACTS
+
+   Each freight board offers contracts from named companies. A contract fixes
+   the goods, the quantity, the destination and a deadline. Hollister Fish and
+   Packing sends fish out of Bayfield and wants salt and stores brought back.
+   Northern Range sends provisions, flour and dry goods to Two Harbors.
+   Delivering on time raises your standing with the company and the port, and
+   delivering in half the time allowed counts as a record run, which matters
+   for the Smart passages ambition.
+
+   Some contracts are tier contracts that ask for a minimum standing with the
+   company first. You earn that standing by doing the plain ones.
+
+THE BACK ROOM
+
+   There are two fences in the game's data. Nils Okerlund keeps the back room
+   of the Bayfield saloon. He needs no Fame, takes up to $250 of goods a week,
+   and prefers fresh fish, salted fish, furs and venison. Mr. Carrow keeps the
+   back room of a Superior Street saloon in Duluth. He wants Fame tier 2
+   (Known) or an introduction, and takes up to $800 a week. The Dark Light
+   legend in [S10] gives you that introduction.
+
+   A fence pays a share of the market price that starts near 40 percent and
+   climbs with your Fame and their trust in you to at most 70 percent. That
+   makes fencing the place for what you can't sell openly, and a poor place for
+   an honest cargo.
+
+   The Bayfield back room also sells guns and fittings: gun sights, bored-out
+   barrels, improved carriages and hidden gun ports. See [S07].
+
+=============================================================================
+ [S07]  SHIPS AND UPGRADES
+=============================================================================
+
+THE HULLS YOU CAN OWN
+
+   Hull            Length  Hold    Hull HP  Price     Top speed
+   -------------   ------  ------  -------  --------  ---------
+   Small schooner  20 m    20 CU   100      $500      10.8 kn   (T1)
+   Schooner        30 m    45 CU   160      $1,600    12.2 kn   (T2)
+   Three-master    42 m    90 CU   240      $4,200    13.5 kn   (T3)
+
+   You can also build a schooner on your own slipway at a hideout, which is the
+   Built her ourselves ambition. A remark in the Bayfield chandlery says the
+   yards at Duluth and Superior build three-masters.
+
+THE UPGRADES
+
+   There are 23 upgrades. They come from the shipyard, the chandlery, the back
+   room and your hideout, which builds some of them from a recipe at a station.
+   A few arrive as cache rewards instead of for sale.
+
+   Upgrade                 Price   Where                What it does
+   ----------------------  ------  -------------------  --------------------
+   Reinforced planking     $120    shipyard             +25% hull, -0.3 kn
+   Improved pumps          $80     shipyard             floods half as fast
+   Ice-strengthened bow    $90     shipyard             a third the ice damage
+   Repair stores           $30     hideout              4 more patch/mend kits
+   Muffled blocks          $35     hideout              slower to be spotted
+   Quality canvas          $90     shipyard, hideout    5% faster at every sail
+   Storm sails             $70     shipyard, hideout    +4 kn of wind carried
+   Topsails                $80     hideout              10% faster, light air
+   Dark-tanned sails       $85     hideout              seen a quarter less far
+   Improved blocks         $45     shipyard, chandlery  sail change 40% faster
+   Expanded hold           $150    shipyard             a quarter more cargo
+   Hidden compartment      $60     shipyard             search half as likely
+   Aneroid barometer       $40     shipyard, chandlery  forecast a full day out
+   Sounding machine        $55     shipyard, chandlery  depth warning earlier
+   Marine telescope        $35     shipyard, chandlery  twice the magnification
+   Corrected charts        $40     hideout              chart voyages 8% faster
+   Heavy anchor            $30     shipyard, chandlery  holds in a gale
+   Hard-hat diving suit    $600    shipyard, chandlery  dive deep wrecks
+   Gun sights              $35     back room            shots 25% closer
+   Bored-out barrels       $45     back room            guns reach a fifth more
+   Improved carriages      $55     back room, hideout   reload a fifth faster
+   Hidden gun ports        $110    back room            looks honest until fire
+   Spoon-bladed sweeps     $60     shipyard, chandlery  row twice as fast
+
+FREE UPGRADES FROM CACHES (see [S12])
+
+   Four of the always-stocked caches hand over an upgrade: a sounding machine
+   from the Gull Island cache, corrected charts from the North Twin survey
+   cache, improved blocks from the Ironwood cruiser's cache, and gun sights
+   from the York Island launch cache. Together that is about $175 of fittings,
+   and every one of those caches is stocked in every run.
+
+   (OPINION: with real money, I would buy the aneroid barometer, the heavy
+   anchor and the improved blocks first. The barometer and the anchor both help
+   with the November gale, and you will change sail so often that a 40 percent
+   cut adds up.)
+
+=============================================================================
+ [S08]  THE LAW, BOARDING, AND WRECKING
+=============================================================================
+
+FAME AND WANTED
+
+   Fame has five tiers: Unknown, Rumored (50), Known (150), Infamous (350) and
+   Legendary (700). Wanted has six: Clean, Suspicious (20 heat), Wanted (60),
+   Hunted (150), Notorious (300) and Most Wanted (500). Heat fades by the hour,
+   fastest at the bottom, and from Notorious up it never fades below 150.
+
+   Heat is regional, so a crime at Duluth makes Duluth hot. After about 12
+   hours word spreads to the neighboring regions in a thinner form.
+
+THE CUTTER MORRILL
+
+   The Morrill is a 44 meter steam revenue cutter with a top speed of 9.5
+   knots. Getting away from her three times is the Slipped the Morrill ambition
+   ([S17]).
+
+LIGHTHOUSES
+
+   Seven lights stand in the Apostles zone, listed in [S09]. L lights or douses
+   your lantern, and the phase of the moon changes how far you can be seen.
+   Muffled blocks and dark-tanned sails ([S07]) help after dark. Each keeper
+   has a loyalty rating, from 0.15 at the La Pointe light up to 0.45 at Devils
+   Island. The Gull Island cache gives you a key to the side door of the
+   Michigan Island light.
+
+BOARDING
+
+   Get within 2 knots of a target and press F. The boarding check is a contest
+   of strength between the hands you send over the rail, their arms, your Fame,
+   the surprise you have and any boarding perk. Fame counts 1.5 times and
+   surprise counts twice. The Ex-Navy Quarterdeck voice adds 2 points. A fight
+   in the dark works out differently from one in daylight.
+
+THE DOCKS DISTRICT (BAYFIELD)
+
+   After dark the Bayfield waterfront turns into a walkable stealth map, with a
+   watch, a bell and a constable. Your tools are on the number keys, and the
+   tutorial hands you a cosh and four lockpicks. The desks and strongboxes in
+   the district buildings hold papers, and some of those papers are clues
+   ([S10]).
+
+WRECKING
+
+   A false light on a shoal on a dark night will put a ship ashore. It is the
+   worst thing you can do in the game, and also the funniest. The game knows
+   four marks.
+
+   Mark                           Light            Danger
+   -----------------------------  ---------------  ------
+   Sand Island shoal              Sand Island      0.9
+   Raspberry Island reef          Raspberry        0.8
+   Gull Island shoal              Michigan Island  1.0
+   Chequamegon Point              Chequamegon      0.7
+
+   Rigging a mark takes 10 hours of work. A false light gives a ship a 60
+   percent base chance of being caught, a doused light 30 percent, and both
+   together 1.25 times that. The sun has to be at least 6 degrees below the
+   horizon, and a bright moon works against you. Three wrecks within four days
+   bring an investigation. The Moon-Cusser ambition is for putting a ship on a
+   shoal with a false light.
+
+=============================================================================
+ [S09]  MAPS
+=============================================================================
+
+These are drawn from the game's coastline file with a throwaway script,
+so the land is where the game puts it. They are small, so do not expect
+every islet. '#' is land. Coordinates are north and west.
+
+Frames. Each map has the lat and lon of its edges in the title.
+
+---------- The whole western lake -------------------------------------------
+Lon 92.30 W to 89.90 W, lat 46.50 N to 47.90 N.
+
+ +----------------------------------------------------------------------------+
+ |############################################################################|
+ |##########################################################################  |
+ |####################################################################        |
+ |##############################################################              |
+ |#########################################################                   |
+ |#####################################################                       |
+ |##################################################                          |
+ |###############################################                             |
+ |############################################                                |
+ |##########################################                                  |
+ |########################################                                    |
+ |######################################                                      |
+ |####################################                                        |
+ |###################################                                         |
+ |#################################                                           |
+ |###############################                                             |
+ |##############################                                              |
+ |###########################                                                 |
+ |#########################                                                   |
+ |#######################                                    #                |
+ |###################T#                           #   #     ##                |
+ |##################                        ##      #                         |
+ |################                            ###  #A  ###                    |
+ |#############                     S     #########                           |
+ |###########                       # # ########## #   #                      |
+ |########                      ################B   #                         |
+ |######D                    #W#################  ##                          |
+ |####  #              ########################                              #|
+ |### #####    # ###############################   #                       ###|
+ |#  #########################################     ###                ########|
+ |###########################################   ########        ##############|
+ |############################################################################|
+ |############################################################################|
+ +----------------------------------------------------------------------------+
+   D  Duluth            T  Two Harbors       S  Siskiwit Bay
+   W  Port Wing         A  the Apostles      B  Bayfield
+
+---------- The Apostles, whole ------------------------------------------------
+Lon 91.12 W to 90.34 W, lat 46.56 N to 47.14 N.
+
+ +----------------------------------------------------------------------------+
+ |                                                                            |
+ |                                                                            |
+ |                                                                            |
+ |                                                                            |
+ |                                     !G                            !# #     |
+ |                                                   K             ######     |
+ |                                                                 #####      |
+ |                                          #I  J      #           ##O##      |
+ |                                  #F#                 N#         ####       |
+ |                 !                ###    ##     #M    ##         ##         |
+ |                 ##     C               #H#      #                          |
+ |             ###A#       #    !D#            ##                             |
+ |               ###                          #L          ###                 |
+ |        B              #####       #####          #########                 |
+ |              ####  ########  ##    ##E###    ########P###                  |
+ |             ####################    #####   ########  #                    |
+ |         ##########################                              Q   @      |
+ |        ############################      S#                   ##           |
+ |   ###############################                         #!R#+            |
+ |  ###############################   ###        ####                         |
+ |#############################5##   #T#        #######                       |
+ |################################   #        #####                           |
+ |###############################         ####                                |
+ |#############################1        ###U#                                 |
+ |############################    4  ###########                              |
+ |#########################       ######                                      |
+ |#########################        ###                                        |
+ |#######################                                                     |
+ |#######################       !                                             |
+ |########################     !   *                                          |
+ |#########################                                                   |
+ |##########################                                                  |
+ |########################                                                    |
+ |##################### 3             ####                                    |
+ |####################                 # #  #                                 |
+ |####################              #####                                     |
+ |###################            #############                                |
+ |##################        ########################                          |
+ |#################      2#############################                     ##|
+ |################## ###########################################         #####|
+ |#################################################################    #######|
+ +----------------------------------------------------------------------------+
+   !  lighthouse (7)
+   *  Lucerne wreck       +  R.G. Stewart wreck       @  Antelope wreck
+   1  Bayfield    2  Ashland    3  Washburn    4  La Pointe    5  Red Cliff
+
+   A Sand           B Eagle         C York          D Raspberry
+   E Oak            F Bear          G Devils        H Otter
+   I Rocky          J South Twin    K North Twin    L Manitou
+   M Ironwood       N Cat           O Outer         P Stockton
+   Q Gull           R Michigan      S Hermit        T Basswood
+   U Madeline
+
+(Long Island and the Chequamegon spit are at the bottom edge.)
+
+---------- The north Apostles: Devils, Outer and the Twins --------------------
+Lon 90.80 W to 90.38 W, lat 46.86 N to 47.12 N.
+
+ +----------------------------------------------------------------------------+
+ |                                                                            |
+ |                                                                            |
+ |                                                                            |
+ |                                           v                         w      |
+ |             1 caves                                                        |
+ |            !#                                                     !        |
+ |            c#grotto             North Twin                      ########   |
+ |          Devils                      #                        ###########  |
+ |                                                               ##########   |
+ |                    Rocky#                                    ##########    |
+ |                    ### w   #             #                   ##########    |
+ |      ##           ####South Twin        #                    ##Outer###    |
+ |    ######         ###                    ##                  ##########    |
+ |     Bear##                               Cat#                #########     |
+ |     ######                               ####                ######        |
+ |       ##        ######      Ironwood     ###               #d#net#         |
+ |                #Otter          ###                                         |
+ |                ###                                                         |
+ |###                        ###                                              |
+ |##                       #####                                              |
+ |          #            Manitou                ######                        |
+ |        ########      ####            ###############                       |
+ |      ###########                 #################                         |
+ |       #####Oak###           #####################                          |
+ |##      ############        ###########Stockton #                     v     |
+ |###       ##########       ################## w                             |
+ |###        #########      ########  ###                       Gull          |
+ |###                         ####             ##               Antelope i    |
+ |#######                                                           w         |
+ |#########        Hermit                              Michigan##             |
+ |#########         ###b#payroll                       ! ######               |
+ |##### w                                              #!####                 |
+ |#####      ##                   ####                  ##   g Stewart        |
+ |####     #####                #######                                       |
+ +----------------------------------------------------------------------------+
+   1  Devils Island sea caves (three caves, see [S13])
+   c  Devil's Grotto crack (legend)         ! lighthouse
+   d  Outer Island fish house floor (Ghost Net legend)
+   w  one of seven shallow wreck spots, three of which are real each run
+   v  one of four deep wreck spots, two real each run
+   b, g, i  marks from the southern map (the Hermit payroll; the R.G. Stewart
+            and the Antelope)
+
+---------- The south Apostles: Madeline, Hermit and the Lucerne ---------------
+Lon 90.92 W to 90.44 W, lat 46.68 N to 46.93 N.
+
+ +----------------------------------------------------------------------------+
+ |#####################      #########      #################w                |
+ |######################       #######      #######  ##     #                 |
+ |#######################                     ##            #                 |
+ |##########################        Hermit                                    |
+ |###########################         #b#payroll                   Michigan#  |
+ |####################### w          ####                          !######    |
+ |########################                        ##               #!### g    |
+ |#######################    #####             #######                        |
+ |###################### Basswood             #########                       |
+ |###############6#Red Cliff####            ##############                    |
+ |#####################    ###            #############                       |
+ |####################     #           ########                               |
+ |###################              #######                                    |
+ |################4 Bayfield     ########      v                              |
+ |###############               #Madeline                                     |
+ |##############       5 La Pointe##########                                  |
+ |#########            ####################                                   |
+ |#########            ##########                                             |
+ |#########             #######                                               |
+ |########             ######                                                 |
+ |#####                ###                                                    |
+ |######                                                                      |
+ |######                                                                      |
+ |#######         ! !   a Lucerne                                             |
+ |#########                                                                   |
+ |#########                                                                   |
+ |##########                                                                  |
+ |##########                  #                                               |
+ |#########                     #                                             |
+ +----------------------------------------------------------------------------+
+   4 Bayfield   5 La Pointe   6 Red Cliff
+   a  Lucerne wreck       b  Hermit payroll, behind the clerk's cabin
+   g  R.G. Stewart        ! lighthouses (Michigan, La Pointe, Chequamegon)
+   w, v  seeded wreck spots (see [S14])
+
+---------- The west Apostles: Sand, Eagle and York ----------------------------
+Lon 91.08 W to 90.68 W, lat 46.88 N to 47.04 N.
+
+ +----------------------------------------------------------------------------+
+ |                                                                          ##|
+ |                                                           ###            ##|
+ |                                                          ######          ##|
+ |                                                          #Bear##           |
+ |                           !                               #####        ####|
+ |                         2 swallow                           #         Otter|
+ |                          ### w                 v                     ######|
+ |                   ###Sand###         York#                           ###   |
+ |                  ##########              #       Raspberry                 |
+ |                     #######                       !###                     |
+ |                     #######                                    #           |
+ |                                      #########               ########      |
+ |      Eagle                          ###########            ###########     |
+ |         w          ##           ###############            ############    |
+ |                   ########     ###############    ####       ####Oak#####  |
+ |                  ######################################       ###########  |
+ |                 #######################################        ##########  |
+ |           3#ice cave###################################                    |
+ |         ###################################################                |
+ |        ######################################################              |
+ |        #######################################################          ###|
+ |      #################################################### w#      payroll#b|
+ +----------------------------------------------------------------------------+
+   2  swallow caves, Sand Island      3  mainland sea caves (ice cave)
+   w  seeded shallow wreck spot (Eagle, Sand east shore)
+
+---------- Duluth, Superior and Minnesota Point -------------------------------
+Lon 92.30 W to 91.90 W, lat 46.60 N to 46.85 N.
+
+ +----------------------------------------------------------------------+
+ |######################################################                |
+ |#####################################################                 |
+ |#################################################                     |
+ |###############################################                       |
+ |############################################                          |
+ |##########################################                            |
+ |#######################################                               |
+ |#####################################                                 |
+ |###################################1                                  |
+ |##################################  #C                                |
+ |##################################   #                                |
+ |############################### ###   #                               |
+ |###############################   ##                                  |
+ |############################       #                                  |
+ |#########################      #######    #                           |
+ |###########################  ##########                               |
+ |##################### ###   ######2######    #X                       |
+ |##################         ################    !   E                  |
+ |#################  ## ##  ################### #   #                   |
+ |################   ### # ######################  #                    |
+ |#################     # #####################  ###                    |
+ |#################    #### ##########################     ##      #####|
+ |#################   ##################################################|
+ |###############    ###################################################|
+ |#####   #######  #####################################################|
+ |##### #          #####################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ +----------------------------------------------------------------------+
+   1  Duluth          2  Superior       C  the ship canal / South Pier light
+   !  Minnesota Point light (dead tower)    E  Superior Entry pierhead light
+   X  the Dark Light legend dig, at the foot of the tower
+
+---------- Port Wing and Siskiwit ---------------------------------------------
+Lon 91.50 W to 91.10 W, lat 46.70 N to 46.95 N.
+
+ +----------------------------------------------------------------------+
+ |                                                                      |
+ |                                                                      |
+ |                                                                      |
+ |                                                                      |
+ |                                                                      |
+ |                                                                      |
+ |                                                                      |
+ |                                                      b               |
+ |                                                      ##              |
+ |                                                     #                |
+ |                                                   ##         ##      |
+ |                                               #####          ##      |
+ |                                             ######C      #####   ####|
+ |                                            ##########    ############|
+ |                                          ############################|
+ |                                 #####################################|
+ |                              ########################################|
+ |                           ###########################################|
+ |                          ############################################|
+ |                  E     ##############################################|
+ |               ##Q##  ################################################|
+ |             ####   ##################################################|
+ |         #############################################################|
+ | #####################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ |######################################################################|
+ +----------------------------------------------------------------------+
+   Q  Port Wing Quarry survey pin (Townsite Money legend)
+   E  the stone scow Ella Dahl wreck, just off the quarry
+   C  Siskiwit logging camp (a hideout site)       b  Bark Point shoal
+
+THE LIGHTHOUSES (from the data)
+
+   Michigan Island Light      46.8756 N  90.4972 W   keeper R. Pendleton
+   La Pointe Light            46.7273 N  90.8147 W   keeper E. Robinson
+   Raspberry Island Light     46.9722 N  90.8072 W   keeper F. Jacker
+   Outer Island Light         47.0772 N  90.4285 W   keeper J. Irvine
+   Sand Island Light          47.0052 N  90.9358 W   keeper C. Lederle
+   Devils Island Light        47.0797 N  90.7303 W   keeper T. Lamoreaux
+   Chequamegon Point Light    46.7305 N  90.8045 W   keeper M. Ahlgren
+   Minnesota Point Light      46.7115 N  92.0262 W   (dead; see the Dark Light)
+   Duluth South Pier Light    46.7794 N  92.0868 W
+   Superior Entry Pierhead    46.7128 N  92.0078 W
+   Two Harbors Light          47.0139 N  91.6634 W
+
+=============================================================================
+ [S10]  THE LEGENDS
+=============================================================================
+
+Seven legends hide a buried or sunken fortune. Six of them have a fixed place.
+The seventh, the Copycat's Hoard, is wherever a beaten rival kept it.
+
+HOW A LEGEND WORKS
+
+   All seven follow the same steps. First you hear a TALE in a saloon (see
+   [S06]). The tale opens a LEAD in your journal, which is a circle on the
+   chart drawn round the treasure. Depending on the legend the circle is 3,000
+   to 6,000 meters in radius.
+
+   Then you collect CLUES. Every clue shrinks the circle to 55 percent of its
+   size. A clue comes from a lighthouse logbook that you read at the light,
+   from papers in a district's desks and strongboxes (at night, on foot), or
+   from a mark in the land that you read with F.
+
+   Three clues, counting the tale, plus a CARTOGRAPHY TABLE turn the lead into
+   a MAP. You build the table in build mode at a hideout for 2 lumber and 1 dry
+   goods, and it takes two hours. Drawing the map costs 3 game hours and
+   shrinks the circle to 250 meters with an X in the middle.
+
+   Finally you go to the spot and hold F for 3 seconds to dig or search. You
+   have to be within 2.4 meters of it, or 3 meters for a mark you are reading.
+
+The clues and the map only tell you where to go. The one dig that is kept back
+until you have a lead on it is the Townsite Money. Every legend pays out a
+range of cash rolled from your run's seed, so a different run pays a different
+amount. Each one also pays a curio ([S11]) and puts a story in the papers, and
+Fame follows the story.
+
+-----------------------------------------------------------------------------
+ LEGEND 1.  THE LUCERNE'S LAST CARGO
+-----------------------------------------------------------------------------
+ Where:     the wreck of the schooner Lucerne, off Long Island
+            46.7289 N, 90.7789 W
+ Pays:      $900 to $1,400, and a captain's pocket watch
+ Type:      a wreck: grapple it
+
+THE STORY      The Lucerne, three-masted, Ashland ore for Cleveland, lost with
+               all hands in the November gale of 1886. The company's strongbox
+               went down with her, stowed aft under the master's bunk.
+
+THE TALE       Told in Ashland, Washburn and Bayfield. Fishermen off Long
+               Island say a light bobs where she went down.
+
+CLUES
+   1. The La Pointe light's log, November '86. Read it at the La Pointe
+      Light (Long Island, keeper Edward Robinson).
+   2. An underwriter's letter in a Bayfield desk: the strongbox was "not
+      recovered by the salvors".
+   3. Her own log, in an oilskin wallet, which can come up as a wreck paper
+      when you work her. (The tale plus clues 1 and 2 is already three.)
+
+HOW TO GET IT
+   You need three clues, and the tale counts as one of them, so the tale plus
+   the log and the letter is enough. Then anchor within about 35 meters of the
+   wreck and cast the grapple with F. A cast takes 40 game minutes and hooks
+   something about 55 percent of the time before modifiers, so expect to try
+   more than once. Once you have the clues, a hooked cast brings up the
+   strongbox in place of her ore. You don't need a cartography table for this
+   one.
+
+   The wreck isn't marked as deep, so the grapple reaches her, and she is old
+   enough that working her is not a crime. A keeper's log charts the old wrecks
+   the keepers know of, and the Lucerne is one of them.
+
+-----------------------------------------------------------------------------
+ LEGEND 2.  THE QUARRYMAN'S PAYROLL
+-----------------------------------------------------------------------------
+ Where:     Hermit Island, behind the clerk's cabin
+            46.8871 N, 90.6826 W
+ Pays:      $1,200 to $1,800, and a quarryman's pick
+ Type:      a dig, on foot
+
+THE STORY      The Hermit Island Brownstone Company failed in '93. The clerk,
+               E. Wilkes, carried the last payroll out to the island and
+               buried it behind his cabin so the creditors would not get it.
+               He died that winter without telling anyone.
+
+THE TALE       Told in Bayfield, La Pointe and Washburn.
+
+CLUES
+   1. A page from the company's cash book in a Bayfield desk: "Last payroll,
+      in gold, carried out by the clerk E. Wilkes."
+   2. A carving at Hermit's lookout, cut into the rock: a pick, the letters
+      E.W., and an arrow pointing to the cabin in the woods to the east.
+
+HOW TO GET IT
+   Row in to the Hermit Island quarry, where there is a wharf on the southwest
+   shore that you can lie alongside in a calm. Walk up to the lookout and read
+   the carving with F, then walk east to the clerk's cabin and dig in the
+   ground behind it, holding F for 3 seconds. The tale plus the two clues is
+   three, so you can also build a cartography table first and have the X drawn
+   on your chart.
+
+   Finding the payroll puts the Hermit Island hideout site on your chart if it
+   wasn't already there. It is one of the seven sites, with a concealment
+   rating of 0.55.
+
+-----------------------------------------------------------------------------
+ LEGEND 3.  THE DARK LIGHT OF MINNESOTA POINT
+-----------------------------------------------------------------------------
+ Where:     the foot of the dead tower on Minnesota Point
+            46.7113 N, 92.0258 W
+ Pays:      $700 to $1,100, and a smuggler's dark lantern
+ Type:      a dig, on foot, in the Twin Ports zone
+
+THE STORY      Nobody has lit the old Minnesota Point light in fifteen years,
+               and nobody has been seen up it. A ring running whiskey and
+               furs past the canal used the dead tower to signal its boats
+               and buried its takings at the foot of it. (No ghosts.)
+
+THE TALE       Told in Duluth, Superior and Two Harbors.
+
+CLUES
+   1. An unsigned note in a Duluth warehouse desk: "Point light. New moon.
+      Two short, one long. Leave it where we left the last, at the foot."
+   2. The tower's door. Fresh lamp soot inside it, and boot prints round the
+      foot. Walk to the pad around the tower and read it with F.
+
+HOW TO GET IT
+   Go ashore on Minnesota Point near the old light. Read the soot at the
+   tower's door, then dig in the sand at its foot. The chest holds the cash,
+   the lantern and a card with Mr. Carrow's name on it. That card is your
+   introduction to the Duluth fence ([S06]), and it works whether or not you
+   have the Fame for him.
+
+   The find also puts the Minnesota Point hideout site on your chart. A Saloon
+   Keeper already starts with a hideout there, so for that captain the whole
+   legend is in the back yard.
+
+-----------------------------------------------------------------------------
+ LEGEND 4.  THE DEVIL'S GROTTO
+-----------------------------------------------------------------------------
+ Where:     the third cave of Devils Island, the crack over the ledge
+            47.0678 N, 90.7285 W
+ Pays:      $600 to $1,000, and a keeper's spyglass
+ Type:      a search in a cave, at the dark of the moon
+
+THE STORY      A drowned man used the grotto for a strongroom. He hid what he
+               had in a crack over the ledge, marked in soot that only shows
+               by lantern light, and drowned rowing out in a swell.
+
+THE TALE       Told in Bayfield and La Pointe. "The third cave, at the dark of
+               the moon."
+
+CLUES
+   1. The Devils Island light's log, August '97: a skiff goes into the third
+      cave west of the light after dark, and none came out. Moon new.
+   2. A carving in the back of the FIRST cave: III, an arrow pointing south
+      along the shore, and a crescent moon struck through.
+
+HOW TO GET IT
+   You need a dark night. The moon has to be 30 percent illuminated or less and
+   the sun below the horizon, which means the nights around the new moon. You
+   also need a calm. Rowing in is limited to a significant wave height of 0.6
+   meters, and above 0.9 meters the surge inside the caves hurts you.
+
+   Row into the third cave. The roof drops to a boat's height at the mouth,
+   then opens into a chamber the size of a church with a dry shelf at the back.
+   Land on the ledge, light the lantern and hold F to search for the soot mark.
+   In daylight you get "nothing but wet rock", and under a bright moon "too
+   much moon on the water to see anything in the rock". When the cave has
+   frozen over in winter, the moon rule no longer applies.
+
+   The second cave has a smugglers' cache of its own ([S13]), but that is a
+   different hiding place from the grotto's crack.
+
+-----------------------------------------------------------------------------
+ LEGEND 5.  OUTER ISLAND'S GHOST NET
+-----------------------------------------------------------------------------
+ Where:     Outer Island, under the fish house floor
+            46.9999 N, 90.4601 W
+ Pays:      $800 to $1,200, and a lighthouse lens prism
+ Type:      a search (no digging), on foot
+
+THE STORY      Pedersen found an old wreck on the shoal off the sandspit and
+               worked her alone, hiding what he raised under his fish house.
+               He drowned working her one morning, and his nets kept bringing
+               up what he had lost over the side.
+
+THE TALE       Told in Bayfield, La Pointe and Ashland.
+
+CLUES
+   1. The Outer Island light's log: "His nets, hauled since, bring up brass
+      and glass from no wreck we know of." (Keeper John Irvine.)
+   2. Pedersen's old net on the reel at the fish camp. Read it with F. It
+      also gives you a free curio, a glass net float.
+
+HOW TO GET IT
+   Land at the sandspit fish camp on Outer Island's south end and read the net
+   on the reel. Then go into the fish house and search the floor.
+
+   The glass net float from the net is a curio in its own right, and you get it
+   whether or not you finish the legend. The Fisherman's hideout is on Outer
+   Island too.
+
+-----------------------------------------------------------------------------
+ LEGEND 6.  THE COPYCAT'S HOARD
+-----------------------------------------------------------------------------
+ Where:     above a copycat rival's camp, which moves around
+ Pays:      whatever the rival took on his raids, plus a gilded nameboard
+ Type:      a dig, on foot, once the rival is beaten
+
+THE STORY      Every copycat keeps a hoard near his camp. His crew talks once
+               he is beaten.
+
+WHAT A COPYCAT IS
+   Once you reach Fame tier 2 (Known), rival captains start to appear and
+   copy your methods. The number of rivals is capped by your Fame (one at
+   Known, two at Infamous, three at Legendary). Each rival works from a
+   camp. There are eight possible camps:
+
+      Cat Island, west shore            Ironwood Island, south end
+      Bear Island, under the cliffs     York Island, behind the sandspit
+      North Twin, out past the Twins    Eagle Island, in the rocks
+      Otter Island, south shore         Manitou Island, by the old fish camp
+
+HOW TO GET IT
+   Beat the rival. Defeating one is worth 40 Fame. A hoard then lies in the
+   ground above his camp, so row in, find the turned earth and hold F to dig.
+   The hoard is the cash and the goods the rival took in his own raids, so a
+   busy copycat leaves you more than an idle one. If the hoard has already been
+   dug, you get a message and an empty hole.
+
+-----------------------------------------------------------------------------
+ LEGEND 7.  THE TOWNSITE MONEY
+-----------------------------------------------------------------------------
+ Where:     the Port Wing Quarry, by the old survey pin
+            46.7905 N, 91.3985 W
+ Pays:      $900 to $1,400, and a Port Wing plat (no curio)
+ Type:      a dig, on foot, in the Siskiwit zone. Clue-first.
+
+THE STORY      No curse at the Port Wing Quarry. Gilchrist sold the lots in
+               '93, trusted no bank after the Panic, buried the money by his
+               own survey pin and drowned with the Ella Dahl in '98.
+
+THE TALE       Told in Duluth, Superior and Bayfield.
+
+CLUES
+   1. A land office letter in a Duluth desk, June '93: Gilchrist "declines
+      to bank the Port Wing lot money in this city".
+   2. The surveyor's pin at the quarry (an iron pin with three file notches
+      and ground trodden round it).
+   3. A tin dispatch box under the stern of the stone scow Ella Dahl, which
+      lies just off the quarry. The note inside says "third notch, by the
+      derricks".
+
+HOW TO GET IT
+   This is the one legend you can't stumble on. The dig prompt doesn't appear
+   until you have a lead, so hear the tale or read the Duluth letter first.
+   Then go to the quarry, find the pin by the derricks and dig at it.
+
+   There is no curio with this one. The Ella Dahl's papers are a clue to it
+   ([S14]).
+
+=============================================================================
+ [S11]  CURIO CHECKLIST
+=============================================================================
+
+Fourteen curios. Each is a small permanent bonus while you own it. A hideout
+shelf shows them off, and the lanterns light up at night. Having them all gives
+you The Collector's Cabinet: +5 percent look range, +5 percent chart speed, and
+15 Fame. In 0.10.54 there are twelve curios, and the speaking trumpet and the
+steam gauge arrive in the release after it.
+
+   [ ] A smuggler's brass compass     chart work goes a little faster
+         WHERE: Stockton Island quarry cache (see [S12])
+   [ ] A ship's bell                  anchor holds a little better
+         WHERE: the wreck of the R.G. Stewart, off Michigan Island ([S14])
+                (the data tags this curio to her)
+   [ ] A ship's side lantern          you see a little farther
+         WHERE: the seeded wrecks can carry it (see [S14]); not fixed
+   [ ] A quarryman's pick             a small leak costs a little less
+         WHERE: the Quarryman's Payroll (Legend 2)
+   [ ] A captain's pocket watch       crew shortens sail a little faster
+         WHERE: the Lucerne's strongbox (Legend 1)
+   [ ] A lighthouse lens prism        the glass takes in a little more
+         WHERE: the Ghost Net (Legend 5)
+   [ ] A glass net float              she stands a knot more wind
+         WHERE: Pedersen's net on the reel, Outer Island (Legend 5 clue)
+   [ ] A fur-trade medal              searches turn up a little less
+         WHERE: the trapper's cache on Otter Island ([S12])
+   [ ] A keeper's spyglass            you see farther from the rail
+         WHERE: the Devil's Grotto (Legend 4)
+   [ ] A rival's nameboard            foul weather bothers her less
+         WHERE: the Copycat's Hoard (Legend 6)
+   [ ] A smuggler's dark lantern      searches turn up a little less
+         WHERE: the Dark Light (Legend 3)
+   [ ] A ship's chronometer           chart work goes faster (8 percent)
+         WHERE: one of the two seeded deep wrecks, by diving suit ([S14])
+   [ ] A master's speaking trumpet    the crew shortens sail faster
+         WHERE: the other seeded deep wreck, by diving suit ([S14])
+   [ ] A sidewheeler's steam gauge    a small leak costs you less
+         WHERE: the wreck of the Antelope, by diving suit ([S14])
+
+The fur-trade medal and the dark lantern both read "searches turn up a little
+less". What they do is lower, by 5 percent each, the chance that a revenue
+search of your hold finds something. They multiply together, and they stack
+with a hidden compartment.
+
+Six of the fourteen come from legends: the watch, the pick, the lens prism, the
+spyglass, the nameboard and the dark lantern. The Townsite Money pays no curio.
+The other eight come from a clue (the glass float), from the Stockton and Otter
+caches (the compass and the medal) and from wrecks (the bell, the side lantern,
+the chronometer, the speaking trumpet and the steam gauge). The set bonus needs
+all fourteen.
+
+=============================================================================
+ [S12]  CACHES
+=============================================================================
+
+A cache is a small stash of money, and now and then a prize, hidden at a cairn
+or under a cabin floor. The game seeds them per run, and the rules are these.
+
+   Five caches are always out: Gull, Eagle, North Twin, Ironwood and York.
+   Seven more islands are candidates, and your seed picks about 60 percent of
+   them, so four of the seven. Three more caches belong to the mainland hideout
+   sites. Those are out in every run except one that starts at that site.
+
+   Each cache lists one to three possible hiding spots, and your seed picks one
+   of them, so only one is real in a given run. Check every spot on the list.
+
+   A note about a cache turns up in a district's papers roughly a third of the
+   time (35 percent per box). Reading the note opens a lead on the chart.
+
+THE FIVE ALWAYS-OUT CACHES
+
+   GULL ISLAND (the cairn on the rock)                     $15 to $50
+      The island is a bare rock over the long shoal, with a daymark. The
+      clue on the daymark leg says "sounding gear under the cairn". Prize: a
+      free sounding machine, and a brass key to the Michigan Island light's
+      side door. The keeper will take you in by day whatever the law says
+      of you.
+
+   EAGLE ISLAND (under the lean-to planks)                 $30 to $80
+      A castaway's camp on a bare islet at the far west of the Apostles.
+      Forty-one notches in a blazed post. The clue is the tally post
+      and its drawing of a bed with an arrow down. Prize: a sketch of the
+      reef that adds the hidden Eagle Gap anchorage to your chart. A cutter
+      that sees you go in will lose you in the rocks.
+
+   NORTH TWIN ISLAND (the survey cairn by the signal)      $25 to $70
+      A Lake Survey signal on the highest ground. The clue is the benchmark:
+      "Spare sheets at the cairn, N.E. of signal." Prize: the corrected
+      charts upgrade, free, and chart voyages run 8 percent faster.
+
+   IRONWOOD ISLAND (behind the cruiser's woodpile)         $30 to $90
+      A timber cruiser's camp. The clue is the cruiser's blaze, cut with a
+      tally and a clerk's scratch: "Wages in the woodpile." Prize: the
+      improved blocks and rigging upgrade (sail changes 40 percent faster),
+      and an IOU from the lumber company that gets you a tenth off hulls
+      and gear at Bayfield.
+
+   YORK ISLAND (under the launch's timbers)                $20 to $60
+      The ribs of a revenue launch on the beach, her nameboard still on its
+      post: "Revenue launch Sentinel", with a box and an arrow to her stern
+      scratched under it. Prize: a set of gun sights, fitted at once.
+
+THE SEVEN SEEDED ISLAND CACHES (about four of seven are out each run)
+
+   OTTER ISLAND, the trapper's cache                      $30 to $90
+      Two spots: the cairn on the high ground, or under the cabin floor.
+      Prize: a fur-trade medal.
+   CAT ISLAND                                             $20 to $60
+      One spot: the cairn. Banknotes gone soft with damp.
+   OAK ISLAND                                             $40 to $120
+      Two spots: the summit cairn, or under the cabin floor.
+      A note in an unknown hand: "For whoever finds it. I won't be back."
+   MANITOU ISLAND                                         $25 to $70
+      Two spots: under the cabin floor, or the ground behind it.
+   MICHIGAN ISLAND                                        $20 to $80
+      One spot: the lookout cairn. A powder flask stuffed with banknotes.
+   BASSWOOD ISLAND                                        $30 to $90
+      Two spots: the lookout cairn, or the barn's back corner on the farm.
+   MADELINE ISLAND, north end                             $35 to $100
+      Two spots: the lookout cairn, or under the trapper's cabin floor.
+      Gold cufflinks in with the cash.
+
+THE THREE SITE CACHES (out for everyone but the matching start)
+
+   SISKIWIT CAMP, the clerk's strongbox                   $40 to $120
+      Under the bunkhouse floor, or in the hollow of the log deck. Not
+      stocked if you started as a Lumberjack.
+   MINNESOTA POINT, the cairn near the old light          $50 to $140
+      A cairn on the sand, a way down from the tower. Not stocked for a
+      Saloon Keeper.
+   NORTH SHORE COVE, the cairn at the head of the cove    $50 to $150
+      Up the shore from Two Harbors, where the bluffs come down to the
+      stones. Not stocked for an Ex-Navy start.
+
+A CACHE LISTED WITH ITS ISLAND INSTEAD
+
+   STOCKTON ISLAND QUARRY, the quarrymen's cache          $25 to $75
+      Three cairn spots: by the derrick, on the upper cut, and in the
+      woods above. One is real in your run. Prize: the smuggler's brass
+      compass. Stockton is the Deckhand's hideout island.
+
+THE CAVE CACHES (see [S13])
+
+   Second cave, Devils Island      $40 to $110   a tin box of gold pieces
+   Sand Island swallow caves       $25 to $60    behind the swallows' ledge
+   Mainland ice cave               $50 to $140   winter only
+
+Which of the seven seeded caches are out in your run depends on the seed, so no
+guide can tell you. The notes in the districts' papers point you at ones that
+are stocked, and the journal's discoveries page lists the leads you have.
+
+=============================================================================
+ [S13]  CAVES, OLD GRIGG AND OTHER ODDITIES
+=============================================================================
+
+SEA CAVES (five of them)
+
+   Row into a cave in a boat. G at anchor puts you in the boat. Rowing in is
+   limited to a significant wave height of 0.6 meters or less, and a surge
+   above 0.9 meters hurts you inside (2.5 a second, per the data).
+
+   DEVILS ISLAND, three caves along the north end
+      (the island is honeycombed; the wonder is worth 2 Fame on its own)
+
+      First cave    A deep passage that ends in a ledge at the back. The
+                    back wall has the carving that is a clue to the grotto
+                    (Legend 4). No cache.
+      Second cave   A narrow cave with walls pocked like a sponge, a ring
+                    bolt in the rock and old ash on the beach. A smugglers'
+                    cache: a tin box gone green, $40 to $110 in gold and a
+                    bill of lading for whiskey nobody paid duty on. Two
+                    possible spots: the cleft at the back, or the shelf above
+                    the beach.
+      Third cave    The grotto. The roof comes down to a boat's height at
+                    the mouth and opens to a chamber the size of a church.
+                    Legend 4 is here. No ordinary cache.
+
+   SAND ISLAND, the swallow caves, northeast shore (Swallow Point)
+      Swallows go out past you in a cloud. The passage runs down from the
+      mouth to a pool that lets in the lake. Cache: $25 to $60 and a note of
+      where the Booth tugs lay up. Two spots: the nests' ledge, or the crack
+      by the pool.
+
+   THE MAINLAND SEA CAVES, east of Siskiwit Bay
+      46.9121 N, 91.0182 W. A mile of red cliff cut into caves and arches,
+      with the lake running right through. This is an ice cave: the cache is
+      WINTER ONLY, up in a crack where no boat could reach. $50 to $140.
+      Two spots: the crack over the pool, or the hollow in the far wall.
+
+OLD GRIGG'S COVE (the oddity)
+
+   Cat Island, the east side. 47.0300 N, 90.5558 W. Radius about 300 m.
+
+   If you row into the cove on the right night, something comes up out of the
+   water. The conditions are a full moon, the sun well down, and a fairly clear
+   sky:
+
+      - the moon at least 90 percent illuminated
+      - the sun at least 6 degrees below the horizon
+      - the moon at least 5 degrees above it
+      - cloud under 70 percent and rain under 30 percent
+      - you sit still (under 0.5 m/s) in the cove for about 20 seconds
+
+   He offers you "the funk" in a boot. If you take it, your rowing gets 5
+   percent faster, gulls follow you (3 at first, then 5, then 8), and you smell
+   like a fish barrel for two days. You can go back for more, up to three
+   levels: "a whiff of the funk", "the funk" and "the deep funk". The newspaper
+   picks the story up, and in the warmer months a Duluth man will tell it as a
+   rumor in La Pointe.
+
+   (OPINION: a five percent oar bonus and a gull escort is a fair price for
+   meeting him.)
+
+=============================================================================
+ [S14]  WRECKS AND DIVING
+=============================================================================
+
+A wreck gets charted in one of three ways: you see her from the surface (by
+day, in calm, clear water, within 70 meters), you pass over her with the lead
+line and the depth readout spikes by the height of her hull, or a lighthouse
+keeper's log names her. You work a wreck from an anchored ship within 35 meters
+of it by pressing F to cast the grapple.
+
+   The grapple reaches wrecks down to 10 meters in waves up to 1 meter. A cast
+   takes 40 game minutes and hooks something about 55 percent of the time
+   before modifiers. Deep water, a rough sea and night all make that worse, and
+   a fresher wreck helps.
+
+   A hook brings up 1 to 3 CU of the wreck's cargo, or now and then her papers
+   or a curio. Old cargo spoils according to its kind, so fresh fish is gone in
+   days and hardware lasts years.
+
+   An old wreck is anybody's. A recent wreck's cargo comes up under its owners'
+   marks, which means heat, and plundering one is a crime.
+
+Deep wrecks need the hard-hat diving suit ($600) and a calm (waves 0.6 m or
+less). A dive takes 30 minutes to dress, and then you have 30 minutes of air
+alone or 90 with a crew to tend the line. A crew comes with a bigger ship, so
+early on it is the 30. A dive brings up 5 to 8 CU of cargo with a 45 percent
+chance of a find, and each trip has a 12 percent chance of snagging the line.
+The cargo is good enough that working a deep wreck clean repays the suit with
+room to spare. The bigger hauls and the richer cargo described here arrive in
+the release after 0.10.54, which brings up 3 to 6 CU a dive.
+
+THE FOUR NAMED WRECKS
+
+   Name           Type                Lost         Where
+   -------------  ------------------  -----------  ---------------------------
+   Lucerne        3-mast schooner     1886-11-17   46.7289 N 90.7789 W,
+                                                    off Long Island
+   R.G. Stewart   wooden steam barge  1899-06-01   46.8722 N 90.4705 W,
+                                                    off Michigan Island
+   Antelope       schooner-barge      1897-10-07   46.9105 N 90.4036 W,
+                                                    north of Michigan Island
+                                                    (DEEP: diving suit)
+   Ella Dahl      stone scow          1898-11-08   46.7943 N 91.3920 W,
+                                                    off the Port Wing Quarry
+
+   Cargo: Lucerne 60 iron ore; R.G. Stewart 6 hardware, 4 provisions, 3
+   kerosene; Antelope 12 coal and 16 copper; Ella Dahl 30 brownstone.
+
+   The Lucerne is Legend 1, and the Ella Dahl's tin dispatch box is a clue to
+   Legend 7. Those two are the wrecks whose papers feed a legend. The R.G.
+   Stewart is the one tagged with the ship's bell. The Antelope lies too deep
+   for a grapple and is a diver's job. The dock men say she carried a few tons
+   of copper that was never on her manifest, and her find is a sidewheeler's
+   steam gauge.
+
+THE SEEDED WRECKS (new each run)
+
+   Each run places three shallow wrecks from seven candidate spots, and two
+   deep ones from four. The names come from a pool (Emma Thorsen, Hiram
+   Bliss, Clara Belle Ward, Josephine Dix, Nellie Gaynor, Two Brothers,
+   Annie Larsen, William Haskell, Lake Breeze, Martha Quick), the classes
+   from schooner, scow schooner, fish tug, steam barge and lumber hooker,
+   the years from 1868 to 1898.
+
+   Shallow spots:
+      Off Eagle Island                       46.9425 N  91.0315 W
+      Off Sand Island's east shore           46.9905 N  90.9204 W
+      On the Gull Island shoal               46.9046 N  90.4347 W
+      On the reef off Outer Island           47.0902 N  90.4170 W
+      Presque Isle Bay on Stockton           46.9274 N  90.5447 W
+      Off the north end of Basswood Island   46.8807 N  90.7655 W
+      Off Rocky Island                       47.0396 N  90.6669 W
+
+   Deep spots (the suit):
+      Deep channel between York and Raspberry  46.9933 N  90.8265 W
+      Deep water south of Outer Island         46.9357 N  90.4112 W
+      Deep water north of North Twin Island    47.0940 N  90.5603 W
+      Off Madeline's east shore, deep          46.8134 N  90.6348 W
+
+   Shallow seeded wrecks can carry a ship's side lantern. Each of the two deep
+   seeded wrecks carries a find of its own, one the ship's chronometer and the
+   other a master's speaking trumpet. Their cargo is copper (18 to 26 CU),
+   whiskey (20 to 28 CU), or 10 to 14 CU of each. If a later version moves a
+   spot, trust the in-game chart over this list.
+
+=============================================================================
+ [S15]  LANDMARKS AND ANCHORAGES
+=============================================================================
+
+The Apostles zone has 16 landmarks and wonders, and they are the four wonders
+and twelve landmarks listed here. You need to have seen ten of them for the
+Known waters rule in [S05]. The wonders are worth 2 Fame each. Port Wing Quarry
+is in the Siskiwit zone and doesn't count toward the 16.
+
+WONDERS
+   The sea caves of Devils Island          47.0835 N  90.7275 W
+   The sea caves at Swallow Point, Sand    47.0035 N  90.9455 W
+   The mainland sea caves                  46.8915 N  91.0185 W
+   Big Bay's sand spit and lagoon,
+     Madeline Island                       46.8015 N  90.6625 W
+
+LANDMARKS
+   Stockton Island quarry                  46.9185 N  90.6112 W
+   Hermit Island quarry                    46.8885 N  90.6990 W
+   Basswood Island quarry                  46.8495 N  90.7575 W
+   Outer Island fish camp                  46.9993 N  90.4602 W
+   Rocky Island fish camp                  47.0203 N  90.6789 W
+   Manitou Island fish camp                46.9575 N  90.6655 W
+   Sand Island farms at East Bay           46.9745 N  90.9425 W
+   Eagle Island castaway camp              46.9432 N  91.0357 W
+   North Twin survey signal                47.0694 N  90.5871 W
+   Ironwood Island cruiser camp            46.9949 N  90.6095 W
+   York Island wrecked launch              46.9843 N  90.8676 W
+   Gull Island daymark                     46.9064 N  90.4437 W
+   Port Wing Quarry (Siskiwit zone)        46.7920 N  91.4020 W
+
+ANCHORAGES
+   Julian Bay, Stockton       46.9419 N 90.5168 W  sand, open east
+   Quarry Bay, Stockton       46.9166 N 90.6057 W  sheltered from the north
+   Little Sand Bay            46.9442 N 90.9374 W  shallow at the head
+   Raspberry Bay              46.9415 N 90.8065 W  out of a northwest sea
+   Frog Bay                   46.9205 N 90.7705 W  quiet, off the traffic
+   East Bay, Sand Island      46.9775 N 90.9295 W  sheltered from the west
+   Between Rocky and S. Twin  47.0305 N 90.6615 W  herring tugs lie here
+   Big Bay, Madeline          46.8055 N 90.6505 W  open east, safe otherwise
+   The gap in Eagle's reef    46.9303 N 91.0357 W  hidden. Appears on your
+                                                   chart after the Eagle
+                                                   castaway cache.
+
+SHOALS TO MIND
+   Sand Island Shoal          46.9905 N 90.9020 W  2 fathoms in places
+   The shoals off Eagle       46.9475 N 91.0245 W
+   Gull Island Shoal          46.9195 N 90.4245 W  runs a mile and more NE
+   Bar off Chequamegon Point  46.7225 N 90.7775 W
+   The sandspit off Oak       46.9146 N 90.7398 W  barely awash in a low year
+   Reef off Outer's north end 47.0935 N 90.4205 W  the fog signal helps
+   Shoal off Bark Point       46.8885 N 91.1905 W  not on the survey sheet
+
+=============================================================================
+ [S16]  WINTER
+=============================================================================
+
+The lake freezes. Harbors close, ships freeze in, and the clock keeps moving.
+You have four things you can do with the winter.
+
+1. Skip ahead to spring, which the game lets you do.
+
+2. Sail on the ice. It is risky, and it is the only way to run a route in the
+   dead of winter. The ice-strengthened bow ($90) takes a third of the damage
+   and drags less.
+
+3. Work a warehouse. You have to be at the port, either with the ship frozen in
+   at its dock or on foot across the ice road. Ten honest shifts is the A
+   winter's hand ambition ([S17]).
+
+4. Keep your crew on a retainer, once you have one. That only happens well into
+   a run, with a bigger ship. A seasoned or veteran crew can be kept for a
+   quarter of their wages, paid up front, when the harbor freezes in. Green
+   hands can't be kept.
+
+THE ICE ROAD
+
+   When Bayfield freezes in and the ice road is marked, you can walk it between
+   Bayfield and La Pointe. In 0.10.54 any pier at Bayfield offers the way down
+   onto the ice, not just the end of the city dock, and the ladder back up
+   lands you on the dock your ship lies at. Walking the road once earns the
+   Over the ice road ambition.
+
+WARMTH
+
+   You lose warmth on foot in the cold, and you get it back from a stove, a
+   fireplace or a fire barrel. A fire barrel is an oil drum with a scrap-wood
+   fire in it, built outside for 1 hardware and 1 lumber. Each of them warms
+   you within 6 meters.
+
+   If you go through thin ice you get one chance: hold F to haul yourself out
+   before the cold water takes you. Ice under 10 cm, or under what you are
+   hauling, will give way.
+
+THE MAINLAND ICE CAVE
+
+   The mainland sea caves hold a winter-only cache ([S12], [S13]).
+
+BREAK-UP
+
+   The ice has a break-up date in February that changes from winter to winter,
+   so don't plan a long trip over the ice for the end of the month.
+
+=============================================================================
+ [S17]  AMBITIONS AND ENDINGS
+=============================================================================
+
+AMBITIONS
+
+   You can pin up to three of these in the journal (J), and the HUD tracks
+   them. There are 19, and they are the closest thing the game has to goals.
+
+   Money
+     A nest egg                  Hold $1,000 across your hideouts
+     Money in the strongbox      Hold $10,000
+     A fortune                   Hold $50,000
+   Fame
+     Infamous                    Reach Fame tier 3
+     A legend of the lake        Reach Fame tier 4
+   The law
+     Slipped the Morrill         Escape the revenue cutter three times
+     The Moon-Cusser             Put a ship on a shoal with a false light
+     At large                    Be Most Wanted in a region and stay free
+   Trade
+     As good as your word        Deliver 25 freight contracts on time
+     Friend of the house         Be a friend (Standing 90) in three ports
+     Smart passages              Deliver three contracts in half the time
+     Won it at poker             Win a captain's cargo at the card table
+     The Venison King            Sell 50 CU of poached venison
+   Weather and winter
+     The gales of November       Make port through a November gale with the
+                                 storm signal flying
+     Over the ice road           Walk the marked ice road
+     A winter's hand             Work ten honest warehouse shifts
+   Building
+     Two hideouts                Hold Stockton Island and Siskiwit Bay both
+     A proper place              Raise a hideout of 500 pieces or more
+     Built her ourselves         Build a schooner on your slipway and
+                                 launch her
+
+ENDINGS
+
+   The game has no final boss. It ends when you retire, accept a badge, or die.
+
+   To retire you need to be Wanted tier 2 or lower, and a house costs money:
+
+      Farm at Peshtigo                       $10,000
+      Summer cottage on Madeline Island      $15,000
+      A house on Park Point, Duluth          $25,000
+
+   There is one more way out. If you reach Fame tier 3 (Infamous), drop to
+   Wanted tier 1 or lower and have a standing of 60 in two ports, a deputy
+   United States marshal's badge is offered to you. A newspaper page is written
+   for each ending.
+
+   The other ways a run ends are the gallows, if you are captured, and drowning
+   in cold water. There is no reload.
+
+=============================================================================
+ [S18]  FREQUENTLY ASKED QUESTIONS
+=============================================================================
+
+Q. Is there a walkthrough order?
+A. No, it is a sandbox. If you want an order for the legends, I'd go Lucerne,
+   Quarryman's Payroll, Ghost Net, Dark Light, Townsite Money, then Grotto.
+   (OPINION: that runs roughly from easiest to hardest, ending with the one
+   that needs a moonless night and a calm sea.)
+
+Q. How many clues do I need?
+A. Three, counting the tale. Three clues and a cartography table give you a
+   map. The Lucerne is the one that doesn't need the table.
+
+Q. Where do I get a cartography table?
+A. You build it in build mode (B) at a hideout. It costs 2 lumber and 1 dry
+   goods and takes 2 hours.
+
+Q. How do I hear a tale?
+A. Buy a round in a saloon. Each legend's entry lists the ports that tell its
+   tale. A Saloon Keeper hears more reliable talk.
+
+Q. I dug at the spot and found nothing.
+A. For a legend, you may not have the lead yet, so check the leads page in the
+   journal. For a cache, only one of the listed spots is real in your run, so
+   try the others. For the Copycat's Hoard, the rival has to have been beaten
+   first, and if the hoard has already been dug you get an empty hole.
+
+Q. Why does the grotto say "nothing but wet rock"?
+A. You are searching in daylight. The sun has to be below the horizon and the
+   moon at 30 percent or less, so wait for a night near the new moon.
+
+Q. Can I get all fourteen curios in one run?
+A. Yes, but it depends on the seed. The side lantern, the chronometer and the
+   speaking trumpet all come from seeded wrecks, and the chronometer and
+   trumpet need the $600 diving suit, as does the Antelope's steam gauge. The
+   fur-trade medal needs the Otter cache to be one of the four your seed
+   stocks.
+
+Q. Do the secrets change from run to run?
+A. Six legends are fixed in place, and the seventh follows the rivals' camps.
+   The cash is rolled from your seed within a range. Which seeded caches are
+   out, which spot in each is real, and where the seeded wrecks lie all change
+   with the seed.
+
+Q. Which background should I pick?
+A. For legends close to your hideout, pick the Poacher (Devils Island and the
+   Grotto), the Fisherman (Outer Island and the Ghost Net) or the Saloon Keeper
+   (the Dark Light is in your back yard). The Deckhand is the sailing
+   background and the Ex-Navy man has the guns. (OPINION: the Poacher.)
+
+Q. Is Old Grigg a bug?
+A. No. See [S13].
+
+Q. Do the Builder and Boot lockpick perks do anything?
+A. From the release after 0.10.54, yes. Builder cuts material costs to 85
+   percent and work time to 80 percent, and Boot lockpick makes your footsteps
+   carry 25 percent less far. In 0.10.54 they are only listed on the character
+   screen.
+
+Q. Can I trust the cash numbers?
+A. The ranges come straight from the data files. Your own figure is a draw
+   inside that range from your run's seed, rounded to the nearest dollar.
+
+Q. Can I trust the coordinates?
+A. They are the ones in the files, and the maps are drawn from the same data.
+   The markers on the maps sit in character cells, so a marker can be a cell
+   off its true position when two things land in the same square.
+
+=============================================================================
+ [S19]  CREDITS AND LEGAL
+=============================================================================
+
+The game, its data files and its art belong to its author. The source code is
+MIT licensed and the original assets are CC BY 4.0, which is the reason a
+guide like this can read the data at all. This guide is not endorsed by
+anyone.
+
+This FAQ is Copyright 2026 lakehand. It may be reproduced freely in any
+format, as long as it is not sold, is not changed in any way (you can
+add your own page of notes at the end, but not edit this one), and keeps this
+header and this notice. If you spot a wrong coordinate or a perk that does
+work, tell the game's author. They are the one who can fix it.
+
+Thanks to:
+
+   - the game's author, for putting the data files where anyone can read them
+   - Cat Island, for the funk
+
+Version history:
+
+   1.0  12/25/2026   First full guide, for game version 0.10.54.
+
+=============================================================================
+                                  END OF FILE
+=============================================================================
+

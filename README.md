@@ -96,6 +96,8 @@ Start with the [master plan](plans/00-master-plan.md): vision, core loop, roadma
 | R1  | [Research: western Lake Superior circa 1900](plans/R1-western-superior-1900-research.md)                 |
 | R1a | [Western Superior gazetteer](plans/R1a-western-superior-gazetteer.md) (ports, Wanted regions, distances) |
 
+A plain-text, GameFAQs-style player guide (controls, a getting-started section for each background, every legend, curio, cache and cave, with ASCII maps) is in [`public/guide/great-lakes-pirate-faq.txt`](public/guide/great-lakes-pirate-faq.txt). It spoils everything.
+
 Historical inspiration: [`references/dan_seavey.md`](references/dan_seavey.md) (mechanics and tone only; Seavey himself does not appear). Reference art for the schooner, early freighters and ferry lives in [`references/`](references/).
 
 ---
