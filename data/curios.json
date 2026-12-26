@@ -103,8 +103,26 @@
     "name": "A ship's chronometer",
     "text": "A marine chronometer in its brass-bound box, brought up by hand from a wreck too deep for any grapple. The box kept the water out; it still ticks when wound.",
     "effects": {
-      "chartSpeedMul": 1.03
+      "chartSpeedMul": 1.08
     },
-    "bonus": "Chart work goes a little faster."
+    "bonus": "Chart work goes faster."
+  },
+  {
+    "id": "curio.speaking_trumpet",
+    "name": "A master's speaking trumpet",
+    "text": "A brass-bound speaking trumpet, the master's name still legible on the bell. Brought up by hand from a wreck too deep for any grapple.",
+    "effects": {
+      "sailChangeMul": 0.93
+    },
+    "bonus": "The crew shortens sail faster."
+  },
+  {
+    "id": "curio.steam_gauge",
+    "name": "A sidewheeler's steam gauge",
+    "text": "A brass pressure gauge with a cracked glass, off the old sidewheeler the Antelope once was. Brought up from the deep by diving suit.",
+    "effects": {
+      "leakMul": 0.93
+    },
+    "bonus": "A small leak costs you less."
   }
 ]

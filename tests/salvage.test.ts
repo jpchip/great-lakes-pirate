@@ -291,12 +291,15 @@ describe('salvage in the game', () => {
     expect(seen[0]).toBe('down');
     expect(seen).toContain('up');
     expect(g.notices.at(-1)).toMatch(/^Down on the Antelope in the suit \(/);
-    // A sure dive brings up her coal.
+    // Sure dives bring up her coal and copper, and in the end her steam gauge.
     const g2 = setup([], { depthM: 24, suit: true });
     g2.discovery.chart('wreck.antelope', 'sounding');
     g2.goTo(antelope.at);
-    expect(typeof g2.salvage.diveNow(1)).not.toBe('string');
-    expect(g2.state.player.cargo.find((c) => c.good === 'good.coal')?.qty ?? 0).toBeGreaterThan(0);
+    const haul = (good: string) => g2.state.player.cargo.find((c) => c.good === good)?.qty ?? 0;
+    for (let i = 0; i < 8 && haul('good.coal') + haul('good.copper') === 0; i++) {
+      expect(typeof g2.salvage.diveNow(1)).not.toBe('string');
+    }
+    expect(haul('good.coal') + haul('good.copper')).toBeGreaterThan(0);
     // The shallow Lucerne is still the grapple's, suit or no.
     const lucerne = must(oldWrecks('seed').find((w) => w.id === 'wreck.lucerne'));
     const sh = setup([], { suit: true });

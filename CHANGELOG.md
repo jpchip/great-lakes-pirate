@@ -15,6 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Deep wrecks pay for the diving suit:** a dive now brings up 5 to 8 CU a find instead of 3 to 6, and the two deep wrecks drawn each game hold copper, whiskey, or both, instead of ore and cargo that has rotted away. The _Antelope_ now carries a few tons of copper besides her coal. Every deep wreck now has a find of its own: the chronometer (now a faster chart, 8%), a master's speaking trumpet (the crew shortens sail faster) and the _Antelope_'s steam gauge (a small leak costs less). The Collector's Cabinet now takes fourteen curios.
 - **Quicker first load:** only the sailing, weather, chart, combat and menu sounds load before you can sail; the other 190-odd sounds (about 7 MB) load in the background once the first frame is up, so the terrain gets the bandwidth first.
 - **Cooks are worth a berth:** each cook now makes a ration last a fifth longer (stack capped at two fifths) and trims about 4% off the crew wage bill (capped at 12%), so a green hand with a cook's skill pays their own way.
 - **Rumor and crew name tidied:** the saloon rumor about the singing cove on Cat Island now comes from a Duluth man, not a Red Cliff man, and one hand's name in the hiring pool was changed.

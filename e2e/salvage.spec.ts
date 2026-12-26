@@ -205,13 +205,19 @@ test('dives on the Antelope in the suit, where the grapple can’t reach', async
     )
     .toBeGreaterThan(0);
 
-  // A sure dive brings up her coal.
-  const dived = await page.evaluate(() => (window as unknown as Hooks).__glpSalvage.dive(1));
-  expect(typeof dived).not.toBe('string');
-  const coal = await page.evaluate(() =>
-    (window as unknown as Hooks).__glpEconomy.cargo().find((c) => c.good === 'good.coal'),
-  );
-  expect(coal?.qty ?? 0).toBeGreaterThan(0);
+  // Sure dives bring up her coal or copper.
+  let haul = 0;
+  for (let i = 0; i < 8 && haul === 0; i++) {
+    const dived = await page.evaluate(() => (window as unknown as Hooks).__glpSalvage.dive(1));
+    expect(typeof dived).not.toBe('string');
+    haul = await page.evaluate(() =>
+      (window as unknown as Hooks).__glpEconomy
+        .cargo()
+        .filter((c) => c.good === 'good.coal' || c.good === 'good.copper')
+        .reduce((n, c) => n + c.qty, 0),
+    );
+  }
+  expect(haul).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
