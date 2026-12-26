@@ -215,8 +215,9 @@ applies to all of them. Advice that depends on who you are starts in [S04].
 
 There are six backgrounds. Each one sets your starting money, your cargo, the
 dock you start at and the hideout you begin with, and each has two perks. The
-perks below are described the way they actually behave in this version. Two of
-them don't do anything yet, and I say which.
+perks below are described the way they behave from the release after 0.10.54.
+In 0.10.54 itself, Builder and Boot lockpick do nothing, Strong back only helps
+with carrying crates, and Woodcraft has no effect on the cold.
 
 "Harder start" is the game's own tag. It means the start port is busier and
 better policed than the others.
@@ -290,8 +291,8 @@ OPENING ROUTE
    Bayfield exports salted fish, and Duluth and Superior both import it. So the
    plan is to carry your eight units to the Twin Ports. Fish market means you
    can see what each of those ports is paying before you commit to a leg, so
-   you can pick the better price instead of finding out at the dock. Duluth exports flour and
-   Bayfield imports it, so bring flour home.
+   you can pick the better price instead of finding out at the dock. Duluth
+   exports flour and Bayfield imports it, so bring flour home.
 
    The freight board in Bayfield is worth reading too. Hollister Fish and
    Packing posts contracts for salted fish going to the commission houses, for
@@ -319,11 +320,12 @@ hideout in the abandoned logging camp at Siskiwit Bay.
 
 PERKS
    Strong back   Carrying a crate on foot slows your run to 65 percent of
-                 normal. Strong back raises that to 78 percent. The other half
-                 of the description, one more CU in the rowboat, isn't in the
-                 game.
-   Builder       Building materials cost 15 percent less and go up faster. This
-                 perk doesn't do anything in this version.
+                 normal, and Strong back raises that to 78 percent. When you
+                 load salvage from a hideout pile into the rowboat for the
+                 hold, one extra CU rides along, as long as the pile and the
+                 hold have room.
+   Builder       Building materials cost 85 percent of the list price, and a
+                 work session takes 80 percent of the time.
 
 OPENING ROUTE
 
@@ -419,9 +421,11 @@ hideout on the clifftop over the sea caves of Devils Island.
 
 PERKS
    Woodcraft     You dress a carcass in 5 seconds, trap better, read animal
-                 sign more clearly, and run faster with a carcass on your back.
-   Boot lockpick A lockpick hidden in your boot, and quieter on foot. This perk
-                 doesn't do anything in this version.
+                 sign more clearly, run faster with a carcass on your back, and
+                 lose warmth 25 percent more slowly to the cold and to cold
+                 water.
+   Boot lockpick A lockpick hidden in your boot, and your footsteps carry 25
+                 percent less far.
 
 OPENING ROUTE
 
@@ -1774,8 +1778,10 @@ Q. Is Old Grigg a bug?
 A. No. See [S13].
 
 Q. Do the Builder and Boot lockpick perks do anything?
-A. Not in 0.10.54. They are on the character screen, but nothing in the game
-   uses them yet.
+A. From the release after 0.10.54, yes. Builder cuts material costs to 85
+   percent and work time to 80 percent, and Boot lockpick makes your footsteps
+   carry 25 percent less far. In 0.10.54 they are only listed on the character
+   screen.
 
 Q. Can I trust the cash numbers?
 A. The ranges come straight from the data files. Your own figure is a draw
