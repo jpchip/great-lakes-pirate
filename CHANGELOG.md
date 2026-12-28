@@ -16,6 +16,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Eagle gap tells you how it works:** the discovery and the castaway's sketch now say you must be within 400 m of the mark and at 1.5 knots or less for a chasing ship to lose you.
 - **Chart place names no longer overprint:** where several marks crowd together, such as an island, a camp and the shoals beside it, each name now drops a line below the one before instead of writing over it.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
