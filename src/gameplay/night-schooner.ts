@@ -86,7 +86,7 @@ export function attachNightSchooner(opts: NightSchoonerOptions): NightSchoonerCo
   const lit = (): boolean => ctx.state.player.lantern?.lit === true;
 
   const offResolved = ctx.events.on('EventResolved', (e) => {
-    if (e.id !== def.event) return;
+    if (e.id !== def.event && e.id !== def.followEvent) return;
     if (e.choice === def.buyChoice) {
       addToHold(ctx.state.player.cargo, {
         good: def.cargo.good,
@@ -101,7 +101,12 @@ export function attachNightSchooner(opts: NightSchoonerOptions): NightSchoonerCo
   });
   // She weighs once the scene is put away, whatever was chosen.
   const offClosed = ctx.events.on('EventSceneClosed', (e) => {
-    if (e.id !== def.event) return;
+    if (e.id === def.event && e.choice === def.askChoice) {
+      // He answers, then offers the barrels again.
+      const r = opts.events.fire(def.followEvent, undefined, { here: def.anchorage.name });
+      if (typeof r !== 'string') return;
+    }
+    if (e.id !== def.event && e.id !== def.followEvent) return;
     hide();
     // Sheered off: she's gone for the night, and comes back on her next.
     spookedNight = nightOf(now());
@@ -167,7 +172,9 @@ export function attachNightSchooner(opts: NightSchoonerOptions): NightSchoonerCo
       return undefined;
     },
     gate(event, choice) {
-      if (event !== def.event || choice !== def.buyChoice) return undefined;
+      if ((event !== def.event && event !== def.followEvent) || choice !== def.buyChoice) {
+        return undefined;
+      }
       const free = holdFree(ctx.state.player.cargo, economy.capacity);
       return free < def.cargo.cu ? `No room in the hold for ${def.cargo.cu} CU` : undefined;
     },

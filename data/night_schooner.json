@@ -16,6 +16,7 @@
   "spookM": 300,
   "cargo": { "good": "good.untaxed_whiskey", "cu": 8, "costCents": 6000 },
   "event": "event.east_bay_schooner",
+  "followEvent": "event.east_bay_schooner_told",
   "buyChoice": "barrels",
   "askChoice": "ask",
   "doneFlags": ["flag.east_bay_dealt", "flag.east_bay_asked"],

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import eventsJson from '../data/events.json';
 import islandsJson from '../data/islands.json';
 import { SECONDS_PER_GAME_DAY } from '../src/core/time';
 import {
@@ -94,6 +95,16 @@ describe('the dark schooner: her data', () => {
     expect(good).toBeDefined();
     const smugglerPrice = good?.smugglerPriceCents ?? 0;
     expect(def.cargo.costCents / def.cargo.cu).toBeLessThan(smugglerPrice);
+  });
+
+  it('lets you buy the barrels after asking', () => {
+    const events = (eventsJson as { events: { id: string; choices?: { id: string }[] }[] }).events;
+    const first = events.find((e) => e.id === def.event);
+    const then = events.find((e) => e.id === def.followEvent);
+    expect(first?.choices?.map((c) => c.id)).toEqual(
+      expect.arrayContaining([def.buyChoice, def.askChoice]),
+    );
+    expect(then?.choices?.map((c) => c.id)).toContain(def.buyChoice);
   });
 
   it('is drawn as an NPC ship class', () => {

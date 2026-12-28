@@ -39,6 +39,8 @@ export const nightSchoonerSchema = z
     }),
     /** The scene that plays alongside (events.json). */
     event: idOf('event'),
+    /** What plays after you ask: the mate answers, and the barrels are offered again. */
+    followEvent: idOf('event'),
     /** The choice that buys the barrels, and the one that asks who they're for. */
     buyChoice: z.string().min(1),
     askChoice: z.string().min(1),

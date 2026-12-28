@@ -1215,7 +1215,7 @@
         {
           "id": "ask",
           "label": "Ask who the barrels were for",
-          "result": "He studies you a long moment. “A tug,” he says at last. “Lies in the lee of Oak Island of a night, and takes whatever I'm carrying. She's not here and I am, and I'll not wait on her. Go and see.” He lets the hood fall over the lantern, and the schooner is a shadow, then not that.",
+          "result": "He studies you a long moment. “A tug,” he says at last. “Lies in the lee of Oak Island of a night, and takes whatever I'm carrying. She's not here and I am.” He lets the hood fall a little over the lantern, and thinks it over.",
           "outcomes": [
             {
               "kind": "flag",
@@ -1231,6 +1231,45 @@
           "id": "sheer",
           "label": "Sheer off",
           "result": "You put your helm over and let the dark close in again. Behind you the lantern is hooded, and somebody on her deck lets out a breath.",
+          "outcomes": []
+        }
+      ],
+      "defaultChoice": "sheer"
+    },
+    {
+      "id": "event.east_bay_schooner_told",
+      "name": "The Dark Schooner",
+      "type": "flavor",
+      "weight": 1,
+      "cooldownDays": 0,
+      "hours": 24,
+      "channels": ["scene"],
+      "draw": false,
+      "scene": {
+        "title": "The Dark Schooner",
+        "body": "“Go and see her, if you like. Tell her nothing of me.” He looks down at the deck, and the eight barrels lashed there. “But you're here, and the tug's not, and I'd as soon not carry them home. Sixty dollars and they're yours.”"
+      },
+      "choices": [
+        {
+          "id": "barrels",
+          "label": "Take the eight barrels for $60",
+          "costCents": 6000,
+          "result": "Hands pass the barrels down without a word, and the hooded lantern goes out before the last is stowed. By the time you have your hatch battened her anchor is already coming up. You do not see which way she goes.",
+          "outcomes": [
+            {
+              "kind": "flag",
+              "flag": "flag.east_bay_dealt"
+            },
+            {
+              "kind": "log",
+              "text": "Met a dark schooner in East Bay, Sand Island, and bought eight barrels of untaxed whiskey at a very friendly price."
+            }
+          ]
+        },
+        {
+          "id": "sheer",
+          "label": "Leave her to her tug",
+          "result": "You touch your cap and put your helm over. Behind you the lantern is hooded, and the schooner is a shadow, then not that.",
           "outcomes": []
         }
       ],
