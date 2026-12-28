@@ -654,6 +654,7 @@ export class ChartView {
    */
   private drawMarks(marks: readonly ChartMark[], daylight: number): void {
     const { ctx } = this;
+    this.markLabels.length = 0;
     // Lead circles under everything else, so the marks inside them stay legible.
     for (const m of marks) if (m.kind === 'lead') this.drawLead(m);
     for (const m of marks) {
@@ -806,7 +807,7 @@ export class ChartView {
       ctx.textAlign = 'center';
       ctx.fillStyle = m.kind === 'reported' ? CHART_COLORS.fogGray : CHART_COLORS.ink;
       if (m.kind === 'anchorage') ctx.fillStyle = CHART_COLORS.lakeTeal;
-      haloText(ctx, m.label, s.x, s.y + below);
+      this.markLabel(m.label, s.x, s.y + below);
     }
     ctx.restore();
   }
@@ -849,6 +850,32 @@ export class ChartView {
     ctx.restore();
   }
 
+  /** Boxes of the mark labels already written this frame, so a later one can step clear. */
+  private readonly markLabels: { x0: number; y0: number; x1: number; y1: number }[] = [];
+
+  /**
+   * Writes a place mark's name with {@link haloText}, nudged down a line at a time (up to
+   * four) until it no longer sits on a name already written, so neighbours such as an
+   * island, its camp and its shoals read apart. The current font, align and baseline set
+   * the box; a name with nowhere clear stays at its first spot.
+   */
+  private markLabel(text: string, x: number, y: number): void {
+    const { ctx } = this;
+    const w = ctx.measureText(text).width;
+    const h = (Number.parseFloat(ctx.font.replace(/^.*?(\d+(?:\.\d+)?)px.*$/, '$1')) || 10) + 2;
+    const x0 = ctx.textAlign === 'center' ? x - w / 2 : ctx.textAlign === 'right' ? x - w : x;
+    const top = ctx.textBaseline === 'middle' ? y - h / 2 : y;
+    let dy = 0;
+    const hits = (d: number): boolean =>
+      this.markLabels.some(
+        (b) => x0 < b.x1 && x0 + w > b.x0 && top + d < b.y1 && top + d + h > b.y0,
+      );
+    for (let i = 1; i <= 4 && hits(dy); i++) dy = i * h;
+    if (hits(dy)) dy = 0;
+    this.markLabels.push({ x0, y0: top + dy, x1: x0 + w, y1: top + dy + h });
+    haloText(ctx, text, x, y + dy);
+  }
+
   /**
    * A wreck (Phase 6 piece F), in the chart's own sign for one: a hull line struck through
    * by three masts, in ink, with her name in small italic.
@@ -871,7 +898,7 @@ export class ChartView {
     ctx.textBaseline = 'top';
     ctx.textAlign = 'center';
     ctx.fillStyle = CHART_COLORS.ink;
-    haloText(ctx, m.label, s.x, s.y + 6);
+    this.markLabel(m.label, s.x, s.y + 6);
     ctx.restore();
   }
 
@@ -900,7 +927,7 @@ export class ChartView {
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = CHART_COLORS.ink;
-    haloText(ctx, m.label, s.x + 11, s.y);
+    this.markLabel(m.label, s.x + 11, s.y);
     ctx.restore();
   }
 
