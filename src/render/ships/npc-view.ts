@@ -198,7 +198,7 @@ export function createNpcView(env: NpcViewEnv): NpcView {
         const wind = env.windAt(t.position);
         // Booms to leeward: the wind's bearing off the bow, starboard positive. A wreck
         // shows no lights: it's lit as at noon.
-        const sun = e.npc?.derelict ? 90 : sunElevationDeg;
+        const sun = e.npc?.derelict || e.npc?.dark ? 90 : sunElevationDeg;
         model.update(sun, fogDensity, Math.sin(wind.fromRad - t.heading) > 0);
         model.setStruck(e.npc?.struck === true);
         const v = e.velocity ?? still;

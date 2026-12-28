@@ -87,6 +87,18 @@
             "We came over from Norway in '85. Same lake, colder than the fjord.",
             "Strawberries in June, if the frost leaves them. Bayfield buys all we pick.",
             "A schooner lay off East Bay a week back, at night, no lights. Not mine to ask."
+          ],
+          "after": [
+            {
+              "flag": "flag.east_bay_dealt",
+              "replaces": 2,
+              "line": "That schooner's not been back. I saw two boats lie together off East Bay, and I saw nothing. Mind you do the same."
+            },
+            {
+              "flag": "flag.east_bay_asked",
+              "replaces": 2,
+              "line": "That schooner's found her tug, I think. Quiet nights in East Bay now. Not mine to ask."
+            }
           ]
         },
         {

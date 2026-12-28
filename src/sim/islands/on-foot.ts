@@ -136,6 +136,8 @@ export interface PlacedResident {
   /** Their yard: the home prefab's clear ground, where a known face isn't welcome. */
   grounds?: { x: number; z: number; radiusM: number };
   talk: readonly string[];
+  /** Lines an event flag swaps in (`withTalkAfter`). */
+  after?: readonly { flag: string; replaces: number; line: string }[];
 }
 
 /**
@@ -718,6 +720,7 @@ export function placeIsland(
           }
         : {}),
       talk: r.talk,
+      ...(r.after.length ? { after: r.after } : {}),
     };
   });
 

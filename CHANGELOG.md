@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A dark schooner off Sand Island:** some nights a schooner lies in East Bay without a lamp lit. Douse your lantern and come alongside slowly to hear her mate out: eight barrels of untaxed whiskey for $60, or the name of the tug she sells to. A lit lantern sends her away for the night, and she comes only once. Ole Johnson has a new thing to say afterwards, and he is the only one who tells of her.
+
 ### Changed
 
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
