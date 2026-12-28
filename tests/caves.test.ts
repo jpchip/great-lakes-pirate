@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import cavesJson from '../data/caves.json';
+import { cavesFileSchema } from '../data/schemas/caves';
 import discoveriesJson from '../data/discoveries.json';
 import { discoveriesFileSchema } from '../data/schemas/discoveries';
 import { attachCaves } from '../src/gameplay/caves';
@@ -403,6 +405,37 @@ describe('a cave in play', () => {
 });
 
 /** A cave's nodes from its open end in the lake inward. */
+describe('the mainland cave winter hint', () => {
+  it('is in the mainland cave data', () => {
+    const def = cavesFileSchema.parse(cavesJson).caves.find((c) => c.id === 'cave.mainland');
+    expect(def?.winterHint).toBeTruthy();
+  });
+
+  it('is added to the first-entry line in open water', () => {
+    const placed = placeZoneCaves(
+      'zone.apostles',
+      [{ id: 'island.devils', x0: 0, z0: 0 }],
+      [],
+      undefined,
+    ).find((c) => c.id === 'cave.devils_second');
+    if (!placed) throw new Error('no cave');
+    const cave: PlacedCave = { ...placed, winterHint: 'Come back in winter.' };
+    const notes: string[] = [];
+    const play = attachCaves({
+      state: createWorldState('caves-hint'),
+      events: new EventBus<GameEvents>(),
+      caves: () => [cave],
+      hsAt: () => 0.3,
+      runSeed: () => 7,
+      notice: (t) => notes.push(t),
+    });
+    const back = cave.nodes[cave.nodes.length - 2];
+    if (!back) throw new Error('no node');
+    play.tick({ x: back.x, y: back.floor, z: back.z }, 'foot');
+    expect(notes[0]).toBe(`${cave.entered} Come back in winter.`);
+  });
+});
+
 function orderFromSea(cave: PlacedCave): PlacedCave['nodes'] {
   const n = cave.nodes;
   const first = n[0];
