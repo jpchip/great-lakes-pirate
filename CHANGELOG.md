@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A hint at the winter cache:** entering the mainland sea caves in open water now mentions something wedged in a crack too high for a boat, a nudge to come back once the lake has frozen.
+
 ### Fixed
 
 - **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
