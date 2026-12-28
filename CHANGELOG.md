@@ -4,9 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
+
 ### Changed
 
 - **Islanders say more per visit:** talk with a fisherman, farmer or villager again on the same visit and he gives his next line, until you've heard them all, instead of one line a visit.
+- **Chart place names no longer overprint:** where several marks crowd together, such as an island, a camp and the shoals beside it, each name now drops a line below the one before instead of writing over it.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
 ### Fixed

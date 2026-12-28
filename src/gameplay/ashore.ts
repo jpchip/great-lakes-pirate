@@ -2478,7 +2478,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
             };
           }),
         ],
-        crates: (watch?.heist?.dropped ?? []).map((c) => {
+        crates: [...(watch?.heist?.dropped ?? []), ...(watch?.station?.dropped ?? [])].map((c) => {
           const q = toZone(c.x, c.z);
           return { x: q.x, y: c.y, z: q.z, heading: headingToZone(c.heading), good: c.good };
         }),

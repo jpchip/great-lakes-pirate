@@ -150,6 +150,8 @@ export interface StationOnFoot {
   readonly station: PlacedStation;
   /** The can of kerosene in your arms. */
   readonly carrying: Crate | undefined;
+  /** Cans of kerosene you've set down on the island, in the pad's local meters. */
+  readonly dropped: readonly (Crate & { x: number; y: number; z: number; heading: number })[];
   offer(player: CharacterState): StationOffer | undefined;
   /** At the rowboat with a can: put it in the hold. */
   boatPrompt(): { text: string; act(): void } | undefined;
@@ -395,6 +397,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
   }
 
   let carrying: Crate | undefined;
+  const dropped: (Crate & { x: number; y: number; z: number; heading: number })[] = [];
   const tools = createTools(
     stealth,
     opts.pockets,
@@ -571,7 +574,52 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
   const talkedTo = new Map<string, number>();
 
   const offer = (p: CharacterState): StationOffer | undefined => {
-    if (carrying || tools.carrying || !p.grounded || p.swimming) return undefined;
+    if (tools.carrying || !p.grounded || p.swimming) return undefined;
+    if (carrying) {
+      const can = carrying;
+      return {
+        label: 'Put the can down',
+        ok: true,
+        holdS: 0,
+        act: () => {
+          const h = p.heading;
+          dropped.push({
+            ...can,
+            x: p.position.x + Math.sin(h) * 0.8,
+            y: p.position.y,
+            z: p.position.z - Math.cos(h) * 0.8,
+            heading: h,
+          });
+          carrying = undefined;
+          opts.hooks.sound?.('stow');
+          stealth.noiseAt('crate', p.position);
+        },
+      };
+    }
+    const nearest = dropped.find(
+      (c) =>
+        Math.hypot(c.x - p.position.x, c.z - p.position.z) <= 1.6 &&
+        Math.abs(c.y - p.position.y) < 1.5,
+    );
+    if (nearest) {
+      return {
+        label: 'Pick up the can of kerosene',
+        ok: true,
+        holdS: 0.5,
+        act: () => {
+          const k = dropped.indexOf(nearest);
+          if (k < 0) return;
+          dropped.splice(k, 1);
+          carrying = {
+            good: nearest.good,
+            owner: nearest.owner,
+            building: nearest.building,
+            since: nearest.since,
+          };
+          opts.hooks.sound?.('oil');
+        },
+      };
+    }
     const t = now();
     const rec = record();
     if (aloft(p)) {
@@ -824,6 +872,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
     get carrying() {
       return carrying;
     },
+    dropped,
     offer,
     aloft,
     sound(p) {
