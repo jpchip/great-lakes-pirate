@@ -478,8 +478,11 @@ THE CHART
    course and wind under 25 knots. The chart isn't offered in a harbor.
 
    When you find the Eagle Island castaway cache ([S12]), the hidden gap in
-   Eagle's reef goes onto your chart. The game says a cutter that watches you
-   go in will lose you among the rocks.
+   Eagle's reef goes onto your chart. Lie within 400 m of its mark with the
+   ship at 1.5 knots or less, and any law ship chasing you breaks off at
+   once and none starts a new chase while you stay. Move off and the ship
+   that lost you leaves you alone for 90 seconds, unless you fired on it.
+   (The dotted ring on the chart there is the Eagle shoals, not the gap.)
 
 =============================================================================
  [S06]  PORTS, TRADE AND CONTRACTS
@@ -1358,8 +1361,8 @@ THE FIVE ALWAYS-OUT CACHES
       A castaway's camp on a bare islet at the far west of the Apostles.
       Forty-one notches in a blazed post. The clue is the tally post
       and its drawing of a bed with an arrow down. Prize: a sketch of the
-      reef that adds the hidden Eagle Gap anchorage to your chart. A cutter
-      that sees you go in will lose you in the rocks.
+      reef that adds the hidden Eagle Gap anchorage to your chart. Lie within
+      400 m of the gap at 1.5 knots or less and a chasing cutter loses you.
 
    NORTH TWIN ISLAND (the survey cairn by the signal)      $25 to $70
       A Lake Survey signal on the highest ground. The clue is the benchmark:
