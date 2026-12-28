@@ -8,8 +8,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - **A dark schooner off Sand Island:** some nights a schooner lies in East Bay without a lamp lit. Douse your lantern and come alongside slowly to hear her mate out: eight barrels of untaxed whiskey for $60, or the name of the tug she sells to. A lit lantern sends her away for the night, and she comes only once. Ole Johnson has a new thing to say afterwards, and he is the only one who tells of her.
 
+### Fixed
+
+- **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
+
 ### Changed
 
+- **Chart place names no longer overprint:** where several marks crowd together, such as an island, a camp and the shoals beside it, each name now drops a line below the one before instead of writing over it.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
 ### Fixed
