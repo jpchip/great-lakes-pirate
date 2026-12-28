@@ -15,6 +15,7 @@ import {
   placeMix,
   shiverEveryS,
   stepGain,
+  STEP_MASTER,
   stepSound,
   stepSoundId,
   tension01,
@@ -160,8 +161,8 @@ describe('footsteps (Phase 7 piece I)', () => {
     expect(stepGain(0)).toBe(0);
     expect(stepGain(sneakGrass)).toBeLessThan(0.2);
     expect(stepGain(walkDirt)).toBeGreaterThan(stepGain(sneakGrass));
-    expect(stepGain(runWood)).toBeCloseTo(1, 5);
-    expect(stepGain(40)).toBe(1);
+    expect(stepGain(runWood)).toBeCloseTo(STEP_MASTER, 5);
+    expect(stepGain(40)).toBe(STEP_MASTER);
     // Monotonic in the radius.
     let last = 0;
     for (let r = 0.5; r <= 18; r += 0.5) {

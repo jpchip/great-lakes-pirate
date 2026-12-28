@@ -47,6 +47,8 @@ const GROUND: Record<Surface, { ground: StepGround; rate: number; lowpassHz?: nu
 export const LOUDEST_STEP_M = 18;
 /** The quietest step still has a little sound to it. */
 const STEP_FLOOR = 0.05;
+/** Overall footstep level: the loudest step plays at this fraction of full (they were too loud at 1). */
+export const STEP_MASTER = 0.55;
 
 /**
  * A footstep's gain from the radius the guards hear it at (plan 15 §4.5: "volume matches
@@ -55,7 +57,7 @@ const STEP_FLOOR = 0.05;
  */
 export function stepGain(radiusM: number): number {
   if (radiusM <= 0) return 0;
-  return STEP_FLOOR + (1 - STEP_FLOOR) * clamp01(radiusM / LOUDEST_STEP_M) ** 0.75;
+  return STEP_MASTER * (STEP_FLOOR + (1 - STEP_FLOOR) * clamp01(radiusM / LOUDEST_STEP_M) ** 0.75);
 }
 
 export interface StepSound {
