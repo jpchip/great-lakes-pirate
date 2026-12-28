@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A hint at the winter cache:** entering the mainland sea caves in open water now mentions something wedged in a crack too high for a boat, a nudge to come back once the lake has frozen.
+
 ### Changed
 
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
