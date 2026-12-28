@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Islanders say more per visit:** talk with a fisherman, farmer or villager again on the same visit and he gives his next line, until you've heard them all, instead of one line a visit.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
 ### Fixed
