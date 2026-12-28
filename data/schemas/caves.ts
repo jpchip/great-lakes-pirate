@@ -84,6 +84,8 @@ export const caveSchema = z
     marks: z.array(caveMarkSchema).default([]),
     /** What the HUD says the first time you come in. */
     entered: z.string().min(1),
+    /** Added to that line when the cave isn't frozen: a nudge to come back when it is. */
+    winterHint: z.string().min(1).optional(),
   })
   .refine(
     (c) =>
