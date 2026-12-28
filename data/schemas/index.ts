@@ -53,6 +53,7 @@ import { salvageFileSchema } from './salvage';
 import { shipsFileSchema } from './ships';
 import { sitesFileSchema } from './sites';
 import { smugglersFileSchema } from './smuggler';
+import { nightSchoonerSchema } from './night-schooner';
 import { storesFileSchema } from './stores';
 import { startersFileSchema, structuresFileSchema } from './structures';
 import { toolsFileSchema } from './tools';
@@ -120,6 +121,7 @@ export const dataFileSchemas: Readonly<Record<string, z.ZodType>> = {
   'ships.json': shipsFileSchema,
   'sites.json': sitesFileSchema,
   'smuggler.json': smugglersFileSchema,
+  'night_schooner.json': nightSchoonerSchema,
   'fences.json': fencesFileSchema,
   'guns.json': gunsFileSchema,
   'starters.json': startersFileSchema,

@@ -73,6 +73,9 @@ import { knowsRumor, rumorDefs } from './sim/rumors/rumors';
 import { smugglerAnchorage } from './sim/economy/smuggler';
 import { attachContracts, contractsOf } from './gameplay/contracts';
 import { attachSmugglers, type SmugglerControl } from './gameplay/smuggler';
+import { attachNightSchooner, type NightSchoonerControl } from './gameplay/night-schooner';
+import { withTalkAfter } from './sim/islands/talk';
+import { nightSchooner as nightSchoonerDef } from './sim/economy/night-schooner';
 import { attachStash, type StashControl } from './gameplay/stash';
 import { withWorkshop } from './sim/hideouts/crafting';
 import { hash01 } from './sim/targets/morale';
@@ -1908,11 +1911,18 @@ async function boot(): Promise<void> {
   let sceneUp = false;
   const endingsRulesRef: { current: ReturnType<typeof attachEndings>['choiceRules'] | undefined } =
     { current: undefined };
+  const nightSchoonerRef: { current: NightSchoonerControl | undefined } = { current: undefined };
   const sandboxEvents = attachEvents({
     ctx,
     law: law.defs,
     economy: economy.defs,
-    choiceRules: () => endingsRulesRef.current,
+    choiceRules: () => {
+      const endingsRules = endingsRulesRef.current;
+      const gate = nightSchoonerRef.current?.gate;
+      return endingsRules && gate
+        ? { ...endingsRules, gate: (e, c) => gate(e, c) ?? endingsRules.gate(e, c) }
+        : endingsRules;
+    },
     papers,
     traffic,
     gale: (port) => papers.signal(port) !== undefined,
@@ -2402,6 +2412,22 @@ async function boot(): Promise<void> {
     },
   });
   smugglerRef.current = smuggler;
+  // The dark schooner in East Bay (plan 11 §18.4): Ole Johnson's line, played out.
+  const nightSchooner = attachNightSchooner({
+    ctx,
+    economy,
+    events: sandboxEvents,
+    commitDeal: (region) =>
+      law.commit({
+        crime: 'crime.smuggler_deal',
+        region,
+        witnesses: [...law.witnesses.witnesses()],
+      }),
+    chartTug: (source) =>
+      smuggler.all.find((c) => c.def.id === nightSchoonerDef().tug)?.learn(source),
+    notice: (text) => showNotice(text),
+  });
+  nightSchoonerRef.current = nightSchooner;
   const smugglerZone = (z: LoadedZone | undefined) =>
     z ? { id: z.manifest.zone, frame: manifestFrame(z.manifest) } : undefined;
 
@@ -2471,7 +2497,7 @@ async function boot(): Promise<void> {
     shipName: (id) =>
       traffic.contacts.find((c) => c.id === id)?.name ??
       arena?.encounter.ships.find((s) => s.id === id)?.name,
-    ignore: (id) => smuggler.isSmuggler(id),
+    ignore: (id) => smuggler.isSmuggler(id) || nightSchooner.isHer(id),
     beamClock: () => scene?.beamSeconds ?? 0,
   });
   // The law asks piece B's watchers who saw a crime at sea (plan 06 §2.1, §7.1).
@@ -3449,6 +3475,7 @@ async function boot(): Promise<void> {
     if (e.reason === 'outOfOil') showNotice('The lamps burned dry: out of lamp oil');
   });
   smuggler.setZone(smugglerZone(zone));
+  nightSchooner.setZone(smugglerZone(zone));
   if (import.meta.env.DEV || params.has('debug')) {
     // `__glpContraband.makeHot('good.rope_canvas', 5)` marks cargo hot until Phase 6's theft
     // can; `alongside()` puts the ship beside the smuggler; `learn()` marks her anchorage.
@@ -3478,6 +3505,22 @@ async function boot(): Promise<void> {
       close: () => smuggler.close(),
     };
     (window as unknown as { __glpContraband: typeof hook }).__glpContraband = hook;
+  }
+  if (import.meta.env.DEV || params.has('debug')) {
+    // `__glpNightSchooner.alongside()` lays the ship beside the dark schooner (on her nights).
+    const hook = {
+      present: () => nightSchooner.present,
+      anchorage: () => nightSchooner.anchorage,
+      alongside() {
+        const a = nightSchooner.anchorage;
+        if (!a) return false;
+        const heading = (nightSchooner.def.anchorage.headingDeg * Math.PI) / 180;
+        placeShip({ x: a.x + Math.cos(heading) * 40, z: a.z + Math.sin(heading) * 40, heading });
+        return true;
+      },
+      speak: () => nightSchooner.speak(shipPose(), speedKn(sailing.state)),
+    };
+    (window as unknown as { __glpNightSchooner: typeof hook }).__glpNightSchooner = hook;
   }
 
   // Alongside the Stockton landing or anchored off it, the stash opens; Z lies at anchor.
@@ -4246,7 +4289,7 @@ async function boot(): Promise<void> {
   const darkChips = (): string[] => {
     if (machine.mode !== 'sailing' || !lantern.runningDark()) return [];
     const near = traffic.nearest(shipPose(), DARK_WARNING_M);
-    if (!near || smuggler.isSmuggler(near.id)) return [];
+    if (!near || smuggler.isSmuggler(near.id) || nightSchooner.isHer(near.id)) return [];
     return [`Running dark: ${near.contact?.name ?? 'a ship'} can't see you`];
   };
   const trafficChips = (): string[] => {
@@ -4268,6 +4311,10 @@ async function boot(): Promise<void> {
       const chip = smuggler.chip(shipPose(), speedKn(sailing.state));
       return chip ? [chip] : [];
     }
+    if (nightSchooner.isHer(near.id)) {
+      const chip = nightSchooner.chip(shipPose(), speedKn(sailing.state));
+      return chip ? [chip] : [];
+    }
     return [];
   };
   // The look-over prompt (F look her over · H hail): a quiet hint, up about LOOK_HINT_S per
@@ -4281,7 +4328,13 @@ async function boot(): Promise<void> {
       hintShown.clear();
       return [];
     }
-    if (!hz || smuggler.isSmuggler(near.id) || notices.visible().length > 0) return [];
+    if (
+      !hz ||
+      smuggler.isSmuggler(near.id) ||
+      nightSchooner.isHer(near.id) ||
+      notices.visible().length > 0
+    )
+      return [];
     const offered = lookOffer({
       aground: hz.state.aground,
       anchor: hz.state.anchor,
@@ -4354,6 +4407,9 @@ async function boot(): Promise<void> {
     const near = e.reason === 'noBerth' ? traffic.nearest(shipPose(), lookRangeM()) : undefined;
     if (near && smuggler.isSmuggler(near.id)) {
       const refused = smuggler.comeAlongside(shipPose(), speedKn(sailing.state));
+      if (refused) showNotice(refused);
+    } else if (near && nightSchooner.isHer(near.id)) {
+      const refused = nightSchooner.speak(shipPose(), speedKn(sailing.state));
       if (refused) showNotice(refused);
     } else if (near) showCard(traffic.lookOver(near.id));
     else showNotice(dockRefusedNotice(e.reason));
@@ -5080,7 +5136,9 @@ async function boot(): Promise<void> {
         pockets: state.player,
         hasWeapon: (id) => !!state.player.ship?.weapons.some((w) => w.weapon === id),
         // The rest of the island's people round the station (piece Q).
-        ...(island ? { residents: island.residents } : {}),
+        ...(island
+          ? { residents: withTalkAfter(island, state.events?.flags ?? []).residents }
+          : {}),
         residentFates: () => (state.residents ??= {}),
         law: {
           commit: (input) => law.commit(input),
@@ -5132,7 +5190,7 @@ async function boot(): Promise<void> {
       const tierNow = (): number => wantedTier(law.defs, state.wanted[region()]?.heat ?? 0);
       const fameTiers = Math.max(1, law.defs.fame.tiers.length - 1);
       const watch = createIslandWatch({
-        island,
+        island: withTalkAfter(island, state.events?.flags ?? []),
         scene,
         tier: tierNow(),
         seed: trafficSeed,
@@ -6853,6 +6911,7 @@ async function boot(): Promise<void> {
       traffic.setZone(trafficZone(zone));
       traffic.step(undefined);
       smuggler.setZone(smugglerZone(zone));
+      nightSchooner.setZone(smugglerZone(zone));
       sailingOptions.berths = freeBerths();
       audio?.setZone({
         stations: signalStations(zone),
@@ -6975,6 +7034,7 @@ async function boot(): Promise<void> {
       sailingOptions.berths = [];
       traffic.setZone(undefined);
       smuggler.setZone(undefined);
+      nightSchooner.setZone(undefined);
       audio?.setZone({ stations: [], harbors: [] });
 
       // The arena sits at the encounter point, nudged off any shore, in its own frame.
@@ -7845,6 +7905,7 @@ async function boot(): Promise<void> {
       if (inZone && !arena && !changingZone) {
         if (traffic.step(hazards.state.berthId)) sailingOptions.berths = freeBerths();
         smuggler.step(shipPose());
+        nightSchooner.step(shipPose());
         syncWrecking();
         syncWreckHulls();
       }
@@ -7871,6 +7932,7 @@ async function boot(): Promise<void> {
       if (sameContext && input.context === 'sailing' && input.pressed('Hail')) {
         const near = traffic.nearest(shipPose(), HAIL_RANGE_M);
         if (near && smuggler.isSmuggler(near.id)) showNotice('She shows a lantern: come alongside');
+        else if (near && nightSchooner.isHer(near.id)) showNotice('No answer from the dark hull');
         else if (near) showCard(traffic.hail(near.id));
         else showNotice('No ship within hail');
       }

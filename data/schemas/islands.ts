@@ -61,6 +61,19 @@ export const islandResidentSchema = z.object({
   round: z.array(islandPointSchema).default([]),
   /** What they say to a visitor by day, a line a day in turn. */
   talk: z.array(z.string().min(1)).min(1),
+  /**
+   * What an event flag changes in their talk: while the flag is set, `line` is said in place
+   * of the line at index `replaces`. The first flag set wins.
+   */
+  after: z
+    .array(
+      z.object({
+        flag: z.string().min(1),
+        replaces: z.number().int().nonnegative(),
+        line: z.string().min(1),
+      }),
+    )
+    .default([]),
 });
 
 /** A village of the zone's harbor kit standing on the island (La Pointe on Madeline). */

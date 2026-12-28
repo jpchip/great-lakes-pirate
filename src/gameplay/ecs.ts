@@ -66,6 +66,8 @@ export interface NpcShip {
   speedKn: number;
   /** A wreck (Phase 3 piece G): no lamps, no smoke, no canvas. */
   derelict?: true;
+  /** Lying at anchor with every lamp out (the dark schooner): lit as at noon, but afloat. */
+  dark?: true;
   /** A standing list to starboard, radians, on top of the swell's roll. */
   listRad?: number;
   /** A consort on a towline: her steamer's entity id (Phase 6 piece C). */

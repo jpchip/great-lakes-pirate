@@ -1,0 +1,24 @@
+{
+  "id": "schooner.east_bay",
+  "boatName": "dark schooner",
+  "classId": "ship.rival_schooner",
+  "anchorage": {
+    "name": "East Bay, Sand Island",
+    "zone": "zone.apostles",
+    "region": "region.apostles",
+    "at": { "lat": 46.9775, "lon": -90.9295 },
+    "headingDeg": 250
+  },
+  "darkSunDeg": -6,
+  "everyNights": 3,
+  "phase": 1,
+  "noticeM": 500,
+  "spookM": 300,
+  "cargo": { "good": "good.untaxed_whiskey", "cu": 8, "costCents": 6000 },
+  "event": "event.east_bay_schooner",
+  "followEvent": "event.east_bay_schooner_told",
+  "buyChoice": "barrels",
+  "askChoice": "ask",
+  "doneFlags": ["flag.east_bay_dealt", "flag.east_bay_asked"],
+  "tug": "smuggler.island"
+}
