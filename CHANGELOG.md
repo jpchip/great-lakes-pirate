@@ -8,12 +8,18 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - **A hint at the winter cache:** entering the mainland sea caves in open water now mentions something wedged in a crack too high for a boat, a nudge to come back once the lake has frozen.
 
+### Fixed
+
+- **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
+
 ### Changed
 
+- **Chart place names no longer overprint:** where several marks crowd together, such as an island, a camp and the shoals beside it, each name now drops a line below the one before instead of writing over it.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
 ### Fixed
 
+- **Report line clear of Settings:** a long "Report: …" line in the top-right now wraps instead of running underneath the Settings button.
 - **Background perks do what they say:** the Lumberjack's Builder perk now takes 15% off a hideout work session's materials (rounded up per good) and cuts the work time a fifth, and Strong back lifts one more CU of salvage into the rowboat with each load. The Poacher's Woodcraft slows warmth loss by a quarter, and the Boot lockpick makes your footsteps carry a quarter less far.
 - **Ice road from every dock:** with Bayfield frozen in and the ice road marked, any pier now offers the way down onto the ice and out to the road, not only the city dock's end, so you needn't step into the water to reach it. Stepping off a dock into a frozen-in harbor now puts you out on the ice instead of drowning you. The ladder back up from the road lands you on the dock your ship lies at, so you can walk back aboard.
 
