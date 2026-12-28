@@ -4,18 +4,26 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- **A hint at the winter cache:** entering the mainland sea caves in open water now mentions something wedged in a crack too high for a boat, a nudge to come back once the lake has frozen.
+
 ### Fixed
 
+- **Quieter footsteps:** your footsteps now play at a little over half their old volume, on every surface and gait.
+- **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
 - **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
 
 ### Changed
 
 - **Islanders say more per visit:** talk with a fisherman, farmer or villager again on the same visit and he gives his next line, until you've heard them all, instead of one line a visit.
+- **Eagle gap tells you how it works:** the discovery and the castaway's sketch now say you must be within 400 m of the mark and at 1.5 knots or less for a chasing ship to lose you.
 - **Chart place names no longer overprint:** where several marks crowd together, such as an island, a camp and the shoals beside it, each name now drops a line below the one before instead of writing over it.
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
 
 ### Fixed
 
+- **Report line clear of Settings:** a long "Report: …" line in the top-right now wraps instead of running underneath the Settings button.
 - **Background perks do what they say:** the Lumberjack's Builder perk now takes 15% off a hideout work session's materials (rounded up per good) and cuts the work time a fifth, and Strong back lifts one more CU of salvage into the rowboat with each load. The Poacher's Woodcraft slows warmth loss by a quarter, and the Boot lockpick makes your footsteps carry a quarter less far.
 - **Ice road from every dock:** with Bayfield frozen in and the ice road marked, any pier now offers the way down onto the ice and out to the road, not only the city dock's end, so you needn't step into the water to reach it. Stepping off a dock into a frozen-in harbor now puts you out on the ice instead of drowning you. The ladder back up from the road lands you on the dock your ship lies at, so you can walk back aboard.
 

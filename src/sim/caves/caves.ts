@@ -59,6 +59,7 @@ export interface PlacedCave {
   island: string | undefined;
   wonder: string;
   entered: string;
+  winterHint: string | undefined;
   /** The frame: its origin and the bearing it faces out to the lake. */
   frame: { x: number; z: number; bearing: number };
   nodes: PlacedCaveNode[];
@@ -140,6 +141,7 @@ export function placeCave(def: CaveDef, at: { x: number; z: number; bearing: num
     island: def.island,
     wonder: def.wonder,
     entered: def.entered,
+    winterHint: def.winterHint,
     frame: { ...at },
     nodes,
     caches: [],

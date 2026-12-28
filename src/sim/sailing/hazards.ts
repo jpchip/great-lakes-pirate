@@ -823,7 +823,18 @@ export function stepHazards(
   }
   h.kedging = h.aground && cmd.anchor;
   // A hold that kedged the ship off doesn't go on to drop the anchor.
-  if (h.kedging) h.anchorLatched = true;
+  if (h.kedging) {
+    h.anchorLatched = true;
+    // Hauling off on the kedge takes the ship's own anchor in with it. Left down (it may
+    // have dragged her onto the shelf), it would haul her straight back in once afloat.
+    if (h.anchor !== 'up') {
+      h.anchor = 'up';
+      h.weighS = 0;
+      if (h.dragging) events.push({ kind: 'anchorDragging', dragging: false });
+      h.dragging = false;
+      events.push({ kind: 'anchorWeighed' });
+    }
+  }
   if (!h.aground && cmd.anchor && !h.anchorLatched && h.anchorHeldS >= c.rules.anchorHoldS) {
     h.anchorLatched = true;
     toggleAnchor(s, h, c, env, events);

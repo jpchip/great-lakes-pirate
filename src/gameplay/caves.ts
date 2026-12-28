@@ -248,7 +248,8 @@ export function attachCaves(deps: CavesDeps): Caves {
           const caves = (state.caves ??= { entered: {} });
           if (caves.entered[current.id] === undefined) {
             caves.entered[current.id] = clockS;
-            deps.notice(ice ? `An ice cave. ${current.entered}` : current.entered);
+            const line = ice ? `An ice cave. ${current.entered}` : current.entered;
+            deps.notice(!ice && current.winterHint ? `${line} ${current.winterHint}` : line);
             deps.wonder?.(current.wonder);
           }
         }
