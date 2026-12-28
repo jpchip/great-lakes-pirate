@@ -8,6 +8,7 @@ import { createIslandWatch } from '../src/gameplay/onfoot/island-watch';
 import {
   ownName,
   residentLine,
+  talkedOut,
   residentName,
   residentsAbout,
   residentSpawns,
@@ -90,6 +91,11 @@ describe('islands.json: the hero islands', () => {
     expect(ownName('the fisherman, Gus Lindquist')).toBe('Gus Lindquist');
     expect(residentLine({ talk: ['a', 'b', 'c'] }, 4)).toBe('b');
     expect(residentLine({ talk: ['a', 'b', 'c'] }, -1)).toBe('c');
+    // Talking again on the same visit gives the next line, wrapping round.
+    expect(residentLine({ talk: ['a', 'b', 'c'] }, 4, 1)).toBe('c');
+    expect(residentLine({ talk: ['a', 'b', 'c'] }, 4, 2)).toBe('a');
+    expect(talkedOut({ talk: ['a', 'b', 'c'] }, 2)).toBe(false);
+    expect(talkedOut({ talk: ['a', 'b', 'c'] }, 3)).toBe(true);
   });
 
   it('a dead resident stays dead, one out cold is about again later', () => {

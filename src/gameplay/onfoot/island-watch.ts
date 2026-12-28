@@ -14,6 +14,7 @@ import {
   ownName,
   residentGrids,
   residentLine,
+  talkedOut,
   residentSpawns,
   residentsAbout,
   residentToTalk,
@@ -147,22 +148,23 @@ export function createIslandWatch(opts: IslandWatchOptions): Watch {
     };
   };
 
-  const talkedTo = new Set<string>();
+  const talkedTo = new Map<string, number>();
   /** A word with a resident at his work, by day at low Wanted. */
   const talkOffer = (p: CharacterState): { label: string; act(): void } | undefined => {
     if (tools.carrying || !p.grounded || p.swimming || !welcome()) return undefined;
     const local = residentToTalk(stealth, residents, p.position);
-    if (!local || talkedTo.has(local.resident.id)) return undefined;
+    if (!local || talkedOut(local.resident, talkedTo.get(local.resident.id) ?? 0)) return undefined;
     const { guard, resident } = local;
     return {
       label: `Talk with ${ownName(guard.name)}`,
       act: () => {
-        talkedTo.add(resident.id);
+        const heard = talkedTo.get(resident.id) ?? 0;
+        talkedTo.set(resident.id, heard + 1);
         opts.hooks.talked?.();
         const c = opts.conditions();
         stealth.faceToFace(guard.id, stealth.readout().light.level01, c.fame01);
         const day = dayAndHour(now()).day;
-        opts.hooks.notice(`${ownName(guard.name)}: "${residentLine(resident, day)}"`);
+        opts.hooks.notice(`${ownName(guard.name)}: "${residentLine(resident, day, heard)}"`);
       },
     };
   };

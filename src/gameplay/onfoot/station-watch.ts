@@ -36,6 +36,7 @@ import {
   ownName,
   residentGrids,
   residentLine,
+  talkedOut,
   residentSpawns,
   residentsAbout,
   residentToTalk,
@@ -570,7 +571,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
     return undefined;
   };
   /** The residents you've had a word with this landing. */
-  const talkedTo = new Set<string>();
+  const talkedTo = new Map<string, number>();
 
   const offer = (p: CharacterState): StationOffer | undefined => {
     if (tools.carrying || !p.grounded || p.swimming) return undefined;
@@ -696,18 +697,19 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
     }
     // A word with a fisherman or a farmer at his work, by day (piece Q).
     const local = welcome() ? residentToTalk(stealth, residents, p.position) : undefined;
-    if (local && !talkedTo.has(local.resident.id)) {
+    if (local && !talkedOut(local.resident, talkedTo.get(local.resident.id) ?? 0)) {
       const { guard, resident } = local;
       return {
         label: `Talk with ${ownName(guard.name)}`,
         ok: true,
         holdS: 0,
         act: () => {
-          talkedTo.add(resident.id);
+          const heard = talkedTo.get(resident.id) ?? 0;
+          talkedTo.set(resident.id, heard + 1);
           opts.hooks.sound?.('talk');
           const c = opts.conditions();
           stealth.faceToFace(guard.id, stealth.readout().light.level01, c.fame01);
-          opts.hooks.notice(`${ownName(guard.name)}: "${residentLine(resident, today)}"`);
+          opts.hooks.notice(`${ownName(guard.name)}: "${residentLine(resident, today, heard)}"`);
         },
       };
     }

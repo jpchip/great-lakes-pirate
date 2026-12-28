@@ -215,7 +215,16 @@ export function syncResidentFates(
   }
 }
 
-/** What a resident says today: his lines in turn, a line a day. */
-export function residentLine(r: Pick<PlacedResident, 'talk'>, day: number): string {
-  return r.talk[((day % r.talk.length) + r.talk.length) % r.talk.length] ?? '';
+/**
+ * What a resident says: his lines in turn, starting from the day's line. `nth` is how many
+ * words you've already had with him this visit, so each further talk gives the next line.
+ */
+export function residentLine(r: Pick<PlacedResident, 'talk'>, day: number, nth = 0): string {
+  const n = r.talk.length;
+  return r.talk[(((day + nth) % n) + n) % n] ?? '';
+}
+
+/** You've heard all he has to say this visit (a talk per line, then he's nothing more). */
+export function talkedOut(r: Pick<PlacedResident, 'talk'>, heard: number): boolean {
+  return heard >= r.talk.length;
 }
