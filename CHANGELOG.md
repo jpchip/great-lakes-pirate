@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
+
 ### Changed
 
 - **Tidier chart card:** the long "you don't know these waters well enough to set out" warning is now a short "Can't set sail from here" line with a ? beside it; hover or focus the ? for the full reason.
