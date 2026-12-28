@@ -141,6 +141,20 @@ describe('grounding', () => {
     expect(r.h.anchor).toBe('up');
   });
 
+  it('weighs the anchor with the kedge, so she is not hauled back onto the shelf', () => {
+    const r = rig(350, 0, 90, { speedKn: 0, terrain: beach });
+    r.h.aground = true;
+    r.h.anchor = 'down';
+    r.h.anchorX = 400;
+    r.h.anchorZ = 0;
+    run(r, 40, wind(270, 20), {}, { anchor: true });
+    expect(kinds(r)).toContain('anchorWeighed');
+    expect(kinds(r)).toContain('refloated');
+    expect(r.h.anchor).toBe('up');
+    run(r, 20, wind(0, 0));
+    expect(r.h.aground).toBe(false);
+  });
+
   it('kedges off a flat shelf even with the stern to the beach', () => {
     const shelf: HazardTerrain = {
       depthAt: (x) => (x < 0 ? 20 : x < 120 ? 0.3 : 0),

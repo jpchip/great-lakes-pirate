@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
 - **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
 
 ### Changed
