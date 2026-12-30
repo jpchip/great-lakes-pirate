@@ -112,6 +112,14 @@ export interface BuildSounds {
   built(materials: readonly string[], seconds: number): void;
 }
 
+/** What a piece is for, in a line, shown under its name while it is held. */
+const BLURBS: Record<string, string> = {
+  'build.foundation': 'Raised floor, 0.6 m high. Covers one cell.',
+  'build.foundation_half':
+    'Low floor, 0.3 m high: half the height, half the cost. Covers one cell.',
+  'build.foundation_stairs': 'Three steps up onto a full foundation.',
+};
+
 /** A piece's material, from its variant. */
 const materialOf = (p: Piece): string =>
   findStructure(p.id)?.variants[p.variant]?.material ?? 'timber';
@@ -587,6 +595,7 @@ export function attachBuildMode(deps: BuildModeDeps): BuildMode {
       pieces: piecesIn(category).map((p) => ({
         id: p.id,
         name: p.name,
+        ...(BLURBS[p.id] ? { blurb: BLURBS[p.id] } : {}),
         ...(pieceAllowed(a, p.id) ? {} : { locked: true }),
         variants: p.variants.map((v, index) => ({
           index,

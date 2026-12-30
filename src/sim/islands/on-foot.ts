@@ -445,7 +445,7 @@ function clearOfFlight(
  */
 export function placePoi(
   poi: PoiDef,
-  at: Pick<IslandPoi, 'id' | 'x' | 'z' | 'facingDeg'>,
+  at: Pick<IslandPoi, 'id' | 'x' | 'z' | 'facingDeg' | 'omit'>,
   origin: IslandOrigin,
   heightAt: (x: number, z: number) => number,
   placed: readonly PlacedPoiPiece[] = [],
@@ -464,9 +464,9 @@ export function placePoi(
   });
   const floor = (x: number, z: number): number =>
     floorAt(placed.length ? [...placed, ...pieces] : pieces, heightAt, x, z);
-  const ordered = [...poi.pieces].sort(
-    (a, b) => Number(PLATFORMS.has(b.kind)) - Number(PLATFORMS.has(a.kind)),
-  );
+  const ordered = poi.pieces
+    .filter((pc) => !at.omit?.includes(pc.kind))
+    .sort((a, b) => Number(PLATFORMS.has(b.kind)) - Number(PLATFORMS.has(a.kind)));
   for (const piece of ordered) {
     const c = point(piece.right, piece.out);
     const pb = bearing + (piece.yawDeg * Math.PI) / 180;
