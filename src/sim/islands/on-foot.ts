@@ -445,7 +445,7 @@ function clearOfFlight(
  */
 export function placePoi(
   poi: PoiDef,
-  at: Pick<IslandPoi, 'id' | 'x' | 'z' | 'facingDeg'> & { omit?: readonly string[] },
+  at: Pick<IslandPoi, 'id' | 'x' | 'z' | 'facingDeg' | 'omit'>,
   origin: IslandOrigin,
   heightAt: (x: number, z: number) => number,
   placed: readonly PlacedPoiPiece[] = [],
