@@ -96,6 +96,8 @@ export const hazardRulesSchema = z.object({
   anchorSwingTau: z.number().positive(),
   /** How fast the bow swings head to wind at anchor, degrees per second. */
   anchorSwingDegS: z.number().nonnegative(),
+  /** Degrees off the wind the bow may lie before it swings, so small shifts are ignored. */
+  anchorSwingDeadDeg: z.number().nonnegative(),
   /** Seconds to weigh anchor (solo T1). */
   anchorWeighS: z.number().nonnegative(),
   /** Wind the anchor holds in good, shallow ground, knots (plan 02 §7: a gale may drag). */
@@ -164,7 +166,8 @@ export function defaultHazardRules(): HazardRules {
     anchorStopTau: 3,
     anchorSwingM: 14,
     anchorSwingTau: 4,
-    anchorSwingDegS: 8,
+    anchorSwingDegS: 2.5,
+    anchorSwingDeadDeg: 12,
     anchorWeighS: 6,
     anchorHoldKn: 30,
     anchorDeepHold: 0.7,

@@ -368,9 +368,11 @@ describe('anchoring', () => {
     // Holding X on doesn't weigh it again.
     run(r, 2, wind(0, 12), {}, { anchor: true });
     expect(r.h.anchor).toBe('down');
-    run(r, 15, wind(0, 12));
+    run(r, 40, wind(0, 12));
     expect(Math.abs(speedKn(r.s))).toBeLessThan(0.3);
-    expect(Math.abs(r.s.heading)).toBeLessThan(5 * DEG);
+    // She settles within the dead zone of the wind and doesn't chase small shifts.
+    expect(Math.abs(r.s.heading)).toBeLessThan((r.c.rules.anchorSwingDeadDeg + 1) * DEG);
+    expect(Math.abs(r.s.heading)).toBeGreaterThan((r.c.rules.anchorSwingDeadDeg - 1) * DEG);
     // It lies downwind (south) of the anchor.
     expect(r.s.z - r.h.anchorZ).toBeGreaterThan(r.c.rules.anchorSwingM - 2);
     expect(r.s.z - r.h.anchorZ).toBeLessThan(r.c.rules.anchorSwingM + 3);

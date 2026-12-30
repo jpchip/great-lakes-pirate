@@ -11,6 +11,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **A steadier ship at anchor:** she now swings head to wind about a third as fast and ignores small wind shifts, instead of spinning round and fidgeting with every change.
 - **Clearer build menu:** the material row now reads "Material (choose one)", the held piece shows a one-line description with its height, the half foundation is renamed "Low foundation", and brownstone's "salvaged" is explained.
 
 ### Fixed

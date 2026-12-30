@@ -622,7 +622,11 @@ function rideAnchor(
     s.z += (h.anchorZ + down.z * r.anchorSwingM - s.z) * k;
     s.speed *= Math.exp(-dt / r.anchorStopTau);
     const toWind = wrapAngle(wind.fromRad - s.heading);
-    s.heading = wrapAngle(s.heading + approach(0, toWind, r.anchorSwingDegS * DEG * dt));
+    // Only the part of the error past the dead zone is swung out, so she rides a few
+    // degrees off the wind and ignores small shifts instead of fidgeting with each one.
+    const dead = r.anchorSwingDeadDeg * DEG;
+    const excessAngle = Math.sign(toWind) * Math.max(0, Math.abs(toWind) - dead);
+    s.heading = wrapAngle(s.heading + approach(0, excessAngle, r.anchorSwingDegS * DEG * dt));
   }
   if (h.anchor === 'weighing') {
     h.weighS -= dt;
@@ -841,6 +845,7 @@ export function stepHazards(
   }
   if (cmd.interact) interact(s, h, c, env, events);
 
+  s.anchored = h.anchor !== 'up';
   const held = h.mooring !== 'free' && moor(s, h, c, env, dt, events);
   if (!held) {
     if (h.aground) stayAground(s, h, c, env.terrain, prev, scale, dt, events);
