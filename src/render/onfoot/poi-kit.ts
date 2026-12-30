@@ -7,7 +7,7 @@ import { box, frustum, gable, part, strut } from '../style/parts';
  * The Phase 9 POI kits (plan 11 §2.3, §13; plan 14 §8, §13; piece P), in the quarry's
  * style and pipeline: procedural, palette-colored, merged with the rest of the zone's
  * points of interest into one toon-lit mesh. The fish camp (dock, shanties, the fish
- * house, net reels, drying racks, barrels, a hauled-out boat), the farmstead (a log cabin,
+ * house, net reels, barrels, a hauled-out boat), the farmstead (a log cabin,
  * a barn, fields, split-rail fences, the woodpile, stumps), the trapper's cabin (its
  * stretching racks), the viewpoint (a Lake Survey signal), beach wreckage (ribs, a spar,
  * strewn planks), dig spots and blazes, boulders, and the cave mouth.
@@ -266,34 +266,6 @@ export function netReelGeometry(p: PlacedPoiPiece): THREE.BufferGeometry[] {
     const x = -len / 3 + (k * len) / 3;
     out.push(box(0.6, 0.5, 0.03, x, axleY - r - 0.45, -r * 0.4, NET_DARK));
     out.push(box(0.1, 0.06, 0.06, x, axleY - r - 0.48, -r * 0.4, FLOAT));
-  }
-  return framed(p, out);
-}
-
-/** A net-drying rack: posts in a row, two rails, nets hung over them with their floats. */
-export function dryingRackGeometry(p: PlacedPoiPiece): THREE.BufferGeometry[] {
-  const out: THREE.BufferGeometry[] = [];
-  const h = p.maxY - p.minY - 0.3;
-  const bays = Math.max(1, Math.round(p.widthM / 3));
-  const bay = p.widthM / bays;
-  for (let k = 0; k <= bays; k++) {
-    const x = -p.widthM / 2 + k * bay;
-    out.push(box(0.14, h + 0.3, 0.14, x, 0, 0, TIMBER));
-  }
-  for (const y of [h * 0.55, h]) out.push(lyingX(0.05, p.widthM, 5, 0, 0.3 + y, 0, TIMBER));
-  for (let k = 0; k < bays; k++) {
-    const x = -p.widthM / 2 + (k + 0.5) * bay;
-    // Each bay's net hung double over the top rail, sagging, a gap here and there.
-    if (hash(k + seedOf(p)) < 0.15) continue;
-    const drop = h * (0.7 + hash(k * 3 + seedOf(p)) * 0.2);
-    for (const sz of [-1, 1]) {
-      const net = part(new THREE.BoxGeometry(bay - 0.25, drop, 0.02), k % 2 ? NET : NET_DARK);
-      net.rotateX(sz * 0.08);
-      out.push(net.translate(x, 0.3 + h - drop / 2, sz * 0.08));
-    }
-    for (let f = 0; f < 3; f++) {
-      out.push(box(0.12, 0.07, 0.07, x - bay / 3 + (f * bay) / 3, 0.3 + h - 0.05, -0.1, FLOAT));
-    }
   }
   return framed(p, out);
 }

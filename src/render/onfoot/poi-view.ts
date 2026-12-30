@@ -213,7 +213,6 @@ const BUILDERS: Record<PoiPieceKind, (p: PlacedPoiPiece) => THREE.BufferGeometry
   shanty: kit.shantyGeometry,
   fish_house: kit.fishHouseGeometry,
   net_reel: kit.netReelGeometry,
-  drying_rack: kit.dryingRackGeometry,
   barrels: kit.barrelsGeometry,
   boat: kit.boatGeometry,
   cabin: kit.cabinGeometry,

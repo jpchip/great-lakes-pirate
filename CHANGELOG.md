@@ -11,6 +11,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **No more floating rack at the fish camps:** the net-drying rack on the fish camps' bank hung its posts in the air on sloped ground, so it is gone.
 - **Quieter footsteps:** your footsteps now play at a little over half their old volume, on every surface and gait.
 - **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
 - **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
