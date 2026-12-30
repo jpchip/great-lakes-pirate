@@ -253,6 +253,7 @@ function kitColliders(p: PlacedPoiPiece, box: BoxCollider, height: number): Coll
       const spot = lowSpot(height);
       return [{ ...box, surface: 'wood', ...(spot ? { spot } : {}) }];
     }
+    case 'drying_rack':
     case 'hide_rack':
     case 'ribs':
       return [{ ...box, surface: 'wood', blocksSight: false }];

@@ -18,6 +18,8 @@ export const islandPoiSchema = islandPointSchema.extend({
   poi: idOf('poi'),
   /** The bearing it faces, degrees clockwise from north. */
   facingDeg: z.number().min(0).max(360),
+  /** Piece kinds of the prefab to leave out at this spot (say, a rack that sits badly on the slope). */
+  omit: z.array(z.string()).optional(),
 });
 
 /**

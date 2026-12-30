@@ -291,6 +291,15 @@
         "yawDeg": -3
       },
       {
+        "kind": "drying_rack",
+        "right": 14,
+        "out": -3,
+        "widthM": 9,
+        "depthM": 0.6,
+        "heightM": 2.2,
+        "yawDeg": 80
+      },
+      {
         "kind": "barrels",
         "right": 8.5,
         "out": 6,

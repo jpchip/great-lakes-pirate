@@ -50,6 +50,8 @@ export const poiPieceKindSchema = z.enum([
   'fish_house',
   /** A gill-net reel: a slatted drum on two trestles with the net wound on. Vault it. */
   'net_reel',
+  /** Posts and rails with nets hung to dry: solid, but you see through it. */
+  'drying_rack',
   /** Fish barrels and half-barrels in a huddle: vault them. */
   'barrels',
   /** A Mackinaw boat hauled out and turned over on blocks: vault it. */
