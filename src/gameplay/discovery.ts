@@ -325,10 +325,16 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
   }
   yours();
 
+  /** A lead opened after its payoff was already taken is run down at once. */
+  const settleIfDone = (lead: Lead): void => {
+    if (state.legends?.done[lead.id] !== undefined) closeLead(lead, 'found', now());
+  };
+
   const legendFromRumors = (): void => {
     for (const lead of legendLeads(leads, state.knowledge.rumors, legendNames, (p) =>
       portName(p),
     )) {
+      settleIfDone(lead);
       ctx.events.emit('LeadUpdated', { id: lead.id, opened: true });
     }
   };
@@ -494,6 +500,8 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
       const legends: JournalLegendRow[] = rumorDefs().legends.map((def) => {
         const lead = findLead(leads, def.id);
         const first = lead?.clues[0];
+        const legendFound =
+          lead?.closed?.outcome === 'found' || state.legends?.done[def.id] !== undefined;
         const area = discoveriesFile().legends.find((a) => a.id === def.id);
         return {
           id: def.id,
@@ -515,13 +523,11 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
                   text: 'Draw a map at a cartography table',
                   done: state.legends?.maps[def.id] !== undefined,
                 },
-                { text: 'Find what the tale is about', done: lead.closed?.outcome === 'found' },
+                { text: 'Find what the tale is about', done: legendFound },
               ]
             : [],
-          ...(lead?.closed?.outcome === 'found' && legendDef(def.id)
-            ? { told: legendDef(def.id)?.told }
-            : {}),
-          status: !lead ? '' : lead.closed?.outcome === 'found' ? 'Found' : 'Unsolved',
+          ...(legendFound && legendDef(def.id) ? { told: legendDef(def.id)?.told } : {}),
+          status: !lead ? '' : legendFound ? 'Found' : 'Unsolved',
         };
       });
       // Heard first, in the catalog's order; the unheard ones as blanks at the end.
@@ -661,6 +667,7 @@ export function attachDiscovery(opts: DiscoveryOptions): GameDiscovery {
       const have = findLead(leads, input.id);
       if (!have) {
         const lead = openLead(leads, input, now());
+        settleIfDone(lead);
         ctx.events.emit('LeadUpdated', { id: lead.id, opened: true });
         return lead;
       }

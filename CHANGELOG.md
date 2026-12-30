@@ -11,6 +11,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **Legends found before their tale was heard:** a legend whose payoff you had already dug up no longer shows "Unsolved" in the journal if you hear its tale or find a clue afterwards; it reads Found, with every step ticked.
+
 - **Quieter footsteps:** your footsteps now play at a little over half their old volume, on every surface and gait.
 - **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
 - **Kerosene can can be set down:** a can taken from a lighthouse oil house now offers "Put the can down" (F), shows on the ground, and can be picked up again.
