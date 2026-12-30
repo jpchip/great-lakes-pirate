@@ -450,6 +450,34 @@ describe('discovery in the game', () => {
     expect(j.discoveries.find((x) => x.kind === 'site')?.rows[0]?.howText).toBe('Your own');
   });
 
+  it('a tale heard after the legend was already paid out shows Found, not Unsolved', () => {
+    const g = setup();
+    g.state.legends = {
+      clues: [],
+      maps: {},
+      done: { 'legend.lucerne': T0 },
+      notes: [],
+      contacts: [],
+    };
+    const rumor = {
+      id: 'r3',
+      kind: 'legend',
+      source: 'saloon',
+      port: 'port.bayfield',
+      heardAt: T0,
+      text: 'The Lucerne went down off Long Island with all hands.',
+      reliability: 0.3,
+      truth: true,
+      draft: 'legend.lucerne',
+    } as Rumor;
+    g.state.knowledge.rumors.unshift(rumor);
+    g.events.emit('RumorHeard', { rumor, costCents: 0 });
+    const legend = must(g.discovery.journal().legends.find((l) => l.id === 'legend.lucerne'));
+    expect(legend.status).toBe('Found');
+    expect(legend.steps[3]?.done).toBe(true);
+    expect(g.discovery.leadMarks()).toEqual([]);
+  });
+
   it("the Stockton cache's curio is kept and can be set out on the starter shack's shelves", () => {
     const g = setup();
     g.discovery.cacheOpened(

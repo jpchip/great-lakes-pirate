@@ -417,6 +417,22 @@ describe('legends in the game', () => {
     expect(legends.prompt({ x: 11, y: 2, z: 10 })?.text).toMatch(/^Dig /);
   });
 
+  it('offers no dig or search at any legend spot until the legend is in the ledger', () => {
+    for (const [legend, kind, clue] of [
+      ['legend.dark_light', 'dig', 'clue.dark_light_note'],
+      ['legend.quarry_payroll', 'dig', 'clue.payroll_ledger'],
+      ['legend.ghost_net', 'search', 'clue.ghost_net_logbook'],
+    ] as const) {
+      const { legends } = setup({ spots: spotSet(legend, kind) });
+      expect(legends.prompt({ x: 10, y: 2, z: 10 })).toBeUndefined();
+      expect(legends.prompt({ x: 11, y: 2, z: 10 })).toBeUndefined();
+      legends.giveClue(clue);
+      expect(
+        legends.prompt({ x: 10, y: 2, z: 10 }) ?? legends.prompt({ x: 11, y: 2, z: 10 }),
+      ).toBeDefined();
+    }
+  });
+
   it('reads a mark with F, and digs at the spot with F held, paying out', () => {
     const spots = spotSet('legend.quarry_payroll', 'dig');
     const { legends, state, notices, seen, papers, discovery } = setup({ spots });
@@ -449,13 +465,16 @@ describe('legends in the game', () => {
   it("finds the Grotto's ledge only at the dark of the moon, or on the ice", () => {
     const spots = spotSet('legend.devils_grotto', 'cave');
     const bright = setup({ spots });
+    bright.legends.giveClue('clue.grotto_logbook');
     must(bright.legends.prompt({ x: 10, y: 2, z: 10 })).act();
     expect(bright.state.legends?.done['legend.devils_grotto']).toBeUndefined();
     expect(bright.notices.at(-1)).toMatch(/moon/);
     const dark = setup({ spots, dark: true });
+    dark.legends.giveClue('clue.grotto_logbook');
     must(dark.legends.prompt({ x: 10, y: 2, z: 10 })).act();
     expect(dark.state.legends?.done['legend.devils_grotto']).toBeDefined();
     const ice = setup({ spots, ice: true });
+    ice.legends.giveClue('clue.grotto_logbook');
     must(ice.legends.prompt({ x: 10, y: 2, z: 10 })).act();
     expect(ice.state.legends?.done['legend.devils_grotto']).toBeDefined();
   });
@@ -479,6 +498,7 @@ describe('legends in the game', () => {
     const spots = spotSet('legend.dark_light', 'dig');
     const { legends } = setup({ spots });
     expect(legends.contact('fence.duluth')).toBe(false);
+    legends.giveClue('clue.dark_light_note');
     must(legends.prompt({ x: 10, y: 2, z: 10 })).act();
     expect(legends.contact('fence.duluth')).toBe(true);
   });
