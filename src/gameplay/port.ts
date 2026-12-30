@@ -45,17 +45,24 @@ import {
   aboard,
   crewGrade,
   signOn,
+  levelProgress,
   type Hand,
   wagePerDayCents,
 } from '../sim/crew/crew';
-import { openSlots, poolOf, secondsToRefresh, takeSlot } from '../sim/crew/pool';
+import { openSlots, poolNames, poolOf, secondsToRefresh, takeSlot } from '../sim/crew/pool';
 import { spendCash } from '../sim/cash';
 import { sailShipRecord, T1_SCHOONER_ID } from '../sim/sailing/ships';
 import type { BackRoom } from './back-room';
 import type { GamePoker } from './poker';
 import type { GameJobs } from './jobs';
 import { papersSnapshot } from '../ui/port/papers-model';
-import type { CrewSnapshot, LedgerCrew, PerkLine } from '../ui/port/model';
+import {
+  gradeLabel,
+  type CrewSnapshot,
+  type LedgerCrew,
+  type LevelLine,
+  type PerkLine,
+} from '../ui/port/model';
 
 /**
  * Ports at the pier (plan 05 §7, Phase 4 piece B). Docking at a berth on one of a port's
@@ -501,16 +508,26 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         const perk = CREW.perks[id];
         return perk ? [{ name: perk.name, line: perk.line }] : [];
       });
+    const levelOf = (h: Hand): { level: LevelLine } | Record<string, never> => {
+      const lv = levelProgress(h);
+      return lv
+        ? {
+            level: {
+              nextName: gradeLabel(CREW.grades[lv.next].name),
+              days: lv.days,
+              share: lv.share,
+            },
+          }
+        : {};
+    };
     desk.roster = mine.map((h) => {
-      const next =
-        h.grade === 'green' ? CREW.xp.seasoned : h.grade === 'seasoned' ? CREW.xp.veteran : 0;
       return {
         id: h.id,
         name: h.name,
         grade: h.grade,
         gradeName: CREW.grades[h.grade].name,
         perks: perkLines(h.perks),
-        ...(next > 0 ? { daysToLevel: Math.max(0, next - h.xp) } : {}),
+        ...levelOf(h),
       };
     });
     if (p.crew && mine.length > 0) {
@@ -524,20 +541,26 @@ export function attachPorts(opts: PortControlOptions): PortControl {
     }
     const pool = poolOf(crewSeed(), port, now());
     desk.refreshInDays = secondsToRefresh(port, now()) / SECONDS_PER_GAME_DAY;
-    if (desk.open > 0) {
-      for (const slot of openSlots(pool, port, p.crewPool)) {
-        const h = pool.hands[slot] as Hand;
-        desk.pool.push({
-          slot,
-          name: h.name,
-          grade: h.grade,
-          gradeName: CREW.grades[h.grade].name,
-          background: pool.backgrounds[slot] ?? '',
-          perks: perkLines(h.perks),
-          feeCents: hireCostCents(h.grade, port, p.saloonRep, now()),
-          wageCents: CREW.grades[h.grade].wagePerHandCents,
-        });
-      }
+    // Listed even with every berth filled, so you can weigh a swap before paying a hand off.
+    const open = openSlots(pool, port, p.crewPool);
+    const names = poolNames(
+      pool,
+      open,
+      mine.map((h) => h.name),
+    );
+    for (const slot of open) {
+      const h = pool.hands[slot] as Hand;
+      desk.pool.push({
+        slot,
+        name: names.get(slot) ?? h.name,
+        grade: h.grade,
+        gradeName: CREW.grades[h.grade].name,
+        background: pool.backgrounds[slot] ?? '',
+        perks: perkLines(h.perks),
+        ...levelOf(h),
+        feeCents: hireCostCents(h.grade, port, p.saloonRep, now()),
+        wageCents: CREW.grades[h.grade].wagePerHandCents,
+      });
     }
     return desk;
   };
@@ -844,7 +867,13 @@ export function attachPorts(opts: PortControlOptions): PortControl {
         }
         const fee = hireCostCents(hand.grade, port, p.saloonRep, now());
         if (!spendCash(p, ctx.state.hideouts, fee)) return "You can't cover the signing fee.";
-        p.crew = signOn(p.crew, [hand], tier, now(), port);
+        // Hire under the name the desk showed.
+        const shown = poolNames(
+          pool,
+          [slot],
+          aboard(p.crew, tier).map((h) => h.name),
+        ).get(slot);
+        p.crew = signOn(p.crew, [{ ...hand, name: shown ?? hand.name }], tier, now(), port);
         p.crewPool ??= {};
         takeSlot(p.crewPool, port, pool.epoch, slot);
         opts.crew?.sync();

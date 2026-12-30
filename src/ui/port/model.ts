@@ -324,6 +324,16 @@ export interface PerkLine {
   line: string;
 }
 
+/** How far a hand is to the next grade; absent at the top grade. */
+export interface LevelLine {
+  /** "Seasoned" or "Veteran". */
+  nextName: string;
+  /** Game days left, at the daily rate. */
+  days: number;
+  /** 0 to 1 through this grade's stretch. */
+  share: number;
+}
+
 /** A hand drinking at the saloon, for hire (plan 05 §28.5). */
 export interface PoolHand {
   slot: number;
@@ -332,6 +342,7 @@ export interface PoolHand {
   gradeName: string;
   background: string;
   perks: PerkLine[];
+  level?: LevelLine | undefined;
   /** The signing fee now, with a bad name at this port counted. */
   feeCents: number;
   /** Wages a game day. */
@@ -345,8 +356,7 @@ export interface RosterHand {
   grade: 'green' | 'seasoned' | 'veteran';
   gradeName: string;
   perks: PerkLine[];
-  /** Game days of experience to the next grade, when there is one. */
-  daysToLevel?: number | undefined;
+  level?: LevelLine | undefined;
 }
 
 /** The saloon's crew desk: who is aboard, or who could be hired. */

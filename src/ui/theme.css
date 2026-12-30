@@ -5701,8 +5701,44 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   margin: 0 0 6px;
 }
 
-.crew-offers td .menu-button {
+.crew-offers td .menu-button,
+.crew-roster td .menu-button {
   margin: 0;
+}
+
+.crew-offers td,
+.crew-roster td {
+  vertical-align: top;
+}
+
+.crew-perk,
+.crew-background,
+.crew-level {
+  display: block;
+  font-size: 13px;
+}
+
+.crew-background,
+.crew-level {
+  color: #6b5b48;
+}
+
+.crew-level-bar {
+  display: block;
+  position: relative;
+  height: 5px;
+  max-width: 110px;
+  margin: 2px 0 1px;
+  background: var(--paper-dark);
+  border: 1px solid var(--brass);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.crew-level-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--lake-teal);
 }
 
 /* Ledger crew table: labels on the left, figures on the right. */

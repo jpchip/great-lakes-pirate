@@ -10,6 +10,7 @@ import {
   rationDays,
   fullCrew,
   gainXp,
+  levelProgress,
   migrateCrew,
   perkTotal,
   plainHands,
@@ -19,7 +20,14 @@ import {
   type CrewState,
   type Hand,
 } from '../src/sim/crew/crew';
-import { openSlots, poolEpoch, poolOf, takeSlot, type CrewPoolState } from '../src/sim/crew/pool';
+import {
+  openSlots,
+  poolEpoch,
+  poolNames,
+  poolOf,
+  takeSlot,
+  type CrewPoolState,
+} from '../src/sim/crew/pool';
 import type { PoolDef } from '../data/schemas/crew';
 import { createWorldState, parseWorldState } from '../src/sim/world-state';
 import { T2_SCHOONER_ID, T3_SCHOONER_ID } from '../src/sim/sailing/ships';
@@ -133,6 +141,30 @@ describe('leveling', () => {
     const vet: Hand = { ...hand, grade: 'veteran', xp: 60 };
     expect(gainXp(vet, 100, 's')).toBe(vet);
     expect(gainXp(hand, 20, 's', 'port.duluth')).toEqual(gainXp(hand, 20, 's', 'port.duluth'));
+  });
+});
+
+describe('level progress and namesakes', () => {
+  const green: Hand = { id: 'a', name: 'A', grade: 'green', xp: 5 };
+  it('measures the stretch to the next grade', () => {
+    expect(levelProgress(green)).toEqual({ next: 'seasoned', days: 15, share: 0.25 });
+    expect(levelProgress({ ...green, grade: 'seasoned', xp: 30 })).toEqual({
+      next: 'veteran',
+      days: 30,
+      share: 0.25,
+    });
+    expect(levelProgress({ ...green, grade: 'veteran', xp: 60 })).toBeUndefined();
+  });
+  it('renames a pool hand who shares a name aboard, and leaves the others alone', () => {
+    const pool = poolOf('seed', 'port.duluth', 0);
+    const open = openSlots(pool, 'port.duluth', undefined);
+    const clash = pool.hands[0]?.name ?? '';
+    const names = poolNames(pool, open, [clash]);
+    expect(names.get(0)).not.toBe(clash);
+    expect(new Set(names.values()).size).toBe(names.size);
+    for (const slot of open.slice(1)) expect(names.get(slot)).toBe(pool.hands[slot]?.name);
+    expect(poolNames(pool, open, [clash])).toEqual(names);
+    expect(poolNames(pool, open, ['nobody']).get(0)).toBe(clash);
   });
 });
 

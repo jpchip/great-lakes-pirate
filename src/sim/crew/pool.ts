@@ -97,3 +97,37 @@ export function takeSlot(crewPool: CrewPoolState, port: string, epoch: number, s
   if (!entry || entry.epoch !== epoch) crewPool[port] = { epoch, taken: [slot] };
   else if (!entry.taken.includes(slot)) entry.taken.push(slot);
 }
+
+/**
+ * The names to show for the open slots. A pool hand who shares a name with a hand aboard is
+ * listed under a spare name instead, so two hands never read alike when you weigh a swap.
+ * Display only: `poolOf` stays seeded from the run alone, and every raw pool name is kept
+ * reserved, so hiring one hand does not rename the others.
+ */
+export function poolNames(
+  pool: Pool,
+  open: readonly number[],
+  avoid: Iterable<string>,
+  defs: CrewFile = CREW,
+): Map<number, string> {
+  const aboard = new Set(avoid);
+  const used = new Set([...aboard, ...pool.hands.map((h) => h.name)]);
+  const out = new Map<number, string>();
+  for (const slot of open) {
+    const hand = pool.hands[slot] as Hand;
+    let name = hand.name;
+    if (aboard.has(name)) {
+      const start = Rng.fromSeed(`${hand.id}|namesake`).int(0, defs.names.length - 1);
+      for (let i = 0; i < defs.names.length; i++) {
+        const cand = defs.names[(start + i) % defs.names.length] as string;
+        if (!used.has(cand)) {
+          name = cand;
+          used.add(cand);
+          break;
+        }
+      }
+    }
+    out.set(slot, name);
+  }
+  return out;
+}

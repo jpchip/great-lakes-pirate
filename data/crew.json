@@ -137,33 +137,33 @@
   "perks": {
     "hand.dock_rat": {
       "name": "Dock rat",
-      "line": "Knows what one good fetches at one port.",
+      "line": "Tells you what one good sells for at one port (see the ledger).",
       "effect": {}
     },
     "hand.grappler": {
       "name": "Grappler",
-      "line": "Better boarding odds.",
+      "line": "Stronger boarding party: better odds when you board.",
       "effect": {
         "boardingAdd": 0.07
       }
     },
     "hand.family_ties": {
       "name": "Family ties",
-      "line": "Heat cools faster.",
+      "line": "Wanted heat cools 10% faster.",
       "effect": {
         "heatDecayAdd": 0.1
       }
     },
     "hand.jailhouse_lawyer": {
       "name": "Jailhouse lawyer",
-      "line": "Easier breakout, a shorter stay.",
+      "line": "Jail sentences are 15% shorter.",
       "effect": {
         "jailTimeMul": -0.15
       }
     },
     "hand.cook": {
       "name": "Cook",
-      "line": "Rations last longer, and the mess costs less in wages.",
+      "line": "Rations last a fifth longer, and the wage bill is 4% lower.",
       "effect": {
         "provisionsMul": -0.2,
         "wageMul": -0.04
@@ -171,7 +171,7 @@
     },
     "hand.carpenter": {
       "name": "Carpenter",
-      "line": "Fewer yard hours, and kits mend more.",
+      "line": "Yard repairs take 10% less time, and repair kits mend 5 points more.",
       "effect": {
         "yardHoursMul": -0.1,
         "kitShareAdd": 0.05
@@ -179,14 +179,14 @@
     },
     "hand.night_eyes": {
       "name": "Night eyes",
-      "line": "Keeps a lookout after dark.",
+      "line": "Keeps a lookout after dark, as a veteran does.",
       "effect": {
         "lookoutNight": 0.5
       }
     },
     "hand.trapper": {
       "name": "Trapper",
-      "line": "Better hunting yield ashore.",
+      "line": "Hunting ashore yields 10% more.",
       "effect": {
         "huntAdd": 0.1
       }
