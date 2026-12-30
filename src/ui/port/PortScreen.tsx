@@ -219,9 +219,11 @@ function TradePanel({
   const n = Math.max(1, Math.min(qty, max));
   const total = actions.quote(row.good, n, side);
   const go = (): void => onTrade(n);
-  // What a CU aboard cost you against what they pay for the next one.
+  // What a CU aboard cost you against what this whole sale pays a CU: the price falls as
+  // each CU lands in their stock, so the average sits below the first CU's price.
   const paid = row.heldPaidCents;
-  const diff = paid === undefined ? undefined : row.sellCents - paid;
+  const avg = side === 'sell' ? Math.round(total / n) : 0;
+  const diff = paid === undefined ? undefined : avg - Math.round(paid);
   return (
     <div
       class="port-trade"
@@ -283,9 +285,10 @@ function TradePanel({
       </div>
       {side === 'sell' && paid !== undefined && diff !== undefined && (
         <p class="port-dim port-trade-note" data-testid="trade-basis">
-          Bought at {formatCents(paid)} · they pay {formatCents(row.sellCents)} a CU (
+          Bought at {formatCents(paid)} · this sale pays {formatCents(avg)} a CU (
           {diff < 0 ? '−' : '+'}
           {formatCents(Math.abs(diff))}).
+          {n > 1 && avg < row.sellCents && ' Each CU sold pushes their price down.'}
           {row.sellCents < row.buyCents && ' The port keeps a cut: it pays less than it asks.'}
         </p>
       )}
