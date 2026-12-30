@@ -28,7 +28,7 @@
   },
   {
     "id": "build.foundation_half",
-    "name": "Half foundation",
+    "name": "Low foundation",
     "category": "foundation",
     "placement": "cell",
     "layer": "base",
