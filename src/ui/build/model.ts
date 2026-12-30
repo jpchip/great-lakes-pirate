@@ -18,6 +18,8 @@ export interface BuildVariantView {
 export interface BuildPieceView {
   id: string;
   name: string;
+  /** One line on what it is for, shown while the piece is held. */
+  blurb?: string;
   variants: BuildVariantView[];
   locked?: boolean;
 }

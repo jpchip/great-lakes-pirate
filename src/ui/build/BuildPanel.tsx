@@ -70,9 +70,10 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
                     </small>
                   )}
                 </button>
+                {on && p.blurb && <small class="build-piece-blurb">{p.blurb}</small>}
                 {on && (
                   <div class="build-material" role="group" aria-label="Material">
-                    <span class="build-material-label">Material</span>
+                    <span class="build-material-label">Material (choose one)</span>
                     <span class="build-variants">
                       {p.variants.map((v) => (
                         <button
@@ -91,6 +92,11 @@ function Panel({ s, a }: { s: BuildPanelSnapshot; a: BuildActions }) {
                         </button>
                       ))}
                     </span>
+                    {p.variants.some((v) => v.material === 'brownstone') && (
+                      <small class="build-material-hint">
+                        Brownstone is salvaged from abandoned quarries.
+                      </small>
+                    )}
                   </div>
                 )}
               </li>
