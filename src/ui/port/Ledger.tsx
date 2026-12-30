@@ -140,7 +140,7 @@ function StandingRow({
       <span class="standing-name">
         {row.name}
         {row.fence && (
-          <span class="standing-tag port-mini" data-testid="ledger-receiver-tag">
+          <span class="stamp ink small standing-tag" data-testid="ledger-receiver-tag">
             fence
           </span>
         )}
