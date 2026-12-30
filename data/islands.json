@@ -513,7 +513,8 @@
           "poi": "poi.fish_camp",
           "x": 148,
           "z": 1148,
-          "facingDeg": 316
+          "facingDeg": 316,
+          "omit": ["drying_rack"]
         },
         {
           "id": "outer_trapper_cabin",

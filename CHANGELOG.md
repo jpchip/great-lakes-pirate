@@ -15,6 +15,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **No more floating rack at the Outer Island fish camp:** its net-drying rack hung its posts in the air on sloped ground, so it is gone.
 - **Fence ports wear a stamp in the ledger:** the "fence" label beside a port on the Standing & law page looked like a button that did nothing; it is now a small ink stamp.
 - **Quieter footsteps:** your footsteps now play at a little over half their old volume, on every surface and gait.
 - **No more stuck at anchor on the shore:** a ship driven aground while at anchor now takes her anchor in when you kedge off, so she no longer gets hauled back onto the shelf the moment she floats free.
