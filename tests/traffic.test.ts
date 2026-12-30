@@ -293,7 +293,7 @@ describe('the economy with the traffic (criteria 4 and 11)', () => {
     });
     expect(run.endNetWorth).toBeGreaterThan(run.startNetWorth);
     // Plan 05 §5.3's pace: a T1 makes tens of dollars an hour, not hundreds.
-    expect(run.endNetWorth - run.startNetWorth).toBeLessThan(40_000);
+    expect(run.endNetWorth - run.startNetWorth).toBeLessThan(55_000);
   });
 
   it('runs a world tick of 100+ voyages in well under a millisecond', () => {

@@ -19,10 +19,17 @@ export const marketRulesSchema = z.object({
   /** Target stock of a good the port neither makes nor wants, CU, by port size. */
   depthCu: bySize,
   /**
-   * The port's spread: it sells to you at price × (1 + spread) and buys from you at
-   * price × (1 − spread) (plan 05 §4.1: 8%, smaller in big ports).
+   * The port's spread on goods: it sells to you at price × (1 + spread) and buys from you
+   * at price × (1 − spread): 3% at the biggest ports to 9% at the tiniest (plan 05 §4.1),
+   * a quarter under the first tuning so thin margins pay a little better.
    */
   spread: bySize,
+  /**
+   * The port's markup on what is not a market good: chandlery and shipyard list prices
+   * (set for a large port) and what a fence pays for contraband. Smaller ports charge
+   * more and pay less, by this share.
+   */
+  markup: bySize,
   /** Target stock as a multiple of the depth, by the good's role in the port. */
   stockByRole: z.object({ export: z.number(), neutral: z.number(), import: z.number() }),
   /** Base price as a multiple of the good's, by role: cheap where made, dear where wanted. */
@@ -58,7 +65,8 @@ export type MarketRules = z.infer<typeof marketRulesSchema>;
 export function defaultMarketRules(): MarketRules {
   return {
     depthCu: { huge: 300, large: 160, medium: 70, small: 40, tiny: 20 },
-    spread: { huge: 0.04, large: 0.06, medium: 0.08, small: 0.1, tiny: 0.12 },
+    spread: { huge: 0.03, large: 0.045, medium: 0.06, small: 0.075, tiny: 0.09 },
+    markup: { huge: 0.04, large: 0.06, medium: 0.08, small: 0.1, tiny: 0.12 },
     stockByRole: { export: 2.5, neutral: 1, import: 0.6 },
     priceByRole: { export: 0.83, neutral: 1, import: 1.17 },
     elasticity: 0.8,
