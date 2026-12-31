@@ -124,6 +124,42 @@ describe('the saloon crew desk', () => {
     expect(ports.actions.payOffHand?.(id)).toBe('No such hand aboard.');
   });
 
+  it('lists who is for hire with every berth filled, with perk lines and level progress', () => {
+    const { state, ports, shown } = setup('ship.t2_schooner');
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
+    ports.open('port.duluth');
+    const desk = shown.at(-1)?.crew;
+    expect(desk?.open).toBe(0);
+    expect(desk?.pool.length).toBeGreaterThan(0);
+    for (const h of desk?.pool ?? [])
+      for (const k of h.perks) expect(k.line.length).toBeGreaterThan(10);
+    // Greens start at zero experience: 20 days to seasoned.
+    expect(desk?.roster[0]?.level).toMatchObject({ nextName: 'Seasoned', share: 0 });
+    expect(desk?.roster[0]?.level?.days).toBe(20);
+  });
+
+  it('never offers a hand under the name of one already aboard', () => {
+    const { state, ports, shown } = setup('ship.t2_schooner');
+    ports.open('port.duluth');
+    const first = shown.at(-1)?.crew?.pool[0];
+    const raw = first?.name ?? '';
+    state.player.crew = fullCrew('green', 2, state.environment.clock.gameSeconds, 'port.duluth');
+    const mine = state.player.crew.hands[0];
+    if (mine) mine.name = raw;
+    ports.open('port.duluth');
+    const desk = shown.at(-1)?.crew;
+    const row = desk?.pool.find((h) => h.slot === first?.slot);
+    expect(row?.name).not.toBe(raw);
+    for (const h of desk?.pool ?? []) expect(h.name).not.toBe(raw);
+    // Pay one off, hire that slot: the hand who joins is the one the desk showed.
+    const id = state.player.crew.hands[1]?.id ?? '';
+    ports.actions.payOffHand?.(id);
+    state.player.purse = 50_000;
+    const shownName = shown.at(-1)?.crew?.pool.find((h) => h.slot === first?.slot)?.name;
+    expect(ports.actions.hireHand?.(first?.slot ?? 0)).toBeUndefined();
+    expect(state.player.crew?.hands.at(-1)?.name).toBe(shownName);
+  });
+
   it("refuses a fee the purse can't cover, and pays the crew off for nothing", () => {
     const { state, ports, shown } = setup('ship.t2_schooner', 1);
     ports.open('port.bayfield');

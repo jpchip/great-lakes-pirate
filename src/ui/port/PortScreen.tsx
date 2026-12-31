@@ -16,7 +16,7 @@ import { Papers } from './Papers';
 import { Warehouse } from './Warehouse';
 import type { TallyEntry } from '../../sim/jobs/manifest';
 import { Fittings, Shipyard, ShipPanel } from './Shipyard';
-import { gradeLabel } from './model';
+import { gradeLabel, type LevelLine, type PerkLine } from './model';
 import {
   CATEGORY_LABELS,
   type CrewSnapshot,
@@ -890,6 +890,41 @@ function Chandlery({
   );
 }
 
+/** Each perk with what it does, as visible text (a title tooltip can't be read with a pad). */
+function PerkList({ perks }: { perks: PerkLine[] }) {
+  if (perks.length === 0) return <span class="port-dim">No perks</span>;
+  return (
+    <>
+      {perks.map((k) => (
+        <span key={k.name} class="crew-perk">
+          <strong>{k.name}</strong>: {k.line}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** How close a hand is to the next grade: a bar and the days left. */
+function LevelCell({ level, testId }: { level: LevelLine | undefined; testId: string }) {
+  if (!level) return <span class="crew-level">Top grade</span>;
+  const days = Math.max(1, Math.ceil(level.days));
+  return (
+    <span class="crew-level" data-testid={testId}>
+      <span
+        class="crew-level-bar"
+        role="meter"
+        aria-label={`Progress to ${level.nextName}`}
+        aria-valuenow={Math.round(level.share * 100)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <span class="crew-level-fill" style={{ width: `${Math.round(level.share * 100)}%` }} />
+      </span>
+      About {days} day{days === 1 ? '' : 's'} to {level.nextName}
+    </span>
+  );
+}
+
 /** The hiring desk at the saloon (plan 05 §28): its own section, apart from the bar. */
 function CrewDesk({
   crew,
@@ -912,12 +947,25 @@ function CrewDesk({
             {formatCents(crew.hired?.wageCents ?? 0)} a day.
           </p>
           <table class="port-table crew-roster" data-testid="crew-roster">
+            <thead>
+              <tr>
+                <th>Hand</th>
+                <th>Grade</th>
+                <th>Perks</th>
+                <th />
+              </tr>
+            </thead>
             <tbody>
               {crew.roster.map((h) => (
                 <tr key={h.id}>
                   <td>{h.name}</td>
-                  <td>{gradeLabel(h.gradeName)}</td>
-                  <td>{h.perks.map((k) => k.name).join(', ')}</td>
+                  <td>
+                    {gradeLabel(h.gradeName)}
+                    <LevelCell level={h.level} testId={`crew-level-${h.id}`} />
+                  </td>
+                  <td>
+                    <PerkList perks={h.perks} />
+                  </td>
                   <td class="num">
                     <button
                       type="button"
@@ -944,13 +992,16 @@ function CrewDesk({
           </button>
         </>
       )}
-      {crew.open > 0 && (
+      {crew.hands > 0 && (
         <>
-          <p class="menu-note">
-            {crew.roster.length > 0
-              ? `${crew.open} berth${crew.open === 1 ? ' is' : 's are'} empty.`
-              : `Your ${crew.hands} hands are sailing short.`}{' '}
-            Each eats a ration a day, from the chandlery, and is paid when you dock.
+          <p class="menu-note" data-testid={crew.open <= 0 ? 'crew-full' : undefined}>
+            {crew.open <= 0
+              ? 'Every berth is filled. Pay a hand off first to sign one of these.'
+              : crew.roster.length > 0
+                ? `${crew.open} berth${crew.open === 1 ? ' is' : 's are'} empty.`
+                : `Your ${crew.hands} hands are sailing short.`}{' '}
+            Each eats a ration a day, from the chandlery, and is paid when you dock. Hands with the
+            same perk add up, to a limit.
             {crew.badName ? ' A crew walked off from here, and the price shows it.' : ''}
           </p>
           {crew.pool.length === 0 ? (
@@ -977,13 +1028,8 @@ function CrewDesk({
                     <td>{h.name}</td>
                     <td>{gradeLabel(h.gradeName)}</td>
                     <td>
-                      {h.background}
-                      {h.perks.map((k) => (
-                        <span key={k.name} class="crew-perk" title={k.line}>
-                          {' · '}
-                          {k.name}
-                        </span>
-                      ))}
+                      <span class="crew-background">{h.background}</span>
+                      <PerkList perks={h.perks} />
                     </td>
                     <td class="num hud-num">{formatCents(h.feeCents)}</td>
                     <td class="num hud-num">{formatCents(h.wageCents)}</td>
@@ -992,7 +1038,7 @@ function CrewDesk({
                         type="button"
                         class="menu-button"
                         data-testid={`crew-hire-${h.slot}`}
-                        disabled={purse < h.feeCents}
+                        disabled={crew.open <= 0 || purse < h.feeCents}
                         onClick={() =>
                           setMessage(actions.hireHand?.(h.slot) ?? `${h.name} signed on.`)
                         }

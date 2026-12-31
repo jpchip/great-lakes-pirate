@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- **A clearer hiring desk:** every perk now says what it does, for your own hands and for those looking for a berth. The saloon lists who is available even when your berths are full, so you can compare before paying someone off. Each hand shows how close they are to the next grade, and nobody for hire shares a name with a hand aboard.
+
 ### Added
 
 - **A dark schooner off Sand Island:** some nights a schooner lies in East Bay without a lamp lit. Douse your lantern and come alongside slowly to hear her mate out: eight barrels of untaxed whiskey for $60, and you can ask who they were for (the Oak Island tug) and still take them. A lit lantern sends her away for the night, and she comes only once. Ole Johnson has a new thing to say afterwards, and he is the only one who tells of her.

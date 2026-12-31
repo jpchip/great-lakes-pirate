@@ -209,6 +209,25 @@ export function crewEffect(
 export const startXp = (grade: CrewGrade, defs: CrewFile = CREW): number =>
   grade === 'green' ? 0 : defs.xp[grade];
 
+/**
+ * How far a hand is to the next grade: the grade it would reach, the game days left at the
+ * daily rate, and the share of this grade's stretch already done (0 to 1). A veteran has none.
+ */
+export function levelProgress(
+  hand: Hand,
+  defs: CrewFile = CREW,
+): { next: CrewGrade; days: number; share: number } | undefined {
+  if (hand.grade === 'veteran') return undefined;
+  const next: CrewGrade = hand.grade === 'green' ? 'seasoned' : 'veteran';
+  const from = startXp(hand.grade, defs);
+  const to = defs.xp[next];
+  return {
+    next,
+    days: Math.max(0, to - hand.xp) / defs.xp.perDay,
+    share: Math.min(1, Math.max(0, (hand.xp - from) / (to - from))),
+  };
+}
+
 /** The grade a hand's experience has earned. */
 export function gradeForXp(xp: number, defs: CrewFile = CREW): CrewGrade {
   return xp >= defs.xp.veteran ? 'veteran' : xp >= defs.xp.seasoned ? 'seasoned' : 'green';
