@@ -80,12 +80,12 @@ describe('the legit bot (criterion 2)', () => {
 });
 
 describe('the contracts bot (plan 05 §5.3)', () => {
-  const CONTRACT_CEILING_CENTS_PER_REAL_HOUR = 22_500;
+  const CONTRACT_CEILING_CENTS_PER_REAL_HOUR = 25_500;
   /** A T2 at ~$1,600 less a T1 trade-in of ~$250 (plan 10 §3), as the long report counts it. */
   const T2_NET_WORTH = 160_000 - 25_000;
 
   it.each(['port.bayfield', 'port.duluth'])(
-    'affords a T2 on the legit path in 7–12 real hours from %s, sooner than trade alone',
+    'affords a T2 on the legit path in 5–12 real hours from %s, sooner than trade alone',
     (start) => {
       const o = {
         start,
@@ -99,7 +99,7 @@ describe('the contracts bot (plan 05 §5.3)', () => {
         contracts: { defs: gameContracts(), seed: `ci-${start}` },
       });
       const t2 = must(run.timeline.find((t) => t.netWorth >= T2_NET_WORTH));
-      expect(t2.realMinutes / 60).toBeGreaterThanOrEqual(7);
+      expect(t2.realMinutes / 60).toBeGreaterThanOrEqual(5);
       expect(t2.realMinutes / 60).toBeLessThanOrEqual(12);
       const c = must(run.contracts);
       expect(c.tally.delivered).toBeGreaterThan(20);

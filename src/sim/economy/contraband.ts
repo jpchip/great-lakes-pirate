@@ -190,7 +190,7 @@ export function quietSaleCents(
   const g = defs.goods.get(good);
   const market = defs.markets.get(port);
   if (!g || !market) return 0;
-  return Math.floor(g.basePriceCents * rules.contrabandSale * (1 - market.spread)) * qty;
+  return Math.floor(g.basePriceCents * rules.contrabandSale * (1 - market.markup)) * qty;
 }
 
 /** Ports whose merchants turned you away, by port: the week they did. */

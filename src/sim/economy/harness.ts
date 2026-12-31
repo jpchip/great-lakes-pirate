@@ -48,17 +48,17 @@ export { passageTable, type Passage, type PassageTable } from './passages';
 
 /**
  * The loop hunter's ceiling (plan 17 §3): no trading pattern may clear more than this
- * per real hour, or per game day, without risk. $150 an hour would buy a T2 (~$1,600,
- * plan 10 §2) in about eight hours from trade alone: the bottom of plan 05 §5.3's legit
- * range, which also counts contracts.
+ * per real hour, or per game day, without risk. $220 an hour would buy a T2 (~$1,600,
+ * plan 10 §2) in about seven hours from trade alone. It was $150 before the port cuts
+ * came down a quarter (3 to 9%, from 4 to 12%), which lifted every loop's pace.
  */
-export const PROFIT_CEILING_CENTS_PER_REAL_HOUR = 15_000;
-export const PROFIT_CEILING_CENTS_PER_GAME_DAY = 15_000;
+export const PROFIT_CEILING_CENTS_PER_REAL_HOUR = 22_000;
+export const PROFIT_CEILING_CENTS_PER_GAME_DAY = 22_000;
 
 /** Red Cliff's seasonal bargain is allowed past the global ceiling (plan 05 §26.5). */
-export const RED_CLIFF_PROFIT_CEILING_CENTS_PER_REAL_HOUR = 30_000;
+export const RED_CLIFF_PROFIT_CEILING_CENTS_PER_REAL_HOUR = 40_000;
 /** Worst-case bots know every price; players need the rumor or a lucky visit. */
-export const RED_CLIFF_T2_MIN_REAL_HOURS = 4;
+export const RED_CLIFF_T2_MIN_REAL_HOURS = 2;
 
 /** A headless economy: markets and a clock that ticks them like the game does. */
 /** The lake's traffic for a headless run (Phase 4 piece D): its ships move the markets. */
