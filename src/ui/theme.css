@@ -5723,6 +5723,29 @@ body[data-nav='on'] :is(.menu, .front, .end-screen) :is(button, select, input, [
   color: #6b5b48;
 }
 
+.crew-perk-key {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.crew-perk-key > div {
+  display: flex;
+  gap: 6px;
+}
+
+.crew-perk-key dt {
+  font-weight: bold;
+  flex: none;
+}
+
+.crew-perk-key dt::after {
+  content: ':';
+}
+
+.crew-perk-key dd {
+  margin: 0;
+}
+
 .crew-level-bar {
   display: block;
   position: relative;
