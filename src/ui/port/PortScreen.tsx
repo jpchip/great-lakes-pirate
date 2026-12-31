@@ -1037,7 +1037,7 @@ function CrewDesk({
                 <tr>
                   <th>Hand</th>
                   <th>Grade</th>
-                  <th>Background and perks</th>
+                  <th>Perks</th>
                   <th class="num">Signing fee</th>
                   <th class="num">Wages a day</th>
                   <th />
@@ -1049,7 +1049,6 @@ function CrewDesk({
                     <td>{h.name}</td>
                     <td>{gradeLabel(h.gradeName)}</td>
                     <td>
-                      <span class="crew-background">{h.background}</span>
                       <PerkList perks={h.perks} />
                     </td>
                     <td class="num hud-num">{formatCents(h.feeCents)}</td>

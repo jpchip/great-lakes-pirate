@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
-- **A tidier hiring desk:** each perk's description now appears once, in a key under the desk, instead of on every hand's row, and veterans no longer say "Top grade".
+- **A tidier hiring desk:** each perk's description now appears once, in a key under the desk, instead of on every hand's row, veterans no longer say "Top grade", and the flavor-only backgrounds ("rail hand") are gone from the list.
 - **A clearer hiring desk:** every perk now says what it does, for your own hands and for those looking for a berth. The saloon lists who is available even when your berths are full, so you can compare before paying someone off. Each hand shows how close they are to the next grade, and nobody for hire shares a name with a hand aboard.
 
 ### Added
