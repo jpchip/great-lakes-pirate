@@ -11,6 +11,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- **The player guide covers crews and night boats:** a new section on hiring and keeping a crew (fees, wages, grades, perks and what each grade does), a write-up of the two smuggler tugs and the dark schooner, port cuts and bulk freight, brought up to 0.10.75.
 - **A dark schooner off Sand Island:** some nights a schooner lies in East Bay without a lamp lit. Douse your lantern and come alongside slowly to hear her mate out: eight barrels of untaxed whiskey for $60, and you can ask who they were for (the Oak Island tug) and still take them. A lit lantern sends her away for the night, and she comes only once. Ole Johnson has a new thing to say afterwards, and he is the only one who tells of her.
 - **A hint at the winter cache:** entering the mainland sea caves in open water now mentions something wedged in a crack too high for a boat, a nudge to come back once the lake has frozen.
 
