@@ -51,6 +51,30 @@
       "documents": 0.4
     },
     {
+      "id": "loot.freight_stock",
+      "name": "the dear freight",
+      "crates": [
+        { "good": "good.hardware", "min": 1, "max": 2 },
+        { "good": "good.copper", "min": 1, "max": 2 },
+        { "good": "good.furs", "min": 0, "max": 2 },
+        { "good": "good.dry_goods", "min": 1, "max": 2 }
+      ],
+      "cashCents": [0, 4000],
+      "documents": 0.3
+    },
+    {
+      "id": "loot.merchandise_stock",
+      "name": "the dear merchandise",
+      "crates": [
+        { "good": "good.tobacco", "min": 1, "max": 3 },
+        { "good": "good.whiskey", "min": 1, "max": 3 },
+        { "good": "good.furs", "min": 0, "max": 2 },
+        { "good": "good.hardware", "min": 1, "max": 2 }
+      ],
+      "cashCents": [0, 6000],
+      "documents": 0.4
+    },
+    {
       "id": "loot.flour_store",
       "name": "sacks of flour",
       "crates": [

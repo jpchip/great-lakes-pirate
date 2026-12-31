@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Dearer stock in Duluth's freight house and transit warehouse:** the night crates there now hold hardware, copper, furs, tobacco and whiskey (a few cash-box dollars too), so hauling one to the ship is worth the trouble.
 - **A tidier hiring desk:** each perk's description now appears once, in a key under the desk, instead of on every hand's row, veterans no longer say "Top grade", and the flavor-only backgrounds ("rail hand") are gone from the list.
 - **A clearer hiring desk:** every perk now says what it does, for your own hands and for those looking for a berth. The saloon lists who is available even when your berths are full, so you can compare before paying someone off. Each hand shows how close they are to the next grade, and nobody for hire shares a name with a hand aboard.
 
