@@ -104,7 +104,7 @@ export const MEND_KIT = 'store.mend_kit';
 
 /** A price in a large port, with this port's spread (smaller ports charge more). */
 export function atPort(defs: EconomyDefs, port: string, listCents: number): number {
-  const spread = defs.markets.get(port)?.spread ?? LIST_SPREAD;
+  const spread = defs.markets.get(port)?.markup ?? LIST_SPREAD;
   return Math.ceil((listCents * (1 + spread)) / (1 + LIST_SPREAD));
 }
 

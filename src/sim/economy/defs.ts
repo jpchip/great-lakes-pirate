@@ -31,6 +31,8 @@ export interface PortMarket {
   def: MarketDef;
   portId: string;
   spread: number;
+  /** The port-size markup on chandlery, shipyard and fence prices (not market goods). */
+  markup: number;
   goods: ReadonlyMap<string, MarketGood>;
 }
 
@@ -82,6 +84,7 @@ export function compileEconomy(
       def,
       portId: def.port,
       spread: rules.spread[def.size],
+      markup: rules.markup[def.size],
       goods: portGoods,
     });
   }

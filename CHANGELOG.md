@@ -11,11 +11,13 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Lower port cuts on goods:** ports now keep 3% (Duluth) to 9% (La Pointe) when you buy or sell, down from 4% to 12%, so thin trade margins pay a little better. Chandlery, shipyard and fence prices are unchanged.
 - **Clearer build menu:** the material row now reads "Material (choose one)", the held piece shows a one-line description with its height, the half foundation is renamed "Low foundation", and brownstone's "salvaged" is explained.
 
 ### Fixed
 
 - **The sell panel no longer promises a profit it won't pay:** its "Bought at … · they pay …" line compared your cost with the price of the _first_ CU, so a big sale that falls in price along the way could read "+$0.12" while losing money. It now shows what the whole sale pays a CU against what you paid, and moves as you drag the slider.
+- **One heading per shipyard upgrade category:** Hull and Utility no longer appear twice in the Upgrades table; Improved pumps now sits with the other utilities.
 - **No stumbling onto a legend's treasure:** a legend's dig or search spot (the Ghost Net's fish house, the Dark Light's tower foot, the payroll, the Grotto's ledge) is no longer offered until the legend is in your journal, from the tale heard in a saloon or any one clue found. The map is still optional.
 - **Legends found before their tale was heard:** a legend whose payoff you had already dug up no longer shows "Unsolved" in the journal if you hear its tale or find a clue afterwards; it reads Found, with every step ticked.
 
