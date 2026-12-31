@@ -28,7 +28,7 @@ const LIST_SPREAD = 0.06;
 
 /** What one of an item costs at this port's chandlery, cents. */
 export function storePriceCents(defs: EconomyDefs, portId: string, item: StoreItem): number {
-  const spread = defs.markets.get(portId)?.spread ?? LIST_SPREAD;
+  const spread = defs.markets.get(portId)?.markup ?? LIST_SPREAD;
   return Math.ceil((item.priceCents * (1 + spread)) / (1 + LIST_SPREAD));
 }
 

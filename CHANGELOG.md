@@ -11,6 +11,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **Lower port cuts on goods:** ports now keep 3% (Duluth) to 9% (La Pointe) when you buy or sell, down from 4% to 12%, so thin trade margins pay a little better. Chandlery, shipyard and fence prices are unchanged.
 - **Clearer build menu:** the material row now reads "Material (choose one)", the held piece shows a one-line description with its height, the half foundation is renamed "Low foundation", and brownstone's "salvaged" is explained.
 
 ### Fixed
