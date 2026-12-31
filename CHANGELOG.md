@@ -16,6 +16,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Fixed
 
+- **One heading per shipyard upgrade category:** Hull and Utility no longer appear twice in the Upgrades table; Improved pumps now sits with the other utilities.
 - **No stumbling onto a legend's treasure:** a legend's dig or search spot (the Ghost Net's fish house, the Dark Light's tower foot, the payroll, the Grotto's ledge) is no longer offered until the legend is in your journal, from the tale heard in a saloon or any one clue found. The map is still optional.
 - **Legends found before their tale was heard:** a legend whose payoff you had already dug up no longer shows "Unsolved" in the journal if you hear its tale or find a clue afterwards; it reads Found, with every step ticked.
 

@@ -301,7 +301,11 @@ export function yardSnapshot(src: YardSources): YardSnapshot {
               ? (REFUSAL_TEXT[why] ?? why)
               : undefined,
       };
-    });
+    })
+    // Group by category (stable) so each table heading appears once.
+    .sort(
+      (a, b) => UPGRADE_CATEGORIES.indexOf(a.category) - UPGRADE_CATEGORIES.indexOf(b.category),
+    );
 
   return {
     place,
