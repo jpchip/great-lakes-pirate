@@ -167,19 +167,26 @@ export function keeperWeather(
 ): string {
   switch (trend) {
     case 'falling fast':
-      return 'The glass is falling fast: a blow before morning.';
+      return "Glass is dropping hard. There'll be a blow before morning.";
     case 'falling':
-      return 'The glass is falling: weather coming.';
+      return 'Glass is going down. Weather coming.';
     case 'rising fast':
-      return 'The glass is rising fast: wind behind the clearing.';
+      return 'Glass is climbing fast. Wind behind the clearing, mind.';
     case 'rising':
-      return 'The glass is rising: fair tomorrow.';
+      return "Glass is on the rise. It'll be fair tomorrow.";
     case 'steady':
-      return 'The glass is steady.';
+      return 'Glass is holding steady.';
     default:
       return '';
   }
 }
+
+/** How a keeper opens when you come up to him by day, one a day in turn. */
+const KEEPER_GREETINGS = [
+  "Morning to you. Wipe your boots, I've only just done the brass.",
+  "Come up out of the wind. I'll not keep you.",
+  'Good day. Not many call here but the oil boat.',
+] as const;
 
 /** You can reach a door or a keeper from this far. */
 const REACH_M = 1.9;
@@ -537,8 +544,19 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
 
   const sleepersTied = (): boolean => sleepers.every((id) => !onDuty(record(), id, now(), rules));
   /** The log's news; read from the book yourself, you see your own entry too. */
-  const readLog = (yourself = false): void => {
+  const readLog = (yourself = false, keeper?: string): void => {
     const line = opts.hooks.schedule();
+    if (keeper) {
+      // Talking to him: the keeper tells it in his own words, not the book's.
+      const greet = KEEPER_GREETINGS[dayAndHour(now()).day % KEEPER_GREETINGS.length] ?? '';
+      const tale = line
+        ? `${line.replace(/[.!]$/, '')}.`
+        : "Nothing's passed lately that's worth the ink.";
+      const charted = opts.hooks.logbook?.();
+      const said = [greet, tale, opts.hooks.weather()].filter(Boolean).join(' ');
+      opts.hooks.notice([`${keeper}: "${said}"`, charted].filter(Boolean).join(' '));
+      return;
+    }
     const news = line
       ? `The ${short} log: ${line}. ${opts.hooks.weather()}`
       : `The ${short} log: nothing passing worth noting. ${opts.hooks.weather()}`;
@@ -691,7 +709,7 @@ export function createStationWatch(opts: StationWatchOptions): Watch & {
           logSighting(rec, now(), 'person');
           const c = opts.conditions();
           stealth.faceToFace(talk.id, stealth.readout().light.level01, c.fame01);
-          readLog();
+          readLog(false, ownName(talk.name));
         },
       };
     }

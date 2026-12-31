@@ -124,7 +124,7 @@
             }
           ],
           "talk": [
-            "Father says I mend nets like a girl. The nets don't complain.",
+            "Pa says I mend nets slow. The nets don't complain.",
             "There are caves at the north end, full of swallows. You can row in on a flat day."
           ]
         }
@@ -217,7 +217,7 @@
           "kind": "fisherman",
           "home": "raspberry_fish_camp",
           "talk": [
-            "Trout on the hooks this week. The keeper's wife buys one when she can.",
+            "Trout taking the hooks this week. The keeper's wife buys one when she can.",
             "From the light they can signal Bayfield. Folks out here don't keep secrets long.",
             "Sandspit's good for drawing a boat up. Mind the rocks at the end."
           ]
@@ -790,7 +790,7 @@
           "talk": [
             "This was the first quarry in the islands. Now it's my sheep that walk the cut.",
             "Oats and potatoes. We take them across to Bayfield in the skiff.",
-            "There's a watch on the Bayfield dock now. Times are getting harder for some."
+            "They've put a watchman on the Bayfield dock. Never used to need one."
           ]
         },
         {
@@ -902,7 +902,7 @@
           "kind": "farmer",
           "home": "madeline_haskell_farm",
           "talk": [
-            "Hay to Bayfield for the livery, potatoes for the camps. A living, just.",
+            "Hay to Bayfield for the livery, potatoes to the camps. It's a living, just.",
             "The road to Big Bay runs past my fence. Plenty walk it these days.",
             "In February the ice road's the best road we have. Bayfield's an hour's walk."
           ]
@@ -951,7 +951,7 @@
           ],
           "talk": [
             "The trading post buys and sells most anything. Ask at the counter.",
-            "Father Chebul says Mass on Sunday at St. Joseph's. Everyone comes, sooner or later.",
+            "Père Chebul says Mass Sundays at St. Joseph's. Everyone comes, sooner or later.",
             "The steamer brings the papers from Bayfield. We read about everyone."
           ]
         },
@@ -975,7 +975,7 @@
           ],
           "talk": [
             "Fish dock's mine most mornings. Mind the nets on the planks.",
-            "The Bayfield boats come over for our catch. They pay less than Duluth."
+            "The Bayfield buyers come over for our catch, and pay less than Duluth does, the rascals."
           ]
         }
       ],
