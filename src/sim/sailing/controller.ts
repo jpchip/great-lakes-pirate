@@ -71,6 +71,8 @@ export interface SailingState {
   /** Manual trim on (a settings toggle; auto-trim is the default, plan 02 §3.4). */
   manualTrim: boolean;
   sweepsOut: boolean;
+  /** Riding to an anchor (set by the hazard step): she swings with the wind, not fallen off. */
+  anchored: boolean;
   /** Heel from the wind, radians, starboard side up (adds to buoyancy roll). */
   heel: number;
   /** Rigging damage, cargo and ice multipliers (plan 02 §3.1); set by other systems. */
@@ -113,6 +115,7 @@ export function createSailingState(x = 0, z = 0, heading = 0): SailingState {
     trim: 0.5,
     manualTrim: false,
     sweepsOut: false,
+    anchored: false,
     heel: 0,
     riggingCondition: 1,
     sailChangeScale: 1,
@@ -326,7 +329,7 @@ export function stepSailing(
   if (s.sweepsOut && Math.abs(yawRate) < c.sweepsTurnRate * Math.abs(s.rudder)) {
     yawRate = c.sweepsTurnRate * s.rudder;
   }
-  if (s.stalled) {
+  if (s.stalled && !s.anchored) {
     // The wind pushes the bow off to whichever side it's already on.
     const away = rel !== 0 ? -side : s.rudder !== 0 ? Math.sign(s.rudder) : 1;
     yawRate += away * c.fallOffRate;
