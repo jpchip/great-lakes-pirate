@@ -893,23 +893,39 @@ function Chandlery({
   );
 }
 
-/** Each perk with what it does, as visible text (a title tooltip can't be read with a pad). */
+/** A hand's perks by name; what each does is in the key under the desk. */
 function PerkList({ perks }: { perks: PerkLine[] }) {
   if (perks.length === 0) return <span class="port-dim">No perks</span>;
   return (
     <>
-      {perks.map((k) => (
-        <span key={k.name} class="crew-perk">
-          <strong>{k.name}</strong>: {k.line}
+      {perks.map((k, i) => (
+        <span key={k.name} class="crew-perk" title={k.line}>
+          {i > 0 ? ', ' : ''}
+          {k.name}
         </span>
       ))}
     </>
   );
 }
 
+/** What each perk on the desk does, once, so the rows can stay short. */
+function PerkKey({ perks }: { perks: PerkLine[] }) {
+  if (perks.length === 0) return null;
+  return (
+    <dl class="crew-perk-key menu-note" data-testid="crew-perk-key">
+      {perks.map((k) => (
+        <div key={k.name}>
+          <dt>{k.name}</dt>
+          <dd>{k.line}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** How close a hand is to the next grade: a bar and the days left. */
 function LevelCell({ level, testId }: { level: LevelLine | undefined; testId: string }) {
-  if (!level) return <span class="crew-level">Top grade</span>;
+  if (!level) return null;
   const days = Math.max(1, Math.ceil(level.days));
   return (
     <span class="crew-level" data-testid={testId}>
@@ -940,6 +956,11 @@ function CrewDesk({
   actions: PortActions;
   setMessage(m: string | undefined): void;
 }) {
+  const keyPerks = [
+    ...new Map(
+      [...crew.roster, ...crew.pool].flatMap((h) => h.perks).map((k) => [k.name, k]),
+    ).values(),
+  ];
   return (
     <section class="saloon-section port-crew" data-testid="crew-desk">
       <h3>Hiring desk</h3>
@@ -1019,7 +1040,7 @@ function CrewDesk({
                 <tr>
                   <th>Hand</th>
                   <th>Grade</th>
-                  <th>Background and perks</th>
+                  <th>Perks</th>
                   <th class="num">Signing fee</th>
                   <th class="num">Wages a day</th>
                   <th />
@@ -1031,7 +1052,6 @@ function CrewDesk({
                     <td>{h.name}</td>
                     <td>{gradeLabel(h.gradeName)}</td>
                     <td>
-                      <span class="crew-background">{h.background}</span>
                       <PerkList perks={h.perks} />
                     </td>
                     <td class="num hud-num">{formatCents(h.feeCents)}</td>
@@ -1056,6 +1076,7 @@ function CrewDesk({
           )}
         </>
       )}
+      <PerkKey perks={keyPerks} />
     </section>
   );
 }
