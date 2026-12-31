@@ -12,6 +12,15 @@ Inspired by _Sid Meier’s Pirates!_ and _Sea of Thieves_, with grid base-buildi
 
 ---
 
+## Play
+
+- **Official game:** [jpchip.itch.io/great-lakes-pirate](https://jpchip.itch.io/great-lakes-pirate)
+- **Dev site (latest changes, may be unstable):** [great-lakes-pirate.vercel.app](https://great-lakes-pirate.vercel.app/)
+
+Saves live in your browser, so the two sites keep separate runs.
+
+---
+
 ## What you’ll do
 
 | Rhythm               | What happens                                                                                             |
@@ -121,7 +130,7 @@ A browser game for **desktop** (current Chrome, Edge, Firefox and Safari; WebGL2
 
 **Performance target:** 60 fps on the Medium preset, 30 fps floor on Low, on a Ryzen 7 7730U laptop with integrated Radeon graphics on Linux.
 
-**Builds run locally for now.** CI covers lint, typecheck, tests, build and smoke tests. Hosting (a static site on a DigitalOcean droplet with an optional itch.io mirror) comes later and stays unlisted for now.
+**Builds run locally for now.** CI covers lint, typecheck, tests, build and smoke tests. The official game is published on [itch.io](https://jpchip.itch.io/great-lakes-pirate), and the [Vercel site](https://great-lakes-pirate.vercel.app/) is the dev site with the latest changes.
 
 ---
 
