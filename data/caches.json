@@ -26,6 +26,23 @@
       "note": "A trapper's letter to his brother: \"What I have put by is on Otter, where you and I went in '91. Under the stones or under the floor, you know which.\""
     },
     {
+      "id": "cache.hermit_wilson",
+      "name": "Old Wilson's savings on Hermit Island",
+      "island": "island.hermit",
+      "where": "at Old Wilson's cabin on Hermit Island",
+      "spots": [
+        {
+          "poi": "hermit_cabin",
+          "mark": "under_the_floor",
+          "name": "under the cabin floor"
+        }
+      ],
+      "cashCents": [3500, 9500],
+      "found": "A lard pail with a tight lid: {cash} in small bills and silver, forty years of a trapper's savings that Old Wilson never trusted to a bank.",
+      "note": "A trapper's pencilled will, never witnessed: \"What I have is at the cabin on Hermit. Not in any bank. Under my feet.\"",
+      "always": true
+    },
+    {
       "id": "cache.cat_cairn",
       "name": "The cache on Cat Island",
       "island": "island.cat",
