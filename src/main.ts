@@ -3106,6 +3106,12 @@ async function boot(): Promise<void> {
         state.player.crew,
         sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
       ).crewed,
+    hookBonus: () =>
+      perkTotal(
+        state.player.crew,
+        'hookAdd',
+        sailShipRecord(state.player.ship?.classId ?? T1_SCHOONER_ID).tier ?? 1,
+      ),
   });
   salvageRef.current = salvage;
   if (import.meta.env.DEV || params.has('debug')) {

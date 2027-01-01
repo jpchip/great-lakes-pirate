@@ -142,9 +142,10 @@
     },
     "hand.grappler": {
       "name": "Grappler",
-      "line": "Stronger boarding party: better odds when you board (two Grapplers at most).",
+      "line": "Stronger boarding party and a surer hand with the wreck grapple: better odds when you board, and +5% to hook something (two Grapplers at most).",
       "effect": {
-        "boardingAdd": 0.07
+        "boardingAdd": 0.07,
+        "hookAdd": 0.05
       }
     },
     "hand.family_ties": {
@@ -348,6 +349,7 @@
   },
   "perkCaps": {
     "boardingAdd": 0.14,
+    "hookAdd": 0.1,
     "yardHoursMul": -0.2,
     "kitShareAdd": 0.1,
     "lookoutNight": 0.5,
