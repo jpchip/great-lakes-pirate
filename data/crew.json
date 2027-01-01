@@ -186,7 +186,7 @@
     },
     "hand.trapper": {
       "name": "Trapper",
-      "line": "Hunting ashore yields 10% more.",
+      "line": "Steadier rifle ashore: +10% chance to hit game.",
       "effect": {
         "huntAdd": 0.1
       }
