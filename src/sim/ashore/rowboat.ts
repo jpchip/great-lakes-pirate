@@ -56,6 +56,10 @@ export const ROWBOAT = {
   beachDepthM: 0.4,
   /** Too much sea to put her over the side (significant wave height, m). */
   launchMaxHsM: 1.1,
+  /** Close to a beach it's a short pull, so she'll go over in a bigger sea (m). */
+  nearShoreLaunchMaxHsM: 1.6,
+  /** "Close to a beach": the shore is within this many metres of the ship. */
+  nearShoreM: 40,
   /** A sea this big swamps her under you. */
   swampHsM: 1.6,
   /** Loose ice at full cover takes this share off her way (floes, slush, thin new ice). */
@@ -156,9 +160,15 @@ export function stepRowboat(s: RowboatState, input: RowInput, env: RowEnv, dt: n
   }
 }
 
-/** Why the boat can't go over the side here, or undefined if she can. */
-export function launchRefusal(hsM: number): string | undefined {
-  return hsM > ROWBOAT.launchMaxHsM ? 'Too much sea to put the boat over' : undefined;
+/**
+ * Why the boat can't go over the side here, or undefined if she can. Within
+ * `ROWBOAT.nearShoreM` of the shore the limit is higher, a short pull through the surf.
+ */
+export function launchRefusal(hsM: number, shoreDistM?: number): string | undefined {
+  const near = shoreDistM !== undefined && shoreDistM <= ROWBOAT.nearShoreM;
+  const limit = near ? ROWBOAT.nearShoreLaunchMaxHsM : ROWBOAT.launchMaxHsM;
+  if (hsM <= limit) return undefined;
+  return `Too much sea to put the boat over (${hsM.toFixed(1)} m, limit ${limit.toFixed(1)} m). Find shelter in the lee of the land, or wait for a calm`;
 }
 
 /** True if the sea at the boat swamps her. */

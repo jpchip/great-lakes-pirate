@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Changed
 
+- **The rowboat goes over in a bigger sea near the beach:** within about 40 m of the shore she'll launch in waves up to 1.6 m (it was 1.1 m everywhere), since it's a short pull. When there's too much sea, the message now gives the wave height and the limit and suggests finding shelter.
 - **Keepers talk like keepers:** a lighthouse keeper you talk to now greets you and tells the ship news and the glass in his own words, instead of reading the log out. A few islander lines are reworded to sound more of their time.
 - **Dearer stock in Duluth's freight house and transit warehouse and Bayfield's dock warehouse:** the night crates there now hold hardware, copper, furs, tobacco and whiskey (a few cash-box dollars too), so hauling one to the ship is worth the trouble.
 - **A tidier hiring desk:** each perk's description now appears once, in a key under the desk, instead of on every hand's row, veterans no longer say "Top grade", and the flavor-only backgrounds ("rail hand") are gone from the list.
