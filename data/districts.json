@@ -66,7 +66,7 @@
         "containers": [
           {
             "mark": "loot.1",
-            "table": "loot.freight_shed"
+            "table": "loot.freight_stock"
           }
         ]
       },
@@ -149,11 +149,11 @@
         "containers": [
           {
             "mark": "loot.freight_0",
-            "table": "loot.freight_shed"
+            "table": "loot.freight_stock"
           },
           {
             "mark": "loot.freight_1",
-            "table": "loot.freight_shed"
+            "table": "loot.freight_stock"
           }
         ]
       },
@@ -167,11 +167,11 @@
         "containers": [
           {
             "mark": "loot.transit_0",
-            "table": "loot.merchandise"
+            "table": "loot.merchandise_stock"
           },
           {
             "mark": "loot.transit_1",
-            "table": "loot.merchandise"
+            "table": "loot.merchandise_stock"
           }
         ]
       },

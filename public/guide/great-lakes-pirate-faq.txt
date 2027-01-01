@@ -5,10 +5,10 @@
 =============================================================================
 
    Game:         Great Lakes Pirate (browser, PC)
-   Version:      0.10.57 (Beta, Phase 9 build)
+   Version:      0.10.75 (Beta, Phase 9 build)
    Author:       lakehand
-   Guide ver.:   1.0
-   Last update:  12/25/2026
+   Guide ver.:   1.2
+   Last update:  12/31/2026
    Format:       plain text, 79 columns, ASCII only
 
    Search this file for the section codes in brackets, like [S10].
@@ -47,6 +47,7 @@ Where something is my opinion, I say so.
    [S05]  Sailing, weather and the chart
    [S06]  Ports, trade and contracts
    [S07]  Ships and upgrades
+            [S07b] Hiring and keeping a crew
    [S08]  The law, boarding, and wrecking
    [S09]  Maps
    [S10]  The Legends (the big treasures)
@@ -74,10 +75,10 @@ There is one save and one captain. Death is permanent and a finished run stays
 finished, so nothing in here assumes you can reload your way out of a bad
 evening.
 
-This guide covers version 0.10.57. The game is still changing quickly and the
+This guide covers version 0.10.75. The game is still changing quickly and the
 data files change with it, so if your version is newer, trust the in-game
 journal over any coordinate in here. Every number in the legend and cache
-sections was checked against the files on 12/26/2026.
+sections was checked against the files on 12/31/2026.
 
 I don't try to tell you how to win, because there isn't a way to win. There are
 only endings. Where I give advice about how to play, I mark it (OPINION).
@@ -195,8 +196,8 @@ applies to all of them. Advice that depends on who you are starts in [S04].
 
 7. Make your first week dull on purpose. (OPINION: a few honest runs will pay
    for an aneroid barometer and a heavy anchor, and both are worth having. You
-   won't be able to hire a crew until you own a bigger ship, so for a good
-   while you sail alone.)
+   won't be able to hire a crew until you own a schooner or bigger, so for a
+   good while you sail alone. See [S07b].)
 
 8. Find your hideout. It is an abandoned site on an island or the mainland, not
    a port. Anchor offshore and press G to row in. Build mode (B) lets you put
@@ -475,7 +476,9 @@ THE CHART
    three gates yourself (each after a call at an Apostles port), or have a lake
    pilot aboard, you can also plot a course from open water among the islands
    and set sail. It has to be fair going, with no squall, fog or gale on the
-   course and wind under 25 knots. The chart isn't offered in a harbor.
+   course and wind under 25 knots. The chart isn't offered in a harbor. Lake
+   pilots can be hired at the Bayfield, La Pointe and Washburn saloons, once
+   you own a schooner ([S07b]).
 
    When you find the Eagle Island castaway cache ([S12]), the hidden gap in
    Eagle's reef goes onto your chart. Lie within 400 m of its mark with the
@@ -542,6 +545,11 @@ BASE PRICES PER CU
    $140 at base price and 20 CU of furs is about $1,400. Furs are harder to
    come by, but the hold is the same size.)
 
+Ports keep a slice of every sale and purchase of goods. It runs from 3 percent
+at Duluth to 9 percent at the tiniest port, La Pointe, and the bigger the port,
+the thinner the slice. Chandlery, shipyard and fence prices are a separate
+matter, and they are dearer in small ports.
+
 FREIGHT AND CONTRACTS
 
    Each freight board offers contracts from named companies. A contract fixes
@@ -554,6 +562,11 @@ FREIGHT AND CONTRACTS
 
    Some contracts are tier contracts that ask for a minimum standing with the
    company first. You earn that standing by doing the plain ones.
+
+   Duluth and Superior also post bulk loads of 28 to 44 CU at the same pay a
+   crate: camp stores for Two Harbors and Washburn, hardware and kerosene for
+   the Ashland ore dock, and salt for the Bayfield packing house. The small
+   schooner's hold of 20 can't take one, so these are jobs for a schooner.
 
 THE BACK ROOM
 
@@ -634,6 +647,138 @@ FREE UPGRADES FROM CACHES (see [S12])
    cut adds up.)
 
 =============================================================================
+ [S07b]  HIRING AND KEEPING A CREW
+=============================================================================
+
+The small schooner has no crew and never takes one. The schooner (T2) has six
+berths and the three-master (T3) has eight. Buying the hull doesn't fill them:
+you sign hands one at a time at a saloon's hiring desk, and you can sail either
+hull alone, if you accept what that costs.
+
+WHAT SAILING ALONE COSTS
+
+   A schooner or three-master with nobody hired sails as a captain alone. Sail
+   changes take twice as long, a boarding is you by yourself, the gun crews
+   don't man the guns and reload slowly, a dive on a deep wreck gets 30 minutes
+   of air instead of 90, and hideout work goes at the solo pace. Any crew at
+   all fixes the guns and the air. The rest depends on grade.
+
+THE HIRING DESK
+
+   Seven ports have a saloon that lists hands: Duluth, Superior, Ashland, Two
+   Harbors, Bayfield, La Pointe and Washburn. (The data gives Red Cliff a pool,
+   but Red Cliff has no saloon, so you can't use it.) Each lists two to four
+   named hands, with grade, perks, signing fee and daily wage. The list changes
+   every 7 game days, and ports change on different days. Hire one and that
+   place stays empty until the next change. The pool comes from your run's
+   seed, so reloading doesn't reroll it.
+
+   Grade     Signing fee   Wage a game day   Where
+   --------  ------------  ----------------  --------------------------------
+   Green     $2            $0.50             every saloon
+   Seasoned  $7            $0.80             every saloon
+   Veteran   $17           $1.20             Duluth, Superior and Ashland only
+
+   A full schooner crew of greens costs $12 to sign and $3 a game day. Of
+   veterans, $102 and $7.20. A three-master has two more berths. The fees
+   and wages are per hand, so you can hire the hands you can afford and sail
+   short-handed. A crew's worth is the average over the berths with an empty
+   berth counting as nothing, so a half-full crew does half the work of a full
+   one, and each effect below is read between the grades by that average.
+
+   You must be paid up before you sign another hand. You can pay off any one
+   hand, or the whole crew, at a saloon. Paying off one settles that hand's
+   wages first.
+
+WAGES, FOOD AND WALKING OFF
+
+   Wages are paid when you dock, and every game day while you sit tied up, from
+   your purse and then your strongboxes. Food is ship's provisions from the
+   chandlery at $0.40 a ration. Each hand eats one ration a game day, so a full
+   schooner crew eats $2.40 a day. The ledger's Hold page shows the days of
+   food aboard, the wages owed, and whether the crew is content, grumbling or
+   about to walk.
+
+   A day after wages or food lapse, the crew grumbles. A week after, they walk
+   off, and the saloon where you last signed a hand remembers. For 3 game days
+   afterward, signing a hand there costs half again as much. The local paper
+   prints that your crew left, naming the schooner and the port. Laying up for
+   the winter pays the crew off with no penalty, and [S16] covers keeping a
+   good crew on retainer.
+
+WHAT EACH GRADE DOES
+
+   Effect                  Alone     Green     Seasoned   Veteran
+   ----------------------  --------  --------  ---------  -----------
+   Time to change sail     x2        x1.15     x1         x0.85
+   Boarding party          1         x0.85     x1         x1.2
+   Yard repair hours       x1        x1        x0.9       x0.75
+   Repair kit mends        20%       20%       20%        33%
+   Repairs at sea stop at  80%       80%       88%        95%
+   Chart sight of ships    x1        x1        x1.15      x1.3
+   Night sight             none      none      none       half of the loss
+   Gale strain on rigging  x1        x1        x0.8       x0.6
+   Hideout work time       x1        x1.1      x1         x0.85
+   Hold search odds        +0%       +60%      +25%       +5%
+
+   The lookout reads your best hand, not the average, and a dive gets its
+   90 minutes of air from any crew at all. The other rows follow the crew's
+   average.
+
+   Read the boarding row against the hull's own party of 7 hands on a schooner
+   and 9 on a three-master, scaled by how many berths are filled. The hideout
+   row stacks on the hull: a schooner's hands also take 0.7 of the solo time,
+   and a three-master's 0.5, so a veteran three-master crew builds in 0.43 of
+   the solo time. The search row is the harbor master's check of your hold. A
+   green crew talks, a veteran crew keeps its mouth shut, and a captain alone
+   says nothing. (OPINION: that last row is why I don't mind a veteran crew on
+   a smuggling run, and why I'd rather not run contraband past a harbor master
+   with green hands aboard.)
+
+   Hands gain experience. A day aboard is 1, a fight you come through is 2 and
+   a knockdown you ride out is 2. Green becomes seasoned at 20 and seasoned
+   becomes veteran at 60. Each step up has a 50 percent chance to add a perk,
+   and you are told when a hand moves up a grade.
+
+PERKS
+
+   A hand comes with no perk or one (a veteran may have two), and may pick up
+   another when they move up a grade. The desk lists what each perk does in a
+   key under the list.
+
+   Perk              What it does
+   ----------------  -----------------------------------------------------
+   Dock rat          Tells you what one good sells for at one port, shown
+                     on the ledger's crew block
+   Grappler          Boarding party 7 percent larger
+   Family ties       Wanted heat cools 10 percent faster
+   Jailhouse lawyer  Jail sentences 15 percent shorter
+   Cook              Rations last a fifth longer, and the wage bill is 4
+                     percent lower
+   Carpenter         Yard repairs take 10 percent less time, and repair
+                     kits mend 5 points more
+   Night eyes        A lookout after dark, as a veteran keeps
+   Trapper           Hunting ashore yields 10 percent more
+   Lake pilot        Lets you set out from open water among the Apostles
+
+   When several hands carry the same perk, the total stops at a cap: boarding
+   15 percent, heat cooling 25 percent, jail time 30 percent, rations 40
+   percent, wages 12 percent, yard time 20 percent, kit mending 10 points and
+   hunting 20 percent. Two hands with the same perk reach the cap for most of
+   these. Grapplers, family ties and the cook's wage cut take three.
+
+   Saloons favor different perks. Duluth and Superior turn up grapplers and
+   dock rats, Ashland carpenters, Bayfield cooks and La Pointe, Washburn and
+   Red Cliff trappers and night eyes. Lake pilots are only listed at Bayfield,
+   La Pointe and Washburn.
+
+   (OPINION: sign greens first and let them level up. They cost $2 to sign and
+   become seasoned after 20 game days, and a hand may pick up a perk on the
+   way. Food and wages run whether or not you sail, so fill the berths when you
+   have the cash to keep them. A crew that walks off costs the whole roster,
+   and a bad name at that port.)
+
+=============================================================================
  [S08]  THE LAW, BOARDING, AND WRECKING
 =============================================================================
 
@@ -668,7 +813,9 @@ BOARDING
    of strength between the hands you send over the rail, their arms, your Fame,
    the surprise you have and any boarding perk. Fame counts 1.5 times and
    surprise counts twice. The Ex-Navy Quarterdeck voice adds 2 points. A fight
-   in the dark works out differently from one in daylight.
+   in the dark works out differently from one in daylight. The hands you send
+   over the rail are your crew. With nobody hired it is you alone, and a
+   veteran crew sends over about a fifth more than a seasoned one ([S07b]).
 
 THE DOCKS DISTRICT (BAYFIELD)
 
@@ -1467,6 +1614,9 @@ SEA CAVES (five of them)
       with the lake running right through. This is an ice cave: the cache is
       WINTER ONLY, up in a crack where no boat could reach. $50 to $140.
       Two spots: the crack over the pool, or the hollow in the far wall.
+      Rowing in during open water tells you something is wedged up near
+      the roof, too high to reach, and that you could walk in once the lake
+      freezes.
 
 OLD GRIGG'S COVE (the oddity)
 
@@ -1492,6 +1642,55 @@ OLD GRIGG'S COVE (the oddity)
    (OPINION: a five percent oar bonus and a gull escort is a fair price for
    meeting him.)
 
+NIGHT BOATS (the smugglers, and the dark schooner)
+
+   Three boats lie at anchor in the dark. Each is there only after the sun is
+   more than 6 degrees below the horizon, so you find them at night and never
+   by day.
+
+   The two smuggler tugs sell untaxed whiskey and buy what an honest merchant
+   won't touch: hot goods and contraband. They take no clean goods, no contract
+   cargo and nothing they sell themselves. There is no detection risk in
+   dealing with them. Come within 70 m at 2.5 knots or less and press F.
+
+   WHIPPOORWILL  Oak Island's lee, in the Apostles. 46.9113 N, 90.7083 W.
+                 Sells 12 CU a night and buys with up to $300. Saloon Keepers
+                 and Poachers start out knowing where she lies.
+
+   GANNET        Siskiwit Bay, off the old logging dock. 46.8578 N, 91.1829 W.
+                 Sells 8 CU a night and buys with up to $400. Lumberjacks
+                 start out knowing where she lies.
+
+   She sells the whiskey at $30 a CU, against a base value of $70. Her stock
+   and her cash come back every night. She pays 40 percent of a lot's base
+   value to start. Another 15 points come with trust, which is full once you
+   have dealt $2,000 with Whippoorwill or $2,500 with Gannet, and up to 15 more
+   come from heat: a lot that has cooled off fetches more than a hot one. So
+   the best you can get is 70 percent. The other backgrounds learn where the
+   boats lie from saloon rumors.
+
+   The dark schooner is a third boat and a different kind of secret. She lies
+   in East Bay, on Sand Island (46.9775 N, 90.9295 W), with no lamp lit, from
+   April to November and on one night in three. You hear her before you see
+   her: when you are within 500 m, a notice says "A dark hull lies inshore. No
+   lights." Douse your lantern with L. If your lantern is lit when you come
+   within 300 m, she slips her cable and is gone for the night. Come within 70
+   m at 2.5 knots or less, with the lantern out, and press F.
+
+   Her mate offers eight barrels of untaxed whiskey for $60. That is $7.50 a
+   CU, against $30 from the tugs and $70 base value. You can ask who the
+   barrels were for. He says a tug that lies in the lee of Oak Island, which is
+   the Whippoorwill, and then offers them again. Or you can sheer off. She
+   comes only once: once you have bought the barrels or asked, she doesn't
+   return. Ole Johnson, the farmer on Sand Island, mentions her on any visit
+   before then ("a schooner lay off East Bay a week back, at night, no lights")
+   and has a different line after you have dealt or asked. He is the only
+   islander who talks of her.
+
+   (OPINION: take the barrels. Eight CU of untaxed whiskey for $60 sells for
+   far more than that at a fence, and the Whippoorwill will be there either
+   way. Asking first costs nothing, because the offer is made again.)
+
 =============================================================================
  [S14]  WRECKS AND DIVING
 =============================================================================
@@ -1516,11 +1715,11 @@ of it by pressing F to cast the grapple.
 
 Deep wrecks need the hard-hat diving suit ($600) and a calm (waves 0.6 m or
 less). A dive takes 30 minutes to dress, and then you have 30 minutes of air
-alone or 90 with a crew to tend the line. A crew comes with a bigger ship, so
-early on it is the 30. A dive brings up 5 to 8 CU of cargo with a 45 percent
-chance of a find, and each trip has a 12 percent chance of snagging the line.
-The cargo is good enough that working a deep wreck clean repays the suit with
-room to spare.
+alone or 90 with a crew to tend the line. Any hired hand counts ([S07b]), so
+until you own a schooner and sign one, it is the 30. A dive brings up 5 to 8 CU
+of cargo with a 45 percent chance of a find, and each trip has a 12 percent
+chance of snagging the line. The cargo is good enough that working a deep wreck
+clean repays the suit with room to spare.
 
 THE FOUR NAMED WRECKS
 
@@ -1646,10 +1845,10 @@ You have four things you can do with the winter.
    at its dock or on foot across the ice road. Ten honest shifts is the A
    winter's hand ambition ([S17]).
 
-4. Keep your crew on a retainer, once you have one. That only happens well into
-   a run, with a bigger ship. A seasoned or veteran crew can be kept for a
-   quarter of their wages, paid up front, when the harbor freezes in. Green
-   hands can't be kept.
+4. Keep your crew on a retainer, once you have one ([S07b]). That only happens
+   well into a run, with a bigger ship. A seasoned or veteran crew can be kept
+   for a quarter of their wages, paid up front, when the harbor freezes in.
+   Green hands can't be kept.
 
 THE ICE ROAD
 
@@ -1792,6 +1991,21 @@ Q. Do the Builder and Boot lockpick perks do anything?
 A. Yes. Builder cuts material costs to 85 percent and work time to 80 percent,
    and Boot lockpick makes your footsteps carry 25 percent less far.
 
+Q. Do I need a crew?
+A. Not on the small schooner, which can't take one. On a schooner or a
+   three-master you can sail alone, but sail changes take twice as long, you
+   board with a party of one, the guns reload slowly and a dive gets 30 minutes
+   of air. See [S07b].
+
+Q. Why did my crew walk off?
+A. Either the wages or the food ran a week behind. They grumble after one day,
+   so the warning is on the screen. Pay at a port and buy provisions at a
+   chandlery. The saloon where you last signed a hand charges half again to
+   sign there for 3 game days.
+
+Q. Can I hire a crew at Red Cliff?
+A. No. Red Cliff has no saloon. The seven ports that do are in [S07b].
+
 Q. Can I trust the cash numbers?
 A. The ranges come straight from the data files. Your own figure is a draw
    inside that range from your run's seed, rounded to the nearest dollar.
@@ -1813,8 +2027,8 @@ anyone.
 This FAQ is Copyright 2026 lakehand. It may be reproduced freely in any
 format, as long as it is not sold, is not changed in any way (you can
 add your own page of notes at the end, but not edit this one), and keeps this
-header and this notice. If you spot a wrong coordinate or a perk that does
-work, tell the game's author. They are the one who can fix it.
+header and this notice. If you spot a wrong coordinate or a perk that doesn't
+work as I say, tell the game's author. They are the one who can fix it.
 
 Thanks to:
 
@@ -1823,7 +2037,10 @@ Thanks to:
 
 Version history:
 
-   1.0  12/26/2026   First full guide, for game version 0.10.57.
+   1.0  12/25/2026   First full guide, for game version 0.10.54.
+   1.1  12/26/2026   Brought up to 0.10.57 (backgrounds' perks, deep wrecks).
+   1.2  12/31/2026   Game version 0.10.75. Added [S07b] on crews, the night
+                     boats in [S13], port cuts and bulk freight.
 
 =============================================================================
                                   END OF FILE
