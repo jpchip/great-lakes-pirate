@@ -163,7 +163,7 @@
     },
     "hand.cook": {
       "name": "Cook",
-      "line": "Rations last a fifth longer and the wage bill is 4% lower (three Cooks at most).",
+      "line": "Rations last a fifth longer and the wage bill is 4% lower (two Cooks at most).",
       "effect": {
         "provisionsMul": -0.2,
         "wageMul": -0.04
@@ -351,8 +351,8 @@
     "yardHoursMul": -0.2,
     "kitShareAdd": 0.1,
     "lookoutNight": 0.5,
-    "provisionsMul": -0.6,
-    "wageMul": -0.12,
+    "provisionsMul": -0.4,
+    "wageMul": -0.08,
     "heatDecayAdd": 0.3,
     "jailTimeMul": -0.3,
     "huntAdd": 0.2

@@ -316,7 +316,7 @@ describe('perks on the ship', () => {
     const one = wagePerDayCents(withPerk('seasoned', [['hand.cook'], [], [], [], [], []]), 2);
     expect(one).toBeLessThan(none);
     const six = wagePerDayCents(withPerk('seasoned', Array(6).fill(['hand.cook'])), 2);
-    expect(six).toBe(Math.round(none * 0.88));
+    expect(six).toBe(Math.round(none * 0.92));
   });
 });
 
