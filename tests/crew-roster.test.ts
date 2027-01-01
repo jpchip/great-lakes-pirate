@@ -12,7 +12,9 @@ import {
   gainXp,
   levelProgress,
   migrateCrew,
+  freshTip,
   perkTotal,
+  rollTip,
   plainHands,
   signOn,
   trimRoster,
@@ -333,6 +335,14 @@ describe('perks on the ship', () => {
 });
 
 describe('dock rat tips', () => {
+  it('a second dock rat is moved off a tip a hand aboard already has', () => {
+    const a = rollTip('x');
+    expect(freshTip(a, [], 's')).toEqual(a);
+    const b = freshTip(a, [a], 's');
+    expect(b).not.toEqual(a);
+    expect(freshTip(a, [a], 's')).toEqual(b);
+  });
+
   it('a dock rat comes with one good at one port, the same every time', () => {
     let found = 0;
     for (let t = 0; t < 80; t++) {

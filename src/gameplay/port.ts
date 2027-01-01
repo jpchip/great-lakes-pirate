@@ -48,6 +48,7 @@ import {
   levelProgress,
   type Hand,
   wagePerDayCents,
+  freshTip,
 } from '../sim/crew/crew';
 import { openSlots, poolNames, poolOf, secondsToRefresh, takeSlot } from '../sim/crew/pool';
 import { spendCash } from '../sim/cash';
@@ -873,7 +874,21 @@ export function attachPorts(opts: PortControlOptions): PortControl {
           [slot],
           aboard(p.crew, tier).map((h) => h.name),
         ).get(slot);
-        p.crew = signOn(p.crew, [{ ...hand, name: shown ?? hand.name }], tier, now(), port);
+        // A second dock rat tells of something new, not what a hand aboard already does.
+        const tip = hand.tip
+          ? freshTip(
+              hand.tip,
+              aboard(p.crew, tier).map((h) => h.tip),
+              hand.id,
+            )
+          : undefined;
+        p.crew = signOn(
+          p.crew,
+          [{ ...hand, name: shown ?? hand.name, ...(tip ? { tip } : {}) }],
+          tier,
+          now(),
+          port,
+        );
         p.crewPool ??= {};
         takeSlot(p.crewPool, port, pool.epoch, slot);
         opts.crew?.sync();
