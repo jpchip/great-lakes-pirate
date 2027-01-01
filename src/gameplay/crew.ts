@@ -18,6 +18,7 @@ import {
   retainerPerDayCents,
   wagePerDayCents,
   wagesOwedCents,
+  freshTip,
 } from '../sim/crew/crew';
 import { regionOfPort } from '../sim/law/regions';
 import { formatCents } from '../sim/economy/knowledge';
@@ -93,7 +94,17 @@ export function attachCrew(opts: CrewOptions): GameCrew {
     const crew = p.crew;
     crew.hands = crew.hands.map((h, i) => {
       if (i >= berths) return h;
-      const next = gainXp(h, xp, seed, crew.port);
+      let next = gainXp(h, xp, seed, crew.port);
+      // A new dock rat tells of something no hand aboard already does.
+      if (next.tip && !h.tip)
+        next = {
+          ...next,
+          tip: freshTip(
+            next.tip,
+            crew.hands.filter((o) => o.id !== h.id).map((o) => o.tip),
+            `${seed}|${h.id}`,
+          ),
+        };
       if (next.grade !== h.grade) opts.notice(`${h.name} has become a ${next.grade} hand.`);
       return next;
     });

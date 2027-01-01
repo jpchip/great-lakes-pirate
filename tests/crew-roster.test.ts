@@ -12,7 +12,9 @@ import {
   gainXp,
   levelProgress,
   migrateCrew,
+  freshTip,
   perkTotal,
+  rollTip,
   plainHands,
   signOn,
   trimRoster,
@@ -299,6 +301,18 @@ describe('perks on the ship', () => {
     expect(e.lookoutNight).toBe(0.5);
   });
 
+  it('grapplers help the wreck grapple, two hands at most', () => {
+    const g = (n: number) =>
+      perkTotal(
+        withPerk('seasoned', [...Array(n).fill(['hand.grappler']), ...Array(6 - n).fill([])]),
+        'hookAdd',
+        2,
+      );
+    expect(g(1)).toBeCloseTo(0.05);
+    expect(g(2)).toBeCloseTo(0.1);
+    expect(g(4)).toBeCloseTo(0.1);
+  });
+
   it('a cook makes the rations last longer', () => {
     const stores = { [CREW.provisionsStore]: 6 };
     const crew = withPerk('seasoned', [['hand.cook'], [], [], [], [], []]);
@@ -316,11 +330,19 @@ describe('perks on the ship', () => {
     const one = wagePerDayCents(withPerk('seasoned', [['hand.cook'], [], [], [], [], []]), 2);
     expect(one).toBeLessThan(none);
     const six = wagePerDayCents(withPerk('seasoned', Array(6).fill(['hand.cook'])), 2);
-    expect(six).toBe(Math.round(none * 0.88));
+    expect(six).toBe(Math.round(none * 0.92));
   });
 });
 
 describe('dock rat tips', () => {
+  it('a second dock rat is moved off a tip a hand aboard already has', () => {
+    const a = rollTip('x');
+    expect(freshTip(a, [], 's')).toEqual(a);
+    const b = freshTip(a, [a], 's');
+    expect(b).not.toEqual(a);
+    expect(freshTip(a, [a], 's')).toEqual(b);
+  });
+
   it('a dock rat comes with one good at one port, the same every time', () => {
     let found = 0;
     for (let t = 0; t < 80; t++) {

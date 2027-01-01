@@ -948,10 +948,10 @@ The pool is derived, not saved: it is seeded from (port, refresh epoch, slot) an
 | Perk | Effect |
 |---|---|
 | Dock rat | Shows the sell price of one good at one port (rolled with the hand) while the hand is aboard |
-| Grappler | Better grappling and boarding odds, +5 to 10% |
+| Grappler | Better grappling and boarding odds, +7% boarding (cap two hands), +5% to hook something from a wreck (cap two hands) |
 | Family ties | Heat decays faster, or part of a crime's heat is not recorded in their home port's region (capped) |
 | Jailhouse lawyer | Easier breakout and shorter jail time |
-| Cook | Rations last a fifth longer each (cap two fifths), wage bill 4% lower each (cap 12%) |
+| Cook | Rations last a fifth longer each (cap two fifths), wage bill 4% lower each (cap 8%) |
 | Carpenter | Fewer yard hours and kits repair more |
 | Night eyes | Lookout works at night, like a veteran's |
 | Trapper | Better hunting yield and odds ashore |

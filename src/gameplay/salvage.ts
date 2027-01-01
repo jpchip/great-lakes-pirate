@@ -126,6 +126,8 @@ export interface SalvageDeps {
   notice(text: string): void;
   /** The hard-hat diving suit is aboard (Phase 10). */
   suit?(): boolean;
+  /** Added to a grapple cast's chance of hooking something: a Grappler aboard (plan 05 §28.5). */
+  hookBonus?(): number;
   /** A crew to work the pump (a T2 or bigger): long dives, not a lone captain's short ones. */
   crewed?(): boolean;
   /**
@@ -458,12 +460,15 @@ export function attachSalvage(deps: SalvageDeps): GameSalvage {
     const daylight = deps.daylight();
     const chance =
       forced ??
-      castChance(rules, {
-        depthM,
-        hsM,
-        daylight,
-        ageYears: s.target.ageDays / CALENDAR_YEAR_DAYS,
-      });
+      Math.min(
+        1,
+        castChance(rules, {
+          depthM,
+          hsM,
+          daylight,
+          ageYears: s.target.ageDays / CALENDAR_YEAR_DAYS,
+        }) + (deps.hookBonus?.() ?? 0),
+      );
     const rng = Rng.fromSeed(`${deps.seed}|grapple|${s.id}|${p.casts}`);
     const free = holdFree(state.player.cargo, deps.economy.capacity);
     const minutes = rules.attemptMinutes;

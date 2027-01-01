@@ -127,6 +127,23 @@ export function rollTip(seed: string, defs: CrewFile = CREW): { port: string; go
   };
 }
 
+/**
+ * A dock rat's tip, moved off any good and port a hand already aboard tells of, so a second dock
+ * rat adds something new. Seeded, so a reload agrees; the same tip stands if nothing clashes.
+ */
+export function freshTip(
+  tip: { port: string; good: string },
+  taken: readonly ({ port: string; good: string } | undefined)[],
+  seed: string,
+  defs: CrewFile = CREW,
+): { port: string; good: string } {
+  const clash = (t: { port: string; good: string }): boolean =>
+    taken.some((o) => o && o.port === t.port && o.good === t.good);
+  let out = tip;
+  for (let k = 1; clash(out) && k <= 50; k++) out = rollTip(`${seed}|again${k}`, defs);
+  return out;
+}
+
 /** How many hands aboard carry a perk. */
 export function crewPerk(
   crew: CrewState | null | undefined,
