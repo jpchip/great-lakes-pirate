@@ -142,28 +142,28 @@
     },
     "hand.grappler": {
       "name": "Grappler",
-      "line": "Stronger boarding party: better odds when you board (15% at most, all Grapplers together).",
+      "line": "Stronger boarding party: better odds when you board (two Grapplers at most).",
       "effect": {
         "boardingAdd": 0.07
       }
     },
     "hand.family_ties": {
       "name": "Family ties",
-      "line": "Wanted heat cools 10% faster (25% at most, all hands together).",
+      "line": "Wanted heat cools 10% faster (three hands at most).",
       "effect": {
         "heatDecayAdd": 0.1
       }
     },
     "hand.jailhouse_lawyer": {
       "name": "Jailhouse lawyer",
-      "line": "Jail sentences are 15% shorter (30% at most, all hands together).",
+      "line": "Jail sentences are 15% shorter (two hands at most).",
       "effect": {
         "jailTimeMul": -0.15
       }
     },
     "hand.cook": {
       "name": "Cook",
-      "line": "Rations last a fifth longer and the wage bill is 4% lower (two fifths and 12% at most, all Cooks together).",
+      "line": "Rations last a fifth longer and the wage bill is 4% lower (two Cooks at most).",
       "effect": {
         "provisionsMul": -0.2,
         "wageMul": -0.04
@@ -171,7 +171,7 @@
     },
     "hand.carpenter": {
       "name": "Carpenter",
-      "line": "Yard repairs take 10% less time and repair kits mend 5 points more (20% and 10 points at most, all Carpenters together).",
+      "line": "Yard repairs take 10% less time and repair kits mend 5 points more (two Carpenters at most).",
       "effect": {
         "yardHoursMul": -0.1,
         "kitShareAdd": 0.05
@@ -347,13 +347,13 @@
     }
   },
   "perkCaps": {
-    "boardingAdd": 0.15,
+    "boardingAdd": 0.14,
     "yardHoursMul": -0.2,
     "kitShareAdd": 0.1,
     "lookoutNight": 0.5,
     "provisionsMul": -0.4,
-    "wageMul": -0.12,
-    "heatDecayAdd": 0.25,
+    "wageMul": -0.08,
+    "heatDecayAdd": 0.3,
     "jailTimeMul": -0.3,
     "huntAdd": 0.2
   },
