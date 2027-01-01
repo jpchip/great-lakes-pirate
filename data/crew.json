@@ -142,28 +142,28 @@
     },
     "hand.grappler": {
       "name": "Grappler",
-      "line": "Stronger boarding party: better odds when you board.",
+      "line": "Stronger boarding party: better odds when you board (15% at most, all Grapplers together).",
       "effect": {
         "boardingAdd": 0.07
       }
     },
     "hand.family_ties": {
       "name": "Family ties",
-      "line": "Wanted heat cools 10% faster.",
+      "line": "Wanted heat cools 10% faster (25% at most, all hands together).",
       "effect": {
         "heatDecayAdd": 0.1
       }
     },
     "hand.jailhouse_lawyer": {
       "name": "Jailhouse lawyer",
-      "line": "Jail sentences are 15% shorter.",
+      "line": "Jail sentences are 15% shorter (30% at most, all hands together).",
       "effect": {
         "jailTimeMul": -0.15
       }
     },
     "hand.cook": {
       "name": "Cook",
-      "line": "Rations last a fifth longer, and the wage bill is 4% lower.",
+      "line": "Rations last a fifth longer and the wage bill is 4% lower (two fifths and 12% at most, all Cooks together).",
       "effect": {
         "provisionsMul": -0.2,
         "wageMul": -0.04
@@ -171,7 +171,7 @@
     },
     "hand.carpenter": {
       "name": "Carpenter",
-      "line": "Yard repairs take 10% less time, and repair kits mend 5 points more.",
+      "line": "Yard repairs take 10% less time and repair kits mend 5 points more (20% and 10 points at most, all Carpenters together).",
       "effect": {
         "yardHoursMul": -0.1,
         "kitShareAdd": 0.05
@@ -179,7 +179,7 @@
     },
     "hand.night_eyes": {
       "name": "Night eyes",
-      "line": "Keeps a lookout after dark, as a veteran does.",
+      "line": "Keeps a lookout after dark, as a veteran does (one is enough).",
       "effect": {
         "lookoutNight": 0.5
       }

@@ -9,7 +9,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - **Keepers talk like keepers:** a lighthouse keeper you talk to now greets you and tells the ship news and the glass in his own words, instead of reading the log out. A few islander lines are reworded to sound more of their time.
 - **Dearer stock in Duluth's freight house and transit warehouse and Bayfield's dock warehouse:** the night crates there now hold hardware, copper, furs, tobacco and whiskey (a few cash-box dollars too), so hauling one to the ship is worth the trouble.
 - **A tidier hiring desk:** each perk's description now appears once, in a key under the desk, instead of on every hand's row, veterans no longer say "Top grade", and the flavor-only backgrounds ("rail hand") are gone from the list.
-- **Trapper perk text corrected:** it said hunting yields 10% more, but it adds 10 points to your rifle's chance to hit game ashore (up to 20 with two Trappers aboard, and the description says so). The description now says so; nothing else changed.
+- **Perk descriptions say where they stop:** the Trapper perk said hunting yields 10% more, but it adds 10 points to your rifle's chance to hit game ashore. Its description now says so, and every capped crew perk now says its cap (for example, two Trappers at most, 15% boarding in all from Grapplers). Nothing else changed.
 - **A clearer hiring desk:** every perk now says what it does, for your own hands and for those looking for a berth. The saloon lists who is available even when your berths are full, so you can compare before paying someone off. Each hand shows how close they are to the next grade, and nobody for hire shares a name with a hand aboard.
 
 ### Added
