@@ -308,6 +308,9 @@ describe('the boat (plan 02 §6.5, plan 08 §20.6 decision 2)', () => {
   it("won't go over the side in a sea, and swamps in a bigger one", () => {
     expect(launchRefusal(0.4)).toBeUndefined();
     expect(launchRefusal(1.5)).toMatch(/sea/);
+    expect(launchRefusal(1.5, 200)).toMatch(/1\.5 m, limit 1\.1 m/);
+    expect(launchRefusal(1.5, 30)).toBeUndefined();
+    expect(launchRefusal(1.7, 30)).toMatch(/limit 1\.6 m/);
     expect(swamped(1.0)).toBe(false);
     expect(swamped(2.0)).toBe(true);
   });

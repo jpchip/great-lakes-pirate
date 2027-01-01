@@ -914,7 +914,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     if (!landingHere()) return NO_WALKABLE_ASHORE;
     if (iceBySide()) return undefined;
     const at = shipPose();
-    return launchRefusal(deps.hsAt(at.x, at.z));
+    return launchRefusal(deps.hsAt(at.x, at.z), deps.terrain()?.shoreDistanceAt(at.x, at.z));
   };
 
   const enter = (): void => {
@@ -1084,7 +1084,7 @@ export function attachAshore(deps: AshoreDeps): GameAshore {
     if (!terrain) return 'No land in reach';
     const p = shipPose();
     if (terrain.shoreDistanceAt(p.x, p.z) > CASTAWAY_SHORE_M) return 'No land in reach';
-    return launchRefusal(deps.hsAt(p.x, p.z));
+    return launchRefusal(deps.hsAt(p.x, p.z), terrain.shoreDistanceAt(p.x, p.z));
   };
 
   const castAway = (): boolean => {
